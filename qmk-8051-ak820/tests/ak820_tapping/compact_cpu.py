@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise extracted production source decoder and VIA packet assembly on SDCC 8051.
+"""Exercise extracted production source decoder and VIA layout byte on SDCC 8051.
 
 This is an isolated ABI fixture, not a linked keyboard or IRQ/hardware test.
 """
@@ -15,15 +15,16 @@ parser.add_argument('--simulator', type=Path, required=True)
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[2]
 tapping = (root / 'keyboards/ajazz/ak820/ak820_tapping.c').read_text()
-start = tapping.index('uint8_t ak820_tapping_source_ptr(')
-end = tapping.index('#    endif\n#    define source_of', start)
-decoder = tapping[start:end].replace('#    ifdef AK820_COMPACT_ONESHOT', '#ifdef AK820_COMPACT_ONESHOT') + '\n#endif\n'
+start = tapping.index('uint8_t ak820_source_id(')
+end = tapping.index('static void hold(', start)
+decoder = tapping[start:end]
 via = (root / 'quantum/via.c').read_text()
-start = via.index('                    union { uint32_t value; uint8_t bytes[4]; } value;')
+start = via.index('                    _Static_assert(VIA_EEPROM_LAYOUT_OPTIONS_SIZE == 1', via.index('case id_set_keyboard_value:'))
 end = via.index('\n#else', start)
 assembly = via[start:end]
 program = r'''
 #include <stdint.h>
+#define VIA_EEPROM_LAYOUT_OPTIONS_SIZE 1
 #define MATRIX_ROWS 16
 #define MATRIX_COLS 8
 #define NUM_ENCODERS 1
@@ -63,16 +64,16 @@ void main(void) {
     }
     command_data[1]=0x12; command_data[2]=0x34; command_data[3]=0x56; command_data[4]=0x78;
     decode_packet();
-    if (observed != 0x12345678UL) { status=2; finished(); for (;;) {} }
+    if (observed != 0x78UL) { status=2; finished(); for (;;) {} }
     command_data[1]=0xa5; command_data[2]=0x5a; command_data[3]=0xff; command_data[4]=0x78;
     decode_packet();
-    if (observed != 0xa55aff78UL) { status=3; finished(); for (;;) {} }
+    if (observed != 0x78UL) { status=3; finished(); for (;;) {} }
     for (i=0; i<32; ++i) {
         uint32_t value = (uint32_t)1 << i;
         command_data[1]=value >> 24; command_data[2]=value >> 16;
         command_data[3]=value >> 8; command_data[4]=value;
         decode_packet();
-        if (observed != value) { status=4; finished(); for (;;) {} }
+        if (observed != (uint8_t)value) { status=4; finished(); for (;;) {} }
     }
     status=0xa5; finished(); for (;;) {}
 }
@@ -96,4 +97,4 @@ with tempfile.TemporaryDirectory(prefix='ak820-compact-cpu-') as folder:
     rows = re.findall(r'^0x[0-9a-fA-F]+\s+((?:[0-9a-fA-F]{2}\s+)+)', result.stdout, re.M)
     if bytes.fromhex(' '.join(rows)) != b'\xa5':
         raise RuntimeError('8051 compact ABI fixture failed: ' + result.stdout[-2000:] + result.stderr)
-print('Compact source pointer/by-value and 32-bit VIA assembly: 8051 fixture passed')
+print('Compact source pointer/by-value and one-byte VIA layout field: 8051 fixture passed')

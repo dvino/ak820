@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -14,17 +15,21 @@ modules = set().union(*enabled.values())
 documents = {}
 for relative in ('docs/MODULE-MATRIX.md', 'docs/ru/MODULE-MATRIX.md'):
     path = ROOT / relative
+    table = [[cell.strip() for cell in line.strip('|').split('|')]
+             for line in path.read_text(encoding='utf-8').splitlines() if line.startswith('| ')]
+    if len(table) != len(modules) + 2 or table[0][2:] != list(names):
+        raise ValueError('Module table size or profile order differs in ' + relative)
     rows = {}
-    for line in path.read_text(encoding='utf-8').splitlines():
-        if not line.startswith('| '):
-            continue
-        cells = [value.strip() for value in line.strip('|').split('|')]
-        if cells[0] in modules:
-            assert cells[0] not in rows, 'Duplicate module: ' + relative
-            rows[cells[0]] = cells[1:]
-    assert set(rows) == modules, 'Missing module: ' + relative
-    for module, cells in rows.items():
-        assert cells == ['✓' if module in enabled[name] else '—' for name in names], (relative, module)
+    for cells in table[2:]:
+        if len(cells) != len(names) + 2 or not re.fullmatch(r'\[.+\]\(.+\)', cells[0]):
+            raise ValueError('Missing module guide or invalid row in ' + relative)
+        match = re.fullmatch(r'`([a-z0-9-]+)`', cells[1])
+        if not match or match[1] not in modules or match[1] in rows:
+            raise ValueError('Unknown or duplicate module in ' + relative + ' ' + cells[1])
+        module = match[1]
+        rows[module] = cells[2:]
+        if rows[module] != ['✓' if module in enabled[name] else '—' for name in names]:
+            raise ValueError('Feature availability differs in ' + relative + ' ' + module)
     documents[relative] = hashlib.sha256(path.read_bytes()).hexdigest()
 result = {'passed': True, 'profiles': list(names), 'modules': sorted(modules),
           'document_sha256': documents, 'physical_device_commands': 0}

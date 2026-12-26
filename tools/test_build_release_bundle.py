@@ -83,12 +83,12 @@ class BuildArtifactTests(unittest.TestCase):
             with patch.object(builder.packer, "read_ihex", return_value={}), \
                  patch.object(builder.packer, "read_symbols", return_value={}), \
                  patch.object(builder.packer, "migrate", return_value=(b"schema2", {})), \
-                 patch.object(builder.packer, "migrate_vial_nvm", return_value=(b"schema3", {"target_build_id": target})) as migrate, \
+                 patch.object(builder.packer, "nvm_for_target", return_value=(b"schema3", {"target_build_id": target})) as migrate, \
                  patch.object(builder.packer, "pack", return_value=b"payload") as pack, \
                  patch.object(builder.packer, "verify_payload", return_value={"trial": False}) as verify:
                 result = builder.validate_permanent_payload(ihx, mapping, stock, b"backup", target)
             migrate.assert_called_once_with(b"schema2", builder.packer.BUILD_ID,
-                                            target_build_id=target)
+                                            target_build_id=target, code={}, map_bytes=b"input")
             self.assertEqual(pack.call_args.kwargs['target_build_id'], target)
             verify.assert_called_once_with(b"payload", target_build_id=target)
             self.assertEqual(result['nvm_schema_transition']['target_build_id'], target)

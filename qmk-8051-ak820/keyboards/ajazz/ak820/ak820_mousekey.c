@@ -37,9 +37,9 @@ static report_mouse_t mouse_report;
 
 /* Direction bits follow the four cursor and four wheel keycodes. */
 static uint8_t direction_bit(uint8_t code) {
-    if (code >= KC_MS_UP && code <= KC_MS_RIGHT) return (uint8_t)(1u << (code - KC_MS_UP));
-    if (code >= KC_MS_WH_UP && code <= KC_MS_WH_RIGHT) return (uint8_t)(0x10u << (code - KC_MS_WH_UP));
-    return 0;
+    if (code >= KC_MS_WH_UP && code <= KC_MS_WH_RIGHT) code = (uint8_t)(code - KC_MS_WH_UP + KC_MS_UP + 4);
+    else if (code < KC_MS_UP || code > KC_MS_RIGHT) return 0;
+    return (uint8_t)(1u << (code - KC_MS_UP));
 }
 
 void mousekey_on(uint8_t code) {
@@ -81,7 +81,7 @@ void mousekey_send(void) {
     mouse_report.y = axis(selected) * AK820_MOUSE_CURSOR_STEP;
     mouse_report.v = ((selected & 0x20) ? -1 : ((selected & 0x10) ? 1 : 0)) * AK820_MOUSE_WHEEL_STEP;
     mouse_report.h = axis(selected >> 6) * AK820_MOUSE_WHEEL_STEP;
-    if (!(mouse_report.x || mouse_report.y || mouse_report.v || mouse_report.h || buttons != accepted_buttons)) return;
+    if (!selected && buttons == accepted_buttons) return;
     if (ak820_usb_try_send(MOUSE_IN_EPNUM, (const uint8_t __xdata *)&mouse_report, sizeof(mouse_report))) accepted_buttons = buttons;
 }
 

@@ -5,6 +5,7 @@
 
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Persistent QMK EEPROM with one 64-byte redo journal. No USB or ISR calls.
+#include "ak820_predicate.h"
 #include <stddef.h>
 #include <stdint.h>
 #include <stdbool.h>
@@ -14,18 +15,12 @@
 #include "ak820_macro.h"
 #endif
 
-#if defined(__SDCC_mcs51)
-#    define AK820_FLAG __bit
-#else
-#    define AK820_FLAG bool
-#endif
-
 static uint8_t page_data[AK820_FLASH_PAGE];
 /* All cache callers validate offsets before selecting one of 160 pages.
  * Keep journal decoding 16-bit so malformed stored page numbers still fail. */
 _Static_assert(AK820_NVM_SIZE / AK820_FLASH_PAGE < 256u, "cache page index must fit in a byte");
 static uint8_t cached_page;
-static AK820_FLAG page_valid, page_dirty, storage_failed;
+static ak820_flag_t page_valid, page_dirty, storage_failed;
 static uint8_t batch_depth;
 static uint8_t first_failure_stage;
 
@@ -40,7 +35,7 @@ void ak820_nvm_diagnostic(uint8_t AK820_XDATA *out) {
     out[2] = page_dirty;
     out[3] = batch_depth;
     out[4] = (uint8_t)cached_page;
-    out[5] = (uint8_t)(cached_page >> 8);
+    out[5] = 0; /* The high byte is reserved on the wire. */
     out[6] = first_failure_stage;
 }
 
@@ -48,7 +43,7 @@ static uint16_t page_crc(void) {
     return ak820_crc16(page_data, AK820_FLASH_PAGE);
 }
 
-static bool write_page(uint16_t address) {
+static ak820_predicate_t write_page(uint16_t address) {
     uint8_t i;
     if (!ak820_flash_erase(address)) return false;
     if (!ak820_flash_program_page(address, page_data)) return false;
@@ -58,25 +53,28 @@ static bool write_page(uint16_t address) {
     return true;
 }
 
-static bool journal_header_valid(uint8_t AK820_XDATA *header) {
+/* Recovery runs once at initialization. The foreground flush starts only
+ * after recovery returns, and neither routine is an interrupt handler. */
+static uint8_t journal_header[9];
+
+static ak820_predicate_t journal_header_valid(void) {
     uint8_t i;
-    if (header[0] != 0xA5u) return false;
+    if (journal_header[0] != 0xA5u) return false;
     for (i = 1; i != 5; ++i) {
-        if ((uint8_t)(header[i] ^ header[i + 4]) != 0xFFu) return false;
+        if ((uint8_t)(journal_header[i] ^ journal_header[i + 4]) != 0xFFu) return false;
     }
     return true;
 }
 
 static void recover_journal(void) {
-    uint8_t header[9];
     uint8_t i;
     uint16_t page, crc;
-    for (i = 0; i != sizeof(header); ++i) header[i] = ak820_flash_read(AK820_JOURNAL_HEADER + i);
+    for (i = 0; i != sizeof(journal_header); ++i) journal_header[i] = ak820_flash_read(AK820_JOURNAL_HEADER + i);
     // Incomplete prepare or incomplete cleanup: target was not started, or
     // already verified. Only an exact committed record authorizes replay.
-    if (!journal_header_valid(header)) return;
-    page = (uint16_t)header[1] | ((uint16_t)header[2] << 8);
-    crc = (uint16_t)header[3] | ((uint16_t)header[4] << 8);
+    if (!journal_header_valid()) return;
+    page = (uint16_t)journal_header[1] | ((uint16_t)journal_header[2] << 8);
+    crc = (uint16_t)journal_header[3] | ((uint16_t)journal_header[4] << 8);
     if (page >= AK820_NVM_SIZE / AK820_FLASH_PAGE) {
         nvm_fail(AK820_NVM_FAULT_RECOVERY_PAGE);
         return;
@@ -103,18 +101,17 @@ bool ak820_nvm_ok(void) { return !storage_failed; }
 void ak820_nvm_schema_fault(void) { nvm_fail(AK820_NVM_FAULT_SCHEMA); }
 
 void ak820_nvm_flush(void) {
-    uint8_t header[9];
     uint16_t crc;
     uint8_t i;
     uint8_t stage;
     if (!page_dirty || storage_failed) return;
     crc = page_crc();
-    header[0] = 0xA5u;
-    header[1] = (uint8_t)cached_page;
-    header[2] = (uint8_t)(cached_page >> 8);
-    header[3] = (uint8_t)crc;
-    header[4] = (uint8_t)(crc >> 8);
-    for (i = 1; i != 5; ++i) header[i + 4] = (uint8_t)~header[i];
+    journal_header[0] = 0xA5u;
+    journal_header[1] = (uint8_t)cached_page;
+    journal_header[2] = 0; /* The page index fits in one byte. */
+    journal_header[3] = (uint8_t)crc;
+    journal_header[4] = (uint8_t)(crc >> 8);
+    for (i = 1; i != 5; ++i) journal_header[i + 4] = (uint8_t)~journal_header[i];
     // Erase and verify header BEFORE touching journal data. A previous valid
     // record can therefore never refer to a half-written next data page.
     stage = AK820_NVM_FAULT_HEADER_ERASE;
@@ -126,18 +123,18 @@ void ak820_nvm_flush(void) {
     stage = AK820_NVM_FAULT_JOURNAL_WRITE;
     if (!write_page(AK820_JOURNAL_DATA)) goto failed;
     stage = AK820_NVM_FAULT_METADATA_PROGRAM;
-    for (i = 1; i != sizeof(header); ++i) {
-        if (header[i] && !ak820_flash_program(AK820_JOURNAL_HEADER + i, header[i])) goto failed;
+    for (i = 1; i != sizeof(journal_header); ++i) {
+        if (journal_header[i] && !ak820_flash_program(AK820_JOURNAL_HEADER + i, journal_header[i])) goto failed;
     }
     stage = AK820_NVM_FAULT_METADATA_READBACK;
-    for (i = 1; i != sizeof(header); ++i) {
-        if (ak820_flash_read(AK820_JOURNAL_HEADER + i) != header[i]) goto failed;
+    for (i = 1; i != sizeof(journal_header); ++i) {
+        if (ak820_flash_read(AK820_JOURNAL_HEADER + i) != journal_header[i]) goto failed;
     }
     // Commit last. Every subsequent interruption can replay the full new page.
     stage = AK820_NVM_FAULT_COMMIT_PROGRAM;
-    if (!ak820_flash_program(AK820_JOURNAL_HEADER, header[0])) goto failed;
+    if (!ak820_flash_program(AK820_JOURNAL_HEADER, journal_header[0])) goto failed;
     stage = AK820_NVM_FAULT_COMMIT_READBACK;
-    if (ak820_flash_read(AK820_JOURNAL_HEADER) != header[0]) goto failed;
+    if (ak820_flash_read(AK820_JOURNAL_HEADER) != journal_header[0]) goto failed;
     stage = AK820_NVM_FAULT_TARGET_WRITE;
     if (!write_page(AK820_NVM_BASE + cached_page * AK820_FLASH_PAGE)) goto failed;
     stage = AK820_NVM_FAULT_CLEANUP;
@@ -158,7 +155,7 @@ void ak820_nvm_end(void) {
     if (!batch_depth) ak820_nvm_flush();
 }
 
-static bool load_page(uint8_t page) {
+static ak820_predicate_t load_page(uint8_t page) {
     uint8_t i;
     if (page_valid && cached_page == page) return !storage_failed;
     ak820_nvm_flush();

@@ -69,7 +69,7 @@ class CompactContract(unittest.TestCase):
         for name in p.RELEASE_PROFILES:
             self.assertNotIn('compact_controls_version',p.historical_configuration(name))
 
-    def test_equal_set_and_reset_reapply_runtime_without_persistence(self):
+    def test_v2_equal_set_and_reset_reapply_runtime_without_persistence(self):
         for record in (e.settings_record(version=1),e.settings_record(),bytes(24),b'\xff'*24):
             for operation in (3,22,'reset'):
                 with self.subTest(record=record.hex(),operation=operation):
@@ -83,7 +83,7 @@ class CompactContract(unittest.TestCase):
                     api.read_nvm=Mock(return_value=before)
                     api.status=Mock()
                     api.settings_query=Mock(return_value=[1,2,3,4,6,7,18,19,22])
-                    api.get_setting=Mock(side_effect=lambda qsid:e.FIELDS[qsid][4])
+                    api.get_setting=Mock(side_effect=lambda qsid:e.fields_for(2)[qsid][4])
                     runtime={'3':0,'22':1}
                     def exchange(packet):
                         if packet[1:3]==bytes([12,0]):
@@ -96,8 +96,8 @@ class CompactContract(unittest.TestCase):
                         api.reset_settings()
                         self.assertEqual(runtime,{'3':1,'22':0})
                     else:
-                        api.set_setting(operation,e.FIELDS[operation][4])
-                        self.assertEqual(runtime[str(operation)],e.FIELDS[operation][4])
+                        api.set_setting(operation,e.fields_for(2)[operation][4])
+                        self.assertEqual(runtime[str(operation)],e.fields_for(2)[operation][4])
                     api.exchange.assert_called_once()
                     self.assertEqual(api.read_nvm.call_count,2)
                     api.status.assert_called_once()

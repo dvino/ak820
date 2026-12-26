@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Register sequence derived from the supplied AK820 ROM (erase at E650),
 // and CH555 register definitions. Erased flash reads 00, programming sets bits.
+#include "ak820_predicate.h"
 #include "ch555.h"
 #include "ak820_nvm.h"
 
@@ -52,7 +53,7 @@ uint8_t ak820_flash_read(uint16_t address) {
     return *((const __code uint8_t *)address);
 }
 
-static bool flash_operation(uint16_t address, uint8_t value, uint8_t operation) {
+static ak820_predicate_t flash_operation(uint16_t address, uint8_t value, uint8_t operation) {
     uint8_t previous_ie, before, status;
     if (address < AK820_NVM_BASE || address >= AK820_NVM_WRITE_END) return false;
     ak820_flash_diagnostic[0] = 1;

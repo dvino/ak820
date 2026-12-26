@@ -44,6 +44,7 @@ class RestoreTests(unittest.TestCase):
    for width in range(1,5):
     state={'iram':bytearray(rng.randbytes(256)),'sfr':bytearray(rng.randbytes(128))}
     state['sfr'][0x50]=psw
+    results=[]
     for rewritten in (False,True):
      s=copy.deepcopy(state);r=s['iram'];f=s['sfr'];bank=((psw>>3)&3)*8
      tokens=[f[2],f[3],f[0x70],f[0x60]]
@@ -54,7 +55,7 @@ class RestoreTests(unittest.TestCase):
      if not rewritten:f[2:4]=bytes([0xff,0x22]) # restored formal endpoint
      # The immediate instruction has no reads and no flags.
      f[2:4]=bytes([0x34,0x12])
-     if rewritten:self.assertEqual(s,original)
-     else:original=s
+     results.append(s)
+    self.assertEqual(*results)
 
 if __name__=='__main__':unittest.main()

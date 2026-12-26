@@ -44,11 +44,17 @@ def main():
         # Compact tapping's layer owner calls this shared production bitset
         # transition. Include its real storage and implementation so this
         # cache fixture still compiles against the current layer API.
+        tapping = root / "keyboards/ajazz/ak820/ak820_tapping.c"
+        header = root / "quantum/action_util.h"
+        paths.update((tapping, header))
         parts += [function(files[5], "ak820_macro_change")]
+        api = header.read_text()
+        api = api[api.index("enum { AK820_EXTRA_BIT"):api.index("ak820_owner_result_t ak820_macro_change")].replace("extern ", "")
         adapter = ("#define AK820_STATE_MEM\n"
                    "typedef bool ak820_owner_result_t;\n"
-                   "ak820_owner_result_t ak820_macro_change(uint8_t *bits, uint8_t index, bool pressed);\n"
-                   "bool ak820_macro_primitive, ak820_macro_cancelled;\n")
+                   "ak820_owner_result_t ak820_macro_change(uint16_t request);\n"
+                   "bool ak820_macro_primitive, ak820_macro_cancelled;\n" + api +
+                   "#define NONE 255\n" + function(tapping, "ak820_source_id") + "\n#undef NONE\n")
         body = (HERE / "harness.c").read_text().replace("/* PRODUCTION */", adapter + "\n".join(parts))
         definitions = ["ENCODER_MAP_ENABLE", "VIAL_ENABLE", "DYNAMIC_KEYMAP_ENABLE", "EXTRAKEY_ENABLE"]
         tests += [("cache-profile", body, definitions), ("cache-with-optional-layer-array", body, definitions + ["KEY_OVERRIDE_ENABLE"])]

@@ -22,7 +22,7 @@ static void as_emit(bool shifted) {
     if (shifted) add_owned_mods(MOD_BIT(KC_LEFT_SHIFT));
     process_record(&as_saved);
 }
-bool ak820_autoshift_before(const keyevent_t AK820_STATE_MEM *event) {
+ak820_predicate_t ak820_autoshift_before(const keyevent_t AK820_STATE_MEM *event) {
     if (!as_state) return true;
     if (as_state == 1 && (uint16_t)(event->time - as_saved.event.time) >= AK820_AUTOSHIFT_TERM) {
         as_emit(true);
@@ -52,7 +52,7 @@ bool ak820_autoshift_before(const keyevent_t AK820_STATE_MEM *event) {
     }
     return true;
 }
-bool ak820_autoshift_process(keyrecord_t AK820_STATE_MEM *record) {
+ak820_predicate_t ak820_autoshift_process(keyrecord_t AK820_STATE_MEM *record) {
     uint16_t code = record->keycode;
     if (record->event.key.row >= MATRIX_ROWS || record->event.key.col >= MATRIX_COLS) return true;
     if (code >= QK_AUTO_SHIFT_ON && code <= QK_AUTO_SHIFT_TOGGLE) {
@@ -66,7 +66,7 @@ bool ak820_autoshift_process(keyrecord_t AK820_STATE_MEM *record) {
           (code >= KC_MINUS && code <= KC_SLASH) || code == KC_NONUS_BACKSLASH)) return true;
     if (code <= KC_Z ? (as_flags & 16) :
         code <= KC_0 ? (as_flags & 8) : (as_flags & 4)) return true;
-    as_saved = *record;
+    AK820_COPY_RECORD(as_saved, record);
     as_state = 1;
     return false;
 }

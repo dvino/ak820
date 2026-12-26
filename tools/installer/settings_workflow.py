@@ -332,11 +332,13 @@ def update(host, log, hid, context, output):
         if phase in ('erase_and_flash', 'restart'):
             if phase == 'erase_and_flash':
                 emit(host, 'flashing', 'update')
-            cancelled(host)
+            if phase == 'erase_and_flash':
+                cancelled(host)
             revalidate(host, context)
             recheck_pins(host, context)
             check_backup(host, output, pinned, profile, saved['identity'])
-            cancelled(host)
+            if phase == 'erase_and_flash':
+                cancelled(host)
             if phase == 'erase_and_flash':
                 log.record('device_mutation_attempt', command='loader_erase_flash')
     def payload_guard(payload, native):

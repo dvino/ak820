@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   candidate-catalog:
-    name: Linux ten-profile offline candidate catalog
+    name: Linux offline candidate catalog
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
@@ -37,7 +37,7 @@ jobs:
         run: |
           python -m venv .venv
           .venv/bin/python -m pip install -r requirements-ak820-build.txt
-      - name: Build and qualify all ten candidates
+      - name: Build and qualify current candidates
         run: >-
           python tools/build_profile_catalog.py
           --build-root "qmk-8051-ak820/.build/$CATALOG_RUN"

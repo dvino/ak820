@@ -47,7 +47,9 @@ class ProfileTests(unittest.TestCase):
                     'code_window': [0x3027, 0xc700], 'code_windows': list(config.WINDOWS),
                     'xram_window': [0x440, 0x1000],
                     'compiler_sha256': config.SDCC46_PINS['sdcc'],
-                    'assembler_sha256': config.SDCC46_PINS['sdas8051']}
+                    'assembler_sha256': config.SDCC46_PINS['sdas8051'],
+                    'compiler_extra_flags': '--opt-code-size --callee-saves ' + ','.join(config.AK820_CALLEE_SAVES),
+                    'audited_callee_saves': list(config.AK820_CALLEE_SAVES), 'outlining': {}}
                 mapfile.write_text(records)
                 report['artifacts'] = [{'path': path.relative_to(root).as_posix(),
                                         'sha256': config.sha(path)}
@@ -69,14 +71,11 @@ class ProfileTests(unittest.TestCase):
                     with self.assertRaisesRegex(expected, message):
                         config.inspect(build, root)
 
-    def test_beta3_ten_profile_composition_and_positive_core_switches(self):
-        self.assertEqual(config.profiles.RELEASE_PROFILES,
-            ('main', 'game', 'mmo', 'typing', 'code', 'pointer', 'onehand',
-             'creative', 'shortcuts', 'multios'))
+    def test_profile_composition_and_positive_core_switches(self):
         main = {'one-shot', 'leader', 'dynamic-macros', 'os-indicators',
                 'qmk-settings', 'key-overrides', 'vialrgb-direct'}
         variants = {
-            'main': (set(), {'auto-shift'}),
+            'main': (set(), set(config.profiles.SWITCHES) - main),
             'game': ({'leader'}, {'nkro', 'nkro-control', 'gui-lock'}),
             'mmo': ({'leader', 'key-overrides'}, {'nkro', 'nkro-control', 'gui-lock', 'tap-dance'}),
             'typing': ({'vialrgb-direct'}, {'auto-shift', 'space-cadet', 'tap-dance'}),
@@ -90,10 +89,12 @@ class ProfileTests(unittest.TestCase):
         for name, (remove, add) in variants.items():
             value = config.profiles.configuration(name)
             self.assertEqual(set(value['optional_features']), main - remove | add)
+            combined = value['base_features'] + value['optional_features']
+            self.assertEqual(len(set(combined)), len(combined))
             for feature, label in (('nkro', 'nkro-reports'), ('grave-escape', 'grave-escape'),
                                    ('vialrgb-direct', 'vialrgb-direct-ram')):
                 enabled = feature in value['optional_features']
-                self.assertEqual(label in value['base_features'], enabled)
+                self.assertEqual(label in value['base_features'], enabled and label != feature)
                 self.assertEqual(value['make_options'][config.profiles.SWITCHES[feature]],
                                  'yes' if enabled else 'no')
             self.assertEqual(value['nvm_schema'], config.profiles.EXTENSION_SCHEMA)
@@ -107,6 +108,14 @@ class ProfileTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             config.profiles.validate_configuration(old)
         self.assertNotEqual(old, config.profiles.configuration('main'))
+
+    def test_previous_main_metadata_rejected_as_current(self):
+        features = ('one-shot', 'leader', 'dynamic-macros', 'os-indicators',
+                    'qmk-settings', 'key-overrides', 'vialrgb-direct', 'auto-shift')
+        for version in (False, True, 3):
+            old = config.profiles._configuration('main', features, current=version)
+            with self.subTest(version=version), self.assertRaises(ValueError):
+                config.profiles.validate_build_configuration(old)
 
     def test_previous_typing_remains_a_source_but_not_a_current_build(self):
         features = ('one-shot', 'leader', 'dynamic-macros', 'os-indicators',
@@ -258,6 +267,8 @@ class ProfileTests(unittest.TestCase):
             with self.subTest(version=selected.get('compact_controls_version')):
                 other = {symbol: 0x3027 for feature, symbol in config.SYMBOLS.items()
                          if feature in selected['optional_features'] and feature != 'qmk-settings'}
+                other.update({symbol: 0x20 for feature, symbol in config.STATIC_BITS.items()
+                              if feature in selected['optional_features']})
                 config.check_feature_symbols({**other, expected: 0x3027}, selected, code)
                 for symbols in ({**other, wrong: 0x3027},
                                 {**other, expected: 0x3027, wrong: 0x3027},
@@ -284,7 +295,7 @@ class ProfileTests(unittest.TestCase):
 
     def test_release_catalog_is_bounded_and_covers_every_existing_module(self):
         names = config.profiles.RELEASE_PROFILES
-        self.assertLessEqual(len(names), 12)
+        self.assertEqual(names, ('main',))
         self.assertEqual(len(names), len(set(names)))
         self.assertIn(config.profiles.DEFAULT_PROFILE, names)
         features = {feature for name in names for feature in config.profiles.configuration(name)['optional_features']}
@@ -292,12 +303,11 @@ class ProfileTests(unittest.TestCase):
         for name in names:
             self.assertFalse(config.profiles.configuration(name)['release_approved'])
 
-    def test_main_default_preserves_required_and_excluded_modules(self):
+    def test_main_default_includes_all_modules(self):
         self.assertEqual(config.profiles.DEFAULT_PROFILE, 'main')
         features = config.profiles.configuration('main')['optional_features']
-        self.assertIn('os-indicators', features)
-        self.assertNotIn('mac-pc', features)
-        self.assertNotIn('mouse-keys', features)
+        self.assertEqual(set(features), set(config.profiles.SWITCHES))
+        self.assertEqual(len(features), 17)
 
     def test_same_schema_does_not_approve_a_different_feature_set(self):
         legacy = {'build_id': config.profiles.SCHEMA,
@@ -418,7 +428,8 @@ class ProfileTests(unittest.TestCase):
         commands = {name: command for name, _, command in plan}
         self.assertIn('--oneshot', commands['one-shot-host'])
         self.assertIn('--space-cadet', commands['one-shot-host'])
-        for required in ('outline-gates', 'stack-gates', 'runtime-safety-gates', 'delay-abi', 'outline-integrity', 'vialrgb-linked',
+        for required in ('dce-gates', 'tapping-sources', 'tapping-flags', 'tail-sharing-gates',
+                         'outline-gates', 'stack-gates', 'runtime-safety-gates', 'delay-abi', 'outline-integrity', 'vialrgb-linked',
                          'startup-gates', 'startup-stack', 'irq-gates', 'release-safety-gates',
                          'nkro-control-linked', 'one-shot-linked'):
             self.assertIn(required, commands)

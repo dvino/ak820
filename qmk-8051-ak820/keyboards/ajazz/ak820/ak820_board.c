@@ -16,6 +16,7 @@
 #include "info_config.h"
 #include "config.h"
 #include "ak820_board.h"
+#include "ak820_bytes.h"
 #include "ch555.h"
 #if defined(RGB_MATRIX_ENABLE) && !defined(VIALRGB_NO_DIRECT)
 #    include "vialrgb.h"
@@ -118,7 +119,7 @@ void ak820_led_irq(void) __naked {
 #endif
         lcall 00010$
 #if defined(RGB_MATRIX_ENABLE) && !defined(VIALRGB_NO_DIRECT)
-        ; Release staging only after the last row's native transfer.
+        ; Release staging only after the native transfer of the last row.
         cjne r6, #0x0f, 00003$
         mov dptr, #_ak820_direct_state
         movx a, @dptr
@@ -372,7 +373,7 @@ void ak820_direct_publish_row(void) __naked {
 }
 #endif
 
-bool ak820_matrix_snapshot(uint8_t *rows) {
+bool ak820_matrix_snapshot(uint8_t __xdata *rows) {
     uint8_t row;
     uint8_t value;
     uint8_t irq_enabled;
@@ -488,3 +489,71 @@ void ak820_rgb_set_color_all(uint8_t r, uint8_t g, uint8_t b) {
 /* matrix_init starts the shared peripheral before quantum_init. Each color
  * goes straight into the live DMA buffer; no init or flush callback is needed. */
 #endif
+
+
+/* Fixed-space leaf routines. The large-model ABI passes dst in DPTR and
+ * the remaining arguments in XDATA. Neither path touches the stack. */
+__bit ak820_copy_bytes(void __xdata *dst, const void __xdata *src, uint8_t count) __naked {
+    dst; src; count;
+    __asm
+        mov r7,#0
+        mov r2,dpl
+        mov r3,dph
+        mov dptr,#_ak820_copy_bytes_PARM_3
+        movx a,@dptr
+        jz 00003$
+        mov r6,a
+        mov dptr,#_ak820_copy_bytes_PARM_2
+        movx a,@dptr
+        mov r4,a
+        inc dptr
+        movx a,@dptr
+        mov r5,a
+00001$:
+        mov dpl,r4
+        mov dph,r5
+        movx a,@dptr
+        inc dptr
+        mov r4,dpl
+        mov r5,dph
+        mov dpl,r2
+        mov dph,r3
+        mov b,a
+        movx a,@dptr
+        xrl a,b
+        orl a,r7
+        mov r7,a
+        mov a,b
+        movx @dptr,a
+        inc dptr
+        mov r2,dpl
+        mov r3,dph
+        djnz r6,00001$
+00003$:
+        clr c
+        clr a
+        subb a,r7
+        ret
+    __endasm;
+}
+
+void ak820_zero_bytes(void __xdata *dst, uint8_t count) __naked {
+    dst; count;
+    __asm
+        mov r2,dpl
+        mov r3,dph
+        mov dptr,#_ak820_zero_bytes_PARM_2
+        movx a,@dptr
+        jz 00002$
+        mov r4,a
+        mov dpl,r2
+        mov dph,r3
+        clr a
+00001$:
+        movx @dptr,a
+        inc dptr
+        djnz r4,00001$
+00002$:
+        ret
+    __endasm;
+}

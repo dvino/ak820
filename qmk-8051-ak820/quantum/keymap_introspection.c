@@ -2,6 +2,10 @@
 // Copyright 2022 Nick Brassel (@tzarc)
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#if defined(AK820_BOARD) && defined(__SDCC_mcs51) && defined(AK820_COMPRESS_DEFAULT_KEYMAP) && !defined(AK820_DEFAULT_KEYMAP_EXTRACT)
+#    pragma constseg AK820LOW
+#endif
+
 // Pull the actual keymap code so that we can inspect stuff from it
 #include KEYMAP_C
 

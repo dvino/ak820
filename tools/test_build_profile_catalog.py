@@ -17,8 +17,7 @@ class ExportTests(unittest.TestCase):
         self.root = Path(self.temporary.name)
         self.output = self.root / 'result'
         self.names = catalog.firmware_matrix.candidate_names()
-        self.assertEqual(self.names, ('main', 'game', 'mmo', 'typing', 'code', 'pointer',
-                                      'onehand', 'creative', 'shortcuts', 'multios'))
+        self.assertEqual(self.names, ('main',))
         (self.root / 'web').mkdir()
         (self.root / 'web/module-descriptions.json').write_text('{}')
         reference = self.root / 'keyboards/ajazz/ak820/keymaps/vial'
@@ -60,7 +59,7 @@ class ExportTests(unittest.TestCase):
             self.assertFalse(path.is_symlink())
         self.assertEqual(list(self.root.glob('.result-stage-*')), [])
 
-    def test_success_exact_ten_and_deterministic_archive(self):
+    def test_success_exact_catalog_and_deterministic_archive(self):
         result, archive = self.export()
         self.assertEqual(result['profiles'], list(self.names))
         manifest = json.loads((self.output / 'candidate-manifest.json').read_text())

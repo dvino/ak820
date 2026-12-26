@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+#include "ak820_predicate.h"
 #include "quantum.h"
 #include "ak820_combo.h"
 #if defined(AK820_COMBO_AUTOSHIFT) && (!defined(AK820_COMPACT_COMBO) || !defined(AK820_COMPACT_AUTOSHIFT) || !defined(AK820_COMPACT_TAPPING))
@@ -24,7 +25,12 @@
 /* Validator inputs are bytes; event keycodes must use the full-width check. */
 #define COMBO_INPUT_BYTE(code) ((uint8_t)((code) - KC_A) <= (KC_EXSEL - KC_A))
 static struct { uint8_t a, b; uint16_t output; } combos[VIAL_COMBO_ENTRIES];
-static keyrecord_t saved;
+/* Reload runs at initialization or after clear_keyboard has released
+ * the pending input. The table reader and buffered event are disjoint. */
+static union {
+    keyrecord_t saved;
+    vial_combo_entry_t entry;
+} combo_work;
 #ifdef __SDCC_mcs51
 static __data uint8_t first = NONE;
 #else
@@ -32,7 +38,11 @@ static uint8_t first = NONE;
 #endif
 static uint8_t second = NONE;
 #ifdef AK820_COMBO_AUTOSHIFT
+#    ifdef __SDCC_mcs51
+static __bit combo_shift_owner;
+#    else
 static bool combo_shift_owner;
+#    endif
 #endif
 static uint8_t combo_cancel_generation;
 #if defined(__SDCC_mcs51)
@@ -72,7 +82,7 @@ void ak820_combo_cancel(void) {
 }
 #ifdef AK820_COMBO_AUTOSHIFT
 /* Tapping has admitted the release, but Auto Shift has not consumed it yet. */
-bool ak820_combo_before(const keyevent_t AK820_STATE_MEM *event) {
+ak820_predicate_t ak820_combo_before(const keyevent_t AK820_STATE_MEM *event) {
     if (!active || IS_NOEVENT(*event) || event->pressed ||
         event->key.row >= MATRIX_ROWS || event->key.col >= MATRIX_COLS) return true;
     uint8_t id = event->key.row * MATRIX_COLS + event->key.col;
@@ -82,15 +92,15 @@ bool ak820_combo_before(const keyevent_t AK820_STATE_MEM *event) {
     if (id == first) first = NONE;
     else second = NONE;
     if (first == NONE && second == NONE) active = false;
-    if (saved.event.pressed) {
-        saved.event.pressed = false;
+    if (combo_work.saved.event.pressed) {
+        combo_work.saved.event.pressed = false;
         if (combo_shift_owner) {
             keyevent_t owner_release = *event;
-            owner_release.key = saved.event.key;
+            owner_release.key = combo_work.saved.event.key;
             combo_shift_owner = false;
             ak820_autoshift_before(&owner_release);
         } else {
-            process_record(&saved);
+            process_record(&combo_work.saved);
         }
     }
     return false;
@@ -98,23 +108,22 @@ bool ak820_combo_before(const keyevent_t AK820_STATE_MEM *event) {
 #endif
 void ak820_combo_reload(void) {
     for (uint8_t i = 0; i < VIAL_COMBO_ENTRIES; ++i) {
-        vial_combo_entry_t entry;
         combos[i].a = 0;
-        if (!dynamic_keymap_get_combo(i, &entry)) {
-            combos[i].a = entry.input[0];
-            combos[i].b = entry.input[1];
-            combos[i].output = entry.output;
+        if (!dynamic_keymap_get_combo(i, &combo_work.entry)) {
+            combos[i].a = combo_work.entry.input[0];
+            combos[i].b = combo_work.entry.input[1];
+            combos[i].output = combo_work.entry.output;
         }
     }
 }
-static bool flush(void) {
+static ak820_predicate_t flush(void) {
     uint8_t generation = combo_cancel_generation;
     first = NONE;
-    process_record(&saved);
+    process_record(&combo_work.saved);
     return generation == combo_cancel_generation;
 }
-bool ak820_combo_tick(uint16_t now) {
-    if (first != NONE && !active && (uint16_t)(now - saved.event.time) >= AK820_COMBO_TERM) return flush();
+ak820_predicate_t ak820_combo_tick(uint16_t now) {
+    if (first != NONE && !active && (uint16_t)(now - combo_work.saved.event.time) >= AK820_COMBO_TERM) return flush();
     return true;
 }
 ak820_combo_result_t ak820_combo_process(keyrecord_t AK820_STATE_MEM *record) {
@@ -145,9 +154,9 @@ ak820_combo_result_t ak820_combo_process(keyrecord_t AK820_STATE_MEM *record) {
     if (active) {
         if (id != first && id != second) return true;
         if (!record->event.pressed) {
-            if (saved.event.pressed) {
-                saved.event.pressed = false;
-                process_record(&saved);
+            if (combo_work.saved.event.pressed) {
+                combo_work.saved.event.pressed = false;
+                process_record(&combo_work.saved);
             }
             if (id == first) first = NONE;
             else second = NONE;
@@ -157,7 +166,7 @@ ak820_combo_result_t ak820_combo_process(keyrecord_t AK820_STATE_MEM *record) {
     }
     ak820_combo_result_t eligible = false;
     if (record->event.pressed && COMBO_INPUT(record->keycode)) {
-        uint8_t previous = saved.keycode;
+        uint8_t previous = combo_work.saved.keycode;
         for (uint8_t i = 0; i < VIAL_COMBO_ENTRIES; ++i) {
             uint8_t a = combos[i].a, b = combos[i].b;
             if (a == code || b == code) {
@@ -166,14 +175,14 @@ ak820_combo_result_t ak820_combo_process(keyrecord_t AK820_STATE_MEM *record) {
                     second = id;
                     active = true;
 #ifdef AK820_COMBO_AUTOSHIFT
-                    saved = *record;
+                    AK820_COPY_RECORD(combo_work.saved, record);
 #endif
-                    saved.keycode = combos[i].output;
+                    combo_work.saved.keycode = combos[i].output;
 #ifdef AK820_COMBO_AUTOSHIFT
-                    combo_shift_owner = !ak820_autoshift_process(&saved);
+                    combo_shift_owner = !ak820_autoshift_process(&combo_work.saved);
                     if (!combo_shift_owner)
 #endif
-                        process_record(&saved);
+                        process_record(&combo_work.saved);
                     return false;
                 }
             }
@@ -182,7 +191,7 @@ ak820_combo_result_t ak820_combo_process(keyrecord_t AK820_STATE_MEM *record) {
     if (first != NONE && !flush()) return false;
     if (eligible) {
         first = id;
-        saved = *record;
+        AK820_COPY_RECORD(combo_work.saved, record);
         return false;
     }
     return true;

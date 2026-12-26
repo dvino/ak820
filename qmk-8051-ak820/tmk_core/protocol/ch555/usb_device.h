@@ -95,13 +95,19 @@
 /***********************************************************************************************************************/
 /* variable expansion */
 
+#if defined(AK820_BOARD) && defined(__SDCC_mcs51)
+#    define CH555_USB_STATE __data
+#else
+#    define CH555_USB_STATE
+#endif
 extern volatile UINT8  D0SetupReqCode;											/* USB Setup package request code */
-extern volatile UINT16 D0SetupLen;												/* USB Setup packet length */
+extern volatile CH555_USB_STATE UINT16 D0SetupLen;
 extern volatile PUINT8 pD0Descr;
-extern volatile UINT8  D0UsbConfig;												/* USB configuration flags */
+extern volatile CH555_USB_STATE UINT8 D0UsbConfig;
 
-extern volatile UINT8  USB_EnumStatus;											/* USB enumeration status */	
-extern volatile UINT8  USB_SleepStatus;											/* USB sleep state */	
+extern volatile CH555_USB_STATE UINT8 USB_EnumStatus;
+extern volatile CH555_USB_STATE UINT8 USB_SleepStatus;
+#undef CH555_USB_STATE
 extern volatile UINT8  MCU_Sleep_Operate;										/* Mcu sleep operation flag */	
 
 extern volatile UINT8  KB_USB_UpStatus;											/*  */

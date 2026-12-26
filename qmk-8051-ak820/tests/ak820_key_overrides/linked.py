@@ -17,19 +17,22 @@ class Trace(tapping.Trace):
         if len(names) != 1:
             raise ValueError(f'Expected one linked outgoing report projection, got {names}')
         self.projected = fw.address(names[0])
-        self.commands = [c.replace(f'dump xram {self.report_address:#x} {self.report_address+7:#x} 16;',
-                                  f'dump xram {self.projected:#x} {self.projected+31:#x} 16;') for c in self.commands]
-        self.width = 32
+        width = fw.symbol_sizes[names[0]]
+        if width != (32 if fw.compiled_feature("nkro") else 8):
+            raise ValueError(f'Projection width does not match the linked report size: {width}')
+        self.set_report_width(width)
         self.observations = []
     def output(self, label, mods=0, keys=(), nkro=False):
-        self.commands += self.fw.dump(label, 'xram', self.projected, 32)
+        if nkro and self.width != 32:
+            raise ValueError('NKRO observation on an eight-byte report')
+        self.commands += self.fw.dump(label, 'xram', self.projected, self.width)
         self.observations.append((label, mods, sorted(keys), nkro))
     def run(self):
         result = super().run()
         log = (self.fw.output / (self.name + '.log')).read_text()
         checks = []
         for label, mods, keys, nkro in self.observations:
-            report = self.fw.extract(log, label, self.projected, 32)
+            report = self.fw.extract(log, label, self.projected, self.width)
             if nkro:
                 actual_mods = report[1]
                 actual_keys = [k for k in range(4, 165) if report[2 + (k >> 3)] & (1 << (k & 7))]

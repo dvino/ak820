@@ -66,7 +66,7 @@ class TranslationSessionTests(unittest.TestCase):
         operation = ["update-prepared", "--session", r"C:\runs\session-17"]
         before = operation[:]
         session = LanguageSession("ru")
-        self.assertEqual(session.text("update"), "Обновить прошивку")
+        self.assertEqual(session.text("update"), "Обновить микропрограмму")
         self.assertEqual(session.toggle(), "en")
         self.assertEqual(session.text("update"), "Update firmware")
         self.assertEqual(operation, before)
@@ -97,7 +97,7 @@ class TranslationSessionTests(unittest.TestCase):
         digest = "a1b2" * 16
         russian = (
             "Теперь удерживайте Esc + левый Ctrl 3 секунды. Это разрешает одну запись "
-            "показанной прошивки и перезапуск после проверки.\n"
+            "показанной микропрограммы и перезапуск после проверки.\n"
             "Будут возвращены сохранённые настройки до проверки энкодера и удалена "
             "ожидающая запись журнала. Временное изменение энкодера не повторится.\n"
             "Подготовьте запасную клавиатуру и стабильное питание.\nSHA256: " + digest

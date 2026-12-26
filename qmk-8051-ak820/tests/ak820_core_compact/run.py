@@ -105,9 +105,9 @@ static uint8_t mods;
 static uint8_t get_mods(void) { return mods; }
 static void rgb_matrix_toggle(void) { ++calls; trace=100; }
 static void rgb_matrix_mode(uint8_t mode) { ++calls; trace=200+mode; }
+static void ak820_rgb_adjust(uint8_t action) { assert(action < 10); ++calls; trace=action+1; }
 ''' + '\n'.join(f'static void rgb_matrix_{name}(void) {{ ++calls; trace={i+1}; }}'
                   for i, name in enumerate(action_names)) + '\n' + \
-        'static void (* const ak820_rgb_actions[])(void)={' + actions + '};\n' + \
         'static void (* const reference_rgb_actions[])(void)={' + actions + '};\n' + \
         function(rgb, 'process_rgb') + '\n' + (HERE / 'fixtures/rgb_38ad013.c').read_text() + '''
 int main(void) {

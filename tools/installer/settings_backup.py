@@ -90,6 +90,9 @@ def _json(raw):
 
 def load_profile(bundle, native_backup, *, trusted_catalog=None, release_files=None):
     """Reconstruct a production-facing profile; v3 remains blocked."""
+    require(type(trusted_catalog) is dict and not trusted_catalog.get('historical_profiles', [])
+            and not trusted_catalog.get('historical_sources', []),
+            'A current-only settings catalog is required')
     profile = _load_profile_offline(bundle, native_backup, trusted_catalog=trusted_catalog, release_files=release_files)
     if profile['compatible_images'][profile['ihx_sha256']].get('settings_record_version') == 3:
         raise ValueError('Settings v3 exact-image qualification and identity gates are pending')
@@ -107,13 +110,7 @@ def _load_profile_offline(bundle, native_backup, *, trusted_catalog=None, releas
     bundle = Path(bundle)
     ihx, mapfile = bundle / 'firmware/application.ihx', bundle / 'firmware/application.map'
     ihx_sha256 = pack.digest(ihx.read_bytes() if release_files is None else release_files['firmware/application.ihx'])
-    images = _legacy_images()
-    if trusted_catalog is not None:
-        current = _catalog_images(trusted_catalog)
-        for digest, image in current.items():
-            require(digest not in images or images[digest]['code_sha256'] == image['code_sha256'],
-                    'Catalog redefines a pinned historical image')
-        images.update(current)
+    images = _catalog_images(trusted_catalog) if trusted_catalog is not None else _legacy_images()
     require(ihx_sha256 in images,
             'Unsupported firmware build for settings preservation')
     native_backup = bytes(native_backup)
@@ -127,8 +124,9 @@ def _load_profile_offline(bundle, native_backup, *, trusted_catalog=None, releas
         symbols = pack.parse_symbols_bytes(release_files['firmware/application.map'])
     nvm, _ = pack.migrate(native_backup, code, symbols)
     schema = images[ihx_sha256]['build_id']
-    if schema != pack.BUILD_ID:
-        nvm, _ = pack.migrate_vial_nvm(nvm, pack.BUILD_ID, target_build_id=schema)
+    map_bytes = mapfile.read_bytes() if release_files is None else release_files['firmware/application.map']
+    nvm, _ = pack.nvm_for_target(nvm, pack.BUILD_ID, target_build_id=schema,
+                                 code=code, map_bytes=map_bytes)
     payload = pack.pack(code, symbols, native_backup, nvm, False, target_build_id=schema)
     definition = _json((bundle / 'reference/vial.json').read_bytes() if release_files is None
                        else release_files['reference/vial.json'])
@@ -139,7 +137,7 @@ def _load_profile_offline(bundle, native_backup, *, trusted_catalog=None, releas
             pack.digest(canonical(definition)), 'Settings definition differs from the exact catalog image')
     image = images[ihx_sha256]
     if image.get('settings_record_version') == 3:
-        map_text = (mapfile.read_bytes() if release_files is None else release_files['firmware/application.map']).decode('ascii')
+        map_text = map_bytes.decode('ascii')
         require(ak820_leader_marker.extract(map_text, code, payload[:pack.CODE_END-pack.APP_START]) == image['leader_default'],
                 'Leader default differs from the exact packed image')
     return {'payload': payload, 'backup': native_backup, 'native_backup': native_backup,
@@ -177,11 +175,6 @@ def catalog_settings_identity(configuration, ihx_sha256, code_sha256, definition
     The caller must obtain the catalog from a separately trusted source.
     """
     config = ak820_profiles.validate_configuration(configuration)
-    if leader_default is None and config.get('compact_controls_version', 1) == 3 \
-            and 'qmk-settings' in config['optional_features']:
-        # Measurement without an explicit marker observation: the firmware
-        # default Leader timeout is 300 ms.
-        leader_default = {'format': 'ak820-leader-default-1', 'milliseconds': 300}
     return _settings_identity(config, ihx_sha256, code_sha256, definition_sha256,
                               combo_actions=combo_actions, macro_layer_tap=macro_layer_tap, direct_protocol=direct_protocol, leader_default=leader_default)
 
@@ -332,7 +325,11 @@ def validate_rom(rom, profile, expected_identity=None):
     # The last16 manifest bytes describe the original installation's NVM,
     # which may differ from a fresh migration of the OEM recovery snapshot.
     require(not any(rom[pack.NVM_END+64:pack.MANIFEST_START]), 'Journal header is not empty')
-    return pack.validate_nvm(rom[pack.NVM_START:pack.NVM_END], image['build_id'])
+    nvm = rom[pack.NVM_START:pack.NVM_END]
+    if image.get('settings_record_version') == 3:
+        require(image['build_id'] == extensions.SCHEMA, 'Settings v3 requires schema03')
+        return pack.validate_image_nvm(nvm, image['build_id'], allow_blank=True)
+    return pack.validate_nvm(nvm, image['build_id'])
 
 
 def macro_commands(stream):
@@ -426,6 +423,8 @@ def _extensions_from_explicit_record(nvm, *, version, default_leader=None):
         require(record not in (bytes(24), b'\xff' * 24),
                 'Settings record is erased (all zero/0xff) but the image version is 2 or 3: '
                 'refusing to invent defaults without the authenticated QSID 22 backup record')
+    if version == 3:
+        require(record[2] == 3, 'Settings record version differs from exact v3 image')
     return extensions.from_nvm(nvm, version=version, default_leader=default_leader)
 
 
@@ -784,6 +783,9 @@ def _plan_restore_prepared(backup, profile, target_nvm, target_schema, images, t
         require(source_rank <= target_rank,
                 'Settings restore would downgrade firmware; only same-image or approved forward transitions are allowed')
     extension_data = backup['settings'].get('extensions')
+    if target_version == 3:
+        require(source_image.get('settings_record_version', 1) == 3 and extension_data is not None,
+                'Earlier settings records are ineligible for a v3 image')
     if target_schema == extensions.SCHEMA and extension_data is None:
         extension_data = _extensions_from_explicit_record(target_nvm, version=target_version, default_leader=target_default)
         require(extension_data['qmk_settings'] == extensions.decode_settings(extensions.settings_record(version=target_version, default_leader=target_default)) and
@@ -886,6 +888,9 @@ def verify_restore(api, backup, profile):
         images = _profile_images(profile)
         source = images[backup['source_identity'][0]]
         target = images[profile['ihx_sha256']]
+        if target.get('settings_record_version', 1) == 3:
+            require(source.get('settings_record_version', 1) == 3,
+                    'Earlier settings records are ineligible for a v3 image')
         expected_settings['extensions'] = {**expected_settings['extensions'], 'qmk_settings': extensions.normalize_settings(expected_settings['extensions']['qmk_settings'], version=target.get('settings_record_version', 1), source_version=source.get('settings_record_version', 1), default_leader=target.get('leader_default', {}).get('milliseconds'))}
     images = _profile_images(profile)
     rgb = translated_rgb_config(backup['nvm'][24:32], images[backup['source_identity'][0]],

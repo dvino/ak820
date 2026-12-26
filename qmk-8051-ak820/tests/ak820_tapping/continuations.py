@@ -55,9 +55,9 @@ def main():
         subprocess.run(cmd, check=True)
         subprocess.run([str(exe)], check=True)
         # A compiled semantic mutant, not a compiler failure, must be detected.
-        old = 'registered_record = last_record;'
+        old = 'AK820_COPY_RECORD(registered_record, &last_record);'
         assert harness.count(old) == 1
-        src.write_text(harness.replace(old, 'registered_record = last_record; registered_record.keycode = KC_NO;'))
+        src.write_text(harness.replace(old, 'AK820_COPY_RECORD(registered_record, &last_record); registered_record.keycode = KC_NO;'))
         subprocess.run(cmd, check=True, capture_output=True)
         result = subprocess.run([str(exe)], capture_output=True)
         assert result.returncode != 0 and b'Assertion' in result.stderr, result

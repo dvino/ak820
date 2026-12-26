@@ -19,4 +19,4 @@
 #include <stdbool.h>
 #include "action.h"
 
-bool process_grave_esc(uint16_t keycode, keyrecord_t *record);
+bool process_grave_esc(uint16_t keycode, keyrecord_t AK820_RECORD_MEM *record);

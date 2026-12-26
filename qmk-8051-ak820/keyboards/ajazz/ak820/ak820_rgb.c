@@ -17,7 +17,8 @@
 #include "ak820_board.h"
 #include "ak820_nvm.h"
 #include "led_tables.h"
-#include <string.h>
+#include <stddef.h>
+#include "ak820_bytes.h"
 
 rgb_config_t rgb_matrix_config;
 #ifndef VIALRGB_NO_DIRECT
@@ -39,20 +40,25 @@ static AK820_FLAG direct_rendering;
 static uint16_t changed_at;
 static uint16_t frame_at;
 static uint16_t phase;
-static uint8_t led_index;
-static uint8_t frame_mode;
-static uint8_t frame_hue;
-static uint8_t frame_sat;
-static uint8_t frame_val;
-static uint8_t frame_flags;
-static uint8_t frame_phase;
+#ifdef __SDCC_mcs51
+#    define FRAME_DATA __data
+#else
+#    define FRAME_DATA
+#endif
+static FRAME_DATA uint8_t led_index;
+static FRAME_DATA uint8_t frame_mode;
+static FRAME_DATA uint8_t frame_hue;
+static FRAME_DATA uint8_t frame_sat;
+static FRAME_DATA uint8_t frame_val;
+static FRAME_DATA uint8_t frame_flags;
+static FRAME_DATA uint8_t frame_phase;
 /* Ages use 16-ms ticks: at most 4080 ms, refreshed independently per LED.
  * A press restarts the fade; releases never extinguish another held key. */
 static uint8_t reactive_age[RGB_MATRIX_LED_COUNT];
 static uint16_t reactive_at;
 
 static void clear_reactive(void) {
-    memset(reactive_age, 0, sizeof(reactive_age));
+    AK820_ZERO_OBJECT(reactive_age);
     reactive_at = timer_read();
 }
 
@@ -128,7 +134,7 @@ void eeconfig_update_rgb_matrix(void) {
 }
 
 void eeconfig_update_rgb_matrix_default(void) {
-    memset(&rgb_matrix_config, 0, sizeof(rgb_matrix_config));
+    AK820_ZERO_OBJECT(rgb_matrix_config);
     rgb_matrix_config.enable = 1;
     rgb_matrix_config.mode = RGB_MATRIX_DEFAULT_MODE;
     rgb_matrix_config.hsv.h = 0;
@@ -356,6 +362,94 @@ void rgb_matrix_step_noeeprom(void) {
 }
 void rgb_matrix_step_reverse_noeeprom(void) {
     rgb_matrix_mode_noeeprom(rgb_matrix_config.mode <= 1 ? RGB_MATRIX_EFFECT_MAX - 1 : rgb_matrix_config.mode - 1);
+}
+
+#if defined(__SDCC_mcs51) && defined(__SDCC_MODEL_LARGE)
+/* The caller bounds action to 2..9. SDCC passes it in DPL. Only A, B,
+ * DPTR and arithmetic flags change. Use the same byte layout as the
+ * portable path below, including a carry into the upper address byte. */
+static void adjust_component(uint8_t action) __naked {
+    action;
+    __asm
+        mov b,dpl
+        mov a,dpl
+        clr c
+        rrc a
+        add a,#_rgb_matrix_config
+        mov dpl,a
+        clr a
+        addc a,#(_rgb_matrix_config >> 8)
+        mov dph,a
+        mov a,b
+        anl a,#0xfe
+        cjne a,#2,00944$
+        movx a,@dptr
+        jnb b.0,00943$
+        add a,#0xf0
+00943$:
+        add a,#8
+        sjmp 00949$
+00944$:
+        movx a,@dptr
+        jb b.0,00948$
+        add a,#16
+        jnc 00945$
+        mov a,#255
+00945$:
+        xch a,b
+        cjne a,#6,00947$
+        mov a,#RGB_MATRIX_MAXIMUM_BRIGHTNESS
+        clr c
+        subb a,b
+        jnc 00947$
+        mov a,#RGB_MATRIX_MAXIMUM_BRIGHTNESS
+        sjmp 00949$
+00947$:
+        mov a,b
+        sjmp 00949$
+00948$:
+        clr c
+        subb a,#16
+        jnc 00949$
+        clr a
+00949$:
+        movx @dptr,a
+        ret
+    __endasm;
+}
+#else
+static void adjust_component(uint8_t action) {
+    uint8_t *component = (uint8_t *)&rgb_matrix_config + (action >> 1);
+    uint8_t value = *component;
+    if (action < 4) {
+        value += action & 1 ? -8 : 8;
+    } else if (action & 1) {
+        value = sub_sat(value, 16);
+    } else {
+        value = add_sat(value, 16);
+        if (action == 6 && value > RGB_MATRIX_MAXIMUM_BRIGHTNESS)
+            value = RGB_MATRIX_MAXIMUM_BRIGHTNESS;
+    }
+    *component = value;
+}
+#endif
+
+/* Paired keycodes select mode, hue, saturation, brightness and speed.
+ * The low bit reverses the action. Match the public no-EEPROM operations
+ * and schedule a single deferred save even at a limit. */
+void ak820_rgb_adjust(uint8_t action) {
+    _Static_assert(offsetof(rgb_config_t, hsv.h) == 1 && offsetof(rgb_config_t, hsv.s) == 2 &&
+                   offsetof(rgb_config_t, hsv.v) == 3 && offsetof(rgb_config_t, speed) == 4,
+                   "RGB adjustment order must match the configuration bytes");
+    if (action < 2) {
+        if (action) rgb_matrix_step_reverse_noeeprom();
+        else rgb_matrix_step_noeeprom();
+    } else if (action < 10) {
+        adjust_component(action);
+    } else {
+        return;
+    }
+    mark_dirty();
 }
 void rgb_matrix_sethsv_noeeprom(uint16_t hue, uint8_t sat, uint8_t val) {
     rgb_matrix_config.hsv.h = hue;

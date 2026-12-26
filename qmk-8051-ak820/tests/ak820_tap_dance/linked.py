@@ -46,6 +46,26 @@ def cases(fw):
     t=Trace(fw,'overlapping-holds');t.press();t.tick(300);t.press(301,(0,1));t.tick(501);t.check('same-key-two-owners',tap.packet(0,5));t.release(502);t.check('other-owner-survives',tap.packet(0,5));t.release(503,(0,1));t.check('released',tap.packet());yield t.result()
     t=Trace(fw,'physical-owner');t.map((0,2),5);t.press(90,(0,2));t.press();t.tick(300);t.release(301);t.check('physical-survives',tap.packet(0,5));t.release(302,(0,2));t.check('released',tap.packet());yield t.result()
     t=Trace(fw,'duplicate-entry-source');t.map((0,1),0x5700);t.press();t.tick(300);t.press(301,(0,1));t.release(302,(0,1));t.check('original-survives',tap.packet(0,5));t.release(303);t.check('released',tap.packet());yield t.result()
+    # A rejected press stays blocked even if the owner goes away and the
+    # rejected source is remapped before its physical release.
+    for code in (0x5700, 0x57ff):
+        t = Trace(fw, 'rejected-remap-' + hex(code))
+        other = (0, 1)
+        t.map(other, code)
+        t.press()
+        t.tick(300)
+        t.press(301, other)
+        t.check('owner-still-held', tap.packet(0, 5))
+        t.release(302)
+        t.map(other, 8)
+        t.press(303, other)
+        t.check('duplicate-blocked', tap.packet())
+        t.release(304, other)
+        t.press(305, other)
+        t.check('fresh-down', tap.packet(0, 8))
+        t.release(306, other)
+        t.check('fresh-up', tap.packet())
+        yield t.result()
     for unlock in (False,True):
         t=Trace(fw,'cancel-unlock' if unlock else 'cancel-clear');t.press();t.tick(300);t.commands += tap.vial(fw,6) if unlock else fw.call('_clear_keyboard');t.check('cleared',tap.packet());t.press(301);t.check('duplicate-blocked',tap.packet());
         if unlock:t.commands += tap.vial(fw,8)
@@ -71,7 +91,7 @@ def grave_escape_case(fw):
     t=Trace(fw,'grave-escape-interrupt');t.map((0,2),0x7c16);t.press();t.press(120,(0,2));t.check('dance-and-escape',tap.packet(0,4,41));t.release(121);t.check('escape-survives',[0,0,0,41,0,0,0,0]);t.release(122,(0,2));t.check('released',tap.packet());return t.result()
 
 def mouse_case(fw):
-    fw.symbols['_mouse_snapshot']=fw.address('_input_snapshot')+40
+    fw.symbols['_mouse_snapshot']=fw.address('_input_snapshot')+(40 if fw.compiled_feature('nkro') else 8)
     fw.symbol_spaces['_mouse_snapshot']=fw.symbol_space('_input_snapshot')
     t=Trace(fw,'mouse-button-interrupt');t.map((0,2),0xd1);t.press();t.press(120,(0,2));t.check('dance-held',tap.packet(0,4));t.check_memory('mouse-down','_mouse_snapshot',0,[2,1,0,0,0,0]);t.release(121);t.check('dance-released',tap.packet());t.check_memory('mouse-still-down','_mouse_snapshot',0,[2,1,0,0,0,0]);t.release(122,(0,2));t.check_memory('mouse-up','_mouse_snapshot',0,[2,0,0,0,0,0]);return t.result()
 

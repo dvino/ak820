@@ -15,8 +15,13 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#if defined(AK820_BOARD) && defined(__SDCC_mcs51)
+#    pragma constseg AK820LOW
+#endif
+
 #include "vial.h"
 #ifdef AK820_COMPACT_COMBO
+#    include "ak820_bytes.h"
 #    include "ak820_combo.h"
 #endif
 #ifdef REPEAT_KEY_ENABLE
@@ -37,11 +42,11 @@
 
 #ifdef VIAL_INSECURE
 #pragma message "Building Vial-enabled firmware in insecure mode."
-bool vial_unlocked = 1;
+vial_flag_t vial_unlocked = 1;
 #else
-bool vial_unlocked = 0;
+vial_flag_t vial_unlocked = 0;
 #endif
-bool vial_unlock_in_progress = 0;
+vial_flag_t vial_unlock_in_progress = 0;
 static uint8_t vial_unlock_counter = 0;
 _Static_assert(VIAL_UNLOCK_COUNTER_MAX > 0 && VIAL_UNLOCK_COUNTER_MAX <= 255, "unlock counter range");
 
@@ -186,7 +191,7 @@ void vial_handle_cmd(uint8_t *data, uint8_t length) {
 #if defined(AK820_BOARD) && defined(__SDCC_mcs51)
     /* The sole target caller forwards the transport's fixed packet buffer. */
     extern __xdata uint8_t raw_buffer[VIAL_RAW_EPSIZE];
-    if (data != raw_buffer || length != VIAL_RAW_EPSIZE) return;
+    if (length != VIAL_RAW_EPSIZE || !ak820_is_raw_packet(data)) return;
 #    define msg raw_buffer
 #    define length VIAL_RAW_EPSIZE
 #else
@@ -225,17 +230,14 @@ void vial_handle_cmd(uint8_t *data, uint8_t length) {
         /* Retrieve a 32-byte block of the definition. */
         case vial_get_def: {
 #ifdef AK820_BOARD
-            /* Reject the page before narrowing the byte offset. The AK820
-             * definition is under 64 KiB; no 32-bit arithmetic is needed. */
-            _Static_assert(sizeof(keyboard_definition) <= 65504, "Vial definition exceeds 16-bit page window");
-            /* Wire page is uint32 little-endian. Reject its high bytes before
-             * narrowing; otherwise 0x00010000 would alias page zero. */
-            if (msg[4] | msg[5]) return;
-            uint16_t page = (uint16_t)msg[2] | ((uint16_t)msg[3] << 8);
-            if (page >= (sizeof(keyboard_definition) + VIAL_RAW_EPSIZE - 1) / VIAL_RAW_EPSIZE) return;
-            uint16_t start = page * VIAL_RAW_EPSIZE;
-            uint16_t remaining = sizeof(keyboard_definition) - start;
-            uint8_t count = remaining < VIAL_RAW_EPSIZE ? remaining : VIAL_RAW_EPSIZE;
+            /* The wire page is a little-endian uint32. Only a single page
+             * byte is needed for the compressed keyboard layout. */
+            _Static_assert(sizeof(keyboard_definition) <= 256u * VIAL_RAW_EPSIZE, "Vial page index width");
+            uint8_t page = msg[2];
+            if ((msg[3] | msg[4] | msg[5]) || page >= (sizeof(keyboard_definition) + VIAL_RAW_EPSIZE - 1) / VIAL_RAW_EPSIZE) return;
+            uint16_t start = (uint16_t)page * VIAL_RAW_EPSIZE;
+            uint8_t count = (page == sizeof(keyboard_definition) / VIAL_RAW_EPSIZE)
+                ? sizeof(keyboard_definition) % VIAL_RAW_EPSIZE : VIAL_RAW_EPSIZE;
             for (uint8_t i = 0; i < count; ++i) msg[i] = pgm_read_byte(&keyboard_definition[start + i]);
 #else
             uint32_t page = msg[2] + (msg[3] << 8);
@@ -432,7 +434,12 @@ void vial_handle_cmd(uint8_t *data, uint8_t length) {
             case dynamic_vial_combo_set: {
                 uint8_t idx = msg[3];
                 vial_combo_entry_t entry;
+#ifdef AK820_COMPACT_COMBO
+                _Static_assert(sizeof(entry) <= VIAL_RAW_EPSIZE - 4, "Combo SET packet");
+                ak820_copy_bytes(&entry, &msg[4], sizeof(entry));
+#else
                 memcpy(&entry, &msg[4], sizeof(entry));
+#endif
                 entry.output = vial_keycode_firewall(entry.output);
                 msg[0] = dynamic_keymap_set_combo(idx, &entry);
                 if (!msg[0]) reload_combo();

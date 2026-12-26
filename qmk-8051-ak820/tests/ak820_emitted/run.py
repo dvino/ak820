@@ -47,7 +47,7 @@ class Firmware:
                 if label:
                     address, pending = int(label[1], 16), label[2]
                     self.symbols.setdefault(pending, address)
-                    self.symbol_spaces[pending] = "bits" if area == "BSEG" else "xram"
+                    self.symbol_spaces[pending] = {"BSEG": "bits", "DSEG": "iram", "ISEG": "iram"}.get(area, "xram")
                 allocation = re.search(r"\s\.ds\s+(\d+)\s*$", line)
                 if allocation and pending:
                     self.symbol_sizes[pending] = int(allocation[1])
@@ -165,7 +165,8 @@ class Firmware:
 
     @staticmethod
     def dump(label: str, space: str, address: int, count: int) -> list[str]:
-        mode = '/h ' if space == 'rom' else ''
+        # A named SFR such as PSW defaults to a symbolic bit listing.
+        mode = '/h ' if space == 'rom' or (space == 'sfr' and address == 0xd0) else ''
         return [f"echo @@{label}", f"dump {mode}{space} {address:#x} {address + count - 1:#x} 16"]
 
     def dump_symbol(self, label: str, name: str, count: int) -> list[str]:
@@ -189,7 +190,7 @@ class Firmware:
         bits = console_space == 'bits'
         if echoed:
             command = re.fullmatch(r'dump (?:(/h) )?(\w+) (0x[0-9a-f]+) (0x[0-9a-f]+) 16', lines[index])
-            if (not command or (command[1] == '/h') != (command[2] == 'rom') or
+            if (not command or (command[1] == '/h') != (command[2] == 'rom' or (command[2] == 'sfr' and address == 0xd0)) or
                     int(command[3], 16) != address or int(command[4], 16) != address + count - 1):
                 raise ValueError(f"Invalid simulator dump command: {label}")
             bits = command[2] == 'bits'

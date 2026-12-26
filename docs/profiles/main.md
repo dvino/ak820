@@ -1,36 +1,14 @@
-Русский перевод: [main](../ru/profiles/main.md).
+[Русский перевод](../ru/profiles/main.md)
 
-# main — Everyday use
+# main
 
-Universal reference configuration.
+Use the six layers to group actions by task. In Vial, select a layer and assign keys and both directions of the encoder. The same image includes 6KRO and NKRO, GUI lock, Mac/PC mode, Ctrl/GUI swap, Mouse Keys and Direct lighting.
 
-The [shared functions](README.md#shared-functions) are included.
+## Key assignments
 
-## Profile modules
+- Use Mod-Tap, Layer-Tap and Space Cadet for separate tap and hold actions. Auto Shift starts enabled by default.
+- Set up eight two-key Combos, eight Tap Dance entries and eight Key Overrides. Each has a separate set of slots.
+- Leader followed by a digit or A–F selects one of the 16 saved Vial macros. The shared buffer holds 8 KiB. Dynamic Macros provide two temporary recordings of up to 16 completed taps each.
+- The C indicator follows Caps Lock or Caps Word. W shows an active upper layer and pulses during GUI lock. OS normally reflects Mac/PC mode. An application can override OS for up to three seconds after its last refresh.
 
-- One Shot modifiers.
-- Leader: a prefix followed by one 1–0 or A–F key selects one of 16 saved Vial macros.
-- Dynamic Macros: two temporary recordings of up to 16 completed key taps each.
-- Host-controlled OS indicator.
-- QMK Settings: supported timing parameters.
-- Compact Auto Shift for supported text keys.
-- Key Overrides: eight modifier-dependent key replacements.
-- VialRGB Direct: direct RGB control from a compatible application.
-
-GUI lock is not included in this profile.
-
-## Changes from main
-
-The reference profile. NKRO, Grave Escape and Space Cadet are not enabled.
-
-## Limits
-
-Key Overrides: eight modifier-dependent replacements.
-
-Leader selects one of 16 saved Vial macros with a prefix and one 1–0 or A–F key.
-
-The two runtime recordings of up to 16 completed key taps are temporary and lost after restart. They are separate from the 16 persistent Vial macros.
-
-OS uses a host-refreshed indicator lease; the firmware does not detect the OS or layout.
-
-[Full module limits](README.md#module-limits) · [Choose a profile](README.md) · [Installation](../INSTALL.md)
+The [feature catalog](../FEATURES.md) lists supported keycodes, combinations and limits. See [settings](../QMK-SETTINGS.md) for the adjustable timeouts.

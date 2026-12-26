@@ -20,7 +20,7 @@ class TransportSchemaTests(unittest.TestCase):
         source = model.synthetic_profile()
         self.backup = source['backup']
         self.payload = bytearray(source['payload'])
-        nvm, _ = p.migrate_vial_nvm(model.base_nvm(), p.BUILD_ID, target_build_id=p.EXTENSION_BUILD_ID)
+        nvm, _ = p.migrate_vial_nvm(model.base_nvm(), p.BUILD_ID, target_build_id=p.EXTENSION_BUILD_ID, default_leader=300)
         self.payload[p.NVM_START-p.APP_START:p.NVM_END-p.APP_START] = nvm
         self.payload[p.MANIFEST_START-p.APP_START+12:p.MANIFEST_START-p.APP_START+16] = p.EXTENSION_BUILD_ID.to_bytes(4,'little')
         self.payload[-16:] = bytes.fromhex(p.digest(nvm))[:16]
@@ -55,6 +55,22 @@ class TransportSchemaTests(unittest.TestCase):
             t.verify_live(bytes(live),self.payload,'permanent',self.backup,target_build_id=p.EXTENSION_BUILD_ID)
             with self.assertRaisesRegex(ValueError,'Unknown application manifest'):
                 t.verify_live(bytes(live),self.payload,'permanent',self.backup)
+
+    def test_schema3_readback_checks_the_running_record_against_the_current_image(self):
+        import ak820_extension_settings as ext
+        live = bytearray(self.backup)
+        live[p.APP_START:p.APP_END] = self.payload
+        start = p.NVM_START + ext.SETTINGS_ADDR
+        with patch.object(t, 'validate_native'):
+            for record in (bytes(24), b'\xff' * 24, ext.settings_record(version=3, default_leader=713)):
+                live[start:start+24] = record
+                t.verify_live(bytes(live), self.payload, 'permanent', self.backup,
+                              target_build_id=p.EXTENSION_BUILD_ID)
+            for version in (1, 2):
+                live[start:start+24] = ext.settings_record(version=version)
+                with self.subTest(version=version), self.assertRaisesRegex(ValueError, 'v3 settings'):
+                    t.verify_live(bytes(live), self.payload, 'permanent', self.backup,
+                                  target_build_id=p.EXTENSION_BUILD_ID)
 
     def test_prepared_update_forwards_exact_schema_before_reviewed_pins(self):
         pins={'ihx_sha256':'test-ihx','map_sha256':'test-map','payload':p.digest(self.payload),'backup':p.digest(self.backup)}

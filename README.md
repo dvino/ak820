@@ -17,7 +17,7 @@ Set up keys, layers, the encoder and macros in Vial. After that, the keyboard wo
 | AJAZZ AK820 Pro | Different platform | No |
 | AJAZZ AK820 Max | Different platform | No |
 
-USB VID:PID `320F:505B` is an additional identifying sign, not a compatibility guarantee. The AK820 name alone is not enough either. Check the controller and PCB revision against the photos below before installing firmware.
+USB ID `320F:505B` and the AK820 name alone cannot confirm compatibility. Check the controller and PCB revision against the photos below before installing firmware.
 
 Keep the original recovery files and read [stock firmware recovery](docs/INSTALL.md#oem-recovery).
 
@@ -34,36 +34,26 @@ Keep the original recovery files and read [stock firmware recovery](docs/INSTALL
 
 ## Features
 
-The firmware provides six editable layers, per-layer encoder actions, 16 saved
-Vial macros, eight two-key Combos, media and system keys, Caps Word, Repeat and
-Alt Repeat, Tri Layer, Mod-Tap and Layer-Tap, and built-in RGB effects. The **C**
-indicator follows Caps Lock or Caps Word; **W** shows an active layer above layer 0.
+The beta.6 candidate has one [main profile](docs/profiles/main.md). It
+includes all 17 selectable modules. Tap Dance, Mouse Keys, NKRO and GUI lock
+can be used with Key Overrides, Auto Shift, Leader and VialRGB Direct in the
+same image.
 
-The current source also supports selectable Caps Word rules, session controls
-for Combos, saved Auto Shift and One Shot settings, and a saved macro on tap
-with a layer on hold for physical keys. See [Tap and hold](docs/TAP-HOLD.md)
-for the new action; packaged release availability is listed in [Status](docs/STATUS.md).
-Caps Word can also start by holding both Shift keys, or with a quick double
-press of left Shift; the [configuration guide](docs/CONFIGURATION.md#caps-word) describes it.
+- Set up six layers and assign both directions of the encoder on each layer.
+- Use eight two-key Combos, eight Tap Dance entries and eight Key Overrides.
+  Mod-Tap, Layer-Tap and Space Cadet distinguish a tap from a hold.
+- Save 16 Vial macros in an 8 KiB buffer. Use Leader to call a macro, or
+  assign a macro to a tap and a layer to a hold. Two Dynamic Macros can
+  record temporary sequences without a computer.
+- Switch between 6KRO and NKRO, lock GUI, swap Ctrl and GUI, or select Mac
+  or PC mode. Mouse Keys move the pointer and scroll.
+- Use Caps Word, One Shot, Repeat, Alt Repeat, Grave Escape and Tri Layer.
+  [QMK Settings](docs/QMK-SETTINGS.md) lists the adjustable timings.
+- Choose built-in effects or set all 82 colors with
+  [VialRGB Direct](docs/DIRECT.md). Direct colors are kept in RAM.
 
-VialRGB Direct supports coherent palette snapshots and complete-frame updates
-through its versioned protocol. Its 82 HSV8 colors remain in RAM. The W indicator
-uses a slow pulse while GUI lock is active; another active or default layer above
-0 takes priority and lights W steadily. See [Direct](docs/DIRECT.md) and
-[indicators](docs/INDICATORS.md).
-
-All functions do not fit in the controller memory at once. Ten modular
-[profiles](docs/profiles/README.md) select different sets of functions. The default
-`main` adds One Shot, Leader, two temporary macro recordings, eight Key Overrides,
-Auto Shift, QMK Settings, host control of the OS indicator and VialRGB Direct.
-GUI lock remains in `game` and `mmo`, not `main`. Other profiles provide NKRO,
-Tap Dance, Space Cadet, Grave Escape,
-Mouse Keys or modifier swaps by exchanging selected modules.
-
-Beta.5 (v0.6.0-beta.5) is published with Python installation packages for
-Windows and Linux x86_64; standalone GUI installers are not included. See
-[Status](docs/STATUS.md) for release and hardware limits, and the
-[feature catalog](docs/FEATURES.md) for function details.
+The [feature catalog](docs/FEATURES.md) lists the limits of each function.
+The [indicator guide](docs/INDICATORS.md) explains the C, W and OS lights.
 
 ## Disclaimer
 
@@ -78,21 +68,30 @@ project. See sections 15–17 of the [LICENSE](https://github.com/dvino/ak820/bl
 
 ## Get started
 
-> Install only on the supported wired hardware revision. A mismatched image can leave the keyboard unusable; a matching USB ID does not make another revision safe.
+Check the hardware photos above. An incompatible image can leave the keyboard
+unusable. Keep the original OEM recovery files.
 
-Download the Windows or Linux package from [Releases](https://github.com/dvino/ak820/releases), then follow the [installation and recovery guide](docs/INSTALL.md).
+The [installation guide](docs/INSTALL.md) covers the beta.6 candidate packages
+for Windows and Linux x86_64 in GitHub Actions. Check the SHA256 before opening
+the package. Earlier settings images are unsupported. Read the
+[settings limits](docs/SETTINGS-BACKUP.md) before planning an update.
 
-Read [Settings backup](docs/SETTINGS-BACKUP.md) for backup, restore and update
-instructions.
-
-Use [Configuration](docs/CONFIGURATION.md) to remap keys, layers, macros and lighting in Vial. To build from source, see [Build](https://github.com/dvino/ak820/blob/main/docs/BUILD.md); firmware builds use Linux/WSL, Python 3.11+ and the pinned SDCC 4.6.0 toolchain. Every development profile build requires the [stack and interrupt check](https://github.com/dvino/ak820/blob/main/docs/RUNTIME-STACK.md) before its other regression checks.
+See [Configuration](docs/CONFIGURATION.md) to remap the keys and encoder.
+[Status](docs/STATUS.md) identifies the measured build, published release
+and remaining hardware checks.
 
 ## Documentation and contributions
 
-The whole-program development target is described in the [compression plan](https://github.com/dvino/ak820/blob/main/docs/MAXIMUM-FUNCTIONALITY-PLAN.md). Current results and remaining limits are in [compression status](https://github.com/dvino/ak820/blob/main/docs/MAXIMUM-FUNCTIONALITY-STATUS.md).
+[Documentation](https://github.com/dvino/ak820/blob/main/docs/INDEX.md) ·
+[Build](https://github.com/dvino/ak820/blob/main/docs/BUILD.md) ·
+[Testing](https://github.com/dvino/ak820/blob/main/docs/TESTING.md) ·
+[Source audit and plan](https://github.com/dvino/ak820/blob/main/docs/MAXIMUM-FUNCTIONALITY-PLAN.md) ·
+[Compression results](https://github.com/dvino/ak820/blob/main/docs/MAXIMUM-FUNCTIONALITY-STATUS.md) ·
+[Contributing](https://github.com/dvino/ak820/blob/main/CONTRIBUTING.md)
 
-[Documentation](https://github.com/dvino/ak820/blob/main/docs/INDEX.md) · [AK Configurator](https://github.com/dvino/ak-configurator) · [CI and releases](https://github.com/dvino/ak820/blob/main/docs/CI.md) · [Build](https://github.com/dvino/ak820/blob/main/docs/BUILD.md) · [Development](https://github.com/dvino/ak820/blob/main/docs/DEVELOPMENT.md) · [Testing](https://github.com/dvino/ak820/blob/main/docs/TESTING.md) · [Contributing](https://github.com/dvino/ak820/blob/main/CONTRIBUTING.md)
-
-The companion application is maintained in [AK Configurator](https://github.com/dvino/ak-configurator). The [firmware handoff](https://github.com/dvino/ak820/blob/main/web/docs/FIRMWARE-HANDOFF.md) describes its firmware contracts.
-
-English documentation is authoritative; Russian documents are translations. Preserve license notices when reusing the port. Original project code and contributions are GPL-3.0-only; third-party components retain their own licenses. See [licensing](https://github.com/dvino/ak820/blob/main/docs/LICENSING.md) and the root [LICENSE](https://github.com/dvino/ak820/blob/main/LICENSE).
+The companion application is developed separately in
+[AK Configurator](https://github.com/dvino/ak-configurator).
+English documentation is authoritative. Original project code and
+contributions are GPL-3.0-only. Third-party components retain their own
+licenses. See [licensing](https://github.com/dvino/ak820/blob/main/docs/LICENSING.md)
+and [LICENSE](https://github.com/dvino/ak820/blob/main/LICENSE).

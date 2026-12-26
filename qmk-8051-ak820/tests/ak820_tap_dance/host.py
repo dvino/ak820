@@ -7,15 +7,20 @@ args=parser.parse_args()
 ROOT=pathlib.Path(__file__).resolve().parents[2]
 source=(ROOT/'keyboards/ajazz/ak820/ak820_tap_dance.c').read_text()
 source=re.sub(r'^#include[^\n]*\n','',source,flags=re.M)
+source=(ROOT/'keyboards/ajazz/ak820/ak820_predicate.h').read_text().replace('#pragma once','')+source
 fixture=r'''
 #include <assert.h>
 #include <stdbool.h>
 #include <stdint.h>
+#include <stddef.h>
 #include <string.h>
 #include <stdio.h>
 #define AK820_STATE_MEM
 #define MATRIX_ROWS 16
 #define MATRIX_COLS 8
+#define AK820_SOURCE_FLAGS 31u
+#define AK820_SOURCE_BLOCKED 2u
+static uint8_t ak820_source_state[130];
 #define VIAL_TAP_DANCE_ENTRIES 8
 #define KC_A 4
 #define KC_EXSEL 164
@@ -48,20 +53,32 @@ static void reenter(void) {
     td_finish(false);
 }
 static uint16_t clock_now;
-static void event(unsigned id,bool down,uint16_t code){keyrecord_t r={.event={.key={id/8,id%8},.pressed=down,.time=clock_now,.type=KEY_EVENT},.keycode=code};ak820_tap_dance_task(clock_now);if(ak820_tap_dance_before(&r.event)&&ak820_tap_dance_process(&r))process_record(&r);clock_now+=5;}
-static void fresh(void){ak820_tap_dance_cancel();memset(refs,0,sizeof refs);memset(downs,0,sizeof downs);memset(fixture,0,sizeof fixture);clock_now=100;cancel_on_down=false;reenter_on_down=false;fixture[0]=(vial_tap_dance_entry_t){4,5,6,7,200};fixture[1]=fixture[0];}
+static void event(unsigned id,bool down,uint16_t code){
+/* Only model the tapping gate for rejected presses here. The exact linked
+ * tests also drive the production admission logic. */
+if (ak820_source_state[id] & AK820_SOURCE_BLOCKED) {
+    if (!down) ak820_source_state[id]=0;
+    clock_now+=5;
+    return;
+}
+keyrecord_t r={.event={.key={id/8,id%8},.pressed=down,.time=clock_now,.type=KEY_EVENT},.keycode=code};ak820_tap_dance_task(clock_now);if(ak820_tap_dance_before(&r.event)&&ak820_tap_dance_process(&r))process_record(&r);clock_now+=5;}
+static void fresh(void){ak820_tap_dance_cancel();memset(ak820_source_state,0,sizeof(ak820_source_state));memset(refs,0,sizeof refs);memset(downs,0,sizeof downs);memset(fixture,0,sizeof fixture);clock_now=100;cancel_on_down=false;reenter_on_down=false;fixture[0]=(vial_tap_dance_entry_t){4,5,6,7,200};fixture[1]=fixture[0];}
 static void expire(void){clock_now+=201;ak820_tap_dance_task(clock_now);}
 int main(void){
-const uint8_t expected_pattern[9]={0,1,2,3,4,5,6,7,8};uint8_t expected[TD_SOURCES];
-assert(sizeof(td_map)==(TD_SOURCES+1)/2);
-for(unsigned i=0;i<TD_SOURCES;i++){expected[i]=expected_pattern[i%9];td_map_set(i,expected[i]);}
-for(unsigned i=0;i<TD_SOURCES;i++)assert(td_map_get(i)==expected[i]);
-/* Every internal setter value must preserve the other packed source. */
-for(unsigned i=0;i<TD_SOURCES;i++)for(unsigned prior=0;prior<=TD_MAP_NONE;prior++)
-    for(unsigned value=0;value<=TD_MAP_NONE;value++){
-        unsigned neighbor=i^1;td_map_set(neighbor,prior);td_map_set(i,value);
-        assert(td_map_get(i)==value);assert(td_map_get(neighbor)==prior);
+/* Every TD slot preserves all low flags and every other source byte. */
+for(unsigned i=0;i<TD_SOURCES;i++)for(unsigned flags=0;flags<=AK820_SOURCE_FLAGS;flags++)
+    for(unsigned slot=0;slot<VIAL_TAP_DANCE_ENTRIES;slot++){
+        memset(ak820_source_state,0xa5,sizeof(ak820_source_state));
+        ak820_source_state[i]=flags;
+        td_map_set(i,slot);
+        assert(td_map_get(i)==slot);
+        assert((ak820_source_state[i]&AK820_SOURCE_FLAGS)==flags);
+        for(unsigned j=0;j<sizeof(ak820_source_state);j++)
+            if(j!=i) assert(ak820_source_state[j]==0xa5);
     }
+fresh();event(0,1,0x57ff);assert(ak820_source_state[0]==AK820_SOURCE_BLOCKED);
+event(0,1,4);assert(!refs[4]);event(0,0,4);assert(!ak820_source_state[0]);
+event(0,1,4);assert(refs[4]);event(0,0,4);assert(!refs[4]);
 /* Repeated press with a changed keycode can leave multiple live slots for
  * one physical source. The latest explicit map entry, not the first matching
  * source, determines which slot the release addresses. */

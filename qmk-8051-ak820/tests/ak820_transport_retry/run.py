@@ -28,13 +28,19 @@ def post(fw):
 
 def case(fw, name, setup, observations):
     commands = list(setup)
-    for label, address, expected, steps in observations:
-        commands += steps + fw.dump(label + "@", "xram", address, len(expected))
+    checks = []
+    for label, target, expected, steps in observations:
+        if isinstance(target, str):
+            address, space = fw.address(target), fw.symbol_space(target)
+        else:
+            address, space = target, "xram"
+        checks.append((label, address, space, expected))
+        commands += steps + fw.dump(label + "@", space, address, len(expected))
     log, stack = fw.execute(name, commands)
     results = []
-    for label, address, expected, _ in observations:
+    for label, address, space, expected in checks:
         actual = fw.extract(log, label + "@", address, len(expected))
-        results.append({"label": label, "address": address, "expected": expected,
+        results.append({"label": label, "address": address, "space": space, "expected": expected,
                         "actual": actual, "pass": actual == expected})
     return {"name": name, "pass": all(item["pass"] for item in results),
             "observations": results, **stack}

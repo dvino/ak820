@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #pragma once
+#include "ak820_predicate.h"
 #include "action.h"
-bool ak820_dynamic_macro_process(uint16_t code, bool pressed);
+ak820_predicate_t ak820_dynamic_macro_process(uint16_t code, bool pressed);
 void ak820_dynamic_macro_observe(uint8_t code, bool pressed);
 void ak820_dynamic_macro_task(uint16_t now);
 void ak820_dynamic_macro_cancel(void);

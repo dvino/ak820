@@ -2,8 +2,8 @@
 
 # Direct palette
 
-Direct uses 82 HSV8 entries: hue, saturation and value are bytes. LED indices
-follow ordinary Vial LED metadata (`GET 0x44`), not the 83 physical key positions.
+The `main` release profile includes Direct. Its 82 HSV8 entries store hue,
+saturation and value as bytes. LED indices follow ordinary Vial LED metadata (`GET 0x44`), not the 83 physical key positions.
 Value is clamped to 160. The palette lives in RAM and is lost on power loss.
 Reading while RGB is off returns stored colors, not visible darkness.
 

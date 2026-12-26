@@ -43,7 +43,9 @@ _Static_assert(RGB_MATRIX_EFFECT_MAX <= UINT8_MAX, "QMK mode IDs must fit in a b
 HSV g_direct_mode_colors[RGB_MATRIX_LED_COUNT];
 #ifdef AK820_BOARD
 _Static_assert(RGB_MATRIX_LED_COUNT == 82 && sizeof(HSV) == 3, "Direct v1 palette ABI changed");
+#    include "ak820_bytes.h"
 uint8_t VIALRGB_BUFFER ak820_direct_stage[246];
+_Static_assert(sizeof(ak820_direct_stage) <= UINT8_MAX, "Direct frame copy size");
 volatile uint8_t VIALRGB_BUFFER ak820_direct_state;
 static uint32_t direct_generation;
 static uint16_t direct_id;
@@ -56,8 +58,8 @@ void ak820_direct_tick(void) {
 }
 
 static uint8_t direct_flags(void) {
-    return (rgb_matrix_is_enabled() ? 1 : 0) |
-           (rgb_matrix_get_mode() == RGB_MATRIX_VIALRGB_DIRECT ? 2 : 0) |
+    return (rgb_matrix_config.enable ? 1 : 0) |
+           (rgb_matrix_config.mode == RGB_MATRIX_VIALRGB_DIRECT ? 2 : 0) |
            (rgb_matrix_get_suspend_state() ? 4 : 0);
 }
 
@@ -94,11 +96,11 @@ static void direct_get(void) {
             args[3] = direct_id >> 8;
             args[8] = direct_flags();
         } else {
-            if (!count || count > 7 || first >= RGB_MATRIX_LED_COUNT || count > RGB_MATRIX_LED_COUNT - first)
+            if (!count || count > 7 || first >= RGB_MATRIX_LED_COUNT || (uint8_t)(first + count) > RGB_MATRIX_LED_COUNT)
                 status = AK820_DIRECT_INVALID;
             else if (!direct_generation_matches(2)) status = AK820_DIRECT_STALE;
             args[0] = status; args[1] = first; args[2] = count; args[3] = direct_flags();
-            if (!status) memcpy(args + 8, &g_direct_mode_colors[first], (uint8_t)(count * 3));
+            if (!status) ak820_copy_bytes(args + 8, &g_direct_mode_colors[first], (uint8_t)(count * 3));
         }
         const uint8_t VIALRGB_BUFFER *generation = (const uint8_t VIALRGB_BUFFER *)&direct_generation;
         for (uint8_t i = 0; i < 4; ++i) args[4 + i] = generation[i];
@@ -135,15 +137,18 @@ static uint8_t direct_set(void) {
     if (cmd == ak820_direct_commit) {
         ak820_direct_state = AK820_DIRECT_CANCELLED;
         if (direct_coverage != RGB_MATRIX_LED_COUNT) return AK820_DIRECT_INCOMPLETE;
-        memcpy(g_direct_mode_colors, ak820_direct_stage, sizeof(ak820_direct_stage));
+        ak820_copy_bytes(g_direct_mode_colors, ak820_direct_stage, sizeof(ak820_direct_stage));
         ++direct_generation;
         /* Commit changes RAM only; do not select Direct, enable RGB or save. */
         ak820_direct_state = direct_flags() == 3 ? AK820_DIRECT_RENDER : AK820_DIRECT_DONE;
         return AK820_DIRECT_OK;
     }
     first = args[2]; count = args[3];
-    if (!count || count > 8 || first > direct_coverage || first >= RGB_MATRIX_LED_COUNT ||
-        count > RGB_MATRIX_LED_COUNT - first || (first < direct_coverage && count > direct_coverage - first)) {
+    /* Coverage starts at zero and grows only after a bounded append. Thus
+     * first <= coverage and count <= 8 imply first + count <= 90. A retry
+     * must be fully covered, an append may extend to the last LED. */
+    if (!count || count > 8 || first > direct_coverage ||
+        (uint8_t)(first + count) > (first < direct_coverage ? direct_coverage : RGB_MATRIX_LED_COUNT)) {
         ak820_direct_state = AK820_DIRECT_CANCELLED;
         return AK820_DIRECT_INVALID;
     }
@@ -163,7 +168,7 @@ static uint8_t direct_set(void) {
             }
         }
     } else {
-        memcpy(target, args, bytes);
+        ak820_copy_bytes(target, args, bytes);
         direct_coverage += count;
     }
     direct_at = timer_read();
@@ -218,7 +223,7 @@ static void get_supported(uint8_t VIALRGB_BUFFER *args, uint8_t length) {
         vialrgb_mode_id_t id = READ_MODE_ID(&supported_modes[i].vialrgb_id);
         if (id > gt && length >= 2) {
             args[0] = id;
-            args[1] = id >> 8;
+            args[1] = (uint16_t)id >> 8;
             length -= 2;
             args += 2;
         }
@@ -300,7 +305,7 @@ static void fast_set_leds(uint8_t VIALRGB_BUFFER *args) {
         if (ak820_direct_state == AK820_DIRECT_UPLOAD) ak820_direct_state = AK820_DIRECT_CANCELLED;
         ++direct_generation;
     }
-    if (num_leds > RGB_MATRIX_LED_COUNT - first_index) num_leds = RGB_MATRIX_LED_COUNT - first_index;
+    if ((uint8_t)(first_index + num_leds) > RGB_MATRIX_LED_COUNT) num_leds = RGB_MATRIX_LED_COUNT - first_index;
     HSV VIALRGB_BUFFER *color = &g_direct_mode_colors[first_index];
     args += 3;
     while (num_leds--) {
@@ -358,10 +363,17 @@ void vialrgb_get_value(uint8_t *data, uint8_t length) {
         uint16_t vialrgb_id = get_mode();
         args[0] = vialrgb_id & 0xFF;
         args[1] = vialrgb_id >> 8;
+#ifdef AK820_BOARD
+        args[2] = rgb_matrix_config.speed;
+        args[3] = rgb_matrix_config.hsv.h;
+        args[4] = rgb_matrix_config.hsv.s;
+        args[5] = rgb_matrix_config.hsv.v;
+#else
         args[2] = rgb_matrix_get_speed();
         args[3] = rgb_matrix_get_hue();
         args[4] = rgb_matrix_get_sat();
         args[5] = rgb_matrix_get_val();
+#endif
         break;
     }
     case vialrgb_get_supported: {
@@ -426,8 +438,15 @@ void vialrgb_set_value(uint8_t *data, uint8_t length) {
     case vialrgb_set_mode: {
         uint16_t vialrgb_id = args[0] | (args[1] << 8);
         set_mode(vialrgb_id);
+#ifdef AK820_BOARD
+        rgb_matrix_config.speed = args[2];
+        rgb_matrix_config.hsv.h = args[3];
+        rgb_matrix_config.hsv.s = args[4];
+        rgb_matrix_config.hsv.v = args[5] > RGB_MATRIX_MAXIMUM_BRIGHTNESS ? RGB_MATRIX_MAXIMUM_BRIGHTNESS : args[5];
+#else
         rgb_matrix_set_speed_noeeprom(args[2]);
         rgb_matrix_sethsv_noeeprom(args[3], args[4], args[5]);
+#endif
         break;
     }
 #ifdef RGB_MATRIX_EFFECT_VIALRGB_DIRECT

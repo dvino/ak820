@@ -872,22 +872,22 @@ class ComboTests(unittest.TestCase):
     def test_operation_guard_blocks_three_internal_read_races(self):
         import ak820 as host
         import settings_workflow as workflow
-        _, candidate = self.candidate()
-        saved_api, _ = self.api(profile=candidate)
-        backup = settings.export_settings(saved_api, self.root/'guard-target', candidate)
-        pinned = workflow.fingerprint(backup['path'])
+        import test_catalog_settings as fixtures
+        # The public v3 workflow remains closed. Exercise its lower-level
+        # pre-write guard on a simulated current image and offline backup.
+        candidate, row = fixtures.profile_for('main', 191)
+        fixtures.bind(fixtures.catalog_for(row), candidate)
+        folder = self.root / 'guard-target'
+        folder.mkdir()
+        backup = fixtures.backup_at(folder, candidate)
+        nvm = backup['nvm']
+        self.assertEqual(candidate['schema'], p.EXTENSION_BUILD_ID)
+        p.verify_payload(candidate['payload'], target_build_id=candidate['schema'])
+        self.assertEqual(nvm[settings.extensions.SETTINGS_ADDR + 2], 3)
+        pinned = workflow.fingerprint(folder)
         for kind, mode in ((kind, mode) for kind in ('combo', 'extension', 'setting') for mode in ('backup', 'locked')):
             with self.subTest(kind=kind, mode=mode):
-                profile = dict(candidate)
-                profile['compatible_images'] = {key: dict(value) for key, value in candidate['compatible_images'].items()}
-                profile['compatible_images'][profile['ihx_sha256']]['settings_record_version'] = 2
-                nvm = base_nvm()
-                if kind != 'combo':
-                    nvm, _ = p.migrate_vial_nvm(nvm, p.BUILD_ID, target_build_id=p.EXTENSION_BUILD_ID)
-                    payload = bytearray(profile['payload'])
-                    payload[p.NVM_START-p.APP_START:p.NVM_END-p.APP_START] = nvm
-                    profile['payload'] = bytes(payload)
-                api, raw = self.api(nvm, writes=True, profile=profile)
+                api, raw = self.api(nvm, writes=True, profile=candidate)
                 path = backup['path'] / 'settings.json'
                 original = path.read_bytes()
                 def corrupt(_device, packet, reply):
@@ -1045,14 +1045,14 @@ class DirectBackupTests(unittest.TestCase):
 
     def test_direct_exact_image_metadata_rejects_non_direct_profile(self):
         direct = settings.catalog_settings_identity(settings.ak820_profiles.configuration('main'),
-            '1'*64,'2'*64,'3'*64,direct_protocol=1)
+            '1'*64,'2'*64,'3'*64,direct_protocol=1, leader_default={'format': 'ak820-leader-default-1', 'milliseconds': 350})
         self.assertEqual(direct['direct_protocol'],1)
         old = settings.catalog_settings_identity(settings.ak820_profiles.configuration('main'),
-            '1'*64,'2'*64,'3'*64)
+            '1'*64,'2'*64,'3'*64, leader_default={'format': 'ak820-leader-default-1', 'milliseconds': 350})
         self.assertNotIn('direct_protocol',old)
         with self.assertRaisesRegex(ValueError,'Invalid Direct'):
             settings.catalog_settings_identity(settings.ak820_profiles.configuration('typing'),
-                '1'*64,'2'*64,'3'*64,direct_protocol=1)
+                '1'*64,'2'*64,'3'*64,direct_protocol=1, leader_default={'format': 'ak820-leader-default-1', 'milliseconds': 350})
 
 
 if __name__ == '__main__':

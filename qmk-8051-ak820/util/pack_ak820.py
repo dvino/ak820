@@ -292,7 +292,20 @@ def empty_nvm():
     return nvm
 
 
-def migrate_vial_nvm(nvm, source_build_id, *, target_build_id=BUILD_ID):
+def nvm_for_target(nvm, source_build_id, *, target_build_id, code, map_bytes):
+    """Select initial settings from the exact linked target, before packing."""
+    default_leader = None
+    if target_build_id == EXTENSION_BUILD_ID:
+        import ak820_leader_marker
+        default_leader = ak820_leader_marker.extract_linked(
+            map_bytes.decode('ascii'), code)['milliseconds']
+    result, report = migrate_vial_nvm(nvm, source_build_id, target_build_id=target_build_id,
+                                      default_leader=default_leader)
+    validate_image_nvm(result, target_build_id)
+    return result, report
+
+
+def migrate_vial_nvm(nvm, source_build_id, *, target_build_id=BUILD_ID, default_leader=None):
     """Lossless migration of known live Vial settings; never truncate macros."""
     nvm_layout(target_build_id)
     source = validate_nvm(nvm, source_build_id)
@@ -307,7 +320,7 @@ def migrate_vial_nvm(nvm, source_build_id, *, target_build_id=BUILD_ID):
         result[0x6A8:0x7F0] = bytes(0x7F0-0x6A8)
         result[37:40] = target_build_id.to_bytes(3, 'little')
         import ak820_extension_settings as extensions
-        result[0x6A8:0x6C0] = extensions.settings_record()
+        result[0x6A8:0x6C0] = extensions.settings_record(version=3, default_leader=default_leader)
         validate_nvm(result, target_build_id)
         return bytes(result), {**report, 'mode': 'explicit_schema_migration',
                                'target_build_id': target_build_id, 'source_build_id': source_build_id}
@@ -423,11 +436,22 @@ def validate_startup(data, symbols):
         raise ValueError('Unsupported XINIT: expected linked AK820 single-DPTR CRT, not generic MOVX @Ri')
 
 
+def validate_image_nvm(nvm, build_id, *, allow_blank=False):
+    """An installed device may have reset to an erased record. New images must be explicit."""
+    metadata = validate_nvm(nvm, build_id)
+    if build_id == EXTENSION_BUILD_ID:
+        import ak820_extension_settings as extensions
+        record = nvm[extensions.SETTINGS_ADDR:extensions.SETTINGS_ADDR + 24]
+        if record[2] != 3 and not (allow_blank and record in (bytes(24), b'\xff' * 24)):
+            raise ValueError('The current application requires a v3 settings record')
+    return metadata
+
+
 def pack(data,symbols,stock,nvm,trial, *, target_build_id=BUILD_ID):
     if len(nvm)!=NVM_END-NVM_START:
         raise ValueError('Incorrect settings/reference size')
     validate_native(stock)
-    validate_nvm(nvm, target_build_id)
+    validate_image_nvm(nvm, target_build_id)
     required=['__sdcc_gsinit_startup','_USB_DeviceInterrupt','_ak820_timer_irq','_ak820_led_irq','_encoder_map']
     for name in required:
         if name not in symbols or symbols[name] not in data:
@@ -502,7 +526,7 @@ def verify_payload(payload, *, allow_legacy=False, target_build_id=BUILD_ID):
         raise ValueError('Initial configuration checksum mismatch')
     if any(payload[NVM_END-APP_START:MANIFEST_START-APP_START]):
         raise ValueError('Journal must be empty before installation')
-    validate_nvm(payload[NVM_START-APP_START:NVM_END-APP_START],build_id)
+    validate_image_nvm(payload[NVM_START-APP_START:NVM_END-APP_START], build_id)
     return {'trial':bool(manifest[9]),'build_id':build_id,'sha256':digest(payload),'size':len(payload)}
 
 

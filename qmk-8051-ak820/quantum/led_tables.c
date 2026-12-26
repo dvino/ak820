@@ -14,6 +14,9 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 #include "led_tables.h"
+#if defined(AK820_BOARD) && defined(__SDCC_mcs51) && !defined(AK820_FULL_CIE)
+#    pragma constseg AK820LOW
+#endif
 
 // clang-format off
 

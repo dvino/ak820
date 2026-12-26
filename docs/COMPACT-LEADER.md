@@ -4,11 +4,10 @@
 
 Press Leader, then one selector within 300 ms by default to run a Vial macro.
 
-**Before changing assignments or macros:** The published beta.5 catalog does not
-authorize settings writes. See [settings backup](SETTINGS-BACKUP.md) and [write-failure limits](QMK-SETTINGS.md).
+Changing assignments or macros requires an authorized settings write. See [settings
+backup](SETTINGS-BACKUP.md) and [write-failure limits](QMK-SETTINGS.md).
 
-Leader is available in `main`, `typing`, `code`, `pointer`, `onehand`,
-`creative`, `shortcuts` and `multios`, but not `game` or `mmo`. Assign
+Leader is included in the `main` release profile. Assign
 `QK_LEAD` to a physical key in Vial and edit the desired macro in Vial. For
 example, press and release Leader, then press `1` within 300 ms to run macro
 slot `0`. The two keys do not type their usual characters; the macro runs on
@@ -22,18 +21,17 @@ the next idle matrix tick.
 
 Selectors use basic keycodes on the active layer. Shift and Caps Word do not
 change the mapping. Encoded modifier keys, tap-hold keys and Space Cadet keys
-are not selectors. The published beta.5 feature adds no saved settings. The
-unqualified source candidate adds a runtime timeout setting without changing
-keymap, macro or Combo storage. The firmware source in this tree can define
-`AK820_LEADER_TIMEOUT` at build time from 1 to 1000 ms; the default is
-300 ms. For a direct QMK Make build, pass e.g.
+are not selectors. QMK Settings entry 23 sets the Leader timeout from 1 to
+1000 ms; its default is 300 ms. The value is saved across restarts. Changing it
+requires an authorized settings write with a compatible client. It does not
+change keymap, macro or Combo storage.
+
+For a source build, `AK820_LEADER_TIMEOUT` sets the default at compile time. Its
+range is 1–1000 ms. For a direct QMK Make build, pass e.g.
 `EXTRAFLAGS=-DAK820_LEADER_TIMEOUT=500`; a bare Make variable of that name does
-not set the C define. The qualified release builder does not expose this option.
-Vial and AK Configurator do not expose the candidate runtime setting. A changed image is an
-unqualified development image, not approved for installation without its own
-safety, regression and installer checks. Published beta.5 (commit
-`78dc69e6f45eac4432949590cc1c9a86c0b1a181`) has a fixed 300 ms timeout and
-does not support this build option.
+not set the C define. The release builder does not expose this compile-time
+default. A changed image is a development image and needs its own exact-image
+qualification before installation.
 
 ## Cancellation and held keys
 
@@ -67,12 +65,4 @@ normal macro actions can change Caps Word or Repeat state. The existing Vial
 interpreter runs synchronously once dispatched; this feature adds no second
 macro engine or output queue.
 
-See the [profile matrix](MODULE-MATRIX.md) for profiles that include Leader.
-Device timing and physical behavior require separate validation; host and linked
-CPU tests do not establish them.
-
-A runtime timeout setting is under development. Its record migration and
-exact-image qualification are not complete; the installer rejects settings
-version 3 until those checks are implemented and reviewed. An erased version 2
-or 3 settings record is also rejected during backup interpretation until the
-source image's QSID 22 default can be authenticated.
+Device timing and physical behavior require separate validation; host and linked CPU tests do not establish them.

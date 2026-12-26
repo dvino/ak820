@@ -7,9 +7,7 @@ Temporarily suppress or restore GUI modifier output.
 It starts off and lasts until restart.
 
 
-GUI lock is available in the `game` and `mmo` profiles; `main` does not include
-it. The low-level CLI retains older `full-*` profile names for reproducing
-earlier builds.
+GUI lock is included in the `main` release profile.
 
 While GUI lock is on, W pulses through a 2000 ms brightness cycle. Turning the
 lock off stops the pulse. An active or default layer above 0 takes priority and
@@ -46,8 +44,7 @@ persistent QMK Settings.
 Swap left and right Ctrl and GUI output mappings for the session.
 
 
-The curated `system` package adds three Ctrl/GUI mapping keycodes in Vial.
-The low-level CLI retains the old `full-ctrl-gui` name for reproduction builds:
+The `main` release profile also includes three Ctrl/GUI mapping keycodes in Vial:
 
 | Keycode | Action |
 | --- | --- |

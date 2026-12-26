@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).parent))
 import ak820_device_protocol as protocol
@@ -29,6 +30,27 @@ class Raw:
 
 
 class ProtocolTests(unittest.TestCase):
+    def test_unverified_context_rejects_live_transport(self):
+        with tempfile.TemporaryDirectory() as folder, \
+             patch.object(protocol.transport, 'select_application') as select, \
+             patch.object(protocol._LIVE_APPLICATION_TYPE, 'close') as close:
+            output = Path(folder)
+            with self.assertRaisesRegex(ValueError, 'offline application double'):
+                protocol.DeviceAPI({}, output, allow_writes=True, verification=())
+            select.assert_not_called()
+            live = object.__new__(protocol._LIVE_APPLICATION_TYPE)
+            with self.assertRaisesRegex(ValueError, 'cannot use a live application'):
+                protocol.DeviceAPI({}, output, lambda: live, allow_writes=True, verification=())
+            close.assert_called_once_with()
+            api = protocol.DeviceAPI({}, output, Raw, allow_writes=True, verification=())
+            api.app = live
+            try:
+                with self.assertRaisesRegex(ValueError, 'cannot use a live application'):
+                    api.set_layout_options(1)
+            finally:
+                api.close()
+            select.assert_not_called()
+
     def api(self, allow_writes=False):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)

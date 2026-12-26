@@ -4,7 +4,7 @@ After this helper and all release inputs are independently reviewed, committed,
 and synchronized into every origin, run from the central repository, for example:
   python audits/beta3-direct-20261026/assemble_origins.py \
     --builds-root qmk-8051-ak820/.build/beta3 \
-    --profile-origin main=/tmp/ak820-beta3-isolated/a [repeat for all ten] \
+    --profile-origin main=/tmp/ak820-beta3-isolated/a [repeat for each canonical profile] \
     --toolchain toolchains/sdcc-4.6.0 --source-commit COMMIT --output audits/beta3-direct-20261026/assembled
 Build locations are repository-relative and identical in every relevant root.
 No compilation, device access, policy editing, or approval bypass is performed.
@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 HELPER = Path(__file__).resolve().relative_to(ROOT)
 sys.path[:0] = [str(ROOT / 'tools'), str(ROOT / 'qmk-8051-ak820/util'), str(ROOT / 'tools/installer')]
 import build_ci_release as ci
+import ak820_beta_transition_policy as transition_policy
 import firmware_matrix as matrix
 import build_capability_catalog as capability
 import ak820_profiles as profiles
@@ -92,7 +93,7 @@ def origins(items):
         path = Path(root).absolute()
         require(path.is_dir() and path.resolve() == path, 'Origin must be an actual absolute directory')
         result[name] = path
-    require(set(result) == set(ci.release_profile_names()), 'Supply exactly ten profile origins')
+    require(set(result) == set(ci.release_profile_names()), 'Supply exactly the canonical profile origins')
     return result
 
 
@@ -122,10 +123,11 @@ def source_snapshot(root, commit):
 def catalog_rows(catalog):
     require(catalog.get('format') == matrix.FORMAT and isinstance(catalog.get('settings_transitions'), list),
             'Invalid trusted settings catalog')
+    transition_policy.validate_catalog_scope(catalog)
     rows = catalog.get('profiles')
     require(isinstance(rows, list) and all(isinstance(row, dict) for row in rows)
             and tuple(row.get('profile') for row in rows) == ci.release_profile_names(),
-            'Settings catalog must contain exactly ten ordered profiles')
+            'Settings catalog must contain exactly the canonical ordered profiles')
     settings._catalog_images(catalog)
     return {row['profile']: row for row in rows}
 
@@ -156,8 +158,8 @@ def bind_row(name, row, approved, identity):
 
 def combine(results, catalog):
     names = ci.release_profile_names()
-    require(len(results) == 10 and tuple(r.get('profile') for r in results) == names,
-            'Worker results must contain exactly ten ordered profiles')
+    require(len(results) == len(names) and tuple(r.get('profile') for r in results) == names,
+            'Worker results must contain exactly the canonical ordered profiles')
     approved = catalog_rows(catalog)
     measured = {}
     images = []
@@ -175,16 +177,10 @@ def combine(results, catalog):
         images.append(image)
     ihx = [r['identity']['ihx_sha256'] for r in measured.values()]
     code = [r['code_identity']['sha256'] for r in images]
-    require(len(set(ihx)) == 10 and len(set(code)) == 10, 'Duplicate exact IHX or CODE identity')
-    historical = {r['ihx_sha256'] for r in catalog.get('historical_sources', [])}
-    historical.update(r['settings_identity']['ihx_sha256'] for r in catalog.get('historical_profiles', []))
-    require(set(settings._catalog_images(catalog)) == set(ihx) | historical,
-            'Catalog image set differs from current and historical exact images')
-    merged = matrix.matrix(measured)
-    merged['settings_transitions'] = catalog['settings_transitions']
-    for section in ('historical_sources', 'historical_profiles'):
-        if section in catalog:
-            merged[section] = catalog[section]
+    require(len(set(ihx)) == len(names) and len(set(code)) == len(names), 'Duplicate exact IHX or CODE identity')
+    require(set(settings._catalog_images(catalog)) == set(ihx),
+            'Catalog image set differs from current exact images')
+    merged = transition_policy.compose_catalog(matrix.matrix(measured))
     capabilities = {'format': capability.FORMAT, 'status': 'development-only',
                     'release_approved': False, 'hardware_validated': False,
                     'settings_writes_authorized': False, 'flashing_authorized': False,
@@ -243,6 +239,7 @@ def worker(args):
     assembly_inventory = toolchain_inventory(assembly_path)
     require_same_toolchain(proof_inventory, assembly_inventory)
     row = bind_row(name, row, catalog_rows(catalog)[name], ci.reproducible_identity(build, row['identity']))
+    ci.verify_linked_leader_default(build, row['settings_identity'])
     policies = checked(ROOT, relative(args.policies_root) / name)
     result = ci.assemble(build, build / 'qualification.json', policies / 'release-policy.json',
                          policies / 'program-review.md', policies / 'packing-validation.json',

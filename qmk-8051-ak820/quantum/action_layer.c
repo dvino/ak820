@@ -9,6 +9,7 @@
 #include "action_layer.h"
 #include "keymap_common.h"
 #ifdef AK820_COMPACT_TAPPING
+#    include "ak820_tapping.h"
 #    include "tri_layer.h"
 #    include "action_util.h"
 #endif
@@ -110,7 +111,8 @@ void default_layer_xor(layer_state_t state) {
 layer_state_t layer_state = 0;
 #ifdef AK820_COMPACT_TAPPING
 static layer_state_t persistent_layers;
-static uint8_t layer_refs[MAX_LAYER], macro_layers;
+static uint8_t layer_refs[MAX_LAYER];
+_Static_assert(MAX_LAYER <= 8, "Macro layer bit range");
 void ak820_layer_refresh(void) {
     layer_state_t state = persistent_layers;
     for (uint8_t i = 0; i < MAX_LAYER; ++i) if (layer_refs[i]) state |= (layer_state_t)1 << i;
@@ -119,9 +121,9 @@ void ak820_layer_refresh(void) {
 #    endif
     layer_state = layer_state_set_kb(state);
 }
-void layer_hold_on(uint8_t layer) { if (layer < MAX_LAYER && ak820_macro_change(&macro_layers, layer, true)) { ++layer_refs[layer]; ak820_layer_refresh(); } }
-void layer_hold_off(uint8_t layer) { if (layer < MAX_LAYER && ak820_macro_change(&macro_layers, layer, false) && layer_refs[layer]) { --layer_refs[layer]; ak820_layer_refresh(); } }
-void layer_hold_clear(void) { macro_layers = 0; for (uint8_t i = 0; i < MAX_LAYER; ++i) layer_refs[i] = 0; ak820_layer_refresh(); }
+void layer_hold_on(uint8_t layer) { if (layer < MAX_LAYER && ak820_macro_change(AK820_MACRO_ADD + AK820_LAYER_BIT + layer)) { ++layer_refs[layer]; ak820_layer_refresh(); } }
+void layer_hold_off(uint8_t layer) { if (layer < MAX_LAYER && ak820_macro_change(AK820_LAYER_BIT + layer) && layer_refs[layer]) { --layer_refs[layer]; ak820_layer_refresh(); } }
+void layer_hold_clear(void) { ak820_macro_held[AK820_LAYER_BIT / 8] = 0; for (uint8_t i = 0; i < MAX_LAYER; ++i) layer_refs[i] = 0; ak820_layer_refresh(); }
 #endif
 
 /** \brief Layer state set user
@@ -301,14 +303,20 @@ void layer_debug(void) {
  * releases must use the keycode captured on press, not the new mapping.
  * A direct array also avoids the original 8051 bit-plane cache loop. */
 _Static_assert(MATRIX_ROWS * MATRIX_COLS <= 256, "AK820 cache index width");
+#    ifdef AK820_COMPACT_TAPPING
+static uint16_t source_keycodes_cache[MATRIX_ROWS * MATRIX_COLS + 2 * NUM_ENCODERS];
+#    else
 static uint16_t source_keycodes_cache[MATRIX_ROWS * MATRIX_COLS];
+#    endif
 #    ifdef KEY_OVERRIDE_ENABLE
 /* Key Overrides additionally needs the origin layer; the normal AK820
  * profile has no layer-cache reader and does not pay for this array. */
 static uint8_t source_layers_cache[MATRIX_ROWS * MATRIX_COLS];
 #    endif
 #    ifdef ENCODER_MAP_ENABLE
+#        ifndef AK820_COMPACT_TAPPING
 static uint16_t encoder_source_keycodes_cache[2 * NUM_ENCODERS];
+#        endif
 #        ifdef KEY_OVERRIDE_ENABLE
 static uint8_t encoder_source_layers_cache[NUM_ENCODERS];
 #        endif
@@ -322,6 +330,15 @@ static uint8_t encoder_source_layers_cache[NUM_ENCODERS];
 
 /* All keycode-cache operations use the same checked address calculation. */
 static uint16_t SOURCE_CACHE_MEM *source_keycode_cache_slot(uint16_t position) {
+#    ifdef AK820_COMPACT_TAPPING
+    uint8_t id = ak820_source_id(position);
+#        ifndef ENCODER_MAP_ENABLE
+    if (id >= MATRIX_ROWS * MATRIX_COLS) return 0;
+#        else
+    if (id == 255) return 0;
+#        endif
+    return &source_keycodes_cache[id];
+#    else
     uint8_t row = position >> 8, col = position;
     if (row < MATRIX_ROWS && col < MATRIX_COLS) {
         return &source_keycodes_cache[(uint8_t)(row * MATRIX_COLS + col)];
@@ -332,6 +349,7 @@ static uint16_t SOURCE_CACHE_MEM *source_keycode_cache_slot(uint16_t position) {
     }
 #    endif
     return 0;
+#    endif
 }
 
 /* Resolve a compound key's release to the basic action actually registered

@@ -176,7 +176,7 @@ def main():
     args=parser.parse_args()
     fw=emitted.Firmware(args.build_dir.resolve(),args.s51.resolve(),args.output_dir.resolve())
     if max(fw.code)>=0xc700 and not args.diagnostic_overflow: raise ValueError("Bounded image required for matrix/NVM fixture")
-    fw.symbols["_mouse_snapshot"]=fw.address("_input_snapshot")+40
+    fw.symbols["_mouse_snapshot"]=fw.address("_input_snapshot")+(40 if fw.compiled_feature("nkro") else 8)
     result={"linked_image_sha256":hashlib.sha256(fw.image.read_bytes()).hexdigest(),
             "level":"uCsim C52 linked production code; simulated peripherals only", "diagnostic_overflow":args.diagnostic_overflow,
             "tests":list(cases(fw,args.diagnostic_overflow,args.mouse_cursor_step,args.mouse_cursor_period,

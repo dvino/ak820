@@ -63,8 +63,17 @@ void     dynamic_keymap_reset(void);
 // This is only really useful for host applications that want to get a whole keymap fast,
 // by reading 14 keycodes (28 bytes) at a time, reducing the number of raw HID transfers by
 // a factor of 14.
-void dynamic_keymap_get_buffer(uint16_t offset, uint16_t size, uint8_t *data);
-void dynamic_keymap_set_buffer(uint16_t offset, uint16_t size, uint8_t *data);
+#if defined(AK820_BOARD) && defined(__SDCC_mcs51)
+/* The four buffer handlers share the fixed XDATA Raw HID packet.
+ * Keep lengths wide until the 28-byte payload check has passed. */
+#    define DYNAMIC_BUFFER_MEM __xdata
+typedef uint8_t dynamic_buffer_size_t;
+#else
+#    define DYNAMIC_BUFFER_MEM
+typedef uint16_t dynamic_buffer_size_t;
+#endif
+void dynamic_keymap_get_buffer(uint16_t offset, uint16_t size, uint8_t DYNAMIC_BUFFER_MEM *data);
+void dynamic_keymap_set_buffer(uint16_t offset, uint16_t size, uint8_t DYNAMIC_BUFFER_MEM *data);
 
 // This overrides the one in quantum/keymap_common.c
 // uint16_t keymap_key_to_keycode(uint8_t layer, keypos_t key);
@@ -97,11 +106,11 @@ void dynamic_keymap_set_buffer(uint16_t offset, uint16_t size, uint8_t *data);
 
 uint8_t  dynamic_keymap_macro_get_count(void);
 uint16_t dynamic_keymap_macro_get_buffer_size(void);
-void     dynamic_keymap_macro_get_buffer(uint16_t offset, uint16_t size, uint8_t *data);
+void     dynamic_keymap_macro_get_buffer(uint16_t offset, uint16_t size, uint8_t DYNAMIC_BUFFER_MEM *data);
 #ifdef AK820_BOARD
-bool     dynamic_keymap_macro_set_buffer(uint16_t offset, uint16_t size, uint8_t *data);
+bool     dynamic_keymap_macro_set_buffer(uint16_t offset, uint16_t size, uint8_t DYNAMIC_BUFFER_MEM *data);
 #else
-void     dynamic_keymap_macro_set_buffer(uint16_t offset, uint16_t size, uint8_t *data);
+void     dynamic_keymap_macro_set_buffer(uint16_t offset, uint16_t size, uint8_t DYNAMIC_BUFFER_MEM *data);
 #endif
 void     dynamic_keymap_macro_reset(void);
 

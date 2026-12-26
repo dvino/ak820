@@ -2,30 +2,24 @@
 
 # Module matrix
 
-The firmware is modular because all implemented functions do not fit in controller memory at once. Ten fixed profiles exchange selected `main` features for others. Every profile includes QMK Settings.
+All 17 modules are built into [main](profiles/main.md). Use Vial to assign actions and change the [supported settings](QMK-SETTINGS.md). The [feature catalog](FEATURES.md) covers the common functions and the limits of each module.
 
-[Choose a profile](profiles/README.md). [Feature limits](FEATURES.md). [Qualification and release state](STATUS.md).
-
-| Module | `main` | `game` | `mmo` | `typing` | `code` | `pointer` | `onehand` | `creative` | `shortcuts` | `multios` |
-| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| auto-shift | ✓ | — | — | ✓ | — | — | — | — | — | — |
-| ctrl-gui-swap | — | — | — | — | — | — | — | — | — | ✓ |
-| dynamic-macros | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| grave-escape | — | — | — | — | ✓ | — | — | — | — | — |
-| gui-lock | — | ✓ | ✓ | — | — | — | — | — | — | — |
-| key-overrides | ✓ | ✓ | — | ✓ | ✓ | ✓ | — | — | ✓ | ✓ |
-| leader | ✓ | — | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| mac-pc | — | — | — | — | — | — | — | — | — | ✓ |
-| mouse-keys | — | — | — | — | — | ✓ | ✓ | — | — | — |
-| nkro | — | ✓ | ✓ | — | — | — | — | ✓ | ✓ | — |
-| nkro-control | — | ✓ | ✓ | — | — | — | — | ✓ | ✓ | — |
-| one-shot | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| os-indicators | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| qmk-settings | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| space-cadet | — | — | — | ✓ | ✓ | — | — | — | — | — |
-| tap-dance | — | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| vialrgb-direct | ✓ | ✓ | ✓ | — | — | — | — | ✓ | — | — |
-
-Every profile also includes six layers, 16 persistent Vial macros with a shared 8192-byte buffer, eight two-key Combos, Mod-Tap/Layer-Tap, encoder mapping, media keys, Caps Word, Repeat/Alt Repeat, Tri Layer and built-in RGB effects. Without Direct, global mode, color, brightness and speed remain available; per-LED host frames require Direct.
-
-Module sizes are not additive: each complete image is checked after all optimizations. Previous measurements of the nine-profile catalog do not apply to these compositions. Status records exact release sizes and proof.
+| Module | Build option | main |
+| --- | --- | :---: |
+| [Compact Auto Shift](COMPACT_AUTOSHIFT.md) | `auto-shift` | ✓ |
+| [Ctrl/GUI swap](GUI-CONTROL.md) | `ctrl-gui-swap` | ✓ |
+| [Compact Dynamic Macros](COMPACT-DYNAMIC-MACROS.md) | `dynamic-macros` | ✓ |
+| [Grave Escape](CONFIGURATION.md#grave-escape) | `grave-escape` | ✓ |
+| [GUI lock](GUI-CONTROL.md) | `gui-lock` | ✓ |
+| [Key Overrides](COMPACT-KEY-OVERRIDES.md) | `key-overrides` | ✓ |
+| [Compact Leader](COMPACT-LEADER.md) | `leader` | ✓ |
+| [Mac/PC mode](MAC-PC.md) | `mac-pc` | ✓ |
+| [Compact Mouse Keys](COMPACT-MOUSE-KEYS.md) | `mouse-keys` | ✓ |
+| [NKRO reports](CONFIGURATION.md#key-actions) | `nkro` | ✓ |
+| [NKRO control](CONFIGURATION.md#nkro-control) | `nkro-control` | ✓ |
+| [One Shot](CONFIGURATION.md#one-shot) | `one-shot` | ✓ |
+| [OS indicator override](INDICATORS.md) | `os-indicators` | ✓ |
+| [QMK Settings](QMK-SETTINGS.md) | `qmk-settings` | ✓ |
+| [Space Cadet](CONFIGURATION.md#space-cadet) | `space-cadet` | ✓ |
+| [Compact Tap Dance](COMPACT-TAP-DANCE.md) | `tap-dance` | ✓ |
+| [VialRGB Direct](CONFIGURATION.md#lighting) | `vialrgb-direct` | ✓ |

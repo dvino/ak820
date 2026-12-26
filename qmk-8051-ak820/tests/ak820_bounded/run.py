@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exhaustive host checks for bounded journal-pointer and macro-delay probes."""
+"""Exhaustive host checks for the journal header and macro delay."""
 from __future__ import annotations
 import argparse
 import hashlib
@@ -71,7 +71,7 @@ def main():
     root = args.source_root.resolve()
     paths = [root / 'keyboards/ajazz/ak820/ak820_nvm.c', root / 'quantum/dynamic_keymap.c']
     nvm, macro = (p.read_text() for p in paths)
-    header = re.search(r'static bool journal_header_valid\([^\n]*\) \{.*?\n}', nvm, re.S)
+    header = re.search(r'static uint8_t journal_header\[9\];\s+static ak820_predicate_t journal_header_valid\(void\) \{.*?\n}', nvm, re.S)
     delay = re.search(r'                (uint16_t (?:high|ms) = .*?)\n                while \(ms--\)', macro, re.S)
     if not header or not delay:
         raise ValueError('Expected bounded production functions are absent; review extraction')
@@ -80,8 +80,8 @@ def main():
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
-#define AK820_XDATA
-''' + header[0] + '\nstatic uint16_t actual(uint8_t d0,uint8_t d1) {\n' + delay[1] + '\nreturn ms; }\nstatic uint16_t rejected(uint8_t d0,uint8_t d1) {\n' + REJECTED_DELAY + '''
+typedef bool ak820_predicate_t;
+''' + header[0] + '\nstatic uint16_t actual(uint8_t low,uint8_t high) {\n' + delay[1] + '\nreturn ms; }\nstatic uint16_t rejected(uint8_t d0,uint8_t d1) {\n' + REJECTED_DELAY + '''
 return ms; }
 int main(void) {
 unsigned delays=0, headers=0;
@@ -89,12 +89,12 @@ for(unsigned a=1;a<=255;a++) for(unsigned b=1;b<=255;b++) {
  unsigned expected=(a-1)+(b-1)*255u;
  assert(actual(a,b)==expected); assert(rejected(a,b)==expected); ++delays;
 }
-const uint8_t valid[9]={0xa5,0,0,0x34,0x1c,255,255,0xcb,0xe3}; uint8_t h[9];
+const uint8_t valid[9]={0xa5,0,0,0x34,0x1c,255,255,0xcb,0xe3}; uint8_t *h=journal_header;
 for(unsigned i=0;i<9;i++) for(unsigned v=0;v<256;v++) {
- memcpy(h,valid,9);h[i]=v;assert(journal_header_valid(h)==(v==valid[i]));++headers;
+ memcpy(h,valid,9);h[i]=v;assert(journal_header_valid()==(v==valid[i]));++headers;
 }
 for(unsigned i=1;i<5;i++) for(unsigned a=0;a<256;a++) for(unsigned b=0;b<256;b++) {
- memcpy(h,valid,9);h[i]=a;h[i+4]=b;assert(journal_header_valid(h)==((a^b)==255));++headers;
+ memcpy(h,valid,9);h[i]=a;h[i+4]=b;assert(journal_header_valid()==((a^b)==255));++headers;
 }
 printf("PASS: %u legal delay pairs (production and rejected probe), %u journal header cases\\n",delays,headers);
 }

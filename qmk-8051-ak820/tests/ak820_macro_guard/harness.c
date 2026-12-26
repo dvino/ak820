@@ -86,6 +86,19 @@ int main(void) {
     dynamic_keymap_macro_send(1);
     assert(events == 6);
 
+    /* A damaged committed length may stop in the middle of any opcode.
+     * The old tail can still contain keys, delays and earlier macro data. */
+    for (unsigned op = 1; op <= 7; ++op) {
+        memset(stream, 0, sizeof(stream));
+        stream[15] = 1;
+        stream[16] = op;
+        stream[17] = 5;
+        stream[18] = 1;
+        for (stream_length = 16; stream_length < (op <= 3 ? 18 : 19); ++stream_length)
+            dynamic_keymap_macro_send(15);
+        assert(events == 6 && texts == 3 && waits == 0);
+    }
+
     /* Every interpreter early break must release the playback guard. */
     memset(stream, 0, sizeof(stream));
     stream_length = 16;

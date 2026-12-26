@@ -19,4 +19,4 @@
 #include <stdbool.h>
 #include "action.h"
 
-bool process_rgb(const uint16_t keycode, const keyrecord_t *record);
+bool process_rgb(const uint16_t keycode, const keyrecord_t AK820_RECORD_MEM *record);

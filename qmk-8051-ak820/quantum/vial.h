@@ -30,8 +30,14 @@ void vial_unlock_task(void);
 void vial_handle_cmd(uint8_t *data, uint8_t length);
 bool process_record_vial(uint16_t keycode, keyrecord_t *record);
 
-extern bool vial_unlocked;
-extern bool vial_unlock_in_progress;
+#if defined(AK820_BOARD) && defined(__SDCC_mcs51)
+typedef __bit vial_flag_t;
+vial_flag_t ak820_is_raw_packet(const uint8_t *packet);
+#else
+typedef bool vial_flag_t;
+#endif
+extern vial_flag_t vial_unlocked;
+extern vial_flag_t vial_unlock_in_progress;
 extern uint16_t g_vial_magic_keycode_override;
 
 enum {

@@ -1,6 +1,9 @@
 """Synthetic evidence tests only; no linked image is qualified by these tests."""
+from pathlib import Path
+import sys
 import unittest
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'qmk-8051-ak820/util'))
 import ak820_leader_marker as marker
 
 

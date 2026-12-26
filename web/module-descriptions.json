@@ -118,7 +118,7 @@
       },
       "limits": {
         "en": "Limited to consumer actions supported by the firmware and host.",
-        "ru": "Доступны только команды мультимедиа, поддерживаемые прошивкой и компьютером."
+        "ru": "Доступны только команды мультимедиа, поддерживаемые микропрограммой и компьютером."
       }
     },
     {
@@ -137,8 +137,8 @@
         "ru": "../docs/ru/CONFIGURATION.md#действия-клавиш"
       },
       "limits": {
-        "en": "Report format depends on the selected profile and host support.",
-        "ru": "Формат отчёта зависит от профиля и поддержки со стороны компьютера."
+        "en": "NKRO requires host support. Boot protocol uses 6KRO.",
+        "ru": "Для NKRO нужна поддержка со стороны компьютера. В загрузочном режиме USB используется 6KRO."
       }
     },
     {
@@ -277,8 +277,8 @@
         "ru": "../docs/ru/CONFIGURATION.md#подсветка"
       },
       "limits": {
-        "en": "Included only in selected profiles. Frames stay in RAM. Global RGB mode, color, brightness and speed remain available without Direct.",
-        "ru": "Есть только в выбранных профилях. Кадры хранятся в RAM. Без Direct сохраняется общее управление режимом RGB, цветом, яркостью и скоростью."
+        "en": "Frames stay in RAM. Sending a frame does not change the active RGB mode.",
+        "ru": "Кадры хранятся в оперативной памяти. Передача кадра не меняет режим подсветки."
       }
     },
     {
@@ -478,7 +478,7 @@
       },
       "limits": {
         "en": "Volatile lease expires after 3 s; helper is not included and firmware does not detect OS.",
-        "ru": "Временное состояние сбрасывается через 3 секунды; помощник не входит в комплект, прошивка не определяет ОС."
+        "ru": "Временное состояние сбрасывается через 3 секунды; помощник не входит в комплект, микропрограмма не определяет ОС."
       }
     },
     {
@@ -577,8 +577,8 @@
         "ru": "../docs/ru/CONFIGURATION.md#действия-клавиш"
       },
       "limits": {
-        "en": "Report format depends on the selected profile and host support.",
-        "ru": "Формат отчёта зависит от профиля и поддержки со стороны компьютера."
+        "en": "NKRO requires host support. Boot protocol uses 6KRO.",
+        "ru": "Для NKRO нужна поддержка со стороны компьютера. В загрузочном режиме USB используется 6KRO."
       }
     },
     {
@@ -597,8 +597,8 @@
         "ru": "../docs/ru/CONFIGURATION.md#подсветка"
       },
       "limits": {
-        "en": "Included only in selected profiles. Frames stay in RAM. Global RGB mode, color, brightness and speed remain available without Direct.",
-        "ru": "Есть только в выбранных профилях. Кадры хранятся в RAM. Без Direct сохраняется общее управление режимом RGB, цветом, яркостью и скоростью."
+        "en": "Frames stay in RAM. Sending a frame does not change the active RGB mode.",
+        "ru": "Кадры хранятся в оперативной памяти. Передача кадра не меняет режим подсветки."
       }
     }
   ],
@@ -612,870 +612,54 @@
         "ru": "Универсальный"
       },
       "summary": {
-        "en": "Universal reference configuration.",
-        "ru": "Повседневная работа: настройки, замены сочетаний, оба вида макросов и Direct."
+        "en": "The six-layer keyboard layout includes all 17 modules.",
+        "ru": "Раскладка с шестью слоями и всеми 17 модулями."
       },
       "purpose": {
-        "en": "Universal reference configuration.",
-        "ru": "Повседневная работа: настройки, замены сочетаний, оба вида макросов и Direct."
+        "en": "Assign keyboard, mouse, lighting and encoder actions in Vial.",
+        "ru": "Назначение клавиш, кнопок мыши, подсветки и действий энкодера в Vial."
       },
       "optional_features": [
-        "one-shot",
-        "leader",
-        "dynamic-macros",
-        "os-indicators",
-        "qmk-settings",
-        "key-overrides",
+        "nkro",
+        "grave-escape",
         "vialrgb-direct",
-        "auto-shift"
+        "tap-dance",
+        "key-overrides",
+        "qmk-settings",
+        "mac-pc",
+        "os-indicators",
+        "leader",
+        "nkro-control",
+        "one-shot",
+        "space-cadet",
+        "mouse-keys",
+        "auto-shift",
+        "gui-lock",
+        "ctrl-gui-swap",
+        "dynamic-macros"
       ],
       "configuration": {
         "compact_controls_version": 3,
         "format": "ak820-build-configuration-1",
         "profile": "main",
         "optional_features": [
-          "one-shot",
-          "leader",
-          "dynamic-macros",
-          "os-indicators",
-          "qmk-settings",
-          "key-overrides",
-          "vialrgb-direct",
-          "auto-shift"
-        ],
-        "base_features": [
-          "six-layers",
-          "sixteen-vial-macros",
-          "eight-two-key-combos",
-          "compact-tap-hold",
-          "encoder-map",
-          "media-keys",
-          "caps-word",
-          "repeat",
-          "alternate-repeat",
-          "tri-layer",
-          "rgb-effects",
-          "vialrgb-direct-ram"
-        ],
-        "nvm_schema": 532483,
-        "make_options": {
-          "AK820_NKRO": "no",
-          "AK820_GRAVE_ESCAPE": "no",
-          "AK820_VIALRGB_DIRECT": "yes",
-          "AK820_COMPACT_TAP_DANCE": "no",
-          "AK820_COMPACT_KEY_OVERRIDE": "yes",
-          "AK820_QMK_SETTINGS": "yes",
-          "AK820_MAC_PC": "no",
-          "AK820_OS_INDICATORS": "yes",
-          "AK820_COMPACT_LEADER": "yes",
-          "AK820_NKRO_CONTROL": "no",
-          "AK820_COMPACT_ONESHOT": "yes",
-          "AK820_COMPACT_SPACE_CADET": "no",
-          "AK820_COMPACT_MOUSEKEY": "no",
-          "AK820_COMPACT_AUTOSHIFT": "yes",
-          "AK820_COMPACT_GUI_LOCK": "no",
-          "AK820_COMPACT_CTRL_GUI_SWAP": "no",
-          "AK820_COMPACT_DYNAMIC_MACRO": "yes"
-        },
-        "runtime_qmk_settings": [
-          1,
-          2,
-          3,
-          4,
-          6,
-          7,
-          18,
-          19,
-          22,
-          23
-        ],
-        "timing_ms": {
-          "combo": 40,
-          "tap_hold": 200,
-          "os_indicator_lease": 3000,
-          "os_indicator_period": 4096,
-          "leader": 300,
-          "auto_shift": 175,
-          "dynamic_macro_phase": 10
-        },
-        "release_approved": false
-      },
-      "features": [
-        "alternate-repeat",
-        "auto-shift",
-        "caps-word",
-        "compact-tap-hold",
-        "dynamic-macros",
-        "eight-two-key-combos",
-        "encoder-map",
-        "key-overrides",
-        "leader",
-        "media-keys",
-        "one-shot",
-        "os-indicators",
-        "qmk-settings",
-        "repeat",
-        "rgb-effects",
-        "six-layers",
-        "sixteen-vial-macros",
-        "tri-layer",
-        "vialrgb-direct",
-        "vialrgb-direct-ram"
-      ]
-    },
-    {
-      "id": "game",
-      "profile": "game",
-      "default": false,
-      "title": {
-        "en": "Game",
-        "ru": "Игры"
-      },
-      "summary": {
-        "en": "Games with NKRO, GUI lock and Direct.",
-        "ru": "NKRO и блокировка Win; Direct сохраняется. Leader убран, чтобы не запускать команды-префиксы во время игры."
-      },
-      "purpose": {
-        "en": "Games with NKRO, GUI lock and Direct.",
-        "ru": "NKRO и блокировка Win; Direct сохраняется. Leader убран, чтобы не запускать команды-префиксы во время игры."
-      },
-      "optional_features": [
-        "one-shot",
-        "dynamic-macros",
-        "os-indicators",
-        "qmk-settings",
-        "key-overrides",
-        "vialrgb-direct",
-        "nkro",
-        "nkro-control",
-        "gui-lock"
-      ],
-      "configuration": {
-        "compact_controls_version": 3,
-        "format": "ak820-build-configuration-1",
-        "profile": "game",
-        "optional_features": [
-          "one-shot",
-          "dynamic-macros",
-          "os-indicators",
-          "qmk-settings",
-          "key-overrides",
-          "vialrgb-direct",
           "nkro",
-          "nkro-control",
-          "gui-lock"
-        ],
-        "base_features": [
-          "six-layers",
-          "sixteen-vial-macros",
-          "eight-two-key-combos",
-          "compact-tap-hold",
-          "encoder-map",
-          "media-keys",
-          "caps-word",
-          "repeat",
-          "alternate-repeat",
-          "tri-layer",
-          "rgb-effects",
-          "nkro-reports",
-          "vialrgb-direct-ram"
-        ],
-        "nvm_schema": 532483,
-        "make_options": {
-          "AK820_NKRO": "yes",
-          "AK820_GRAVE_ESCAPE": "no",
-          "AK820_VIALRGB_DIRECT": "yes",
-          "AK820_COMPACT_TAP_DANCE": "no",
-          "AK820_COMPACT_KEY_OVERRIDE": "yes",
-          "AK820_QMK_SETTINGS": "yes",
-          "AK820_MAC_PC": "no",
-          "AK820_OS_INDICATORS": "yes",
-          "AK820_COMPACT_LEADER": "no",
-          "AK820_NKRO_CONTROL": "yes",
-          "AK820_COMPACT_ONESHOT": "yes",
-          "AK820_COMPACT_SPACE_CADET": "no",
-          "AK820_COMPACT_MOUSEKEY": "no",
-          "AK820_COMPACT_AUTOSHIFT": "no",
-          "AK820_COMPACT_GUI_LOCK": "yes",
-          "AK820_COMPACT_CTRL_GUI_SWAP": "no",
-          "AK820_COMPACT_DYNAMIC_MACRO": "yes"
-        },
-        "runtime_qmk_settings": [
-          1,
-          2,
-          6,
-          7,
-          18,
-          19,
-          22
-        ],
-        "timing_ms": {
-          "combo": 40,
-          "tap_hold": 200,
-          "os_indicator_lease": 3000,
-          "os_indicator_period": 4096,
-          "dynamic_macro_phase": 10
-        },
-        "release_approved": false
-      },
-      "features": [
-        "alternate-repeat",
-        "caps-word",
-        "compact-tap-hold",
-        "dynamic-macros",
-        "eight-two-key-combos",
-        "encoder-map",
-        "gui-lock",
-        "key-overrides",
-        "media-keys",
-        "nkro",
-        "nkro-control",
-        "nkro-reports",
-        "one-shot",
-        "os-indicators",
-        "qmk-settings",
-        "repeat",
-        "rgb-effects",
-        "six-layers",
-        "sixteen-vial-macros",
-        "tri-layer",
-        "vialrgb-direct",
-        "vialrgb-direct-ram"
-      ]
-    },
-    {
-      "id": "mmo",
-      "profile": "mmo",
-      "default": false,
-      "title": {
-        "en": "Mmo",
-        "ru": "Много игровых назначений"
-      },
-      "summary": {
-        "en": "Multi-action game bindings; Tap Dance replaces Key Overrides.",
-        "ru": "Tap Dance даёт четыре базовых/модифицированных действия на слот; NKRO, блокировка Win и Direct сохраняются. Key Overrides обменивается на Tap Dance ради выбранного состава."
-      },
-      "purpose": {
-        "en": "Multi-action game bindings; Tap Dance replaces Key Overrides.",
-        "ru": "Tap Dance даёт четыре базовых/модифицированных действия на слот; NKRO, блокировка Win и Direct сохраняются. Key Overrides обменивается на Tap Dance ради выбранного состава."
-      },
-      "optional_features": [
-        "one-shot",
-        "dynamic-macros",
-        "os-indicators",
-        "qmk-settings",
-        "vialrgb-direct",
-        "nkro",
-        "nkro-control",
-        "gui-lock",
-        "tap-dance"
-      ],
-      "configuration": {
-        "compact_controls_version": 3,
-        "format": "ak820-build-configuration-1",
-        "profile": "mmo",
-        "optional_features": [
-          "one-shot",
-          "dynamic-macros",
-          "os-indicators",
-          "qmk-settings",
-          "vialrgb-direct",
-          "nkro",
-          "nkro-control",
-          "gui-lock",
-          "tap-dance"
-        ],
-        "base_features": [
-          "six-layers",
-          "sixteen-vial-macros",
-          "eight-two-key-combos",
-          "compact-tap-hold",
-          "encoder-map",
-          "media-keys",
-          "caps-word",
-          "repeat",
-          "alternate-repeat",
-          "tri-layer",
-          "rgb-effects",
-          "nkro-reports",
-          "vialrgb-direct-ram"
-        ],
-        "nvm_schema": 532483,
-        "make_options": {
-          "AK820_NKRO": "yes",
-          "AK820_GRAVE_ESCAPE": "no",
-          "AK820_VIALRGB_DIRECT": "yes",
-          "AK820_COMPACT_TAP_DANCE": "yes",
-          "AK820_COMPACT_KEY_OVERRIDE": "no",
-          "AK820_QMK_SETTINGS": "yes",
-          "AK820_MAC_PC": "no",
-          "AK820_OS_INDICATORS": "yes",
-          "AK820_COMPACT_LEADER": "no",
-          "AK820_NKRO_CONTROL": "yes",
-          "AK820_COMPACT_ONESHOT": "yes",
-          "AK820_COMPACT_SPACE_CADET": "no",
-          "AK820_COMPACT_MOUSEKEY": "no",
-          "AK820_COMPACT_AUTOSHIFT": "no",
-          "AK820_COMPACT_GUI_LOCK": "yes",
-          "AK820_COMPACT_CTRL_GUI_SWAP": "no",
-          "AK820_COMPACT_DYNAMIC_MACRO": "yes"
-        },
-        "runtime_qmk_settings": [
-          1,
-          2,
-          6,
-          7,
-          18,
-          19,
-          22
-        ],
-        "timing_ms": {
-          "combo": 40,
-          "tap_hold": 200,
-          "os_indicator_lease": 3000,
-          "os_indicator_period": 4096,
-          "dynamic_macro_phase": 10
-        },
-        "release_approved": false
-      },
-      "features": [
-        "alternate-repeat",
-        "caps-word",
-        "compact-tap-hold",
-        "dynamic-macros",
-        "eight-two-key-combos",
-        "encoder-map",
-        "gui-lock",
-        "media-keys",
-        "nkro",
-        "nkro-control",
-        "nkro-reports",
-        "one-shot",
-        "os-indicators",
-        "qmk-settings",
-        "repeat",
-        "rgb-effects",
-        "six-layers",
-        "sixteen-vial-macros",
-        "tap-dance",
-        "tri-layer",
-        "vialrgb-direct",
-        "vialrgb-direct-ram"
-      ]
-    },
-    {
-      "id": "typing",
-      "profile": "typing",
-      "default": false,
-      "title": {
-        "en": "Typing",
-        "ru": "Набор текста"
-      },
-      "summary": {
-        "en": "Text entry with Auto Shift and Space Cadet.",
-        "ru": "Auto Shift для поддерживаемых клавиш и Shift/скобки через Space Cadet. Встроенные RGB-эффекты сохраняются, Direct уступает место функциям ввода."
-      },
-      "purpose": {
-        "en": "Text entry with Auto Shift and Space Cadet.",
-        "ru": "Auto Shift для поддерживаемых клавиш и Shift/скобки через Space Cadet. Встроенные RGB-эффекты сохраняются, Direct уступает место функциям ввода."
-      },
-      "optional_features": [
-        "one-shot",
-        "leader",
-        "dynamic-macros",
-        "os-indicators",
-        "qmk-settings",
-        "key-overrides",
-        "auto-shift",
-        "space-cadet",
-        "tap-dance"
-      ],
-      "configuration": {
-        "compact_controls_version": 3,
-        "format": "ak820-build-configuration-1",
-        "profile": "typing",
-        "optional_features": [
-          "one-shot",
-          "leader",
-          "dynamic-macros",
-          "os-indicators",
-          "qmk-settings",
-          "key-overrides",
-          "auto-shift",
-          "space-cadet",
-          "tap-dance"
-        ],
-        "base_features": [
-          "six-layers",
-          "sixteen-vial-macros",
-          "eight-two-key-combos",
-          "compact-tap-hold",
-          "encoder-map",
-          "media-keys",
-          "caps-word",
-          "repeat",
-          "alternate-repeat",
-          "tri-layer",
-          "rgb-effects"
-        ],
-        "nvm_schema": 532483,
-        "make_options": {
-          "AK820_NKRO": "no",
-          "AK820_GRAVE_ESCAPE": "no",
-          "AK820_VIALRGB_DIRECT": "no",
-          "AK820_COMPACT_TAP_DANCE": "yes",
-          "AK820_COMPACT_KEY_OVERRIDE": "yes",
-          "AK820_QMK_SETTINGS": "yes",
-          "AK820_MAC_PC": "no",
-          "AK820_OS_INDICATORS": "yes",
-          "AK820_COMPACT_LEADER": "yes",
-          "AK820_NKRO_CONTROL": "no",
-          "AK820_COMPACT_ONESHOT": "yes",
-          "AK820_COMPACT_SPACE_CADET": "yes",
-          "AK820_COMPACT_MOUSEKEY": "no",
-          "AK820_COMPACT_AUTOSHIFT": "yes",
-          "AK820_COMPACT_GUI_LOCK": "no",
-          "AK820_COMPACT_CTRL_GUI_SWAP": "no",
-          "AK820_COMPACT_DYNAMIC_MACRO": "yes"
-        },
-        "runtime_qmk_settings": [
-          1,
-          2,
-          3,
-          4,
-          6,
-          7,
-          18,
-          19,
-          22,
-          23
-        ],
-        "timing_ms": {
-          "combo": 40,
-          "tap_hold": 200,
-          "os_indicator_lease": 3000,
-          "os_indicator_period": 4096,
-          "leader": 300,
-          "auto_shift": 175,
-          "dynamic_macro_phase": 10
-        },
-        "release_approved": false
-      },
-      "features": [
-        "alternate-repeat",
-        "auto-shift",
-        "caps-word",
-        "compact-tap-hold",
-        "dynamic-macros",
-        "eight-two-key-combos",
-        "encoder-map",
-        "key-overrides",
-        "leader",
-        "media-keys",
-        "one-shot",
-        "os-indicators",
-        "qmk-settings",
-        "repeat",
-        "rgb-effects",
-        "six-layers",
-        "sixteen-vial-macros",
-        "space-cadet",
-        "tap-dance",
-        "tri-layer"
-      ]
-    },
-    {
-      "id": "code",
-      "profile": "code",
-      "default": false,
-      "title": {
-        "en": "Code",
-        "ru": "Код и терминал"
-      },
-      "summary": {
-        "en": "Manual-shift coding with Space Cadet and Grave Escape.",
-        "ru": "Space Cadet для скобок, Grave Escape для совмещённой Esc/обратной кавычки. Автоматический Shift не включён; Direct уступает место этим функциям."
-      },
-      "purpose": {
-        "en": "Manual-shift coding with Space Cadet and Grave Escape.",
-        "ru": "Space Cadet для скобок, Grave Escape для совмещённой Esc/обратной кавычки. Автоматический Shift не включён; Direct уступает место этим функциям."
-      },
-      "optional_features": [
-        "one-shot",
-        "leader",
-        "dynamic-macros",
-        "os-indicators",
-        "qmk-settings",
-        "key-overrides",
-        "space-cadet",
-        "grave-escape",
-        "tap-dance"
-      ],
-      "configuration": {
-        "compact_controls_version": 3,
-        "format": "ak820-build-configuration-1",
-        "profile": "code",
-        "optional_features": [
-          "one-shot",
-          "leader",
-          "dynamic-macros",
-          "os-indicators",
-          "qmk-settings",
-          "key-overrides",
-          "space-cadet",
           "grave-escape",
-          "tap-dance"
-        ],
-        "base_features": [
-          "six-layers",
-          "sixteen-vial-macros",
-          "eight-two-key-combos",
-          "compact-tap-hold",
-          "encoder-map",
-          "media-keys",
-          "caps-word",
-          "repeat",
-          "alternate-repeat",
-          "tri-layer",
-          "rgb-effects",
-          "grave-escape"
-        ],
-        "nvm_schema": 532483,
-        "make_options": {
-          "AK820_NKRO": "no",
-          "AK820_GRAVE_ESCAPE": "yes",
-          "AK820_VIALRGB_DIRECT": "no",
-          "AK820_COMPACT_TAP_DANCE": "yes",
-          "AK820_COMPACT_KEY_OVERRIDE": "yes",
-          "AK820_QMK_SETTINGS": "yes",
-          "AK820_MAC_PC": "no",
-          "AK820_OS_INDICATORS": "yes",
-          "AK820_COMPACT_LEADER": "yes",
-          "AK820_NKRO_CONTROL": "no",
-          "AK820_COMPACT_ONESHOT": "yes",
-          "AK820_COMPACT_SPACE_CADET": "yes",
-          "AK820_COMPACT_MOUSEKEY": "no",
-          "AK820_COMPACT_AUTOSHIFT": "no",
-          "AK820_COMPACT_GUI_LOCK": "no",
-          "AK820_COMPACT_CTRL_GUI_SWAP": "no",
-          "AK820_COMPACT_DYNAMIC_MACRO": "yes"
-        },
-        "runtime_qmk_settings": [
-          1,
-          2,
-          6,
-          7,
-          18,
-          19,
-          22,
-          23
-        ],
-        "timing_ms": {
-          "combo": 40,
-          "tap_hold": 200,
-          "os_indicator_lease": 3000,
-          "os_indicator_period": 4096,
-          "leader": 300,
-          "dynamic_macro_phase": 10
-        },
-        "release_approved": false
-      },
-      "features": [
-        "alternate-repeat",
-        "caps-word",
-        "compact-tap-hold",
-        "dynamic-macros",
-        "eight-two-key-combos",
-        "encoder-map",
-        "grave-escape",
-        "grave-escape",
-        "key-overrides",
-        "leader",
-        "media-keys",
-        "one-shot",
-        "os-indicators",
-        "qmk-settings",
-        "repeat",
-        "rgb-effects",
-        "six-layers",
-        "sixteen-vial-macros",
-        "space-cadet",
-        "tap-dance",
-        "tri-layer"
-      ]
-    },
-    {
-      "id": "pointer",
-      "profile": "pointer",
-      "default": false,
-      "title": {
-        "en": "Pointer",
-        "ru": "Управление курсором"
-      },
-      "summary": {
-        "en": "Keyboard pointer control with macros and Leader retained.",
-        "ru": "Mouse Keys добавляет курсор, прокрутку и кнопки мыши. Leader и макросы сохраняются; Direct уступает место управлению курсором."
-      },
-      "purpose": {
-        "en": "Keyboard pointer control with macros and Leader retained.",
-        "ru": "Mouse Keys добавляет курсор, прокрутку и кнопки мыши. Leader и макросы сохраняются; Direct уступает место управлению курсором."
-      },
-      "optional_features": [
-        "one-shot",
-        "leader",
-        "dynamic-macros",
-        "os-indicators",
-        "qmk-settings",
-        "key-overrides",
-        "mouse-keys",
-        "tap-dance"
-      ],
-      "configuration": {
-        "compact_controls_version": 3,
-        "format": "ak820-build-configuration-1",
-        "profile": "pointer",
-        "optional_features": [
-          "one-shot",
-          "leader",
-          "dynamic-macros",
-          "os-indicators",
-          "qmk-settings",
-          "key-overrides",
-          "mouse-keys",
-          "tap-dance"
-        ],
-        "base_features": [
-          "six-layers",
-          "sixteen-vial-macros",
-          "eight-two-key-combos",
-          "compact-tap-hold",
-          "encoder-map",
-          "media-keys",
-          "caps-word",
-          "repeat",
-          "alternate-repeat",
-          "tri-layer",
-          "rgb-effects"
-        ],
-        "nvm_schema": 532483,
-        "make_options": {
-          "AK820_NKRO": "no",
-          "AK820_GRAVE_ESCAPE": "no",
-          "AK820_VIALRGB_DIRECT": "no",
-          "AK820_COMPACT_TAP_DANCE": "yes",
-          "AK820_COMPACT_KEY_OVERRIDE": "yes",
-          "AK820_QMK_SETTINGS": "yes",
-          "AK820_MAC_PC": "no",
-          "AK820_OS_INDICATORS": "yes",
-          "AK820_COMPACT_LEADER": "yes",
-          "AK820_NKRO_CONTROL": "no",
-          "AK820_COMPACT_ONESHOT": "yes",
-          "AK820_COMPACT_SPACE_CADET": "no",
-          "AK820_COMPACT_MOUSEKEY": "yes",
-          "AK820_COMPACT_AUTOSHIFT": "no",
-          "AK820_COMPACT_GUI_LOCK": "no",
-          "AK820_COMPACT_CTRL_GUI_SWAP": "no",
-          "AK820_COMPACT_DYNAMIC_MACRO": "yes"
-        },
-        "runtime_qmk_settings": [
-          1,
-          2,
-          6,
-          7,
-          18,
-          19,
-          22,
-          23
-        ],
-        "timing_ms": {
-          "combo": 40,
-          "tap_hold": 200,
-          "os_indicator_lease": 3000,
-          "os_indicator_period": 4096,
-          "leader": 300,
-          "mouse_cursor": 20,
-          "mouse_wheel": 80,
-          "dynamic_macro_phase": 10
-        },
-        "release_approved": false
-      },
-      "features": [
-        "alternate-repeat",
-        "caps-word",
-        "compact-tap-hold",
-        "dynamic-macros",
-        "eight-two-key-combos",
-        "encoder-map",
-        "key-overrides",
-        "leader",
-        "media-keys",
-        "mouse-keys",
-        "one-shot",
-        "os-indicators",
-        "qmk-settings",
-        "repeat",
-        "rgb-effects",
-        "six-layers",
-        "sixteen-vial-macros",
-        "tap-dance",
-        "tri-layer"
-      ]
-    },
-    {
-      "id": "onehand",
-      "profile": "onehand",
-      "default": false,
-      "title": {
-        "en": "Onehand",
-        "ru": "Меньше перемещений руки"
-      },
-      "summary": {
-        "en": "Reduced-reach pointer and basic tap/hold bindings.",
-        "ru": "Mouse Keys, One Shot и Tap Dance для управления указателем и нескольких действий на доступных клавишах. Key Overrides и Direct уступают место этому набору."
-      },
-      "purpose": {
-        "en": "Reduced-reach pointer and basic tap/hold bindings.",
-        "ru": "Mouse Keys, One Shot и Tap Dance для управления указателем и нескольких действий на доступных клавишах. Key Overrides и Direct уступают место этому набору."
-      },
-      "optional_features": [
-        "one-shot",
-        "leader",
-        "dynamic-macros",
-        "os-indicators",
-        "qmk-settings",
-        "mouse-keys",
-        "tap-dance"
-      ],
-      "configuration": {
-        "compact_controls_version": 3,
-        "format": "ak820-build-configuration-1",
-        "profile": "onehand",
-        "optional_features": [
-          "one-shot",
-          "leader",
-          "dynamic-macros",
-          "os-indicators",
-          "qmk-settings",
-          "mouse-keys",
-          "tap-dance"
-        ],
-        "base_features": [
-          "six-layers",
-          "sixteen-vial-macros",
-          "eight-two-key-combos",
-          "compact-tap-hold",
-          "encoder-map",
-          "media-keys",
-          "caps-word",
-          "repeat",
-          "alternate-repeat",
-          "tri-layer",
-          "rgb-effects"
-        ],
-        "nvm_schema": 532483,
-        "make_options": {
-          "AK820_NKRO": "no",
-          "AK820_GRAVE_ESCAPE": "no",
-          "AK820_VIALRGB_DIRECT": "no",
-          "AK820_COMPACT_TAP_DANCE": "yes",
-          "AK820_COMPACT_KEY_OVERRIDE": "no",
-          "AK820_QMK_SETTINGS": "yes",
-          "AK820_MAC_PC": "no",
-          "AK820_OS_INDICATORS": "yes",
-          "AK820_COMPACT_LEADER": "yes",
-          "AK820_NKRO_CONTROL": "no",
-          "AK820_COMPACT_ONESHOT": "yes",
-          "AK820_COMPACT_SPACE_CADET": "no",
-          "AK820_COMPACT_MOUSEKEY": "yes",
-          "AK820_COMPACT_AUTOSHIFT": "no",
-          "AK820_COMPACT_GUI_LOCK": "no",
-          "AK820_COMPACT_CTRL_GUI_SWAP": "no",
-          "AK820_COMPACT_DYNAMIC_MACRO": "yes"
-        },
-        "runtime_qmk_settings": [
-          1,
-          2,
-          6,
-          7,
-          18,
-          19,
-          22,
-          23
-        ],
-        "timing_ms": {
-          "combo": 40,
-          "tap_hold": 200,
-          "os_indicator_lease": 3000,
-          "os_indicator_period": 4096,
-          "leader": 300,
-          "mouse_cursor": 20,
-          "mouse_wheel": 80,
-          "dynamic_macro_phase": 10
-        },
-        "release_approved": false
-      },
-      "features": [
-        "alternate-repeat",
-        "caps-word",
-        "compact-tap-hold",
-        "dynamic-macros",
-        "eight-two-key-combos",
-        "encoder-map",
-        "leader",
-        "media-keys",
-        "mouse-keys",
-        "one-shot",
-        "os-indicators",
-        "qmk-settings",
-        "repeat",
-        "rgb-effects",
-        "six-layers",
-        "sixteen-vial-macros",
-        "tap-dance",
-        "tri-layer"
-      ]
-    },
-    {
-      "id": "creative",
-      "profile": "creative",
-      "default": false,
-      "title": {
-        "en": "Creative",
-        "ru": "Монтаж и графика"
-      },
-      "summary": {
-        "en": "Application shortcut keys with Direct and runtime recording.",
-        "ru": "Tap Dance для одиночных/двойных нажатий и удержаний с базовыми клавишами и модификаторами; сохранены Direct и запись макросов. Key Overrides обменивается на Tap Dance."
-      },
-      "purpose": {
-        "en": "Application shortcut keys with Direct and runtime recording.",
-        "ru": "Tap Dance для одиночных/двойных нажатий и удержаний с базовыми клавишами и модификаторами; сохранены Direct и запись макросов. Key Overrides обменивается на Tap Dance."
-      },
-      "optional_features": [
-        "one-shot",
-        "leader",
-        "dynamic-macros",
-        "os-indicators",
-        "qmk-settings",
-        "vialrgb-direct",
-        "tap-dance",
-        "nkro",
-        "nkro-control"
-      ],
-      "configuration": {
-        "compact_controls_version": 3,
-        "format": "ak820-build-configuration-1",
-        "profile": "creative",
-        "optional_features": [
-          "one-shot",
-          "leader",
-          "dynamic-macros",
-          "os-indicators",
-          "qmk-settings",
           "vialrgb-direct",
           "tap-dance",
-          "nkro",
-          "nkro-control"
+          "key-overrides",
+          "qmk-settings",
+          "mac-pc",
+          "os-indicators",
+          "leader",
+          "nkro-control",
+          "one-shot",
+          "space-cadet",
+          "mouse-keys",
+          "auto-shift",
+          "gui-lock",
+          "ctrl-gui-swap",
+          "dynamic-macros"
         ],
         "base_features": [
           "six-layers",
@@ -1495,266 +679,28 @@
         "nvm_schema": 532483,
         "make_options": {
           "AK820_NKRO": "yes",
-          "AK820_GRAVE_ESCAPE": "no",
+          "AK820_GRAVE_ESCAPE": "yes",
           "AK820_VIALRGB_DIRECT": "yes",
-          "AK820_COMPACT_TAP_DANCE": "yes",
-          "AK820_COMPACT_KEY_OVERRIDE": "no",
-          "AK820_QMK_SETTINGS": "yes",
-          "AK820_MAC_PC": "no",
-          "AK820_OS_INDICATORS": "yes",
-          "AK820_COMPACT_LEADER": "yes",
-          "AK820_NKRO_CONTROL": "yes",
-          "AK820_COMPACT_ONESHOT": "yes",
-          "AK820_COMPACT_SPACE_CADET": "no",
-          "AK820_COMPACT_MOUSEKEY": "no",
-          "AK820_COMPACT_AUTOSHIFT": "no",
-          "AK820_COMPACT_GUI_LOCK": "no",
-          "AK820_COMPACT_CTRL_GUI_SWAP": "no",
-          "AK820_COMPACT_DYNAMIC_MACRO": "yes"
-        },
-        "runtime_qmk_settings": [
-          1,
-          2,
-          6,
-          7,
-          18,
-          19,
-          22,
-          23
-        ],
-        "timing_ms": {
-          "combo": 40,
-          "tap_hold": 200,
-          "os_indicator_lease": 3000,
-          "os_indicator_period": 4096,
-          "leader": 300,
-          "dynamic_macro_phase": 10
-        },
-        "release_approved": false
-      },
-      "features": [
-        "alternate-repeat",
-        "caps-word",
-        "compact-tap-hold",
-        "dynamic-macros",
-        "eight-two-key-combos",
-        "encoder-map",
-        "leader",
-        "media-keys",
-        "nkro",
-        "nkro-control",
-        "nkro-reports",
-        "one-shot",
-        "os-indicators",
-        "qmk-settings",
-        "repeat",
-        "rgb-effects",
-        "six-layers",
-        "sixteen-vial-macros",
-        "tap-dance",
-        "tri-layer",
-        "vialrgb-direct",
-        "vialrgb-direct-ram"
-      ]
-    },
-    {
-      "id": "shortcuts",
-      "profile": "shortcuts",
-      "default": false,
-      "title": {
-        "en": "Shortcuts",
-        "ru": "Подготовленные команды"
-      },
-      "summary": {
-        "en": "Prepared persistent commands and modifier overrides.",
-        "ru": "Сохранены Key Overrides, Leader и 16 заранее заданных макросов Vial; добавлен Tap Dance для базовых действий. Direct и запись макросов на лету убраны."
-      },
-      "purpose": {
-        "en": "Prepared persistent commands and modifier overrides.",
-        "ru": "Сохранены Key Overrides, Leader и 16 заранее заданных макросов Vial; добавлен Tap Dance для базовых действий. Direct и запись макросов на лету убраны."
-      },
-      "optional_features": [
-        "one-shot",
-        "leader",
-        "dynamic-macros",
-        "os-indicators",
-        "qmk-settings",
-        "key-overrides",
-        "tap-dance",
-        "nkro",
-        "nkro-control"
-      ],
-      "configuration": {
-        "compact_controls_version": 3,
-        "format": "ak820-build-configuration-1",
-        "profile": "shortcuts",
-        "optional_features": [
-          "one-shot",
-          "leader",
-          "dynamic-macros",
-          "os-indicators",
-          "qmk-settings",
-          "key-overrides",
-          "tap-dance",
-          "nkro",
-          "nkro-control"
-        ],
-        "base_features": [
-          "six-layers",
-          "sixteen-vial-macros",
-          "eight-two-key-combos",
-          "compact-tap-hold",
-          "encoder-map",
-          "media-keys",
-          "caps-word",
-          "repeat",
-          "alternate-repeat",
-          "tri-layer",
-          "rgb-effects",
-          "nkro-reports"
-        ],
-        "nvm_schema": 532483,
-        "make_options": {
-          "AK820_NKRO": "yes",
-          "AK820_GRAVE_ESCAPE": "no",
-          "AK820_VIALRGB_DIRECT": "no",
-          "AK820_COMPACT_TAP_DANCE": "yes",
-          "AK820_COMPACT_KEY_OVERRIDE": "yes",
-          "AK820_QMK_SETTINGS": "yes",
-          "AK820_MAC_PC": "no",
-          "AK820_OS_INDICATORS": "yes",
-          "AK820_COMPACT_LEADER": "yes",
-          "AK820_NKRO_CONTROL": "yes",
-          "AK820_COMPACT_ONESHOT": "yes",
-          "AK820_COMPACT_SPACE_CADET": "no",
-          "AK820_COMPACT_MOUSEKEY": "no",
-          "AK820_COMPACT_AUTOSHIFT": "no",
-          "AK820_COMPACT_GUI_LOCK": "no",
-          "AK820_COMPACT_CTRL_GUI_SWAP": "no",
-          "AK820_COMPACT_DYNAMIC_MACRO": "yes"
-        },
-        "runtime_qmk_settings": [
-          1,
-          2,
-          6,
-          7,
-          18,
-          19,
-          22,
-          23
-        ],
-        "timing_ms": {
-          "combo": 40,
-          "tap_hold": 200,
-          "os_indicator_lease": 3000,
-          "os_indicator_period": 4096,
-          "leader": 300,
-          "dynamic_macro_phase": 10
-        },
-        "release_approved": false
-      },
-      "features": [
-        "alternate-repeat",
-        "caps-word",
-        "compact-tap-hold",
-        "dynamic-macros",
-        "eight-two-key-combos",
-        "encoder-map",
-        "key-overrides",
-        "leader",
-        "media-keys",
-        "nkro",
-        "nkro-control",
-        "nkro-reports",
-        "one-shot",
-        "os-indicators",
-        "qmk-settings",
-        "repeat",
-        "rgb-effects",
-        "six-layers",
-        "sixteen-vial-macros",
-        "tap-dance",
-        "tri-layer"
-      ]
-    },
-    {
-      "id": "multios",
-      "profile": "multios",
-      "default": false,
-      "title": {
-        "en": "Multios",
-        "ru": "Несколько ОС"
-      },
-      "summary": {
-        "en": "Modifier switching between host workflows with built-in lighting.",
-        "ru": "Mac/PC и обмен Ctrl/GUI для переключения модификаторов; OS-индикатор сохраняется. Используются встроенные RGB-эффекты."
-      },
-      "purpose": {
-        "en": "Modifier switching between host workflows with built-in lighting.",
-        "ru": "Mac/PC и обмен Ctrl/GUI для переключения модификаторов; OS-индикатор сохраняется. Используются встроенные RGB-эффекты."
-      },
-      "optional_features": [
-        "one-shot",
-        "leader",
-        "dynamic-macros",
-        "os-indicators",
-        "qmk-settings",
-        "key-overrides",
-        "mac-pc",
-        "ctrl-gui-swap",
-        "tap-dance"
-      ],
-      "configuration": {
-        "compact_controls_version": 3,
-        "format": "ak820-build-configuration-1",
-        "profile": "multios",
-        "optional_features": [
-          "one-shot",
-          "leader",
-          "dynamic-macros",
-          "os-indicators",
-          "qmk-settings",
-          "key-overrides",
-          "mac-pc",
-          "ctrl-gui-swap",
-          "tap-dance"
-        ],
-        "base_features": [
-          "six-layers",
-          "sixteen-vial-macros",
-          "eight-two-key-combos",
-          "compact-tap-hold",
-          "encoder-map",
-          "media-keys",
-          "caps-word",
-          "repeat",
-          "alternate-repeat",
-          "tri-layer",
-          "rgb-effects"
-        ],
-        "nvm_schema": 532483,
-        "make_options": {
-          "AK820_NKRO": "no",
-          "AK820_GRAVE_ESCAPE": "no",
-          "AK820_VIALRGB_DIRECT": "no",
           "AK820_COMPACT_TAP_DANCE": "yes",
           "AK820_COMPACT_KEY_OVERRIDE": "yes",
           "AK820_QMK_SETTINGS": "yes",
           "AK820_MAC_PC": "yes",
           "AK820_OS_INDICATORS": "yes",
           "AK820_COMPACT_LEADER": "yes",
-          "AK820_NKRO_CONTROL": "no",
+          "AK820_NKRO_CONTROL": "yes",
           "AK820_COMPACT_ONESHOT": "yes",
-          "AK820_COMPACT_SPACE_CADET": "no",
-          "AK820_COMPACT_MOUSEKEY": "no",
-          "AK820_COMPACT_AUTOSHIFT": "no",
-          "AK820_COMPACT_GUI_LOCK": "no",
+          "AK820_COMPACT_SPACE_CADET": "yes",
+          "AK820_COMPACT_MOUSEKEY": "yes",
+          "AK820_COMPACT_AUTOSHIFT": "yes",
+          "AK820_COMPACT_GUI_LOCK": "yes",
           "AK820_COMPACT_CTRL_GUI_SWAP": "yes",
           "AK820_COMPACT_DYNAMIC_MACRO": "yes"
         },
         "runtime_qmk_settings": [
           1,
           2,
+          3,
+          4,
           6,
           7,
           18,
@@ -1768,22 +714,32 @@
           "os_indicator_lease": 3000,
           "os_indicator_period": 4096,
           "leader": 300,
+          "mouse_cursor": 20,
+          "mouse_wheel": 80,
+          "auto_shift": 175,
           "dynamic_macro_phase": 10
         },
         "release_approved": false
       },
       "features": [
         "alternate-repeat",
+        "auto-shift",
         "caps-word",
         "compact-tap-hold",
         "ctrl-gui-swap",
         "dynamic-macros",
         "eight-two-key-combos",
         "encoder-map",
+        "grave-escape",
+        "gui-lock",
         "key-overrides",
         "leader",
         "mac-pc",
         "media-keys",
+        "mouse-keys",
+        "nkro",
+        "nkro-control",
+        "nkro-reports",
         "one-shot",
         "os-indicators",
         "qmk-settings",
@@ -1791,8 +747,11 @@
         "rgb-effects",
         "six-layers",
         "sixteen-vial-macros",
+        "space-cadet",
         "tap-dance",
-        "tri-layer"
+        "tri-layer",
+        "vialrgb-direct",
+        "vialrgb-direct-ram"
       ]
     }
   ]

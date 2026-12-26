@@ -8,8 +8,9 @@ Optional `AK820_MAC_PC` supplies normal OS state. Without it, normal is off.
 
 The desktop helper and platform layout detectors are separate planned work.
 A client must identify the exact image before sending FD02; VID/PID or an
-arbitrary reply does not prove support. The [development catalog](https://github.com/dvino/ak820/blob/v0.6.0-beta.2/web/docs/CAPABILITY-CATALOG.md)
-prepares identity data, without release or write authorization.
+arbitrary reply does not prove support. The companion catalog is read-only and
+grants no device-write authorization. Beta.6 branch and Actions packages remain
+candidates until publication from the exact tag.
 
 ## Transport and request
 

@@ -26,6 +26,9 @@ When no state changes have occured for DEBOUNCE milliseconds, we push the state.
 #include "timer.h"
 #include <string.h>
 #include "debug.h"
+#if defined(AK820_BOARD) && defined(__SDCC_mcs51)
+#    include "ak820_bytes.h"
+#endif
 #ifndef DEBOUNCE
 #    define DEBOUNCE 5
 #endif
@@ -46,12 +49,15 @@ bool debounce(matrix_row_t raw[], matrix_row_t cooked[], uint8_t num_rows, bool 
 
     if (debouncing && timer_elapsed_fast(debouncing_time) >= DEBOUNCE) {
 #if defined(AK820_BOARD) && defined(__SDCC_mcs51)
-        matrix_row_t __xdata *dest = (matrix_row_t __xdata *)cooked;
-        const matrix_row_t __xdata *src = (const matrix_row_t __xdata *)raw;
+        _Static_assert(sizeof(matrix_row_t) == 1, "AK820 scan row width");
+        /* SDCC 4.6 can drop carry on assignment from __bit to an XDATA
+         * bool. Consume the predicate in a branch before storing any flag. */
+        debouncing = false;
+        if (ak820_copy_bytes((matrix_row_t __xdata *)cooked,
+                             (const matrix_row_t __xdata *)raw, num_rows)) return true;
 #else
         matrix_row_t *dest = cooked;
         const matrix_row_t *src = raw;
-#endif
         for (uint8_t i = 0; i < num_rows; ++i) {
             if (dest[i] != src[i]) {
                 dest[i] = src[i];
@@ -59,6 +65,7 @@ bool debounce(matrix_row_t raw[], matrix_row_t cooked[], uint8_t num_rows, bool 
             }
         }
         debouncing = false;
+#endif
     }
 
     return cooked_changed;

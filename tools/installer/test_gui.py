@@ -2,10 +2,20 @@
 import unittest
 
 from gui import (Controller, backup_args, backup_destination, is_yes_confirmation,
-                 restore_args, update_args)
+                 profile_selection, restore_args, update_args)
 
 
 class ControllerTests(unittest.TestCase):
+    def test_profile_selection_hides_single_choice_and_rejects_unknown(self):
+        rows = [{'id': 'main'}]
+        catalog = {'profiles': rows, 'default_profile': 'main'}
+        self.assertEqual(profile_selection(catalog, None), (rows, 'main', False))
+        self.assertEqual(profile_selection(catalog, 'main'), (rows, 'main', False))
+        with self.assertRaisesRegex(ValueError, 'Unknown installer profile'):
+            profile_selection(catalog, 'game')
+        rows.append({'id': 'game'})
+        self.assertEqual(profile_selection(catalog, 'game'), (rows, 'game', True))
+
     def test_new_workflow_commands_use_shared_cli_arguments(self):
         self.assertEqual(backup_args('/tmp/oem-session', '/tmp/backup-1'),
                          ['backup', '--session', '/tmp/oem-session', '--output', '/tmp/backup-1'])

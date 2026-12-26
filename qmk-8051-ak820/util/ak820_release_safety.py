@@ -87,16 +87,15 @@ def number(value, name):
 
 def manifest_name(configuration):
     """Select a mandatory exact-profile witness; never fall back if absent."""
-    selected = validate_configuration(configuration)
-    name = selected['profile']
-    return ('ci/profiles/' + name + '/release-safety.json'
-            if name in RELEASE_PROFILES else 'ci/release-safety.json')
+    name = validate_configuration(configuration)['profile']
+    require(name in RELEASE_PROFILES, 'profile outside the current release catalog')
+    return 'ci/profiles/' + name + '/release-safety.json'
 
 
 def validate_beta_preflight(transition, root, ihx_hash, configuration, sources):
-    """Validate the complete reviewed previous/current matrix, with no legacy fallback."""
+    """Validate the complete reviewed current matrix, with no legacy fallback."""
     documents = {}
-    for key in ('previous_beta_catalog', 'settings_catalog', 'preflight_matrix'):
+    for key in ('settings_catalog', 'preflight_matrix'):
         reference = transition.get(key)
         require(type(reference) is dict and set(reference) == {'path', 'size', 'sha256'},
                 'missing beta transition evidence: ' + key)
@@ -104,12 +103,14 @@ def validate_beta_preflight(transition, root, ihx_hash, configuration, sources):
         require(name in sources and sources[name] == {k: reference[k] for k in ('size', 'sha256')},
                 'beta transition evidence absent from reviewed sources: ' + key)
         documents[key] = checked_record(root, name, reference)
-    previous = beta_policy.load_previous_catalog(documents['previous_beta_catalog'])
     catalog = load(documents['settings_catalog'])
     matrix = load(documents['preflight_matrix'])
-    expected_sources = beta_policy.validate_transition_matrix(matrix, catalog, previous)
+    expected_sources = beta_policy.validate_transition_matrix(matrix, catalog)
     require(transition.get('source_images') == sorted(expected_sources),
             'beta transition source scope differs from complete matrix')
+    require(transition.get('source_manifests') == {
+        case['source']: case['backup_manifest_sha256'] for case in matrix['cases']},
+        'source backup manifest differs from reviewed transition')
     rows = [r for r in catalog['profiles'] if r['profile'] == configuration['profile']]
     require(len(rows) == 1 and rows[0]['configuration'] == configuration,
             'beta target configuration differs from reviewed image')

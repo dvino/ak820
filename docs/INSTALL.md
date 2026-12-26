@@ -2,45 +2,49 @@
 
 # Installation
 
-Beta.5 provides Python source packages for Windows and Linux x86_64. The
-packages contain the installer scripts and all ten approved firmware profiles.
-They do not contain a GUI application. Python 3.10 or newer is required; use
-the `python` command on Windows and `python3` on Linux.
+The beta.6 candidate has one firmware profile, `main`, with all 17 selectable
+modules. It is not a published release. A successful push to a branch or `main`
+builds candidate Windows and Linux Python packages and
+`AK820-Beta6-Catalog.zip`. The workflow uploads them as the
+`ak820-beta6-version-assets` Actions artifact. Open the
+[AK820 workflow runs](https://github.com/dvino/ak820/actions/workflows/windows-installer.yml),
+select a successful run for the branch, and download that artifact.
+
+The downloaded Actions artifact is an outer ZIP. Extract it first. Its contents
+include `AK820-Windows.zip`, `AK820-Linux-x86_64.tar.gz`,
+`AK820-Beta6-Catalog.zip`, their `.sha256` files, and `SHA256SUMS`. Verify the
+package archive before extracting or running it. On Linux, verify all catalog
+contents from the extracted artifact with:
+
+```sh
+sha256sum -c SHA256SUMS
+```
+
+On Windows, verify the package you intend to use and the companion catalog in
+PowerShell:
+
+```powershell
+function Test-Sha256($Name) {
+    $expected = (Get-Content ".\$Name.sha256" -Raw).Trim().Split()[0]
+    $actual = (Get-FileHash ".\$Name" -Algorithm SHA256).Hash
+    if ($actual -ne $expected) { throw "SHA256 mismatch for $Name" }
+}
+Test-Sha256 'AK820-Windows.zip'
+Test-Sha256 'AK820-Beta6-Catalog.zip'
+```
+
+If a checksum does not match, do not extract or run that file. Download the
+Actions artifact again and repeat the check.
 
 Use the installer only with a wired AJAZZ AK820 with the supported VS11K28A
 controller and PCB revision. V2, Pro and Max are not supported. The model name
-and USB ID `320F:505B` alone do not confirm compatibility.
-
-## Download and check the package
-
-Download the matching archive and `.sha256` file from the
-[beta.5 release page](https://github.com/dvino/ak820/releases/tag/v0.6.0-beta.5):
-
-- Windows: `AK820-Windows.zip` and `AK820-Windows.zip.sha256`.
-- Linux x86_64: `AK820-Linux-x86_64.tar.gz` and its `.sha256` file.
-
-On Windows, compare the archive and checksum in PowerShell:
-
-```powershell
-$expected = (Get-Content .\AK820-Windows.zip.sha256 -Raw).Trim().Split()[0]
-$actual = (Get-FileHash .\AK820-Windows.zip -Algorithm SHA256).Hash
-if ($actual -ne $expected) { throw 'SHA256 mismatch; do not extract this package.' }
-```
-
-On Linux, run this command in the folder containing both downloaded files:
-
-```sh
-sha256sum -c AK820-Linux-x86_64.tar.gz.sha256
-```
-
-If the checksum does not match, do not extract or run the archive. Download
-both files again.
+and USB ID `320F:505B` alone do not confirm compatibility. The companion catalog
+is read-only and does not authorize firmware or settings writes.
 
 ## Windows
 
-Install Python 3.10 or newer and make sure the `python` command is available.
-Extract the complete ZIP, open the `AK820-Python` folder, and set up the local
-Python environment:
+Install Python 3.10 or newer. Extract the verified `AK820-Windows.zip`, open
+`AK820-Python`, then create and check its local Python environment:
 
 ```powershell
 cd AK820-Python
@@ -48,86 +52,83 @@ cd AK820-Python
 .\AK820.cmd verify
 ```
 
-The `AK820.cmd` script uses this local environment automatically. For example,
-run `.\AK820.cmd diagnose` to list matching USB interfaces without opening them.
+`setup` installs the package's pinned `hidapi` dependency. The launcher uses
+the local environment automatically. `verify` checks the package offline and
+does not access USB. `.\AK820.cmd diagnose` lists matching USB interfaces
+without opening them.
 
 ## Linux
 
 Install Python 3.10 or newer, `python3-venv`, a C compiler, Python development
-headers and `libudev` development files. On Debian or Ubuntu, these packages
-are `python3`, `python3-venv`, `python3-dev`, `build-essential` and
-`libudev-dev`.
-
-Extract the archive, enter `AK820-Python`, and create the local environment:
+headers, and `libudev` development files. On Debian or Ubuntu, install
+`python3`, `python3-venv`, `python3-dev`, `build-essential`, and `libudev-dev`.
+Extract the verified `AK820-Linux-x86_64.tar.gz`, open `AK820-Python`, then run:
 
 ```sh
-tar -xzf AK820-Linux-x86_64.tar.gz
 cd AK820-Python
 ./AK820.sh setup
 ./AK820.sh verify
 ```
 
-The installer needs ordinary user access to the keyboard. If access is denied,
-run `./AK820.sh udev --install` from a desktop terminal, then sign out and back
-in if the system does not apply the new group access. Do not run the installer
-with `sudo`.
+`setup` creates a local environment and installs the pinned `hidapi`
+dependency. `verify` checks the package offline and does not access USB. The
+installer needs ordinary user access to the keyboard. If access is denied,
+`./AK820.sh udev --install` installs the supplied rules. Do not run the
+installer with `sudo`.
 
 ## Prepare and install
 
-**Beta.5 does not authorize settings writes.** Catalog approval, image
-recognition and offline migration checks do not authorize restoring or
-transferring settings. Update and settings-restore guidance below is conditional
-on settings writes becoming authorized.
+Before device access, close the OEM configurator, connect one supported
+keyboard, prepare alternate input, and provide stable power. `prepare` reads
+the OEM ROM and creates a personal recovery session without resetting,
+erasing, or flashing the keyboard. Keep the complete session directory private.
 
-`verify` checks the downloaded profile files and release approval without
-accessing USB. To inspect a profile, add `--profile` before the command, for
-example `./AK820.sh --profile game verify` on Linux or
-`.\AK820.cmd --profile game verify` on Windows. The default profile is `main`;
-the ten profiles and their differences are listed in
-[`profiles/README.md`](profiles/README.md).
+The `install` command is a firmware write. It starts only from OEM firmware,
+asks for `y` before it reads the fresh full OEM backup, then prepares and
+displays the exact candidate image. It asks for the typed confirmation `yes`
+before loader entry, erase, write, and restart. Confirm only after checking the
+displayed image identity and SHA256 and preparing for the keyboard to stop
+responding during the operation.
+The installer checks the image readback and keyboard typing afterward. This
+does not test persistence after power loss. Stop on any error. Do not retry,
+reset, restore, or use a loader recovery route blindly.
 
-Before an installation, close the OEM configurator, connect one supported
-keyboard, prepare alternate input and stable power, and read
-[Settings backup and restore](SETTINGS-BACKUP.md). The `prepare` command
-creates a local installation plan without writing to the keyboard. The
-`install` command starts from OEM firmware, checks the live device, makes a
-fresh OEM recovery copy and shows the exact image. It requires typed `yes`
-before writing, then verifies the installed image and checks typing after restart.
-Keep the complete session directory, including `permanent-session`, in a
-private backup. Stop on an error; do not retry, reset or restore blindly.
-
-After package setup, run `prepare` and then `install` from `AK820-Python`:
+Run the commands from `AK820-Python`:
 
 ```powershell
 .\AK820.cmd prepare
 .\AK820.cmd install
 ```
 
-On Linux, use `./AK820.sh prepare` and `./AK820.sh install` instead. Device
-preparation reads the OEM firmware without reset, erase or flash; installation
-still makes its own fresh backup. The script prints `Session folder:` with
-the path at the end of each operation. Keep the whole installation session
-folder private. For `OEM_DIR` below, use its `permanent-session` child, not the
-earlier preparation session.
-
-If settings writes become authorized, to update an existing supported QMK/Vial
-installation, use
-`update --session OEM_DIR --backup-dir NEW_BACKUP_DIR`. Keep the original OEM
-recovery session and choose a new backup directory. The script saves current
-settings and checks their transfer before requesting a fresh three-second
-hold of Esc + left Control. It requests a second physical confirmation before
-restoring settings after the update.
+On Linux, use `./AK820.sh prepare` and `./AK820.sh install`. Each command
+creates a separate session. The `install` command prints `Personal recovery
+session:` followed by the path to its `permanent-session` directory. Back up
+the entire parent directory privately, including `permanent-session` and the
+original OEM copy.
 
 ## OEM recovery
 
-For a supported recovery, use `recover --session OEM_DIR` only when the
-keyboard is already in its loader. If settings writes become authorized, use the original OEM recovery session,
-the separate settings backup and the `restore` command described in
-[Settings backup and restore](SETTINGS-BACKUP.md). Restore only after the
-installer confirms that the selected source and target images are compatible.
+The recovery command requires the keyboard to already be in its loader. When
+the installed application still responds, use Vial Unlock and Bootloader to
+enter the loader. Replace `OEM_DIR` below with the path printed by `install`.
+It ends in `permanent-session` and contains `images.json`. Enclose the path in
+quotes if it contains spaces.
 
-## Companion catalog
+```powershell
+.\AK820.cmd recover --session OEM_DIR
+```
 
-The beta.5 firmware catalog is also available as `AK820-Beta5-Catalog.zip`.
-It contains firmware and companion-integration data, not a desktop
-application. Companion integration is planned separately.
+On Linux, use `./AK820.sh recover --session OEM_DIR`. The command does not send
+a reset to enter the loader. Recovery is not guaranteed if the application has
+failed. The command displays the exact OEM image and asks for typed `yes`
+before erase, write, and restart. Stop if the session, image, or device does
+not match the expected OEM recovery.
+
+## Settings backup and update
+
+Live settings backup/export, restore, and update with settings transfer are
+not authorized for the beta.6 candidate. The current v3 settings identity and
+migration gates are not qualified for live use. Earlier firmware versions are
+unsupported as settings sources. Do not run the `backup`, `restore`, or
+`update` commands. See [settings backup and restore](SETTINGS-BACKUP.md) for
+the current limits.

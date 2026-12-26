@@ -137,7 +137,7 @@ class Fixture:
         return self.console.read(space, address, length)
 
     def symbol(self, name: str, length: int):
-        return self.read("xram", self.fw.address(name), length)
+        return self.read(self.fw.symbol_space(name), self.fw.address(name), length)
 
     def call(self, symbol: str, argument=None):
         output = self.console.command(self.fw.call(symbol, argument))

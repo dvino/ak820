@@ -5,12 +5,11 @@
 A Combo lets two keys act as one shortcut: for example, press J and K almost
 together to send Escape. There are eight slots. A result can also include a
 modifier such as Ctrl, or toggle Caps Word (which capitalizes a word until it
-ends). All ten published beta.5 profiles include Combos; a profile is a set of
-firmware features, not a keyboard layer. See [Status](STATUS.md) for release
-and device state. The current source is separate and not release-qualified.
+ends). Combos are part of the base firmware and included in the `main` release
+profile. A profile is a set of firmware features, not a keyboard layer. The source
+configuration does not establish physical validation or installation.
 
-**Before changing anything:** the published beta.5 catalog does not authorize
-settings writes. A compatible Vial client alone does not authorize them. See
+Settings writes require explicit authorization and a compatible client. See
 [QMK Settings](QMK-SETTINGS.md) for the Vial Save/Reset compatibility warning
 and [backup and restore](SETTINGS-BACKUP.md) for write and recovery limits.
 
@@ -19,7 +18,7 @@ modified key instead, for example J + K → Escape or F + D → Ctrl+C. The inte
 defaults to 40 ms; profiles with the QMK Settings module can change
 it from 1 to 1000 ms. See [Status](STATUS.md) for release and device state.
 
-In beta.5 and current source, `CM_ON`, `CM_OFF` and `CM_TOGG` turn Combo
+`CM_ON`, `CM_OFF` and `CM_TOGG` turn Combo
 matching on, off or switch it for the current session. Assign one to a physical
 key in Vial only when that write is authorized. Combos start enabled after restart. Changing the actual
 state first sends any buffered pending key, then clears held actions across the
@@ -66,8 +65,6 @@ source builds can delay eligible outputs from completion of the pair; see
 [Compact Auto Shift](COMPACT_AUTOSHIFT.md) for its limits and qualification status.
 
 If the second key is not pressed in time, or another key or knob event arrives first,
-the first key is sent as an ordinary key in the original beta.5 commit
-`78dc69e6f45eac4432949590cc1c9a86c0b1a181`. In both beta.5 and current firmware source,
 the first key is sent directly, bypassing Auto Shift (holding it will not
 produce its shifted form). Auto Shift for a failed Combo is deferred. At exactly the configured interval
 the pair no longer matches. Releasing the first key quickly still sends its
@@ -78,11 +75,7 @@ to work while the firmware waits.
 ## Backups
 
 Backups save all eight slots, including empty ones. Restoring a backup applies
-all eight saved slots, so empty slots clear their matching target slots. During
-beta, the policy for future builds requires compatibility only with the
-immediately preceding build. For the original published beta.5, recognized
-sources include exact
-published beta.3, beta.4, beta.4.1 and beta.5 images, subject to transition and
-validation checks; this does not authorize writes. The current, unqualified
-candidate has a narrower source-image policy; see [Settings backup and
-restore](SETTINGS-BACKUP.md) for that policy, validation and recovery steps.
+all eight saved slots, so empty slots clear their matching target slots. Backup
+compatibility is image-specific and does not authorize writes. See
+[Settings backup and restore](SETTINGS-BACKUP.md) for supported source images,
+validation and recovery steps.

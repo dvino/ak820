@@ -4,7 +4,8 @@
 
 Replace a key when selected modifiers and layer conditions match.
 
-Key Overrides replace a keyboard key when the selected modifiers are held.
+The `main` release profile includes Key Overrides. They replace a keyboard key
+when the selected modifiers are held.
 For example, Shift + Backspace can send Delete. Eight rows are available in
 Vial. Each row selects a trigger, replacement, layers, required and forbidden
 modifiers, and modifiers to hide from the host while the replacement is active.

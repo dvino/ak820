@@ -59,8 +59,11 @@ typedef struct {
 #if defined(AK820_BOARD) && defined(__SDCC_mcs51)
 /* The board's retained event pipeline owns model-large XDATA records.
  * Pass their actual address space through the internal core calls. */
+#    include "ak820_bytes.h"
+#    define AK820_COPY_RECORD(dst, src) AK820_COPY_OBJECT(dst, src)
 #    define AK820_RECORD_MEM __xdata
 #else
+#    define AK820_COPY_RECORD(dst, src) ((dst) = *(src))
 #    define AK820_RECORD_MEM
 #endif
 

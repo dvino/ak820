@@ -51,17 +51,6 @@
 #    endif
 #endif
 
-#if defined(AK820_BOARD) && defined(__SDCC_mcs51)
-/* These three buffer APIs are reached only by the32-byte Raw HID dispatcher.
- * Keep their public generic-pointer ABI, but use the actual XDATA packet space
- * and explicitly validate the28-byte payload before narrowing loop counters. */
-#    define DYNAMIC_BUFFER_MEM __xdata
-typedef uint8_t dynamic_buffer_size_t;
-#else
-#    define DYNAMIC_BUFFER_MEM
-typedef uint16_t dynamic_buffer_size_t;
-#endif
-
 #ifdef VIA_ENABLE
 #    include "via.h"
 #    define DYNAMIC_KEYMAP_EEPROM_START (VIA_EEPROM_CONFIG_END)
@@ -314,18 +303,29 @@ empty:
     for (uint8_t i = 0; i < AK820_EXTENSION_SLOT_SIZE; ++i) ((uint8_t AK820_STATE_MEM *)entry)[i] = 0;
     return 0;
 }
+/* SET and reset are synchronous foreground commands. Only one ten-byte
+ * record is needed to format either a Combo or a default storage row. */
+static union {
+    uint8_t bytes[AK820_EXTENSION_SLOT_SIZE];
+#    ifdef AK820_COMPACT_COMBO
+    vial_combo_entry_t combo;
+#    endif
+#    ifdef AK820_COMPACT_TAP_DANCE
+    vial_tap_dance_entry_t td;
+#    endif
+} extension_row;
+_Static_assert(sizeof(extension_row) == AK820_EXTENSION_SLOT_SIZE, "AK820 reset record size");
 static int ak820_extension_set(uint8_t kind, uint8_t index, const void AK820_STATE_MEM *entry) {
     if (index >= AK820_EXTENSION_ENTRIES || !ak820_extension_valid(kind, entry) || !ak820_nvm_ok()) return -1;
     clear_keyboard();
     uint16_t address = ak820_extension_address(kind, index);
 #ifdef AK820_COMPACT_COMBO
     if (kind == AK820_STORAGE_COMBO) {
-        vial_combo_entry_t stored;
         for (uint8_t i = 0; i < AK820_EXTENSION_SLOT_SIZE; ++i)
-            ((uint8_t AK820_STATE_MEM *)&stored)[i] = ((const uint8_t AK820_STATE_MEM *)entry)[i];
-        stored.input[2] = AK820_COMBO_MARKER;
-        stored.input[3] = AK820_COMBO_VERSION;
-        ak820_eeprom_write_block_xdata(&stored, (void *)address, AK820_EXTENSION_SLOT_SIZE);
+            extension_row.bytes[i] = ((const uint8_t AK820_STATE_MEM *)entry)[i];
+        extension_row.combo.input[2] = AK820_COMBO_MARKER;
+        extension_row.combo.input[3] = AK820_COMBO_VERSION;
+        ak820_eeprom_write_block_xdata(&extension_row, (void *)address, AK820_EXTENSION_SLOT_SIZE);
     } else
 #endif
     ak820_eeprom_update_block_xdata(entry, (void *)address, AK820_EXTENSION_SLOT_SIZE);
@@ -418,12 +418,40 @@ int dynamic_keymap_set_key_override(uint8_t index, const vial_key_override_entry
 #endif
 #endif
 
+#if defined(AK820_BOARD) && (defined(VIAL_COMBO_ENABLE) || defined(AK820_COMPACT_TAP_DANCE) || defined(AK820_COMPACT_KEY_OVERRIDE))
+/* The surrounding reset already cleared all owners and marked the map
+ * invalid. Write trusted defaults in address order, sharing each journal
+ * page across rows. The normal single-row setters flush every command. */
+static void ak820_reset_rows(uint8_t kind) {
+    for (uint8_t i = 0; i < sizeof(extension_row); ++i) extension_row.bytes[i] = 0;
+#    ifdef AK820_COMPACT_COMBO
+    if (kind == AK820_STORAGE_COMBO) {
+        extension_row.combo.input[2] = AK820_COMBO_MARKER;
+        extension_row.combo.input[3] = AK820_COMBO_VERSION;
+    }
+#    endif
+#    ifdef AK820_COMPACT_TAP_DANCE
+    if (kind == AK820_STORAGE_TAP_DANCE) extension_row.td.custom_tapping_term = TAPPING_TERM;
+#    endif
+    for (uint8_t i = 0; i < AK820_EXTENSION_ENTRIES; ++i)
+        ak820_eeprom_write_block_xdata(&extension_row, (void *)ak820_extension_address(kind, i), sizeof(extension_row));
+}
+#endif
+
 void dynamic_keymap_reset(void) {
 #ifdef AK820_BOARD
     /* The on-wire dimensions fit one byte. Wider signed counters otherwise
      * introduce needless 16-bit arithmetic in every reset iteration on 8051. */
     _Static_assert(DYNAMIC_KEYMAP_LAYER_COUNT < 256 && MATRIX_ROWS < 256 && MATRIX_COLS < 256 && NUM_ENCODERS < 256, "AK820 keymap index width");
     typedef uint8_t reset_index_t;
+    /* A VIA reset spans many journal pages. Invalidate one schema byte
+     * durably first, so via_init refuses a partial map after power loss. */
+    _Static_assert((AK820_NVM_BUILD_ID & 0xFF) != 0xFF, "reset marker must differ from the schema");
+    if (!ak820_nvm_ok()) return;
+    clear_keyboard();
+    eeprom_update_byte((uint8_t *)VIA_EEPROM_MAGIC_ADDR, 0xFF);
+    ak820_nvm_flush();
+    if (!ak820_nvm_ok()) return;
 #else
     typedef int reset_index_t;
 #endif
@@ -440,14 +468,20 @@ void dynamic_keymap_reset(void) {
                 dynamic_keymap_set_keycode(layer, row, column, keycode_at_keymap_location_raw(layer, row, column));
             }
         }
+    }
 #ifdef ENCODER_MAP_ENABLE
+    /* All encoder directions share a page after the last keymap layer. */
+    for (reset_index_t layer = 0; layer < DYNAMIC_KEYMAP_LAYER_COUNT; layer++) {
         for (reset_index_t encoder = 0; encoder < NUM_ENCODERS; encoder++) {
             dynamic_keymap_set_encoder(layer, encoder, true, keycode_at_encodermap_location_raw(layer, encoder, true));
             dynamic_keymap_set_encoder(layer, encoder, false, keycode_at_encodermap_location_raw(layer, encoder, false));
         }
-#endif // ENCODER_MAP_ENABLE
     }
+#endif // ENCODER_MAP_ENABLE
 
+#if defined(AK820_BOARD) && defined(VIAL_COMBO_ENABLE)
+    ak820_reset_rows(AK820_STORAGE_COMBO);
+#endif
 #ifdef AK820_QMK_SETTINGS
     ak820_settings_reset();
 #endif
@@ -456,39 +490,57 @@ void dynamic_keymap_reset(void) {
 #endif
 
 #ifdef VIAL_TAP_DANCE_ENABLE
+#    ifdef AK820_COMPACT_TAP_DANCE
+    ak820_reset_rows(AK820_STORAGE_TAP_DANCE);
+#    else
     vial_tap_dance_entry_t td = { KC_NO, KC_NO, KC_NO, KC_NO, TAPPING_TERM };
     for (reset_index_t i = 0; i < VIAL_TAP_DANCE_ENTRIES; ++i) {
         dynamic_keymap_set_tap_dance(i, &td);
     }
+#    endif
 #endif
 
-#ifdef VIAL_COMBO_ENABLE
+#if defined(VIAL_COMBO_ENABLE) && !defined(AK820_BOARD)
     vial_combo_entry_t combo = { { 0 }, 0 };
     for (reset_index_t i = 0; i < VIAL_COMBO_ENTRIES; ++i)
         dynamic_keymap_set_combo(i, &combo);
 #endif
 
 #ifdef VIAL_KEY_OVERRIDE_ENABLE
+#ifdef AK820_COMPACT_KEY_OVERRIDE
+    ak820_reset_rows(AK820_STORAGE_KEY_OVERRIDE);
+#else
     vial_key_override_entry_t ko = { 0 };
-#ifndef AK820_COMPACT_KEY_OVERRIDE
     ko.layers = ~0;
     ko.options = vial_ko_option_activation_negative_mod_up | vial_ko_option_activation_required_mod_down | vial_ko_option_activation_trigger_down;
-#endif
     for (reset_index_t i = 0; i < VIAL_KEY_OVERRIDE_ENTRIES; ++i)
         dynamic_keymap_set_key_override(i, &ko);
+#endif
 #endif
 
 #ifdef VIAL_ENABLE
     /* re-lock the keyboard */
     vial_unlocked = vial_unlocked_prev;
 #endif
+#ifdef AK820_BOARD
+    ak820_nvm_flush();
+    if (!ak820_nvm_ok()) return;
+    eeprom_update_byte((uint8_t *)VIA_EEPROM_MAGIC_ADDR, AK820_NVM_BUILD_ID & 0xFF);
+    ak820_nvm_flush();
+    if (!ak820_nvm_ok()) return;
+#    ifdef VIAL_COMBO_ENABLE
+    ak820_combo_reload();
+#    endif
+#    ifdef AK820_COMPACT_KEY_OVERRIDE
+    ak820_key_override_reload();
+#    endif
+#endif
 }
 
 #ifdef AK820_BOARD
 /* One backend read per HID chunk. The board backend already bounds logical
  * EEPROM addresses and reads its dirty cache without committing a page. */
-static void ak820_dynamic_read_buffer(uint16_t base, uint16_t limit, uint16_t offset, uint16_t size, uint8_t *data) {
-    uint8_t DYNAMIC_BUFFER_MEM *target = (uint8_t DYNAMIC_BUFFER_MEM *)data;
+static void ak820_dynamic_read_buffer(uint16_t base, uint16_t limit, uint16_t offset, uint16_t size, uint8_t DYNAMIC_BUFFER_MEM *target) {
     uint8_t available = 0;
     if (size > 28) return;
     if (offset < limit) {
@@ -496,11 +548,11 @@ static void ak820_dynamic_read_buffer(uint16_t base, uint16_t limit, uint16_t of
         available = remaining < size ? remaining : size;
     }
     if (available) ak820_eeprom_read_block_xdata(target, (const void *)(uintptr_t)(base + offset), available);
-    for (uint8_t i = available; i < size; ++i) target[i] = 0;
+    for (uint8_t i = available; i < (uint8_t)size; ++i) target[i] = 0;
 }
 #endif
 
-void dynamic_keymap_get_buffer(uint16_t offset, uint16_t size, uint8_t *data) {
+void dynamic_keymap_get_buffer(uint16_t offset, uint16_t size, uint8_t DYNAMIC_BUFFER_MEM *data) {
 #ifdef AK820_BOARD
     ak820_dynamic_read_buffer(DYNAMIC_KEYMAP_EEPROM_ADDR,
         DYNAMIC_KEYMAP_LAYER_COUNT * MATRIX_ROWS * MATRIX_COLS * 2, offset, size, data);
@@ -527,10 +579,10 @@ void dynamic_keymap_get_buffer(uint16_t offset, uint16_t size, uint8_t *data) {
 #endif
 }
 
-void dynamic_keymap_set_buffer(uint16_t offset, uint16_t size, uint8_t *data) {
+void dynamic_keymap_set_buffer(uint16_t offset, uint16_t size, uint8_t DYNAMIC_BUFFER_MEM *data) {
     uint16_t dynamic_keymap_eeprom_size = DYNAMIC_KEYMAP_LAYER_COUNT * MATRIX_ROWS * MATRIX_COLS * 2;
     uint8_t DYNAMIC_BUFFER_MEM *target = (uint8_t DYNAMIC_BUFFER_MEM *)(DYNAMIC_KEYMAP_EEPROM_ADDR + offset);
-    uint8_t DYNAMIC_BUFFER_MEM *buffer = (uint8_t DYNAMIC_BUFFER_MEM *)data;
+    uint8_t DYNAMIC_BUFFER_MEM *buffer = data;
 #ifndef AK820_BOARD
     uint8_t DYNAMIC_BUFFER_MEM *source = buffer;
 #endif
@@ -658,7 +710,7 @@ uint16_t dynamic_keymap_macro_get_buffer_size(void) {
     return DYNAMIC_KEYMAP_MACRO_EEPROM_SIZE;
 }
 
-void dynamic_keymap_macro_get_buffer(uint16_t offset, uint16_t size, uint8_t *data) {
+void dynamic_keymap_macro_get_buffer(uint16_t offset, uint16_t size, uint8_t DYNAMIC_BUFFER_MEM *data) {
 #ifdef AK820_BOARD
     ak820_dynamic_read_buffer(DYNAMIC_KEYMAP_MACRO_EEPROM_ADDR,
                              ak820_macro_length(), offset, size, data);
@@ -686,11 +738,11 @@ void dynamic_keymap_macro_get_buffer(uint16_t offset, uint16_t size, uint8_t *da
 }
 
 #ifdef AK820_BOARD
-bool dynamic_keymap_macro_set_buffer(uint16_t offset, uint16_t size, uint8_t *data) {
+bool dynamic_keymap_macro_set_buffer(uint16_t offset, uint16_t size, uint8_t DYNAMIC_BUFFER_MEM *data) {
     return ak820_macro_write(offset, size, data);
 }
 #else
-void dynamic_keymap_macro_set_buffer(uint16_t offset, uint16_t size, uint8_t *data) {
+void dynamic_keymap_macro_set_buffer(uint16_t offset, uint16_t size, uint8_t DYNAMIC_BUFFER_MEM *data) {
     uint8_t *target = (uint8_t *)(DYNAMIC_KEYMAP_MACRO_EEPROM_ADDR + offset);
     uint8_t *source = data;
     for (uint16_t i = 0; i < size; i++) {
@@ -780,17 +832,61 @@ void dynamic_keymap_macro_send(uint8_t id) {
 #    ifdef AK820_COMPACT_TAPPING
     ak820_macro_cancelled = ak820_macro_primitive = false;
 #    endif
-#endif
+    /* The committed prefix can end inside an instruction if its metadata
+     * is damaged. Never read a missing operand from the previous upload. */
+    _Static_assert(SS_TAP_CODE == 1 && SS_DOWN_CODE == 2 && SS_UP_CODE == 3 && SS_DELAY_CODE == 4 &&
+                   VIAL_MACRO_EXT_TAP == 5 && VIAL_MACRO_EXT_DOWN == 6 && VIAL_MACRO_EXT_UP == 7,
+                   "Vial macro opcode order");
+    while (p < end
+#    ifdef AK820_COMPACT_TAPPING
+           && !ak820_macro_cancelled
+#    endif
+    ) {
+        uint8_t c = eeprom_read_byte((const uint8_t *)(uintptr_t)p++);
+        if (!c || c >= 128) break;
+        if (c != SS_QMK_PREFIX) {
+            send_char(c);
+            for (uint8_t delay = DYNAMIC_KEYMAP_MACRO_DELAY; delay; --delay) wait_ms(1);
+            continue;
+        }
+        if (end - p < 2) break;
+        uint8_t op = eeprom_read_byte((const uint8_t *)(uintptr_t)p++);
+        if (!op || op > VIAL_MACRO_EXT_UP) break;
+        uint8_t low = eeprom_read_byte((const uint8_t *)(uintptr_t)p++);
+        if (!low) break;
+        if (op <= SS_UP_CODE) {
+#    ifdef AK820_COMPACT_TAPPING
+            ak820_macro_primitive = op != SS_TAP_CODE;
+#    endif
+            if (op == SS_TAP_CODE) tap_code(low);
+            else if (op == SS_DOWN_CODE) register_code(low);
+            else unregister_code(low);
+        } else {
+            if (p == end) break;
+            uint8_t high = eeprom_read_byte((const uint8_t *)(uintptr_t)p++);
+            if (!high) break;
+            if (op == SS_DELAY_CODE) {
+                uint16_t ms = (uint16_t)(low - 1) + (uint16_t)(high - 1) * 255u;
+                while (ms--) wait_ms(1);
+                continue;
+            }
+            uint16_t kc = decode_keycode(low | ((uint16_t)high << 8));
+#    ifdef AK820_COMPACT_TAPPING
+            ak820_macro_primitive = op != VIAL_MACRO_EXT_TAP;
+#    endif
+            if (op == VIAL_MACRO_EXT_TAP) vial_keycode_tap(kc);
+            else if (op == VIAL_MACRO_EXT_DOWN) vial_keycode_down(kc);
+            else vial_keycode_up(kc);
+        }
+#    ifdef AK820_COMPACT_TAPPING
+        ak820_macro_primitive = false;
+#    endif
+    }
+#else
     // Send the macro string one or three chars at a time
     // by making temporary 1 or 3 char strings
     char data[4] = {0, 0, 0, 0};
-    // AK820 validates the complete grammar before publication; retain the
-    // explicit boundary as a second bound on the main interpreter loop.
-    while (p < end
-#ifdef AK820_COMPACT_TAPPING
-           && !ak820_macro_cancelled
-#endif
-    ) {
+    while (p < end) {
         data[0] = eeprom_read_byte((const uint8_t *)(uintptr_t)p++);
         data[1] = 0;
         // Stop at the null terminator of this macro string
@@ -806,40 +902,17 @@ void dynamic_keymap_macro_send(uint8_t id) {
             if (data[1] == SS_TAP_CODE || data[1] == SS_DOWN_CODE || data[1] == SS_UP_CODE) {
                 // For tap, down, up, just stuff it into the array and send_string it
                 data[2] = eeprom_read_byte((const uint8_t *)(uintptr_t)p++);
-#ifdef AK820_BOARD
-                /* The Vial stream is already decoded. Avoid parsing a second
-                 * synthetic send-string byte stream for the same action. */
-                if (data[2] != 0) {
-#    ifdef AK820_COMPACT_TAPPING
-                    ak820_macro_primitive = data[1] != SS_TAP_CODE;
-#    endif
-                    if (data[1] == SS_TAP_CODE) tap_code((uint8_t)data[2]);
-                    else if (data[1] == SS_DOWN_CODE) register_code((uint8_t)data[2]);
-                    else unregister_code((uint8_t)data[2]);
-#    ifdef AK820_COMPACT_TAPPING
-                    ak820_macro_primitive = false;
-#    endif
-                }
-#else
                 /* An earlier extended action used the fourth byte as data. */
                 data[3] = 0;
                 if (data[2] != 0) send_string(data);
-#endif
             } else if (data[1] == VIAL_MACRO_EXT_TAP || data[1] == VIAL_MACRO_EXT_DOWN || data[1] == VIAL_MACRO_EXT_UP) {
                 data[2] = eeprom_read_byte((const uint8_t *)(uintptr_t)p++);
                 if (data[2] != 0) {
                     data[3] = eeprom_read_byte((const uint8_t *)(uintptr_t)p++);
                     if (data[3] != 0) {
                         uint16_t kc;
-#ifdef AK820_BOARD
-                        kc = (uint8_t)data[2] | ((uint16_t)(uint8_t)data[3] << 8);
-#else
                         memcpy(&kc, &data[2], sizeof(kc));
-#endif
                         kc = decode_keycode(kc);
-#ifdef AK820_COMPACT_TAPPING
-                        ak820_macro_primitive = data[1] != VIAL_MACRO_EXT_TAP;
-#endif
                         switch (data[1]) {
                         case VIAL_MACRO_EXT_TAP:
                             vial_keycode_tap(kc);
@@ -851,9 +924,6 @@ void dynamic_keymap_macro_send(uint8_t id) {
                             vial_keycode_up(kc);
                             break;
                         }
-#ifdef AK820_COMPACT_TAPPING
-                        ak820_macro_primitive = false;
-#endif
                     }
                 }
             } else if (data[1] == SS_DELAY_CODE) {
@@ -867,20 +937,10 @@ void dynamic_keymap_macro_send(uint8_t id) {
                 while (ms--) wait_ms(1);
             }
         } else {
-#ifdef AK820_BOARD
-            /* Stored streams from older firmware also need the ASCII bound;
-             * publication validation alone cannot protect their playback. */
-            if ((uint8_t)data[0] >= 128) break;
-#endif
-            // If the char wasn't magic, just send it
-#ifdef AK820_BOARD
-            send_char(data[0]);
-            for (uint8_t delay = DYNAMIC_KEYMAP_MACRO_DELAY; delay; --delay) wait_ms(1);
-#else
             send_string_with_delay(data, DYNAMIC_KEYMAP_MACRO_DELAY);
-#endif
         }
     }
+#endif
 #ifdef AK820_BOARD
 #    ifdef AK820_COMPACT_TAPPING
     ak820_macro_primitive = false;

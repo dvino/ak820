@@ -82,6 +82,8 @@ def main():
         # the swapped modifier bitmap, then release the owners independently.
         setup=(fw.initialize()+assign(*cg,0x701b)+assign(*ctrl,0xe0)+assign(*letter,4)+
                assign(*nkro,0x7011))
+        # host_keyboard_send adds the NKRO ID to the outgoing projection
+        # while the base record retains its canonical modifier byte.
         cases.append(u.run_case(fw,'nkro-modifier-bitmap-follows-swap',setup,[
             ('physical','_actual_keyboard_report',8,report(4,1),fw.transition(rows(ctrl,letter),100)),
             ('swapped-6kro','_actual_keyboard_report',8,report(4,8),fw.transition(rows(ctrl,cg,letter),120)),
@@ -89,7 +91,7 @@ def main():
             ('swapped-nkro','_actual_keyboard_report',4,[6,8,0x10,0],fw.transition(rows(ctrl,cg,letter),180)),
             ('control-up','_actual_keyboard_report',4,[6,0,0x10,0],fw.transition(rows(cg,letter),200)),
             ('letter-up','_actual_keyboard_report',4,[6,0,0,0],fw.transition(rows(),220)),
-        ]))
+        ], outgoing_reports=True))
     else:
         # A stale persisted NKRO bit cannot change boot report encoding when
         # NKRO is omitted. Transform and release the physical Ctrl owner.

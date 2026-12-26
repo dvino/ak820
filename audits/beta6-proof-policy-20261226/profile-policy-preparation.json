@@ -1,0 +1,20 @@
+{
+  "format": "ak820-caps-word-policy-preparation-1",
+  "gates": [
+    "Refresh source and test hashes after freeze",
+    "Complete full exact-image regression",
+    "Obtain independent exact-tree policy review",
+    "Commit reviewed inputs before CI assembly"
+  ],
+  "hardware_validated": false,
+  "physical_device_commands": 0,
+  "profiles": [
+    {
+      "ihx_sha256": "ee78b0a7cc173d2d85231ea64975a5c0830dd36b6fc5bd0d33a0af30936fcda9",
+      "independently_reviewed": false,
+      "profile": "main",
+      "runtime_passed": true,
+      "transition_tests_supplied": true
+    }
+  ]
+}

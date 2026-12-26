@@ -15,12 +15,12 @@
 
 #define SOURCES (MATRIX_ROWS * MATRIX_COLS + 2 * NUM_ENCODERS)
 #define SOURCE_ACTIVE 1
-#define SOURCE_BLOCKED 2
+#define SOURCE_BLOCKED AK820_SOURCE_BLOCKED
 #define SOURCE_HELD 4
 #define SOURCE_ONESHOT 8
 #define SOURCE_ONESHOT_USED 16
-#define SOURCE_STATE_BITS 5
-#define SOURCE_STATE_MASK ((1u << SOURCE_STATE_BITS) - 1)
+#define SOURCE_STATE_MASK AK820_SOURCE_FLAGS
+_Static_assert(SOURCE_ONESHOT_USED * 2u - 1u == SOURCE_STATE_MASK, "tapping flag mask");
 _Static_assert(SOURCE_BLOCKED == (SOURCE_ACTIVE << 1), "cancel active-to-blocked shift");
 #define NONE 255
 _Static_assert(SOURCES < NONE, "tap source index width");
@@ -32,13 +32,12 @@ _Static_assert(QK_MOD_TAP == 0x2000 && QK_LAYER_TAP_MAX == 0x4fff, "dual-role by
  * dual-role owner. BLOCKED survives cancellation until the physical release.
  * A release clears ACTIVE before downstream hooks; cancellation must not
  * infer a still-pressed source from HELD alone. */
-/* All five flags coexist independently. One masked byte per source avoids
- * cross-byte extraction in the code-size-limited maximal profile. */
+/* Bits 0..4 hold independent tapping flags. Tap Dance uses the high
+ * three bits for its latest slot. Both engines run in the foreground. */
 #define SOURCE_STATE_BYTES SOURCES
-static uint8_t source_state[SOURCE_STATE_BYTES];
-/* The byte representation needs no accessor calls or shared argument slots. */
-#define source_state_get(id) (source_state[(id)])
-#define source_state_set(id, state) (source_state[(id)] = (state) & SOURCE_STATE_MASK)
+uint8_t ak820_source_state[SOURCE_STATE_BYTES];
+#define source_state_get(id) (ak820_source_state[(id)] & SOURCE_STATE_MASK)
+#define source_state_set(id, state) (ak820_source_state[(id)] = (ak820_source_state[(id)] & (uint8_t)~SOURCE_STATE_MASK) | ((state) & SOURCE_STATE_MASK))
 /* A direct byte keeps the frequent pending-source checks compact. */
 #ifdef __SDCC_mcs51
 static __data uint8_t pending = NONE;
@@ -47,33 +46,25 @@ static uint8_t pending = NONE;
 #endif
 static uint16_t pending_time, pending_code;
 
+uint8_t ak820_source_id(uint16_t position) {
+    uint8_t row = position >> 8, col = position;
+    if (row < MATRIX_ROWS && col < MATRIX_COLS) return row * MATRIX_COLS + col;
+    if (col < NUM_ENCODERS) {
+        if (row == KEYLOC_ENCODER_CW) return MATRIX_ROWS * MATRIX_COLS + col;
+        if (row == KEYLOC_ENCODER_CCW) return MATRIX_ROWS * MATRIX_COLS + NUM_ENCODERS + col;
+    }
+    return NONE;
+}
 #ifdef __SDCC_mcs51
 uint8_t ak820_tapping_source_ptr(const keypos_t AK820_STATE_MEM *key) {
-    if (key->row < MATRIX_ROWS && key->col < MATRIX_COLS) return key->row * MATRIX_COLS + key->col;
-    if (key->col < NUM_ENCODERS) {
-        if (key->row == KEYLOC_ENCODER_CW) return MATRIX_ROWS * MATRIX_COLS + key->col;
-        if (key->row == KEYLOC_ENCODER_CCW) return MATRIX_ROWS * MATRIX_COLS + NUM_ENCODERS + key->col;
-    }
-    return NONE;
+    return ak820_source_id(((uint16_t)key->row << 8) | key->col);
 }
-#    ifdef AK820_COMPACT_ONESHOT
-uint8_t ak820_tapping_source(keypos_t key) { return ak820_tapping_source_ptr(&key); }
-#    endif
 #    define source_of(key) ak820_tapping_source_ptr(&(key))
 #else
-#    ifndef AK820_COMPACT_ONESHOT
-#define ak820_tapping_source source
-static
-#    endif
-uint8_t ak820_tapping_source(keypos_t key) {
-    if (key.row < MATRIX_ROWS && key.col < MATRIX_COLS) return key.row * MATRIX_COLS + key.col;
-    if (key.col < NUM_ENCODERS) {
-        if (key.row == KEYLOC_ENCODER_CW) return MATRIX_ROWS * MATRIX_COLS + key.col;
-        if (key.row == KEYLOC_ENCODER_CCW) return MATRIX_ROWS * MATRIX_COLS + NUM_ENCODERS + key.col;
-    }
-    return NONE;
-}
-#    define source_of(key) ak820_tapping_source(key)
+#    define source_of(key) ak820_source_id(((uint16_t)(key).row << 8) | (key).col)
+#endif
+#ifdef AK820_COMPACT_ONESHOT
+uint8_t ak820_tapping_source(keypos_t key) { return ak820_source_id(((uint16_t)key.row << 8) | key.col); }
 #endif
 static void hold(uint16_t code, bool pressed) {
     if (code < QK_LAYER_TAP) {
@@ -90,7 +81,7 @@ static void hold(uint16_t code, bool pressed) {
 static void commit_pending(void) {
     uint8_t id = pending;
     pending = NONE; /* A report callback cannot resurrect the decision. */
-    source_state_set(id, source_state_get(id) | SOURCE_HELD);
+    ak820_source_state[id] |= SOURCE_HELD;
     hold(pending_code, true);
 }
 /* A cancelled event must update blocking without entering the action pipeline. */
@@ -98,14 +89,14 @@ void ak820_tapping_discard(const keyevent_t AK820_STATE_MEM *event) {
     if (!IS_EVENT(*event)) return;
     uint8_t id = source_of(event->key);
     if (id == NONE) return;
-    uint8_t state = source_state_get(id);
-    source_state_set(id, event->pressed ? state | SOURCE_BLOCKED : state & ~SOURCE_BLOCKED);
+    if (event->pressed) ak820_source_state[id] |= SOURCE_BLOCKED;
+    else ak820_source_state[id] &= ~SOURCE_BLOCKED;
 }
-bool ak820_tapping_before(const keyevent_t AK820_STATE_MEM *event) {
+ak820_predicate_t ak820_tapping_before(const keyevent_t AK820_STATE_MEM *event) {
     uint8_t id = source_of(event->key);
 #ifdef VIAL_ENABLE
     if (vial_unlock_in_progress) {
-        if (IS_EVENT(*event) && id != NONE && !event->pressed) source_state_set(id, source_state_get(id) & ~SOURCE_BLOCKED);
+        if (IS_EVENT(*event) && id != NONE && !event->pressed) ak820_source_state[id] &= ~SOURCE_BLOCKED;
         return false;
     }
 #endif
@@ -113,15 +104,15 @@ bool ak820_tapping_before(const keyevent_t AK820_STATE_MEM *event) {
         (IS_EVENT(*event) && event->pressed && (id == NONE || id != pending)))) commit_pending();
     if (IS_NOEVENT(*event) || id == NONE) return true;
     if ((source_state_get(id) & SOURCE_BLOCKED)) {
-        if (!event->pressed) source_state_set(id, source_state_get(id) & ~SOURCE_BLOCKED);
+        if (!event->pressed) ak820_source_state[id] &= ~SOURCE_BLOCKED;
         return false;
     }
     /* Duplicate presses and unmatched releases cannot acquire/drop owners. */
     if (event->pressed == ((source_state_get(id) & SOURCE_ACTIVE) != 0)) return false;
-    source_state_set(id, source_state_get(id) ^ SOURCE_ACTIVE);
+    ak820_source_state[id] ^= SOURCE_ACTIVE;
     return true;
 }
-bool ak820_tapping_process(keyrecord_t AK820_STATE_MEM *record) {
+ak820_predicate_t ak820_tapping_process(keyrecord_t AK820_STATE_MEM *record) {
     uint8_t id, kind;
     uint16_t code;
 #ifdef AK820_COMPACT_SPACE_CADET
@@ -176,7 +167,7 @@ bool ak820_tapping_process(keyrecord_t AK820_STATE_MEM *record) {
         }
 #endif
     } else if ((source_state_get(id) & SOURCE_HELD)) {
-        source_state_set(id, source_state_get(id) & ~SOURCE_HELD);
+        ak820_source_state[id] &= ~SOURCE_HELD;
         hold(code, false);
     }
     return false;
@@ -209,10 +200,10 @@ void ak820_oneshot_tick(uint16_t now) {
 static void oneshot_use_held(void) {
     for (uint8_t i = 0; i < SOURCES; ++i) {
         uint8_t state = source_state_get(i);
-        if (state & SOURCE_ONESHOT) source_state_set(i, state | SOURCE_ONESHOT_USED);
+        if (state & SOURCE_ONESHOT) ak820_source_state[i] |= SOURCE_ONESHOT_USED;
     }
 }
-bool ak820_oneshot_process(uint16_t code, uint8_t id, bool pressed) {
+ak820_predicate_t ak820_oneshot_process(uint16_t code, uint8_t id, bool pressed) {
     uint8_t mods;
     if (id == NONE || get_repeat_key_count()) return true;
 #ifdef CAPS_WORD_ENABLE
@@ -220,25 +211,18 @@ bool ak820_oneshot_process(uint16_t code, uint8_t id, bool pressed) {
     if ((code >> 8) == (AK820_CW_LANG_EN >> 8) && (uint8_t)code <= (uint8_t)AK820_CW_LANG_TOGGLE) return true;
 #endif
     if (code >= QK_COMBO_ON && code <= QK_COMBO_TOGGLE) return true;
-#ifdef AK820_COMPACT_GUI_LOCK
-    /* Output controls must not consume a queued modifier or mark held OSM used. */
-    if (code >= QK_MAGIC_GUI_ON && code <= QK_MAGIC_TOGGLE_GUI) return true;
-#endif
-#ifdef AK820_COMPACT_CTRL_GUI_SWAP
-    /* Session Ctrl/GUI controls also leave queued and held OSM ownership alone. */
-    if (code == QK_MAGIC_SWAP_CTL_GUI || code == QK_MAGIC_UNSWAP_CTL_GUI || code == QK_MAGIC_TOGGLE_CTL_GUI) return true;
-#endif
-#ifdef AK820_MAC_PC
-    /* Changing the output mapping is not the key that consumes One Shot. */
-    if (code == QK_MAGIC_SWAP_ALT_GUI || code == QK_MAGIC_UNSWAP_ALT_GUI || code == QK_MAGIC_TOGGLE_ALT_GUI) return true;
+#if defined(AK820_COMPACT_GUI_LOCK) || defined(AK820_COMPACT_CTRL_GUI_SWAP) || defined(AK820_MAC_PC)
+    /* The release check only classifies output controls. Such controls
+     * preserve the queued modifier and all currently held OSM owners. */
+    if (!ak820_gui_process(code, false)) return true;
 #endif
     if ((code >> 8) == 0x52 && ((uint8_t)code & 0xe0) == 0xa0) {
         mods = code & 15;
         if (code & 16) mods <<= 4;
         if (pressed) {
-            uint8_t state = (source_state_get(id) | SOURCE_ONESHOT) & ~SOURCE_ONESHOT_USED;
+            uint8_t state = (ak820_source_state[id] | SOURCE_ONESHOT) & ~SOURCE_ONESHOT_USED;
             if (ak820_oneshot_target != NONE) state |= SOURCE_ONESHOT_USED;
-            source_state_set(id, state);
+            ak820_source_state[id] = state;
             register_mods(mods);
         } else if (source_state_get(id) & SOURCE_ONESHOT) {
             if (!(source_state_get(id) & SOURCE_ONESHOT_USED)) {
@@ -247,7 +231,7 @@ bool ak820_oneshot_process(uint16_t code, uint8_t id, bool pressed) {
                 ak820_oneshot_time = timer_read();
             }
             unregister_mods(mods);
-            source_state_set(id, source_state_get(id) & ~(SOURCE_ONESHOT | SOURCE_ONESHOT_USED));
+            ak820_source_state[id] &= ~(SOURCE_ONESHOT | SOURCE_ONESHOT_USED);
         }
         return false;
     }

@@ -40,29 +40,24 @@ static uint16_t word(const uint8_t AK820_XDATA *p) {
 static uint16_t checksum(void) { return ak820_crc16(candidate, 22); }
 static void seal(void) { uint16_t crc = checksum(); candidate[22] = (uint8_t)crc; candidate[23] = (uint8_t)(crc >> 8); }
 #ifdef __SDCC_mcs51
-static const __code uint8_t default_record[AK820_SETTINGS_SIZE] = {
+#    define SETTINGS_CODE __code
 #else
-static const uint8_t default_record[AK820_SETTINGS_SIZE] = {
+#    define SETTINGS_CODE
 #endif
-    0x51, 0x53, 0x2, 0xf, 0x7f, 0x0, 0x28, 0x0, 0xc8, 0x0, 0x0, 0x0, 0x50, 0x0, 0xaf, 0x0, 0x1, 0x1, 0x0, 0x0, 0x0, 0x0, 0xdf, 0xcb
+/* Bytes 20..21 hold the configured Leader timeout. The last two bytes
+ * are the CRC of the completed record. */
+static const SETTINGS_CODE uint8_t default_record[] = {
+    'Q', 'S', AK820_SETTINGS_VERSION, 17, AK820_SETTINGS_CAPABILITIES, 0,
+    40, 0, 200, 0, 0, 0, 80, 0, 175, 0, 1, 1, 0, 0
 };
-#ifdef __SDCC_mcs51
-const __code uint8_t ak820_leader_default_marker[6] = {
-#else
-const uint8_t ak820_leader_default_marker[6] = {
-#endif
+_Static_assert(sizeof(default_record) + 4 == AK820_SETTINGS_SIZE, "settings layout");
+const SETTINGS_CODE uint8_t ak820_leader_default_marker[6] = {
     'A', 'K', 'L', 1, AK820_LEADER_TIMEOUT & 255, AK820_LEADER_TIMEOUT >> 8
 };
-static void leader_default(void) {
+static void defaults(void) {
+    for (uint8_t i = 0; i < sizeof(default_record); ++i) candidate[i] = default_record[i];
     candidate[20] = ak820_leader_default_marker[4];
     candidate[21] = ak820_leader_default_marker[5];
-}
-static void defaults(void) {
-    for (uint8_t i = 0; i < AK820_SETTINGS_SIZE; ++i) candidate[i] = default_record[i];
-    candidate[2] = AK820_SETTINGS_VERSION;
-    candidate[3] = 17;
-    candidate[4] = AK820_SETTINGS_CAPABILITIES;
-    leader_default();
     seal();
 }
 /* The stored record and a typed Set use the same field bounds. */
@@ -83,17 +78,11 @@ static SETTINGS_BOOL field_valid(uint8_t pos, const uint8_t AK820_XDATA *in) {
 }
 static SETTINGS_BOOL valid(void) {
     uint8_t i;
-    if (candidate[0] != 'Q' || candidate[1] != 'S') return false;
-    if (candidate[2] == 1) {
-        if (candidate[3] != 11 || candidate[4] != 0x3F) return false;
-        for (i = 16; i < 22; ++i) if (candidate[i]) return false;
-    } else if (candidate[2] == 2) {
-        if (candidate[3] != 15 || candidate[4] != 0x7F || candidate[20] || candidate[21]) return false;
-    } else {
-        if (candidate[2] != AK820_SETTINGS_VERSION || candidate[3] != 17 || candidate[4] != AK820_SETTINGS_CAPABILITIES || !field_valid(20, candidate + 20)) return false;
-    }
-    /* Visited positions: 5, 6, 8, 10, 12, 14, 16, 17, 18. */
-    for (i = 5; i < 20; i += ((i & 1u) || i == 16) ? 1 : 2)
+    if (candidate[0] != 'Q' || candidate[1] != 'S' ||
+        candidate[2] != AK820_SETTINGS_VERSION || candidate[3] != 17 ||
+        candidate[4] != AK820_SETTINGS_CAPABILITIES) return false;
+    /* Byte fields at 5, 16 and 17. All other fields are little-endian words. */
+    for (i = 5; i < 22; i += ((i & 1u) || i == 16) ? 1 : 2)
         if (!field_valid(i, candidate + i)) return false;
     return word(candidate + 22) == checksum();
 }
@@ -120,9 +109,10 @@ static int8_t commit(void) {
     for (i = 0; i < AK820_SETTINGS_SIZE; ++i) if (current[i] != candidate[i]) break;
     if (i == AK820_SETTINGS_SIZE) return 0;
     clear_keyboard();
-    ak820_nvm_begin();
     ak820_eeprom_update_block_xdata(candidate, (void *)AK820_SETTINGS_ADDR, sizeof(candidate));
-    ak820_nvm_end();
+    /* A Raw HID request already owns a batch. Finish this one-page record
+     * before publishing it, even when the caller still has a batch open. */
+    ak820_nvm_flush();
     if (!ak820_nvm_ok()) return -1;
     publish();
     return 0;
@@ -131,8 +121,8 @@ void ak820_settings_init(void) {
     uint8_t i;
     ak820_eeprom_read_block_xdata(candidate, (const void *)AK820_SETTINGS_ADDR, sizeof(candidate));
     if (!valid()) {
-        /* Schema migration constructs a valid record. A corrupt or
-         * unknown record never silently writes defaults over saved data. */
+        /* Only blank storage may start with defaults. Any other invalid
+         * record blocks writes and remains intact for diagnosis. */
         uint8_t reference = candidate[0];
         if (reference != 0 && reference != 0xFF) {
             ak820_nvm_schema_fault();
@@ -146,24 +136,9 @@ void ak820_settings_init(void) {
         }
         defaults();
     }
-    /* Upgrade a validated older record in RAM. Startup does not write flash;
-     * the first changed setting commits the current record atomically. */
-    if (candidate[2] < AK820_SETTINGS_VERSION) {
-        if (candidate[2] == 1) candidate[16] = 1;
-        candidate[2] = AK820_SETTINGS_VERSION;
-        candidate[3] = 17;
-        candidate[4] = AK820_SETTINGS_CAPABILITIES;
-        leader_default();
-        seal();
-    }
     publish();
     apply_controls(0);
 }
-#ifdef __SDCC_mcs51
-#    define SETTINGS_CODE __code
-#else
-#    define SETTINGS_CODE
-#endif
 /* Direct QSID indexing avoids two tables and a linear search per Get/Set.
  * A zero position is unavailable; all actual fields start at byte five. */
 static const SETTINGS_CODE uint8_t positions[24] = {0, 0x80u | 5, 6,

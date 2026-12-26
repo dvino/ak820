@@ -4,16 +4,19 @@ from pathlib import Path
 import tempfile
 import unittest
 import zipfile
+from unittest.mock import patch
 
-from beta41_catalog import ARCHIVE, PROFILES, SOURCE_TAG, TARGET_TAG, canonical, file_records, promote, sha
+import beta41_catalog
+
+from beta41_catalog import ARCHIVE, PROFILES, TARGET_TAG, canonical, file_records, promote, sha
 
 
-class Beta41CatalogTests(unittest.TestCase):
-    def fixture(self, directory: Path, source_tag: str = SOURCE_TAG) -> None:
+class Beta6CatalogTests(unittest.TestCase):
+    def fixture(self, directory: Path, source_tag: str = TARGET_TAG, profiles=PROFILES) -> None:
         payload = {}
         rows = []
         images = []
-        for profile in PROFILES:
+        for profile in profiles:
             ihx = ('image:' + profile).encode()
             code = ('code:' + profile).encode()
             payload[f'profiles/{profile}/firmware/application.ihx'] = ihx
@@ -33,8 +36,8 @@ class Beta41CatalogTests(unittest.TestCase):
         payload['INSTALL-ru.md'] = 'инструкция\n'.encode()
         descriptor = {'format': 'ak820-beta-release-catalog-1', 'tag': source_tag,
                       'status': 'beta', 'default_profile': 'main',
-                      'installable_profiles': list(PROFILES),
-                      'catalog_profiles': list(PROFILES),
+                      'installable_profiles': list(profiles),
+                      'catalog_profiles': list(profiles),
                       'hardware_validated': False, 'flashing_authorized': False,
                       'settings_writes_authorized': False,
                       'assets': file_records(payload)}
@@ -49,7 +52,7 @@ class Beta41CatalogTests(unittest.TestCase):
             for name, data in sorted(payload.items()):
                 archive.writestr(name, data)
 
-    def test_beta41_is_exactly_bound_and_write_gates_remain_closed(self):
+    def test_beta6_is_exactly_bound_and_write_gates_remain_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)
             self.fixture(directory)
@@ -92,28 +95,43 @@ class Beta41CatalogTests(unittest.TestCase):
             for name in ('release-catalog.json', 'capability-catalog.json', 'release-manifest.json'):
                 self.assertEqual((directory / name).read_bytes(), payload[name])
 
-    def test_beta5_requires_beta5_source_and_preserves_write_gate(self):
+    def test_synthetic_multi_profile_catalog_and_missing_profile(self):
+        names = ('main', 'game')
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)
-            self.fixture(directory, 'v0.6.0-beta.5')
-            promote(directory, 'v0.6.0-beta.5')
+            self.fixture(directory, profiles=names)
+            with patch.object(beta41_catalog, 'PROFILES', names):
+                promote(directory)
             descriptor = json.loads((directory / 'release-catalog.json').read_text())
-            self.assertEqual(descriptor['tag'], 'v0.6.0-beta.5')
-            self.assertTrue(descriptor['flashing_authorized'])
-            self.assertFalse(descriptor['settings_writes_authorized'])
-            self.assertFalse(descriptor['hardware_validated'])
+            self.assertEqual([row['profile'] for row in descriptor['flashing_authorized_images']], list(names))
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            self.fixture(directory, profiles=('main',))
+            with patch.object(beta41_catalog, 'PROFILES', names), \
+                 self.assertRaisesRegex(ValueError, 'exact ordered release profile set'):
+                promote(directory)
+
+    def test_registry_changes_reject_old_profile_set(self):
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)
             self.fixture(directory)
-            with self.assertRaisesRegex(ValueError, 'Source catalog'):
-                promote(directory, 'v0.6.0-beta.5')
+            with patch.object(beta41_catalog, 'PROFILES', ('different-profile',)):
+                with self.assertRaisesRegex(ValueError, 'exact ordered release profile set'):
+                    promote(directory)
+
+    def test_source_tag_must_match_beta6(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            self.fixture(directory, 'v0.6.0-beta.5')
+            with self.assertRaisesRegex(ValueError, 'Source catalog tag'):
+                promote(directory)
 
     def test_wrong_tag_and_writable_source_catalog_fail_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)
             self.fixture(directory)
-            with self.assertRaisesRegex(ValueError, 'Only the exact beta.4.1'):
-                promote(directory, 'v0.6.0-beta.6')
+            with self.assertRaisesRegex(ValueError, 'Only the exact beta.6'):
+                promote(directory, 'v0.6.0-beta.5')
 
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)

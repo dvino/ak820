@@ -5,8 +5,8 @@ import hashlib, json, subprocess, tempfile
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE.parents[1] / 'keyboards/ajazz/ak820/ak820_tapping.c'
 s = SOURCE.read_text()
-a = s.index('static uint8_t source_state[')
-b = s.index('static uint8_t pending', a)
+a = s.index('uint8_t ak820_source_state[')
+b = s.index('/* A direct byte', a)
 production = s[a:b]
 oracle = (HERE / 'packed_oracle.c').read_text().replace('source_state', 'packed_state').replace('SOURCE_STATE_BYTES', 'PACKED_STATE_BYTES')
 program = '''#include <stdint.h>
@@ -22,6 +22,7 @@ static unsigned long checks;
 static void verify(void) {
     for (unsigned j=0; j<SOURCES; j++) {
         assert(source_state_get(j)==expected[j]);
+        assert((ak820_source_state[j] >> 5) == (j & 7));
         assert(packed_state_get(j)==expected[j]);
         checks++;
     }
@@ -32,6 +33,7 @@ static void set(unsigned id, unsigned value) {
     verify();
 }
 int main(void) {
+    for (unsigned j=0; j<SOURCES; j++) ak820_source_state[j]=(j & 7) << 5;
     verify();
     /* Every source, all 256 setter inputs, every legal initial state.
        All other sources retain nonuniform canaries, including neighbors. */

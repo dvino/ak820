@@ -16,6 +16,7 @@ bool vial_unlocked, vial_unlock_in_progress;
 uint8_t ak820_flash_diagnostic[6];
 static uint8_t nvm_diagnostic_bytes[7];
 static unsigned callback_mode;
+static bool suspend_during_wait;
 static bool setup_pending, reset_during_read;
 static uint8_t queued_setup[8];
 static unsigned ack_count, code_reads;
@@ -24,7 +25,7 @@ static struct {
 } ack_events[4];
 
 void wait_ms(uint16_t value) { (void)value; }
-void wait_us(uint16_t value) { (void)value; }
+void wait_us(uint16_t value) { (void)value; if (suspend_during_wait) { USB_SleepStatus |= 2; D0_EP1RES = bUEP_X_AUTO_TOG | UEP_X_RES_NAK; } }
 bool ak820_nvm_ok(void) { return nvm_good; }
 bool ak820_direct_request(void) {
     if (!((raw_buffer[0] == 8 && raw_buffer[1] >= ak820_direct_info && raw_buffer[1] <= ak820_direct_status) ||
@@ -307,6 +308,8 @@ static void test_descriptors(void) {
     expect_string(3,SERIAL_NUMBER);
     setup(0x80,USB_GET_DESCRIPTOR,0x0309,0x0409,255);
     assert((D0_EP0RES & MASK_UEP_T_RES) == UEP_T_RES_STALL);
+    setup(0x81,USB_GET_DESCRIPTOR,0x2200,0x100 | SHARED_INTERFACE,255);
+    assert((D0_EP0RES & MASK_UEP_T_RES) == UEP_T_RES_STALL);
     setup(0x81,USB_GET_DESCRIPTOR,0x2200,255,255);
     assert((D0_EP0RES & MASK_UEP_T_RES) == UEP_T_RES_STALL);
 }
@@ -314,6 +317,12 @@ static void test_descriptors(void) {
 static void test_hid_control(void) {
     uint8_t led = 5;
     fresh(); configure();
+    setup(0x81,USB_GET_INTERFACE,0,0x100 | KEYBOARD_INTERFACE,1);
+    assert((D0_EP0RES & MASK_UEP_T_RES) == UEP_T_RES_STALL);
+    setup(0x82,USB_GET_STATUS,0,0x181,2);
+    assert((D0_EP0RES & MASK_UEP_T_RES) == UEP_T_RES_STALL);
+    setup(0x02,USB_SET_FEATURE,0,0x181,0);
+    assert((D0_EP0RES & MASK_UEP_T_RES) == UEP_T_RES_STALL);
     setup(0x21,HID_SET_PROTOCOL,0,KEYBOARD_INTERFACE,0);
     assert(keyboard_protocol == 0); in(0);
     setup(0xa1,HID_GET_PROTOCOL,0,KEYBOARD_INTERFACE,1);
@@ -323,9 +332,11 @@ static void test_hid_control(void) {
     setup(0x21,HID_SET_REPORT,0x0200,KEYBOARD_INTERFACE,1);
     out(&led,1,false); assert(KB_USB_SetReport == 0);
     out(&led,1,true); assert(KB_USB_SetReport == 5); in(0);
+#ifdef NKRO_ENABLE
     uint8_t shared[2] = {REPORT_ID_NKRO,2};
     setup(0x21,HID_SET_REPORT,0x0200 | REPORT_ID_NKRO,SHARED_INTERFACE,2);
     out(shared,2,true); assert(KB_USB_SetReport == 2); in(0);
+#endif
     uint8_t keyboard[8] = {1,0,4,0,0,0,0,0};
     assert(ak820_usb_send(1,keyboard,8)); in(1);
     setup(0xa1,HID_GET_REPORT,0x0100,KEYBOARD_INTERFACE,64);
@@ -339,8 +350,18 @@ static void test_hid_control(void) {
     assert(D0_EP0T_L == 3 && !memcmp((const void *)pD0_EP0_BUF,consumer,3));
     in(0); out(NULL,0,true);
     setup(0xa1,HID_GET_REPORT,0x0200 | REPORT_ID_NKRO,SHARED_INTERFACE,64);
+#ifdef NKRO_ENABLE
     assert(D0_EP0T_L == 2 && pD0_EP0_BUF[0] == REPORT_ID_NKRO && pD0_EP0_BUF[1] == 2);
     in(0); out(NULL,0,true);
+#else
+    assert((D0_EP0RES & MASK_UEP_T_RES) == UEP_T_RES_STALL);
+#endif
+    setup(0xa1,HID_GET_REPORT,0x0100 | REPORT_ID_NKRO,SHARED_INTERFACE,64);
+#ifdef NKRO_ENABLE
+    assert(D0_EP0T_L == SHARED_EPSIZE && pD0_EP0_BUF[0] == REPORT_ID_NKRO);
+#else
+    assert((D0_EP0RES & MASK_UEP_T_RES) == UEP_T_RES_STALL);
+#endif
 #ifdef MOUSE_ENABLE
     uint8_t mouse[sizeof(report_mouse_t)] = {REPORT_ID_MOUSE,1,2,3,0,0};
     assert(ak820_usb_send(2,mouse,sizeof(mouse))); in(2);
@@ -351,6 +372,8 @@ static void test_hid_control(void) {
     setup(0xa1,HID_GET_REPORT,0x0100 | REPORT_ID_MOUSE,SHARED_INTERFACE,64);
     assert((D0_EP0RES & MASK_UEP_T_RES) == UEP_T_RES_STALL);
 #endif
+    setup(0xa1,HID_GET_REPORT,0x0101,SHARED_INTERFACE,64);
+    assert((D0_EP0RES & MASK_UEP_T_RES) == UEP_T_RES_STALL);
     setup(0,USB_SET_CONFIGURATION,0,0,0);
     assert(!USB_EnumStatus && !D0UsbConfig); in(0);
     assert(!ak820_usb_send(1,&led,1));
@@ -589,10 +612,82 @@ static void test_boot_feature(void) {
     assert((D0_EP0RES & MASK_UEP_T_RES) == UEP_T_RES_STALL);
 }
 
+
+/* Differential against the pre-compaction descriptor selector. */
+static uint16_t descriptor_reference(uint8_t type, uint8_t index, uint16_t interface) {
+    if (type == USB_DESCR_TYP_DEVICE && !index && !interface) {
+        control_pointer = (const uint8_t __code *)&DeviceDescriptor;
+        return sizeof(DeviceDescriptor);
+    }
+    if (type == USB_DESCR_TYP_CONFIG && !index && !interface) {
+        control_pointer = (const uint8_t __code *)&ConfigurationDescriptor;
+        return sizeof(ConfigurationDescriptor);
+    }
+    if (type == USB_DESCR_TYP_STRING) {
+        if (interface != 0 && interface != 0x0409) return 0;
+        switch (index) {
+            case 0: control_pointer = (const uint8_t __code *)&LanguageString; return LanguageString.Header.Size;
+            case 1: control_pointer = (const uint8_t __code *)&ManufacturerString; return ManufacturerString.Header.Size;
+            case 2: control_pointer = (const uint8_t __code *)&ProductString; return ProductString.Header.Size;
+#ifdef SERIAL_NUMBER
+            case 3: control_pointer = (const uint8_t __code *)&SerialNumberString; return SerialNumberString.Header.Size;
+#endif
+            default: return 0;
+        }
+    }
+    if (index || interface >= TOTAL_INTERFACES) return 0;
+    if (type == USB_DESCR_TYP_REPORT || type == USB_DESCR_TYP_HID) {
+        const USB_HID_Descriptor_HID_t __code *hid = interface_descriptors[(uint8_t)interface].hid;
+        if (!hid) return 0;
+        if (type == USB_DESCR_TYP_REPORT) {
+            control_pointer = interface_descriptors[(uint8_t)interface].report;
+            return hid->HIDReportLength;
+        }
+        control_pointer = (const uint8_t __code *)hid;
+        return 9;
+    }
+    return 0;
+}
+
+static void descriptor_differential(void) {
+    unsigned type, index, iface;
+    static const unsigned interfaces[] = {0, 1, 2, 3, 0x0409, 0x0400, 0x0100, 0xffff};
+    unsigned j;
+    for (type = 0; type < 256; ++type) for (index = 0; index < 256; ++index)
+        for (j = 0; j < sizeof(interfaces)/sizeof(interfaces[0]); ++j) {
+            uint16_t old, now; const uint8_t *pointer;
+            iface = interfaces[j];
+            control_pointer = 0; old = descriptor_reference(type, index, iface); pointer = control_pointer;
+            control_pointer = 0; now = descriptor_select(type, index, iface, iface >> 8);
+            assert(old == now && (!old || pointer == control_pointer));
+        }
+    for (type = 0; type < 256; ++type) for (iface = 0; iface < 65536; ++iface) {
+        uint16_t old, now; const uint8_t *pointer;
+        control_pointer = 0; old = descriptor_reference(type, 0, iface); pointer = control_pointer;
+        control_pointer = 0; now = descriptor_select(type, 0, iface, iface >> 8);
+        assert(old == now && (!old || pointer == control_pointer));
+    }
+}
+
 int main(void) {
+    descriptor_differential();
     test_setup_registers_and_order();
     test_descriptors();
     test_hid_control();
+    {
+        uint8_t report[8] = {0,0,4};
+        fresh(); configure();
+        assert(ak820_usb_send(1,report,8));
+        report[2] = 5; suspend_during_wait = true;
+        assert(!ak820_usb_send(1,report,8));
+        suspend_during_wait = false;
+        assert(input_snapshot[2] == 4 && (D0_EP1RES & MASK_UEP_X_RES) == UEP_X_RES_NAK);
+        USB_IF |= bUX_IF_SUSPEND | bUX_SUSPEND; service_irq();
+        assert(USB_SleepStatus & 2);
+        USB_IF &= ~bUX_SUSPEND; USB_IF |= bUX_IF_SUSPEND; service_irq();
+        assert(!(USB_SleepStatus & 2));
+        assert(ak820_usb_send(1,report,8) && input_snapshot[2] == 5);
+    }
     test_raw_lifecycle();
     test_direct_transport();
     test_recovery_reply_policy();

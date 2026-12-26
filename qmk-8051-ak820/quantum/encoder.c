@@ -44,8 +44,23 @@
 
 extern volatile bool isLeftHand;
 
+#if defined(AK820_BOARD) && defined(__SDCC_mcs51)
+#    include "ch555.h"
+#    if defined(SPLIT_KEYBOARD) || defined(ENCODER_DEFAULT_POS) || defined(ENCODER_RESOLUTIONS) || !defined(ENCODER_MAP_ENABLE)
+#        error The fixed AK820 encoder requires a single mapped quadrature control
+#    endif
+_Static_assert(NUM_ENCODERS == 1 && ENCODER_RESOLUTION == 2, "AK820 encoder resolution");
+_Static_assert(bP7_1_IN == 0x20 && bP7_0_IN == 0x10, "AK820 encoder input masks");
+#    define AK820_P7_ENCODER
+/* P7 bits 5 and 4 carry A and B. Use one sample for the pair. */
+static uint8_t ak820_encoder_sample(void) {
+    uint8_t pins = P7;
+    return ((pins & bP7_1_IN) >> 5) | ((pins & bP7_0_IN) >> 3);
+}
+#else
 static pin_t encoders_pad_a[NUM_ENCODERS_MAX_PER_SIDE] = ENCODERS_PAD_A;
 static pin_t encoders_pad_b[NUM_ENCODERS_MAX_PER_SIDE] = ENCODERS_PAD_B;
+#endif
 
 #ifdef ENCODER_RESOLUTIONS
 static uint8_t encoder_resolutions[NUM_ENCODERS] = ENCODER_RESOLUTIONS;
@@ -58,11 +73,12 @@ static uint8_t encoder_resolutions[NUM_ENCODERS] = ENCODER_RESOLUTIONS;
 #    define ENCODER_CLOCKWISE false
 #    define ENCODER_COUNTER_CLOCKWISE true
 #endif
-static int8_t encoder_LUT[] = {0, -1, 1, 0, 1, 0, 0, -1, -1, 0, 0, 1, 0, 1, -1, 0};
+static const int8_t encoder_LUT[] = {0, -1, 1, 0, 1, 0, 0, -1, -1, 0, 0, 1, 0, 1, -1, 0};
 
 static uint8_t encoder_state[NUM_ENCODERS]  = {0};
 static int8_t  encoder_pulses[NUM_ENCODERS] = {0};
 
+#ifndef AK820_P7_ENCODER
 // encoder counts
 static uint8_t thisCount;
 #ifdef SPLIT_KEYBOARD
@@ -73,6 +89,7 @@ static uint8_t thatCount;
 #endif
 
 static uint8_t encoder_value[NUM_ENCODERS] = {0};
+#endif
 
 __attribute__((weak)) void encoder_wait_pullup_charge(void) {
     wait_us(100);
@@ -113,6 +130,13 @@ __attribute__((weak)) bool should_process_encoder(void) {
 }
 
 void encoder_init(void) {
+#ifdef AK820_P7_ENCODER
+    /* Runs before matrix_init. Preserve other P7 bits until board setup. */
+    P7 &= ~(bP7_1_DIR | bP7_0_DIR);
+    P7 |= bP7_1_OUT_PU | bP7_0_OUT_PU;
+    encoder_wait_pullup_charge();
+    encoder_state[0] = ak820_encoder_sample();
+#else
 #ifdef SPLIT_KEYBOARD
     thisHand  = isLeftHand ? 0 : NUM_ENCODERS_LEFT;
     thatHand  = NUM_ENCODERS_LEFT - thisHand;
@@ -170,6 +194,7 @@ void encoder_init(void) {
     for (uint8_t i = 0; i < thisCount; i++) {
         encoder_state[i] = (readPin(encoders_pad_a[i]) << 0) | (readPin(encoders_pad_b[i]) << 1);
     }
+#endif
 }
 
 #ifdef ENCODER_MAP_ENABLE
@@ -217,6 +242,24 @@ static void encoder_exec_mapping(uint8_t index, bool clockwise) {
 }
 #endif // ENCODER_MAP_ENABLE
 
+#ifdef AK820_P7_ENCODER
+bool encoder_read(void) {
+    uint8_t state = ak820_encoder_sample();
+    if ((encoder_state[0] & 3) == state) return false;
+    state |= encoder_state[0] << 2;
+    encoder_state[0] = state;
+    /* Each transition adds -1, 0 or 1. At two pulses the remainder
+     * is always zero, even across a reversal or an invalid step. */
+    int8_t pulses = encoder_pulses[0] + encoder_LUT[state & 15];
+    if (pulses == 2 || pulses == -2) {
+        encoder_pulses[0] = 0;
+        encoder_exec_mapping(0, pulses < 0 ? ENCODER_CLOCKWISE : ENCODER_COUNTER_CLOCKWISE);
+        return true;
+    }
+    encoder_pulses[0] = pulses;
+    return false;
+}
+#else
 static bool encoder_update(uint8_t index, uint8_t state) {
     bool    changed = false;
     uint8_t i       = index;
@@ -286,6 +329,7 @@ bool encoder_read(void) {
     }
     return changed;
 }
+#endif
 
 #ifdef SPLIT_KEYBOARD
 void last_encoder_activity_trigger(void);

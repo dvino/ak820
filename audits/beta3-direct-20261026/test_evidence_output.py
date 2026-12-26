@@ -58,7 +58,7 @@ class EvidenceOutput(unittest.TestCase):
         marker.write_bytes(b'history')
         arguments = ['producer', '--builds-root', str(self.root), '--toolchain', str(self.root),
                      '--oem-reference-dir', str(self.root), '--private-output', str(self.root.parent / 'not-created-private'),
-                     '--historical-catalog', str(marker), '--source-backups-root', str(self.root),
+                     '--source-backups-root', str(self.root),
                      '--profile-build', 'bad=missing', '--evidence-output', 'audits/new']
         with patch.object(sys, 'argv', arguments), patch.object(subprocess, 'run') as run:
             with self.assertRaises(ValueError):
@@ -81,7 +81,7 @@ class EvidenceOutput(unittest.TestCase):
         private = self.root.parent / (self.root.name + '-private')
         base = ['producer', '--builds-root', str(self.root), '--toolchain', str(self.root),
                 '--oem-reference-dir', str(self.root), '--private-output', str(private),
-                '--historical-catalog', str(marker), '--source-backups-root', str(backups),
+                '--source-backups-root', str(backups),
                 '--evidence-output', 'audits/new']
         for extra in (['--source-rom', 'same=' + str(rom), '--source-bundle', 'same=' + str(bundle)],
                       ['--source-rom', 'saved=' + str(rom)],
@@ -94,51 +94,8 @@ class EvidenceOutput(unittest.TestCase):
             self.assertFalse(private.exists())
             self.assertEqual(marker.read_bytes(), b'unchanged')
 
-    def test_entrypoint_rejects_historical_identity_before_output(self):
-        names = list(producer.beta_policy.BETA4_IDENTITIES)
-        builds = self.root / 'qmk-8051-ak820/build'
-        for name in names:
-            build = builds / name
-            for leaf in ('build-report.json', 'ajazz_ak820_vial.ihx', 'ajazz_ak820_vial.map',
-                         'runtime-stack.json', 'runtime-safety/summary.json',
-                         'runtime-safety/startup.json', 'runtime-safety/irq/results.json'):
-                path = build / leaf
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes(b'input')
-        oem = self.root / 'oem'
-        oem.mkdir()
-        for leaf in ('stock-full.bin', 'native-installed.bin'):
-            (oem / leaf).write_bytes(b'oem')
-        backups = self.root / 'backups'
-        backups.mkdir()
-        historical = self.root / 'historical'
-        historical.mkdir()
-        marker = self.root / 'audits/old/history'
-        marker.write_bytes(b'unchanged')
-        old = {'profiles': [{'profile': name, 'settings_identity': {'ihx_sha256': 'good', 'code_sha256': 'good'}} for name in names]}
-        fake = types.SimpleNamespace(pack=types.SimpleNamespace(validate_native=lambda *a: None),
-                    _catalog_images=lambda catalog: None,
-                    _load_profile_offline=lambda *a, **k: {'ihx_sha256': 'bad', 'code_sha256': 'good'})
-        modules = {'settings_backup': fake, 'firmware_matrix': types.SimpleNamespace(candidate_names=lambda: tuple(names)),
-                   'build_ci_release': types.SimpleNamespace()}
-        private = self.root.parent / (self.root.name + '-private')
-        arguments = ['producer', '--builds-root', str(builds), '--toolchain', str(self.root),
-                     '--oem-reference-dir', str(oem), '--private-output', str(private),
-                     '--historical-catalog', str(marker), '--source-backups-root', str(backups),
-                     '--historical-bundles-root', str(historical), '--evidence-output', 'audits/new']
-        with patch.object(sys, 'argv', arguments), patch.dict(sys.modules, modules), \
-             patch.object(producer.beta_policy, 'load_previous_catalog', return_value=old), \
-             patch.object(producer.beta_policy, 'previous_source_catalog', return_value={}), \
-             patch.object(producer, 'preflight_origin'), patch.object(producer, 'preflight_backup_files'), \
-             patch.object(subprocess, 'run') as run, self.assertRaisesRegex(ValueError, 'Historical build identity differs'):
-            producer.main()
-        run.assert_not_called()
-        self.assertFalse((self.root / 'audits/new').exists())
-        self.assertFalse(private.exists())
-        self.assertEqual(marker.read_bytes(), b'unchanged')
-
     def test_policy_entrypoint_rejects_unsupported_target_before_output(self):
-        names = list(producer.beta_policy.BETA4_IDENTITIES)
+        names = list(producer.beta_policy.RELEASE_PROFILES)
         builds = self.root / 'qmk-8051-ak820/build'
         rows = []
         for name in names:
@@ -172,7 +129,7 @@ class EvidenceOutput(unittest.TestCase):
             return {'ihx_sha256': name, 'code_sha256': name}
         def plan(backup, profile):
             if profile['ihx_sha256'] == names[-1]:
-                raise ValueError('Unsupported keycode')
+                raise ValueError('Unexpected problem')
         fake = types.SimpleNamespace(pack=types.SimpleNamespace(validate_native=lambda *a: None),
                  _catalog_images=lambda catalog: None, _load_profile_offline=load_profile,
                  validate_backup=lambda *a: {'source_identity': ('source', 'code')}, _plan_restore_offline=plan)
@@ -182,17 +139,14 @@ class EvidenceOutput(unittest.TestCase):
         private = self.root.parent / (self.root.name + '-private')
         arguments = ['producer', '--builds-root', str(builds), '--toolchain', str(self.root),
                      '--oem-reference-dir', str(oem), '--private-output', str(private),
-                     '--historical-catalog', str(marker), '--source-backups-root', str(backups),
+                     '--source-backups-root', str(backups),
                      '--settings-run', str(record), '--write-policies', '--evidence-output', 'audits/new']
         with patch.object(sys, 'argv', arguments), patch.dict(sys.modules, modules), \
              patch.object(producer, 'digest', return_value='digest'), \
              patch.object(producer.safety, 'safe_path', return_value=marker), \
-             patch.object(producer.beta_policy, 'load_previous_catalog', return_value=old), \
-             patch.object(producer.beta_policy, 'previous_source_catalog', return_value={}), \
-             patch.object(producer.beta_policy, 'validate_catalog_scope'), \
-             patch.object(producer.beta_policy, 'source_identities', return_value={'source': 'code'}), \
+             patch.object(producer.beta_policy, 'validate_catalog_scope', return_value={'source': 'code'}), \
              patch.object(producer, 'preflight_origin'), patch.object(producer, 'preflight_backup_files'), \
-             patch.object(subprocess, 'run') as run, self.assertRaisesRegex(ValueError, 'Unsupported keycode'):
+             patch.object(subprocess, 'run') as run, self.assertRaisesRegex(ValueError, 'Unexpected transition failure'):
             producer.main()
         run.assert_not_called()
         self.assertFalse((self.root / 'audits/new').exists())
@@ -203,7 +157,7 @@ class EvidenceOutput(unittest.TestCase):
         settings_path = str(HERE.parents[1] / 'tools/installer')
         with patch.object(sys, 'path', [settings_path] + sys.path):
             import settings_backup as settings
-        names = list(producer.beta_policy.BETA4_IDENTITIES)
+        names = list(producer.beta_policy.RELEASE_PROFILES)
         builds = self.root / 'qmk-8051-ak820/build'
         for name in names:
             for leaf in ('build-report.json', 'ajazz_ak820_vial.ihx', 'ajazz_ak820_vial.map',
@@ -266,11 +220,8 @@ class EvidenceOutput(unittest.TestCase):
             private = Path(private_parent) / 'private'
             arguments = ['producer', '--builds-root', str(builds), '--toolchain', str(self.root),
                          '--oem-reference-dir', str(oem), '--private-output', str(private),
-                         '--historical-catalog', str(self.root / 'audits/old/history'),
                          '--source-backups-root', str(backup.parent), '--evidence-output', 'audits/new']
             with patch.object(sys, 'argv', arguments), patch.dict(sys.modules, modules), \
-                 patch.object(producer.beta_policy, 'load_previous_catalog', return_value=old), \
-                 patch.object(producer.beta_policy, 'previous_source_catalog', return_value={}), \
                  patch.object(producer.beta_policy, 'compose_catalog', return_value={}), \
                  patch.object(producer.beta_policy, 'source_identities', return_value={}), \
                  patch.object(producer, 'preflight_origin'), patch.object(subprocess, 'run') as run, \
@@ -367,8 +318,9 @@ class EvidenceOutput(unittest.TestCase):
         settings = types.SimpleNamespace(_load_profile_offline=lambda *a, **k: {'ihx_sha256': 'a' * 64, 'code_sha256': 'b' * 64},
             validate_backup=lambda *a: (_ for _ in ()).throw(ValueError('invalid NVM')))
         with patch.object(producer.beta_policy, 'validate_catalog_scope'), \
+             patch.object(producer.beta_policy, 'source_identities', return_value={'a' * 64: 'b' * 64}), \
              patch.object(subprocess, 'run') as run, self.assertRaisesRegex(ValueError, 'invalid NVM'):
-            producer.preflight_frozen_backups(args, settings, b'stock', {})
+            producer.preflight_frozen_backups(args, settings, b'stock')
         run.assert_not_called()
         self.assertFalse((self.root / 'audits/new').exists())
         self.assertEqual([json.loads(p.read_text()) for p in installed], [catalog, catalog])
@@ -379,7 +331,7 @@ class EvidenceOutput(unittest.TestCase):
             import test_catalog_settings as fixtures
         settings = fixtures.s
         profile, row = fixtures.profile_for('main', 191)
-        catalog = fixtures.catalog_for(row)
+        catalog = producer.beta_policy.compose_catalog(fixtures.catalog_for(row))
         fixtures.bind(catalog, profile)
         raw_catalog = json.dumps(catalog).encode()
         installed = [self.root / 'tools/installer/settings-catalog.json',
@@ -404,11 +356,8 @@ class EvidenceOutput(unittest.TestCase):
         # Synthetic profile reconstruction is substituted; backup validation and planning are real.
         settings_proxy = types.SimpleNamespace(_load_profile_offline=lambda *a, **k: profile,
             validate_backup=settings.validate_backup, _plan_restore_offline=settings._plan_restore_offline)
-        with patch.object(producer.beta_policy, 'validate_catalog_scope'), \
-             patch.object(producer.beta_policy, 'source_identities',
-                          return_value={profile['ihx_sha256']: profile['code_sha256']}), \
-             patch.object(subprocess, 'run') as run:
-            producer.preflight_frozen_backups(args, settings_proxy, b'stock', {})
+        with patch.object(subprocess, 'run') as run:
+            producer.preflight_frozen_backups(args, settings_proxy, b'stock')
             nvm = bytearray(profile['payload'][fixtures.p.NVM_START-fixtures.p.APP_START:
                                                fixtures.p.NVM_END-fixtures.p.APP_START])
             nvm[2] ^= 1
@@ -416,7 +365,7 @@ class EvidenceOutput(unittest.TestCase):
             before = {path: path.read_bytes() for path in self.root.rglob('*') if path.is_file()}
             dirs = {path for path in self.root.rglob('*') if path.is_dir()}
             with self.assertRaisesRegex(ValueError, 'Core NVM configuration'):
-                producer.preflight_frozen_backups(args, settings_proxy, b'stock', {})
+                producer.preflight_frozen_backups(args, settings_proxy, b'stock')
             self.assertEqual({path: path.read_bytes() for path in self.root.rglob('*') if path.is_file()}, before)
             self.assertEqual({path for path in self.root.rglob('*') if path.is_dir()}, dirs)
             run.assert_not_called()
@@ -430,7 +379,7 @@ class EvidenceOutput(unittest.TestCase):
             with self.subTest(roms=roms, bundles=bundles), \
                  patch.object(producer.beta_policy, 'validate_catalog_scope'), \
                  self.assertRaisesRegex(ValueError, 'draft-only'):
-                producer.preflight_frozen_backups(args, object(), b'', {})
+                producer.preflight_frozen_backups(args, object(), b'')
         self.assertFalse((self.root / 'audits/new').exists())
 
     def test_symlink_collision_does_not_touch_target(self):

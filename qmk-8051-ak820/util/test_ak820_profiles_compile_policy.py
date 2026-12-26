@@ -12,7 +12,7 @@ from ak820_profiles_compile_policy import canonical, expected_flags, expected_un
 # Hand-specified ordered board blocks and deltas against the retained pointer capture.
 # They are source-derived synthetic expectations, not non-pointer captures.
 BOARD = {
- 'main': '-DAK820_COMPACT_AUTOSHIFT -DAK820_VIALRGB_DIRECT -DAK820_COMPACT_ONESHOT -DAK820_COMPACT_DYNAMIC_MACRO -DAK820_COMPACT_LEADER -DAK820_OS_INDICATORS -DAK820_COMPACT_KEY_OVERRIDE',
+ 'main': '-DAK820_NKRO -DAK820_GRAVE_ESCAPE -DAK820_COMPACT_AUTOSHIFT -DAK820_VIALRGB_DIRECT -DAK820_NKRO_CONTROL -DAK820_COMPACT_ONESHOT -DAK820_COMPACT_SPACE_CADET -DAK820_COMPACT_MOUSEKEY -DAK820_MOUSE_CURSOR_STEP=8 -DAK820_MOUSE_CURSOR_PERIOD=20 -DAK820_MOUSE_WHEEL_STEP=1 -DAK820_MOUSE_WHEEL_PERIOD=80 -DAK820_COMPACT_DYNAMIC_MACRO -DAK820_COMPACT_GUI_LOCK -DAK820_COMPACT_CTRL_GUI_SWAP -DAK820_COMPACT_LEADER -DAK820_OS_INDICATORS -DAK820_MAC_PC -DAK820_COMPACT_TAP_DANCE -DAK820_COMPACT_KEY_OVERRIDE',
  'game': '-DAK820_NKRO -DAK820_VIALRGB_DIRECT -DAK820_NKRO_CONTROL -DAK820_COMPACT_ONESHOT -DAK820_COMPACT_DYNAMIC_MACRO -DAK820_COMPACT_GUI_LOCK -DAK820_OS_INDICATORS -DAK820_COMPACT_KEY_OVERRIDE',
  'mmo': '-DAK820_NKRO -DAK820_VIALRGB_DIRECT -DAK820_NKRO_CONTROL -DAK820_COMPACT_ONESHOT -DAK820_COMPACT_DYNAMIC_MACRO -DAK820_COMPACT_GUI_LOCK -DAK820_OS_INDICATORS -DAK820_COMPACT_TAP_DANCE',
  'typing': '-DAK820_COMPACT_AUTOSHIFT -DVIALRGB_NO_DIRECT -DAK820_COMPACT_ONESHOT -DAK820_COMPACT_SPACE_CADET -DAK820_COMPACT_DYNAMIC_MACRO -DAK820_COMPACT_LEADER -DAK820_OS_INDICATORS -DAK820_COMPACT_TAP_DANCE -DAK820_COMPACT_KEY_OVERRIDE',
@@ -23,9 +23,9 @@ BOARD = {
  'shortcuts': '-DAK820_NKRO -DVIALRGB_NO_DIRECT -DAK820_NKRO_CONTROL -DAK820_COMPACT_ONESHOT -DAK820_COMPACT_DYNAMIC_MACRO -DAK820_COMPACT_LEADER -DAK820_OS_INDICATORS -DAK820_COMPACT_TAP_DANCE -DAK820_COMPACT_KEY_OVERRIDE',
  'multios': '-DVIALRGB_NO_DIRECT -DAK820_COMPACT_ONESHOT -DAK820_COMPACT_DYNAMIC_MACRO -DAK820_COMPACT_CTRL_GUI_SWAP -DAK820_COMPACT_LEADER -DAK820_OS_INDICATORS -DAK820_MAC_PC -DAK820_COMPACT_TAP_DANCE -DAK820_COMPACT_KEY_OVERRIDE',
 }
-REMOVED = {'main':'M T', 'game':'M L T', 'mmo':'M L K', 'typing':'M', 'code':'M',
+REMOVED = {'main':'', 'game':'M L T', 'mmo':'M L K', 'typing':'M', 'code':'M',
            'pointer':'', 'onehand':'K', 'creative':'M K', 'shortcuts':'M', 'multios':'M'}
-COUNTS = dict(zip(BOARD, (78, 76, 76, 79, 79, 79, 78, 77, 78, 78)))
+COUNTS = dict(zip(BOARD, (81, 76, 76, 79, 79, 79, 78, 77, 78, 78)))
 PATHS = {'M':'keyboards/ajazz/ak820/ak820_mousekey', 'L':'ak820_leader',
          'T':'ak820_tap_dance', 'K':'ak820_key_override'}
 
@@ -42,17 +42,17 @@ class PolicyTest(unittest.TestCase):
             del units[obj + '/' + PATHS[letter] + '.o']
         if name in ('main', 'typing'):
             units[obj + '/ak820_autoshift.o'] = 'keyboards/ajazz/ak820/ak820_autoshift.c'
-        if name == 'code':
+        if name in ('main', 'code'):
             path = 'quantum/process_keycode/process_grave_esc'
             units[obj + '/' + path + '.o'] = path + '.c'
         flags = [replace(flag) for flag in self.fixture['flags']]
         flags[flags.index('-DVIALRGB_NO_DIRECT'):flags.index('-DAK820_QMK_SETTINGS')] = BOARD[name].split()
-        if name not in ('pointer', 'onehand'):
+        if name not in ('main', 'pointer', 'onehand'):
             for token in ('-DMOUSEKEY_ENABLE', '-DMOUSE_ENABLE', '-DMOUSE_SHARED_EP'):
                 flags.remove(token)
-        if name == 'code':
+        if name in ('main', 'code'):
             flags.insert(flags.index('-DREPEAT_KEY_ENABLE'), '-DGRAVE_ESC_ENABLE')
-        if name in ('game', 'mmo', 'creative', 'shortcuts'):
+        if name in ('main', 'game', 'mmo', 'creative', 'shortcuts'):
             flags.insert(flags.index('-DSHARED_EP_ENABLE'), '-DNKRO_ENABLE')
         return units, flags
 
@@ -80,7 +80,7 @@ class PolicyTest(unittest.TestCase):
                     if mutate == 'mouse': bad['mouse_keys'] = {'cursor_step': 9}
                     if mutate == 'timing': bad['timing_ms']['combo'] = True
                     with self.assertRaises(ValueError): canonical(bad)
-        with self.assertRaises(ValueError): canonical(configuration('maximal'))
+        with self.assertRaises(ValueError): canonical(configuration('full'))
 
     def test_synthetic_commands_and_coherent_mutations(self):
         for name in BOARD:

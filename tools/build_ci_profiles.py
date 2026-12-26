@@ -19,16 +19,14 @@ sys.path.insert(0, str(QMK / 'util'))
 sys.path.insert(0, str(ROOT / 'tools'))
 
 import ak820_profiles
+import firmware_matrix
 import ak820_parameter_spills
 import configure_firmware
 
 
 def build_all(builds_root: Path, bootstrap_root: Path, toolchain: Path,
               qmk_bin: Path, python: Path, selected_profiles=None) -> dict:
-    profiles = tuple(ak820_profiles.RELEASE_PROFILES)
-    if profiles != ('main', 'game', 'mmo', 'typing', 'code', 'pointer',
-                    'onehand', 'creative', 'shortcuts', 'multios'):
-        raise ValueError('Release profiles differ from the approved ten-profile catalog')
+    profiles = firmware_matrix.candidate_names()
     if selected_profiles is not None:
         selected_profiles = tuple(selected_profiles)
         if (not selected_profiles or len(set(selected_profiles)) != len(selected_profiles)
@@ -96,7 +94,7 @@ def main(argv=None) -> int:
     parser.add_argument('--qmk-bin', type=Path, default=QMK / '.venv/bin/qmk')
     parser.add_argument('--python', type=Path, default=Path(sys.executable))
     parser.add_argument('--profile', action='append', choices=ak820_profiles.RELEASE_PROFILES,
-                        help='Select a canonical profile; repeat for distinct profiles (default: all ten)')
+                        help='Select a canonical profile; repeat for distinct profiles (default: all)')
     parser.add_argument('--report', type=Path, required=True)
     args = parser.parse_args(argv)
     result = build_all(args.builds_root, args.bootstrap_root, args.toolchain,

@@ -51,6 +51,10 @@ def harness(helper, setter, fastset_call):
 #define vialrgb_set_mode 1
 #define vialrgb_direct_fastset 2
 typedef struct { uint8_t h, s, v; } HSV;
+enum { AK820_DIRECT_UPLOAD=1, AK820_DIRECT_CANCELLED=6 };
+static uint8_t ak820_direct_state;
+static uint32_t direct_generation;
+static struct { uint8_t speed; HSV hsv; } rgb_matrix_config;
 HSV g_direct_mode_colors[RGB_MATRIX_LED_COUNT + 2];
 static void set_mode(uint16_t mode) { (void)mode; }
 static void rgb_matrix_set_speed_noeeprom(uint8_t x) { (void)x; }

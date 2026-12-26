@@ -78,11 +78,11 @@ def transport_cases(fw):
  busy=[tap.linked.memory('xram',0x2201,[0x10])]
  ready=transport.ready(1);post=transport.post(fw)
  yield transport.case(fw,'dm-real-busy-down-release-retry',setup,[
-  ('busy-press-retained',fw.address('_pending_reports'),[1],busy+task(now+20)),
+  ('busy-press-retained','_pending_reports',[1],busy+task(now+20)),
   ('macro-owns-down',fw.address('_dm_down'),[4],[]),
   ('busy-prevents-early-release',fw.address('_dm_down'),[4],task(now+40)),
   ('down-eventually-accepted',0x1040,packet(0,4),ready+post),
-  ('busy-release-retained',fw.address('_pending_reports'),[1],task(now+60)),
+  ('busy-release-retained','_pending_reports',[1],task(now+60)),
   ('desired-release',fw.address('_last_keyboard_report'),packet(),[]),
   ('accepted-down-until-ready',0x1040,packet(0,4),task(now+80)+post),
   ('engine-waits-release',fw.address('_dm_play'),[1],[]),

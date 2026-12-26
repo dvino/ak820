@@ -82,8 +82,8 @@ def validate_permanent_payload(ihx: Path, mapfile: Path, stock: Path, backup: by
                                target_build_id: int) -> dict:
     data, symbols = packer.read_ihex(ihx), packer.read_symbols(mapfile)
     nvm, _ = packer.migrate(backup, data, symbols)
-    nvm, transition = packer.migrate_vial_nvm(
-        nvm, packer.BUILD_ID, target_build_id=target_build_id)
+    nvm, transition = packer.nvm_for_target(
+        nvm, packer.BUILD_ID, target_build_id=target_build_id, code=data, map_bytes=mapfile.read_bytes())
     image = packer.pack(data, symbols, stock.read_bytes(), nvm, False,
                         target_build_id=target_build_id)
     result = packer.verify_payload(image, target_build_id=target_build_id)

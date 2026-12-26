@@ -138,6 +138,13 @@ class Controller:
         self.busy = False
 
 
+def profile_selection(catalog, requested):
+    rows = catalog['profiles']
+    selected = requested or catalog['default_profile']
+    ak820.require(selected in [row['id'] for row in rows], 'Unknown installer profile')
+    return rows, selected, len(rows) > 1
+
+
 def main(argv=None):
     import argparse
     import tkinter as tk
@@ -166,18 +173,19 @@ def main(argv=None):
     buttons.pack(fill='x', padx=12, pady=6)
     controls = []
     catalog = ak820.profile_catalog()
-    profile_rows = catalog['profiles'] if catalog else []
-    profile_choice = tk.StringVar(value=args.profile or (catalog['default_profile'] if catalog else 'legacy'))
-    if profile_rows:
-        ak820.require(profile_choice.get() in [row['id'] for row in profile_rows], 'Unknown installer profile')
+    profile_rows, selected_profile, show_profiles = profile_selection(catalog, args.profile)
+    profile_choice = tk.StringVar(value=selected_profile)
     profile_label = ttk.Label(root, text='Профиль / Profile')
-    profile_label.pack(anchor='w', padx=12)
+    if show_profiles:
+        profile_label.pack(anchor='w', padx=12)
     profile_selector = ttk.Combobox(root, textvariable=profile_choice,
                                    values=[row['id'] for row in profile_rows], state='readonly')
-    profile_selector.pack(fill='x', padx=12)
+    if show_profiles:
+        profile_selector.pack(fill='x', padx=12)
     profile_detail = ttk.Label(root, wraplength=860)
-    profile_detail.pack(anchor='w', padx=12, pady=4)
-    controls.append(profile_selector)
+    if show_profiles:
+        profile_detail.pack(anchor='w', padx=12, pady=4)
+        controls.append(profile_selector)
     def refresh_profile(*_):
         row = next((row for row in profile_rows if row['id'] == profile_choice.get()), None)
         if row:
@@ -251,8 +259,7 @@ def main(argv=None):
         nonlocal current_stage, current_stage_data, current_status
         if command_args[0] in ('prepare', 'install', 'recover', 'check-device', 'update-prepared', 'backup', 'restore', 'update') and reference_folder.get().strip():
             command_args = command_args + ['--reference-dir', reference_folder.get().strip()]
-        if profile_rows:
-            command_args = command_args + ['--profile', profile_choice.get()]
+        command_args = command_args + ['--profile', profile_choice.get()]
         if controller.start(command_args):
             current_stage = None
             current_stage_data = {}

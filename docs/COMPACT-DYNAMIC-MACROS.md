@@ -4,8 +4,7 @@
 
 Record and replay two temporary keyboard sequences.
 
-The curated `work` package includes two temporary recording slots. The older
-`full-dynamic-macro` CLI profile remains available for reproducing previous builds.
+The `main` release profile includes two temporary recording slots.
 Each slot stores up to 16 completed keyboard taps in RAM. Map `DM_REC1` or
 `DM_REC2` to start recording; starting again replaces that slot. Press
 `DM_RSTP` to stop, or `DM_PLY1` / `DM_PLY2` to stop and play a slot.
@@ -30,6 +29,7 @@ are captured before the GUI output filter: a recorded Win/GUI modifier is
 sent only while GUI output is enabled. Playback does not run Caps Word or
 Auto Shift again.
 
-This is a bounded development feature, not the full QMK Dynamic Macro engine.
-It is not included in the published alpha.3 firmware. See [Build profiles](BUILD-PROFILES.md)
-for profile limits and [Status](STATUS.md) for verification and release state.
+This bounded feature is included in the `main` release profile; it is not the full
+QMK Dynamic Macro engine. The configured profile does not establish physical
+validation or installation. See [Build profiles](BUILD-PROFILES.md) for source
+build configurations and [Status](STATUS.md) for verification scope.

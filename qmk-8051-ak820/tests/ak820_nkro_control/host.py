@@ -9,6 +9,7 @@ end = text.index('\n}\n', start) + 3
 source = '''#include <stdbool.h>
 #include <stdint.h>
 #include <assert.h>
+#define AK820_RECORD_MEM
 #define QK_MAGIC_NKRO_ON 0x7011
 #define QK_MAGIC_NKRO_OFF 0x7012
 #define QK_MAGIC_TOGGLE_NKRO 0x7013

@@ -2,7 +2,7 @@ English source of truth: [Documentation](../INDEX.md).
 
 # Документация
 
-В английских руководствах описана поддерживаемая работа прошивки. Русские
+В английских руководствах описана поддерживаемая работа микропрограммы. Русские
 руководства передают то же самое по-русски. Если тексты расходятся, следуйте
 английскому руководству и сообщите о расхождении.
 
@@ -14,7 +14,7 @@ English source of truth: [Documentation](../INDEX.md).
 | Caps Word, Repeat, Grave Escape и Tri Layer | [Действия клавиш](CONFIGURATION.md) |
 | Макросы и эффекты RGB | [Настройка](CONFIGURATION.md) |
 | Читать или менять палитру Direct | [Direct](DIRECT.md) |
-| Сохранить или восстановить настройки | [Резервные копии](SETTINGS-BACKUP.md) |
+| Проверить ограничения работы с настройками | [Сохранение настроек](SETTINGS-BACKUP.md) |
 | Mod-Tap и Layer-Tap | [Mod-Tap и Layer-Tap](TAP-HOLD.md) |
 | Использовать One Shot, Space Cadet и управление NKRO | [Настройка](CONFIGURATION.md) |
 | Управлять блокировкой и перестановкой клавиш Win/GUI | [Клавиши Win/GUI](GUI-CONTROL.md) |
@@ -23,9 +23,9 @@ English source of truth: [Documentation](../INDEX.md).
 | Индикаторы Caps Lock, слоя и OS | [Индикаторы C, W и OS](INDICATORS.md) |
 | Переключить Alt и GUI для Mac/PC | [Режим Mac/PC](MAC-PC.md) |
 | Сборка закреплённым инструментарием | [Сборка](BUILD.md) |
-| Выбрать один из десяти профилей прошивки | [Профили и общие функции](profiles/README.md) |
-| Выбрать пакет профиля и собрать его | [Профили сборки](BUILD-PROFILES.md) |
-| Сравнить совместимость функций и размер образа | [Матрица модулей](MODULE-MATRIX.md) |
+| Возможности основного профиля | [Профиль main](profiles/README.md) |
+| Собрать основной профиль | [Профили сборки](BUILD-PROFILES.md) |
+| Проверить все 17 параметров сборки | [Матрица модулей](MODULE-MATRIX.md) |
 | Прочитать краткие описания функций и ограничений | [Каталог функций](FEATURES.md) |
 | Проверка стека и IRQ для образа | [Автономная проверка стека](RUNTIME-STACK.md) |
 | Проверки push и выпуск релизов | [CI и выпуски](CI.md) |
@@ -39,6 +39,8 @@ English source of truth: [Documentation](../INDEX.md).
 | Изменить доступные интервалы и параметры Grave Escape | [QMK Settings](QMK-SETTINGS.md) |
 | Подключить хранение и резервные копии модулей | [Хранение модулей](MODULE-STORAGE.md) |
 | Определить возможности точного образа разработки | [Каталог разработки](DEVELOPMENT-CATALOG.md) |
+| Изучить аудит и план работ | [Аудит](MAXIMUM-FUNCTIONALITY-PLAN.md) |
+| Проверить объём кода и памяти | [Результаты сжатия](MAXIMUM-FUNCTIONALITY-STATUS.md) |
 
 Порт предназначен для проводной AJAZZ AK820 с контроллером VS11K28A и USB
 `320F:505B`. В AK820 V2, Pro и Max установлено другое оборудование.

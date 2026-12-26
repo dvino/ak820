@@ -20,6 +20,82 @@ class Extensions(unittest.TestCase):
             bad = bytearray(raw); bad[i] ^= 1
             with self.assertRaises(ValueError): e.decode_settings(bytes(bad))
 
+    def test_current_defaults_preserve_saved_english_and_use_exact_leader(self):
+        for timeout in (1, 517, 1000):
+            with self.subTest(timeout=timeout):
+                saved = e.decode_settings(e.settings_record(version=3, default_leader=timeout))
+                self.assertEqual((saved['22'], saved['23']), (1, timeout))
+                saved['22'] = 0
+                self.assertEqual(e.decode_settings(e.settings_record(saved, version=3)), saved)
+        self.assertEqual(e.decode_settings(e.settings_record(version=2))['22'], 0)
+
+    def test_current_extension_initialization_requires_the_linked_marker(self):
+        nvm = p.empty_nvm()
+        marker = b'AKL\x01' + (713).to_bytes(2, 'little')
+        code = {0x3100 + i: v for i, v in enumerate(marker)}
+        line = b'C: 00003100 _ak820_leader_default_marker settings\n'
+        with self.assertRaisesRegex(ValueError, 'Leader default'):
+            p.migrate_vial_nvm(nvm, p.BUILD_ID, target_build_id=e.SCHEMA)
+        for text in (b'', line + line, line.replace(b'3100', b'3101')):
+            with self.subTest(map_bytes=text), self.assertRaises(ValueError):
+                p.nvm_for_target(nvm, p.BUILD_ID, target_build_id=e.SCHEMA, code=code, map_bytes=text)
+        data, _ = p.nvm_for_target(nvm, p.BUILD_ID, target_build_id=e.SCHEMA, code=code, map_bytes=line)
+        self.assertEqual(data[0x6A8:0x6C0], e.settings_record(version=3, default_leader=713))
+        self.assertEqual(data[0x6A8+17], 1)
+        self.assertEqual(int.from_bytes(data[0x6A8+20:0x6A8+22], 'little'), 713)
+
+    def test_current_image_rejects_erased_and_old_records_and_preserves_saved_v3(self):
+        marker = b'AKL\x01' + (517).to_bytes(2, 'little')
+        kwargs = dict(target_build_id=e.SCHEMA, code={0x3100+i: v for i, v in enumerate(marker)},
+                      map_bytes=b'C: 00003100 _ak820_leader_default_marker settings\n')
+        nvm = bytearray(p.nvm_for_target(p.empty_nvm(), p.BUILD_ID, **kwargs)[0])
+        for record in (bytes(24), b'\xff'*24, e.settings_record(version=1), e.settings_record(version=2)):
+            nvm[0x6A8:0x6C0] = record
+            with self.subTest(version=record[2]):
+                with self.assertRaisesRegex(ValueError, 'v3 settings'):
+                    p.nvm_for_target(bytes(nvm), e.SCHEMA, **kwargs)
+                if record[2] in (0, 255):
+                    self.assertEqual(p.validate_image_nvm(nvm, e.SCHEMA, allow_blank=True)['build_id'], e.SCHEMA)
+                else:
+                    with self.assertRaisesRegex(ValueError, 'v3 settings'):
+                        p.validate_image_nvm(nvm, e.SCHEMA, allow_blank=True)
+        values = e.decode_settings(e.settings_record(version=3, default_leader=713))
+        values['22'] = 0
+        nvm[0x6A8:0x6C0] = e.settings_record(values, version=3)
+        self.assertEqual(p.nvm_for_target(bytes(nvm), e.SCHEMA, **kwargs)[0], bytes(nvm))
+
+    def test_offline_codec_defaults_follow_target_version(self):
+        for record in (bytes(24), b'\xff'*24, e.settings_record(version=1)):
+            values = e.decode_settings(record, version=3, default_leader=517)
+            self.assertEqual((values['22'], values['23']), (1, 517))
+        for mode in (0, 1):
+            values = e.decode_settings(e.settings_record(version=2))
+            values['22'] = mode
+            decoded = e.decode_settings(e.settings_record(values, version=2), version=3, default_leader=713)
+            self.assertEqual((decoded['22'], decoded['23']), (mode, 713))
+
+    def test_current_payload_rejects_rehashed_old_settings_records(self):
+        # A valid manifest and CRC do not make a v1/v2 record usable by main.
+        image = bytearray(p.APP_END - p.APP_START)
+        offset = p.MANIFEST_START - p.APP_START
+        image[offset:offset+16] = p.MAGIC + bytes((1, 0, 0, 0)) + e.SCHEMA.to_bytes(4, 'little')
+        image[offset+16:offset+48] = bytes.fromhex(p.digest(image[:p.CODE_END-p.APP_START]))
+        nvm = p.empty_nvm()
+        nvm[37:40] = e.SCHEMA.to_bytes(3, 'little')
+        for version in (1, 2, 3):
+            values = e.decode_settings(e.settings_record(version=version, default_leader=713))
+            if version == 3:
+                values.update({'22': 0, '23': 547})  # A valid user record is not a factory reset.
+            nvm[0x6A8:0x6C0] = e.settings_record(values, version=version)
+            image[p.NVM_START-p.APP_START:p.NVM_END-p.APP_START] = nvm
+            image[-16:] = bytes.fromhex(p.digest(nvm))[:16]
+            with self.subTest(version=version):
+                if version == 3:
+                    self.assertFalse(p.verify_payload(bytes(image), target_build_id=e.SCHEMA)['trial'])
+                else:
+                    with self.assertRaisesRegex(ValueError, 'v3 settings'):
+                        p.verify_payload(bytes(image), target_build_id=e.SCHEMA)
+
     def test_entries(self):
         for kind in ('tap_dance','key_overrides'):
             self.assertEqual(e.slot_offset(kind, 6) % 64, 0)
@@ -32,7 +108,7 @@ class Extensions(unittest.TestCase):
     def test_migration_preserves_combos_and_legacy(self):
         nvm = p.empty_nvm()
         nvm[0x658:0x662] = bytes.fromhex('04000500200801000600')
-        migrated,_ = p.migrate_vial_nvm(nvm,p.BUILD_ID,target_build_id=e.SCHEMA)
+        migrated,_ = p.migrate_vial_nvm(nvm,p.BUILD_ID,target_build_id=e.SCHEMA, default_leader=300)
         self.assertEqual(migrated[:37],nvm[:37])
         self.assertEqual(migrated[40:0x6A8],nvm[40:0x6A8])
         self.assertEqual(migrated[0x7F0:],nvm[0x7F0:])
@@ -46,7 +122,7 @@ class Extensions(unittest.TestCase):
 
 class ProtocolFailure(unittest.TestCase):
     def test_extension_readback_failure_stops_without_retry(self):
-        nvm,_ = p.migrate_vial_nvm(p.empty_nvm(),p.BUILD_ID,target_build_id=e.SCHEMA)
+        nvm,_ = p.migrate_vial_nvm(p.empty_nvm(),p.BUILD_ID,target_build_id=e.SCHEMA,default_leader=300)
         payload = bytearray(p.APP_END-p.APP_START)
         payload[p.NVM_START-p.APP_START:p.NVM_END-p.APP_START] = nvm
         raw = Mock()
@@ -64,8 +140,34 @@ class ProtocolFailure(unittest.TestCase):
             finally:
                 api.close()
 
+    def test_modeled_reset_uses_russian_and_linked_leader_defaults(self):
+        expected, _ = p.migrate_vial_nvm(p.empty_nvm(), p.BUILD_ID, target_build_id=e.SCHEMA,
+                                         default_leader=517)
+        before = bytearray(expected)
+        saved = e.decode_settings(expected[0x6A8:0x6C0])
+        saved.update({'22': 0, '23': 713})
+        before[0x6A8:0x6C0] = e.settings_record(saved, version=3)
+        payload = bytearray(p.APP_END - p.APP_START)
+        payload[p.NVM_START-p.APP_START:p.NVM_END-p.APP_START] = expected
+        binding = {'payload': bytes(payload), 'nvm_schema': e.SCHEMA, 'settings_record_version': 3,
+                   'leader_default': {'format': 'ak820-leader-default-1', 'milliseconds': 517}}
+        with tempfile.TemporaryDirectory() as directory:
+            raw = Mock()
+            raw.raw.side_effect = lambda packet: b'\0' + packet[1:]
+            api = protocol.DeviceAPI(binding, Path(directory), lambda: raw, allow_writes=True, verification=())
+            try:
+                api.read_nvm = Mock(side_effect=[bytes(before), expected])
+                api.status = Mock()
+                api.settings_query = Mock(return_value=[22, 23])
+                api.get_setting = Mock(side_effect={22: 1, 23: 517}.__getitem__)
+                self.assertTrue(api.reset_settings())
+                raw.raw.assert_called_once_with(api.packet(254, 12))
+                self.assertEqual(api.read_nvm.call_count, 2)
+            finally:
+                api.close()
+
     def test_blank_settings_noop_preserves_raw_record(self):
-        nvm,_=p.migrate_vial_nvm(p.empty_nvm(),p.BUILD_ID,target_build_id=e.SCHEMA)
+        nvm,_=p.migrate_vial_nvm(p.empty_nvm(),p.BUILD_ID,target_build_id=e.SCHEMA,default_leader=300)
         for blank in (bytes(24),b'\xff'*24):
             before=bytearray(nvm);before[0x6A8:0x6C0]=blank;before=bytes(before)
             payload=bytearray(p.APP_END-p.APP_START)

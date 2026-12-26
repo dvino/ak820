@@ -65,16 +65,15 @@
 
 ## Releases
 
-During beta, require backward compatibility only with the immediately preceding
-build to avoid spending firmware CODE on older compatibility paths. Determine
-that predecessor from the target release; do not extend support back to alpha.
+For beta.6 the owner's 2026-12-26 decision removes the requirement for
+compatibility with earlier builds. The release catalog has one `main` profile
+with all 17 modules. Verify exact image, configuration, schema and catalog
+identity. Do not migrate settings from earlier releases.
 
-The 2026-10-26 policy supersedes the beta.1 installer direction for beta.3:
-provide Python installation scripts for Windows and Linux x86_64, matching
+Provide Python installation scripts for Windows and Linux x86_64 with matching
 SHA256 and EN/RU instructions. Do not build or publish standalone GUI installers
 or bundled runtime dependencies unless a later request changes this policy.
-Preserve exact image identities and all ten catalog profiles; state installation
-and hardware limits. Companion integration is separate from the beta.3 packet.
+State installation and hardware limits. Companion development is separate.
 
 ## Agent routing and handoffs
 

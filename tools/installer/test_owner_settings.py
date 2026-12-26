@@ -37,6 +37,9 @@ class OwnerSettingsTests(fixtures.BaseCase):
         manifest['images']['restore-native.bin']['sha256'] = app.sha(recovery)
         manifest_path.write_text(json.dumps(manifest))
 
+    def trusted_test_catalog(self):
+        return {'settings_transitions': []}
+
     def make_context(self, backup):
         bundle = self.context.bundle
         files = dict(self.context.snapshot.files)
@@ -63,8 +66,10 @@ class OwnerSettingsTests(fixtures.BaseCase):
         source = self.session(self.root / ('source-'+suffix), backup)
         output = self.root / ('output-'+suffix); output.mkdir()
         context, images = self.make_context(backup)
+        patcher = patch.object(workflow, 'trusted_catalog', return_value=self.trusted_test_catalog())
+        patcher.start(); self.addCleanup(patcher.stop)
         with patch.object(app, 'load_release', return_value=context.manifest), \
-             patch.object(workflow.settings, '_legacy_images', return_value=images):
+             patch.object(workflow.settings, '_catalog_images', return_value=images):
             result = workflow.prepare(app, fixtures.Log(output), source,
                                       release_context=context, reference_dir=reference_dir)
         return result, context, images
@@ -92,7 +97,7 @@ class OwnerSettingsTests(fixtures.BaseCase):
         output = self.root / 'bad-output'; output.mkdir()
         context, images = self.make_context(changed)
         with patch.object(app, 'load_release', return_value=context.manifest), \
-             patch.object(workflow.settings, '_legacy_images', return_value=images), \
+             patch.object(workflow.settings, '_catalog_images', return_value=images), \
              patch.object(app, 'hid_module') as hid:
             with self.assertRaises(ValueError):
                 workflow.prepare(app, fixtures.Log(output), source, release_context=context, reference_dir=self.refs)
@@ -114,7 +119,7 @@ class OwnerSettingsTests(fixtures.BaseCase):
                         self.replace_session(ctx[{'source':'source', 'destination':'recovery', 'target':'target'}[case]], self.stock)
                     return selected
                 with patch.object(app, 'load_release', return_value=release.manifest), \
-                     patch.object(workflow.settings, '_legacy_images', return_value=images), \
+                     patch.object(workflow.settings, '_catalog_images', return_value=images), \
                      patch.object(workflow, 'backup', return_value={'path': saved, 'identity': {}}), \
                      patch.object(workflow.settings, 'plan_restore', return_value={}), \
                      patch.object(workflow.settings, 'validate_backup', side_effect=lambda *a, **k: ({'path': saved, 'identity': {}}, {}) if k.get('retain_files') else {'path': saved, 'identity': {}}), \
@@ -139,7 +144,7 @@ class OwnerSettingsTests(fixtures.BaseCase):
                     before_write(); setter(); return {'verified': True}
                 def unlock(_host, _log, _hid, _selected, _digest, **kwargs): kwargs['prewrite']()
                 with patch.object(app, 'load_release', return_value=release.manifest), \
-                     patch.object(workflow.settings, '_legacy_images', return_value=images), \
+                     patch.object(workflow.settings, '_catalog_images', return_value=images), \
                      patch.object(workflow.settings, 'validate_backup', side_effect=lambda *a, **k: ({'path': saved, 'identity': {}}, {}) if k.get('retain_files') else {'path': saved, 'identity': {}}), \
                      patch.object(workflow.settings, 'require_target_backup', return_value={'path': saved, 'identity': {}, 'nvm': b''}), \
                      patch.object(workflow.settings, 'plan_restore', return_value={}), \
@@ -186,7 +191,7 @@ class OwnerSettingsTests(fixtures.BaseCase):
                 with patch.multiple(app, load_release=Mock(return_value=release.manifest),
                                     require_state=Mock(return_value=fixtures.descriptor('VIAL_APP')),
                                     wait_state=Mock(return_value=fixtures.descriptor('VIAL_APP')), boot_status=Mock()), \
-                     patch.multiple(workflow.settings, _legacy_images=Mock(return_value=images),
+                     patch.multiple(workflow.settings, _catalog_images=Mock(return_value=images),
                                     validate_backup=Mock(side_effect=lambda path, *_a, **kw: ((target if Path(path) == target_dir else source), {}) if kw.get('retain_files') else (target if Path(path) == target_dir else source)),
                                     require_target_backup=Mock(return_value=target),
                                     plan_restore=Mock(return_value={}), recheck_source=Mock(),
@@ -248,7 +253,7 @@ class OwnerSettingsTests(fixtures.BaseCase):
                         if case == 'progress_cancel': cancel_event.set()
                 with patch.object(app, 'PROGRESS', progress), patch.object(app, 'CANCEL_EVENT', cancel_event), \
                      patch.object(app, 'load_release', return_value=release.manifest), \
-                     patch.object(workflow.settings, '_legacy_images', return_value=images), \
+                     patch.object(workflow.settings, '_catalog_images', return_value=images), \
                      patch.object(workflow, 'backup', return_value={'path': saved, 'identity': {}}), \
                      patch.object(workflow.settings, 'plan_restore', return_value={}), \
                      patch.object(workflow.settings, 'validate_backup', side_effect=lambda *a, **k: ({'path': saved, 'identity': {}}, {}) if k.get('retain_files') else {'path': saved, 'identity': {}}), \

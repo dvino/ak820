@@ -7,14 +7,11 @@ Each entry needs the image's foreground, startup and interrupt proof, base logs
 and profile tests. Source presence and passing unit tests do not supply that
 qualification or authorize installation, settings writes or publication.
 
-The current source registry has ten [profiles](profiles/README.md), with `main`
-as default. All use schema `0x082003` and QMK Settings. The source
-[firmware matrix](../web/firmware-matrix.json) may contain unmeasured rows;
-[capability-catalog.json](../web/capability-catalog.json) has no qualified entries
-until exact-image qualification is imported. Never substitute design-build
-hashes or a previous release's results. Published beta.1 on 2026-10-25 supplied
-a nine-profile catalog and standalone installers for exact `work`; its image
-identities remain separate.
+The [matrix](../web/firmware-matrix.json) and the
+[capability catalog](../web/capability-catalog.json) describe one beta.6
+candidate, `main`, with all 17 selectable modules. The companion reads this
+catalog. A branch build or a package from Actions on `main` remains a candidate
+until a tagged release is published.
 
 Join qualified records by exact IHX SHA256. Profile names are display labels.
 The linked-window `code_identity` does not replace the permanent packed CODE
@@ -28,12 +25,11 @@ controls. Historical schema02 has no extension storage. See the
 [module matrix](MODULE-MATRIX.md) for current composition; missing measurements
 remain unknown.
 
-Settings fields specify QSID, width, little-endian encoding, range, default,
-NVM offset and consumers. All ten enable QSID 1, 2, 7, 18 and 19; `typing` also
-enables QSID 4 for Auto Shift. Tap-code delays apply only to the listed helpers,
-not compact tapping, Space Cadet, Tap Dance gestures or explicit macro down/up
-timing. Tap Dance uses its own row term; zero selects 200 ms, independently of
-QSID 7. The shared codec validates stored records.
+Each setting lists its QSID, width, encoding, range, NVM offset and consumers.
+QSID 22 defaults to Russian Caps Word rules (1). For QSID 23 the catalog
+requires the marker in the exact linked image. In `main` it sets a 300 ms
+Leader timeout. Tap-code delays apply only to the listed helpers. A zero
+Tap Dance term selects 200 ms independently of QSID 7.
 
 Current builds require the audited pass30 chain and a fresh source/IRQ context;
 see [Build profiles](BUILD-PROFILES.md). Qualification checks exact sources,
@@ -41,9 +37,9 @@ pinned tools, transform proofs and image before full regressions. Catalog
 export preserves these distinctions and does not promote a successful host
 model to physical behavior or power-loss persistence.
 
-Settings migration names an explicit target and preserves schema02 Combos.
-Known beta.1 `work` is represented by its pinned historical IHX/CODE descriptor,
-not by reinterpreting its name through the current registry. Cross-image restore
-requires an explicit reviewed edge and supported target settings. Schema03
-cannot downgrade to schema02. Unsupported keycodes, inactive nonempty tables
-or missing setters stop before writes. See [module storage](MODULE-STORAGE.md).
+For `main`, `accepted_record_versions` contains only 3. The only entry in
+`accepted_source_schemas` is `0x082003`. Offline planning also requires the
+exact current image hashes. A matching schema alone cannot identify a supported
+backup. Beta.5 backups are unsupported. Live v3 backup, export, restore and
+update with settings transfer remain blocked. See
+[module storage](MODULE-STORAGE.md) for initial OEM installation.

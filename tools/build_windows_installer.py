@@ -18,6 +18,8 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools' / 'installer'))
+sys.path.insert(0, str(ROOT / 'qmk-8051-ak820' / 'util'))
+import ak820_profiles
 import ak820
 from ak820_release_manifest import HOST_FILES
 
@@ -30,9 +32,9 @@ PUBLIC_GUIDES = (
     'README.md', 'docs/ru/README.md',
     'docs/profiles/README.md', 'docs/ru/profiles/README.md',
     *(f'docs/profiles/{profile}.md' for profile in
-      ('main', 'game', 'mmo', 'typing', 'code', 'pointer', 'onehand', 'creative', 'shortcuts', 'multios')),
+      ak820_profiles.RELEASE_PROFILES),
     *(f'docs/ru/profiles/{profile}.md' for profile in
-      ('main', 'game', 'mmo', 'typing', 'code', 'pointer', 'onehand', 'creative', 'shortcuts', 'multios')),
+      ak820_profiles.RELEASE_PROFILES),
     *(f'docs/{name}.md' for name in (
       'FEATURES', 'CONFIGURATION', 'INSTALL', 'COMBOS', 'SETTINGS-BACKUP', 'DIRECT',
       'BUILD-PROFILES', 'MODULE-MATRIX', 'STATUS', 'COMPACT-MOUSE-KEYS', 'COMPACT_AUTOSHIFT',
@@ -98,8 +100,9 @@ def package_files():
     names = set(HOST_FILES)
     names.update(guide_files())
     contexts = ak820.release_contexts(approved=True)
-    if not contexts:
-        raise ValueError('No approved profiles are available for standalone packaging')
+    names_in_order = tuple(context.profile for context in contexts)
+    if names_in_order != tuple(ak820_profiles.RELEASE_PROFILES) or not names_in_order:
+        raise ValueError('Approved contexts must match the ordered release profiles')
     for context in contexts:
         manifest = context.manifest
         if manifest.get('install_modes') != ['permanent', 'trial']:

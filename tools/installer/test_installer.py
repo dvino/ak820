@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 import ak820 as app
 from ak820_release_manifest import HOST_FILES, host_manifest
+from test_linked_fixture import add_leader_marker
 
 
 def descriptor(mode, path=b'device-one'):
@@ -131,9 +132,15 @@ class BaseCase(unittest.TestCase):
 class OfflineTests(BaseCase):
     def test_schema3_selected_context_prepares_trial_and_permanent_with_exact_schema(self):
         backup = (app.BUNDLE / 'reference/stock-full.bin').read_bytes()
+        add_leader_marker(app.BUNDLE)
+        files = dict(self.context.snapshot.files)
+        for name in ('firmware/application.ihx', 'firmware/application.map'):
+            files[name] = (app.BUNDLE / name).read_bytes()
+        manifest = {'files': {name: {'sha256': app.sha(data)} for name, data in files.items()}}
+        snapshot = app.ReleaseSnapshot(json.dumps(manifest).encode(), files, {}, None)
         (app.BUNDLE / 'installer-release.json').write_text('synthetic approved manifest')
         context = app.ReleaseContext('main', app.BUNDLE, app.APPROVAL,
-            self.context.manifest, nvm_schema=app.packer.EXTENSION_BUILD_ID, snapshot=self.context.snapshot)
+            manifest, nvm_schema=app.packer.EXTENSION_BUILD_ID, snapshot=snapshot)
         with contextlib.redirect_stdout(io.StringIO()):
             session, _ = app.prepare_trial(self.log, backup, context=context)
         for mode in ('trial', 'permanent'):
@@ -145,6 +152,9 @@ class OfflineTests(BaseCase):
             nvm = payload[app.packer.NVM_START-app.packer.APP_START:app.packer.NVM_END-app.packer.APP_START]
             app.packer.validate_nvm(nvm, app.packer.EXTENSION_BUILD_ID)
             self.assertEqual(nvm[37:40], app.packer.EXTENSION_BUILD_ID.to_bytes(3, 'little'))
+            record = nvm[0x6A8:0x6C0]
+            self.assertEqual(record[:5], b'QS\x03\x11\xff')
+            self.assertEqual((record[17], int.from_bytes(record[20:22], 'little')), (1, 300))
             self.assertEqual(manifest['installer_release']['profile'], 'main')
             with self.assertRaises(ValueError):
                 app.packer.verify_payload(payload)
@@ -419,6 +429,12 @@ class OfflineTests(BaseCase):
         self.assertTrue(result['reset'] and result['erase'] and result['flash'] and result['restart'])
 
     def fixture_release(self, *, use_bad_rc3=False, reproduction=False):
+        # These fixtures exercise snapshot verification independently of catalog selection.
+        def fixture_context(profile=None, *, approved):
+            snapshot = app._release_snapshot(app.BUNDLE, app.APPROVAL, approved=approved)
+            return app.ReleaseContext('main', app.BUNDLE, app.APPROVAL, snapshot.manifest, nvm_schema=app.packer.BUILD_ID, snapshot=snapshot)
+        patcher = patch.object(app, 'release_context', side_effect=fixture_context)
+        patcher.start(); self.addCleanup(patcher.stop)
         bundle = self.root / 'bundle'
         for name in app.REQUIRED_FILES:
             path = bundle / name

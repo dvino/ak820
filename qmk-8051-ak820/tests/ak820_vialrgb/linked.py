@@ -32,6 +32,22 @@ for value in list(range(256)) + [256, 257, 511, 0xff00, 0xffff]:
         commands += fw.call(symbol, value) + fw.dump(label, 'sfr', 0x82, 2)
         observations.append((label, 'sfr', 0x82, [expected, 0]))
 packet = fw.address('_raw_buffer')
+for enabled, mode in enumerate((0,2)):
+    for brightness in (0,1,159,160,161,255):
+        data = [7,0x41,mode,0,33,76,254,brightness] + [0xa5]*24
+        commands += fw.write('_rgb_matrix_config', [5,0,0,0,0,255,0,0])
+        commands += fw.write('_raw_buffer', data) + fw.write('_vialrgb_set_value_PARM_2', [32])
+        commands += fw.call('_vialrgb_set_value', packet)
+        name = f'mode_set_{mode}_{brightness}_END'
+        commands += fw.dump_symbol(name, '_rgb_matrix_config', 8)
+        observations.append((name, 'xram', fw.address('_rgb_matrix_config'),
+                             [4+enabled,76,254,min(brightness,160),33,255,0,0]))
+        data = [8,0x41] + [0xa5]*30
+        commands += fw.write('_raw_buffer', data) + fw.write('_vialrgb_get_value_PARM_2', [32])
+        commands += fw.call('_vialrgb_get_value', packet)
+        name = f'mode_get_{mode}_{brightness}_END'
+        commands += fw.dump_symbol(name, '_raw_buffer', 32)
+        observations.append((name, 'xram', packet, [8,0x41,mode,0,33,76,254,min(brightness,160)]+data[8:]))
 supported_requests = 0
 for threshold in [0,1,2,5,6,12,13,14,30,31,32,255,256,257,65535]:
     # Exercise the public fixed-packet handler, including malformed lengths.

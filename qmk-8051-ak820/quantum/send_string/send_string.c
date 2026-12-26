@@ -14,6 +14,10 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#if defined(AK820_BOARD) && defined(__SDCC_mcs51)
+#    pragma constseg AK820LOW
+#endif
+
 #include "sdcc_dummy_macros.h"
 #include "send_string.h"
 

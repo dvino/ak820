@@ -58,7 +58,7 @@ class DiagnoseTest(unittest.TestCase):
     def schema3_fixture(self):
         """Synthetic valid image; no firmware or private reference bytes."""
         nvm, _ = packer.migrate_vial_nvm(packer.empty_nvm(), packer.BUILD_ID,
-                                         target_build_id=packer.EXTENSION_BUILD_ID)
+                                         target_build_id=packer.EXTENSION_BUILD_ID, default_leader=300)
         rom = bytearray(65536)
         rom[packer.NVM_START:packer.NVM_END] = nvm
         payload = bytearray(rom[packer.APP_START:packer.APP_END])

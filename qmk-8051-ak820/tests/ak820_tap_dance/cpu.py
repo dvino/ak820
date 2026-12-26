@@ -23,6 +23,7 @@ fixture = fixture.replace('#define AK820_STATE_MEM\n', '#define AK820_STATE_MEM 
 fixture = fixture.replace('vial_tap_dance_entry_t *e', 'vial_tap_dance_entry_t __xdata *e')
 source = (root / 'keyboards/ajazz/ak820/ak820_tap_dance.c').read_text()
 source = re.sub(r'^#include[^\n]*\n', '', source, flags=re.M)
+source = (root / 'keyboards/ajazz/ak820/ak820_predicate.h').read_text().replace('#pragma once', '') + source
 cases = r'''
 __xdata volatile uint8_t status;
 int putchar(int value) { return value; } /* SDCC assert's unused output hook. */

@@ -7,7 +7,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 
 def function(source, name):
-    match = re.search(r'^(?:static )?(?:int|bool|uint16_t|ak820_key_override_result_t) ' + name + r'\([^\n]*\) \{', source, re.M)
+    match = re.search(r'^(?:static )?(?:int|bool|uint16_t|ak820_predicate_t|ak820_key_override_result_t) ' + name + r'\([^\n]*\) \{', source, re.M)
     if not match:
         raise RuntimeError('Missing production function: ' + name)
     end = source.index('{', match.start()) + 1
@@ -43,6 +43,7 @@ fixture = r'''
 #include <stdbool.h>
 #include <string.h>
 #include <stdio.h>
+typedef bool ak820_predicate_t;
 #define AK820_STATE_MEM
 #define KC_A 4
 #define KC_EXSEL 164

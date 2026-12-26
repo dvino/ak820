@@ -85,7 +85,7 @@ class MouseOverrideTests(unittest.TestCase):
 
     def test_configuration_and_canonical_gate(self):
         p = config.profiles
-        for name in ('pointer', 'onehand'):
+        for name in ('main', 'pointer', 'onehand'):
             default = p.configuration(name)
             self.assertEqual(default, p.configuration(name, mouse_keys=dict(p.MOUSE_DEFAULTS)))
             for key in p.MOUSE_DEFAULTS:
@@ -108,7 +108,7 @@ class MouseOverrideTests(unittest.TestCase):
             for field in ('mouse_keys', 'timing_ms', 'make_options'):
                 bad = copy.deepcopy(selected); bad[field]['unexpected'] = 1
                 with self.assertRaises(ValueError): p.validate_build_configuration(bad)
-        with self.assertRaises(ValueError): p.configuration('main', mouse_keys=dict(p.MOUSE_DEFAULTS))
+        with self.assertRaises(ValueError): p.configuration('game', mouse_keys=dict(p.MOUSE_DEFAULTS))
 
     def test_timing_metadata_rejects_bool_and_float_for_every_field(self):
         p = config.profiles

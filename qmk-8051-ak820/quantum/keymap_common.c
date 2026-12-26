@@ -123,11 +123,11 @@ uint16_t action_for_keycode(uint16_t keycode) {
     if (kind != 0x52) return ACTION_NO;
     mods = key & 0x1f;
     switch (key >> 5) {
-        case 0: kind = (ACT_LAYER << 4) | (OP_BIT_SET << 2) | ON_PRESS; break;
+        case 0: kind = (uint8_t)((ACT_LAYER << 4) | (OP_BIT_SET << 2) | ON_PRESS); break;
         case 1: return ACTION_LAYER_MOMENTARY(mods);
-        case 2: kind = (ACT_LAYER << 4) | (OP_BIT_SET << 2); break;
+        case 2: kind = (uint8_t)((ACT_LAYER << 4) | (OP_BIT_SET << 2)); break;
         case 3:
-        case 6: kind = (ACT_LAYER << 4) | (OP_BIT_XOR << 2) | ON_RELEASE; break;
+        case 6: kind = (uint8_t)((ACT_LAYER << 4) | (OP_BIT_XOR << 2) | ON_RELEASE); break;
         case 5: return ACTION_MODS(mods); /* Existing held-mod fallback for OSM. */
         default: return ACTION_NO;
     }

@@ -42,7 +42,6 @@ void matrix_init_kb(void) { matrix_init_user(); }
 void matrix_scan_kb(void) { matrix_scan_user(); }
 
 void matrix_init_custom(void) { ak820_board_init(); }
-bool matrix_scan_custom(matrix_row_t current_matrix[]) { return ak820_matrix_snapshot(current_matrix); }
 
 void matrix_init(void) {
     uint8_t i;
@@ -56,7 +55,7 @@ void matrix_init(void) {
 }
 
 uint8_t matrix_scan(void) {
-    bool changed = matrix_scan_custom(raw_matrix);
+    bool changed = ak820_matrix_snapshot(raw_matrix);
     changed = debounce(raw_matrix, matrix, MATRIX_ROWS, changed);
     matrix_scan_kb();
     return changed;

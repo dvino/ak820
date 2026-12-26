@@ -17,16 +17,16 @@ def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def literal_block(assembly, symbol):
-    """Accept only SDCC literal byte data in the named CONST symbol."""
+def literal_block(assembly, symbol, section='CONST'):
+    """Accept only SDCC literal bytes in the required CODE section."""
     lines = assembly.splitlines()
     matches = [i for i, line in enumerate(lines) if line.strip() == symbol + ':']
     if len(matches) != 1:
         raise ValueError('Missing or duplicate symbol: ' + symbol)
     start = matches[0]
     area = next((line.strip() for line in reversed(lines[:start]) if line.strip().startswith('.area ')), '')
-    if not re.fullmatch(r'\.area\s+CONST\s+\(CODE\)', area):
-        raise ValueError('Expected CONST CODE: ' + symbol)
+    if not re.fullmatch(r'\.area\s+' + re.escape(section) + r'\s*\(CODE\)', area):
+        raise ValueError('Expected ' + section + ' CODE: ' + symbol)
     result = []
     for line in lines[start + 1:]:
         code = line.split(';', 1)[0].strip()
@@ -103,7 +103,7 @@ def verify_final(assembly, bootstrap):
     expected = encode(literal_block(bootstrap, '_keymaps'),
                       literal_block(bootstrap, '_ak820_default_metadata'))
     for name, values in zip(('classes', 'payload', 'offsets'), expected):
-        if literal_block(assembly, '_ak820_default_' + name) != values:
+        if literal_block(assembly, '_ak820_default_' + name, 'AK820LOW') != values:
             raise ValueError('Final default table differs: ' + name)
 
 

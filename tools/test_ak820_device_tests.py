@@ -178,6 +178,22 @@ class DeviceTests(unittest.TestCase):
         api.binding['definition'] = {}
         with self.assertRaisesRegex(ValueError,'differs'): api.definition()
 
+    def test_readonly_main_checks_macros_and_rejects_an_old_record_before_setters(self):
+        api, raw = self.api()
+        api.binding.update(nvm_schema=protocol.pack.EXTENSION_BUILD_ID, settings_record_version=3)
+        api.initialize = lambda: None
+        raw.nvm[:] = protocol.pack.migrate_vial_nvm(
+            raw.nvm, protocol.pack.BUILD_ID, target_build_id=protocol.pack.EXTENSION_BUILD_ID,
+            default_leader=517)[0]
+        self.assertEqual(len(runner.check_readonly(api, self.report())), 83)
+        raw.nvm[0x6A8:0x6C0] = protocol.extensions.settings_record(version=2)
+        with self.assertRaisesRegex(ValueError, 'v3 settings'):
+            api.read_nvm()
+        raw.nvm[:] = protocol.pack.empty_nvm()
+        with self.assertRaisesRegex(ValueError, 'schema'):
+            api.macro_view(bytes(raw.nvm))
+        self.assertEqual(raw.setters, 0)
+
     def test_short_macro_protocol_view_hides_stale_durable_tail(self):
         api, raw = self.api()
         raw.nvm[2048:2066] = b'A\0B'+bytes(15)
@@ -246,10 +262,15 @@ class DeviceTests(unittest.TestCase):
                 (release / 'reports/build-report.json').write_text(json.dumps({
                     'configuration': protocol.profiles.configuration(name)}))
                 (release / 'reference/vial.json').write_text('{}')
-                for suffix in ('ihx', 'map'):
-                    (release / ('firmware/application.' + suffix)).write_bytes(suffix.encode())
+                code = {0x3100 + i: v for i, v in enumerate(b'AKL\x01' + (517).to_bytes(2, 'little'))}
+                payload = bytearray(protocol.pack.APP_END - protocol.pack.APP_START)
+                for address, byte in code.items():
+                    payload[address - protocol.pack.APP_START] = byte
+                text = b'C: 00003100 _ak820_leader_default_marker settings\n'
+                (release / 'firmware/application.ihx').write_bytes(b'ihx')
+                (release / 'firmware/application.map').write_bytes(text)
                 images = {'ihx_sha256':protocol.pack.digest(b'ihx'),
-                          'map_sha256':protocol.pack.digest(b'map')}
+                          'map_sha256':protocol.pack.digest(text)}
                 snapshot = types.SimpleNamespace(manifest={'release':'fixture'}, files={name: (release/name).read_bytes() for name in (
                     'firmware/application.ihx', 'firmware/application.map', 'reports/build-report.json', 'reference/vial.json')})
                 checked = mock.Mock(return_value=snapshot)
@@ -257,12 +278,18 @@ class DeviceTests(unittest.TestCase):
                     exec_module=lambda module:setattr(module,'_release_snapshot',checked)))
                 with mock.patch.object(protocol.importlib.util,'spec_from_file_location',return_value=spec), \
                      mock.patch.object(protocol.importlib.util,'module_from_spec',return_value=types.SimpleNamespace()), \
-                     mock.patch.object(protocol.transport,'session_image',return_value=(images,b'\1',bytes(65536))) as session, \
+                     mock.patch.object(protocol.transport,'session_image',return_value=(images,bytes(payload),bytes(65536))) as session, \
                      mock.patch.object(protocol.pack,'validate_native'), \
-                     mock.patch.object(protocol.diag,'diagnostic_build_bytes',return_value={protocol.pack.APP_START:1}):
+                     mock.patch.object(protocol.diag,'diagnostic_build_bytes',return_value=code):
+                    if name not in protocol.profiles.RELEASE_PROFILES:
+                        with self.assertRaisesRegex(ValueError, 'current release profile'):
+                            protocol.bind(release, self.output/'personal', self.output/'approval')
+                        session.assert_not_called()
+                        continue
                     binding = protocol.bind(release,self.output/'personal',self.output/'approval')
                 checked.assert_called_once_with(release,self.output/'approval',approved=True,
                                                 manifest_bytes=(release/'installer-release.json').read_bytes())
+                self.assertEqual(binding['leader_default'], {'format': 'ak820-leader-default-1', 'milliseconds': 517})
                 self.assertEqual(binding['nvm_schema'],protocol.pack.EXTENSION_BUILD_ID)
                 session.assert_called_once_with(self.output/'personal','permanent',
                                                 target_build_id=protocol.pack.EXTENSION_BUILD_ID)

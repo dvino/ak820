@@ -430,7 +430,15 @@ void housekeeping_task(void) {
  */
 void quantum_init(void) {
     magic();
+#if defined(AK820_BOARD) && defined(__SDCC_mcs51)
+    /* The board drives its indicators through the scan buffer. There are
+     * no QMK lock GPIOs or user-overridable LED callbacks on this target. */
+#    if defined(LED_NUM_LOCK_PIN) || defined(LED_CAPS_LOCK_PIN) || defined(LED_SCROLL_LOCK_PIN) || defined(LED_COMPOSE_PIN) || defined(LED_KANA_PIN) || defined(BACKLIGHT_CAPS_LOCK)
+#        error AK820 uses the matrix indicator driver
+#    endif
+#else
     led_init_ports();
+#endif
 #ifdef BACKLIGHT_ENABLE
     backlight_init_ports();
 #endif
@@ -559,23 +567,33 @@ static inline void generate_tick_event(void) {
  * @return false Matrix didn't change
  */
 static bool matrix_task(void) {
+#if defined(AK820_BOARD) && defined(__SDCC_mcs51)
+#    if defined(SPLIT_KEYBOARD) || defined(MATRIX_HAS_GHOST) || DEBOUNCE < 1
+#        error The fixed AK820 scan path requires one debounced, unfiltered matrix
+#    endif
+    /* The board has a single reader. sym_defer_g publishes the complete
+     * cooked matrix and returns true exactly when one of its rows changed. */
+    bool matrix_changed = matrix_scan();
+#else
     if (!matrix_can_read()) {
         generate_tick_event();
         return false;
     }
 
-    static matrix_row_t matrix_previous[MATRIX_ROWS];
-
     matrix_scan();
+#endif
+    static matrix_row_t matrix_previous[MATRIX_ROWS];
 #ifdef VIAL_ENABLE
     /* Physical hold timing must observe unchanged scans and releases between
      * host polls. The poll command only reads the resulting state. */
     vial_unlock_task();
 #endif
+#if !defined(AK820_BOARD) || !defined(__SDCC_mcs51)
     bool matrix_changed = false;
     for (uint8_t row = 0; row < MATRIX_ROWS && !matrix_changed; row++) {
         matrix_changed |= matrix_previous[row] ^ matrix_get_row(row);
     }
+#endif
 
     matrix_scan_perf_task();
 
@@ -585,11 +603,14 @@ static bool matrix_task(void) {
         return matrix_changed;
     }
 
+#if defined(AK820_BOARD) && defined(__SDCC_mcs51)
+    const bool process_keypress = true;
+#else
     if (debug_config.matrix) {
         matrix_print();
     }
-
     const bool process_keypress = should_process_keypress();
+#endif
 
     for (uint8_t row = 0; row < MATRIX_ROWS; row++) {
         const matrix_row_t current_row = matrix_get_row(row);
@@ -790,7 +811,9 @@ void keyboard_task(void) {
     bluetooth_task();
 #endif
 
+#if !defined(AK820_BOARD) || !defined(__SDCC_mcs51)
     led_task();
+#endif
 }
 
 //inline bool IS_NOEVENT(const keyevent_t event) {

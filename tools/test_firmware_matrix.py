@@ -13,10 +13,9 @@ import firmware_matrix as matrix
 
 class MatrixTests(unittest.TestCase):
     def setUp(self):
-        self.catalog = ('main', 'game', 'mmo', 'typing', 'code', 'pointer',
-                        'onehand', 'creative', 'shortcuts', 'multios')
+        self.catalog = ('main',)
+        self.assertEqual(matrix.profiles.RELEASE_PROFILES, self.catalog)
         self.assertEqual(matrix.candidate_names(), self.catalog)
-        self.assertEqual(matrix.profiles.DEFAULT_PROFILE, 'main')
 
     def test_only_curated_profiles_are_exposed(self):
         result = matrix.matrix()
@@ -35,37 +34,42 @@ class MatrixTests(unittest.TestCase):
             self.assertEqual(row['build_recipe']['pass30']['outline_max_helpers'], 400)
 
     def test_exact_then_smallest_superset_catalog_tiebreak(self):
-        self.assertEqual(matrix.resolve([])[0], 'onehand')
-        self.assertEqual(matrix.resolve(['leader'])[0], 'onehand')
-        self.assertEqual(matrix.resolve(['one-shot'])[0], 'onehand')
-        self.assertEqual(matrix.resolve(['nkro', 'gui-lock'])[0], 'game')
-        self.assertEqual(matrix.resolve(['leader', 'mouse-keys']), ['onehand', 'pointer'])
-        self.assertEqual(matrix.resolve(['nkro', 'leader']), ['creative', 'shortcuts'])
-        self.assertEqual(matrix.resolve(matrix.profiles.configuration('main')['optional_features'])[0], 'main')
+        names = ('onehand', 'pointer', 'creative', 'shortcuts')
+        with patch.object(matrix.profiles, 'RELEASE_PROFILES', names), \
+                patch.object(matrix.profiles, 'DEFAULT_PROFILE', names[0]):
+            self.assertEqual(matrix.resolve(['leader', 'mouse-keys']), ['onehand', 'pointer'])
+            self.assertEqual(matrix.resolve(['nkro', 'leader']), ['creative', 'shortcuts'])
+            self.assertEqual(matrix.resolve(matrix.profiles.PROFILES['pointer'])[0], 'pointer')
+
+    def test_single_release_resolves_all_supported_features(self):
+        for features in ([], ['mouse-keys'], ['nkro', 'grave-escape'], list(matrix.profiles.SWITCHES)):
+            self.assertEqual(matrix.resolve(features), ['main'])
 
     def test_unknown_and_duplicate_features_rejected(self):
         for features in (['unknown'], ['leader', 'leader']):
             with self.assertRaises(ValueError):
                 matrix.resolve(features)
 
-    def test_every_module_is_covered_by_the_ten_current_profiles(self):
-        result = matrix.matrix()
-        self.assertTrue(result['complete_module_coverage'])
-        self.assertEqual(result['uncovered_modules'], [])
-        for row in result['profiles']:
-            self.assertEqual(row['configuration']['nvm_schema'], matrix.profiles.EXTENSION_SCHEMA)
-        leader = next(row for row in result['modules'] if row['feature'] == 'leader')
-        self.assertEqual(leader['profiles'], [name for name in self.catalog if name not in ('game', 'mmo')])
-        with patch.object(matrix.profiles, 'RELEASE_PROFILES', ('main',)):
-            limited = matrix.matrix()
-            self.assertFalse(limited['complete_module_coverage'])
-            self.assertIn('tap-dance', limited['uncovered_modules'])
+    def test_module_coverage_reflects_each_catalog(self):
+        for names in (self.catalog, ('onehand',), ('onehand', 'pointer')):
+            with self.subTest(names=names), patch.object(matrix.profiles, 'RELEASE_PROFILES', names), \
+                    patch.object(matrix.profiles, 'DEFAULT_PROFILE', names[0]):
+                result = matrix.matrix()
+                expected = {feature: [name for name in names if feature in matrix.profiles.PROFILES[name]]
+                            for feature in matrix.profiles.SWITCHES}
+                self.assertEqual({row['feature']: row['profiles'] for row in result['modules']}, expected)
+                uncovered = [feature for feature, members in expected.items() if not members]
+                self.assertEqual(result['uncovered_modules'], uncovered)
+                self.assertEqual(result['complete_module_coverage'], not uncovered)
+                self.assertIn(result['default_profile'], names)
+                for row in result['profiles']:
+                    self.assertEqual(row['configuration']['nvm_schema'], matrix.profiles.EXTENSION_SCHEMA)
 
     def test_measurements_must_match_catalog(self):
-        measured = matrix.default_row('main')
+        measured = matrix.default_row(self.catalog[0])
         measured['configuration']['nvm_schema'] += 1
         with self.assertRaises(ValueError):
-            matrix.matrix({'main': measured})
+            matrix.matrix({self.catalog[0]: measured})
         with self.assertRaises(ValueError):
             matrix.matrix({'not-a-candidate': {}})
 
@@ -75,20 +79,24 @@ class MatrixTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     matrix.candidate_names()
 
+    def test_catalog_rejects_missing_default(self):
+        with patch.object(matrix.profiles, 'DEFAULT_PROFILE', 'pointer'):
+            with self.assertRaisesRegex(ValueError, 'Invalid curated profile catalog'):
+                matrix.candidate_names()
+
     def test_pairwise_scope_and_reason(self):
         result = matrix.matrix()
         self.assertEqual(len(result['feature_pairs']), len(matrix.profiles.SWITCHES) *
                          (len(matrix.profiles.SWITCHES) - 1) // 2)
-        pair = next(row for row in result['feature_pairs'] if row['features'] == ['leader', 'nkro-control'])
-        self.assertIsNone(pair['disabled_reason'])
-        self.assertEqual(pair['profiles'], ['creative', 'shortcuts'])
-        pair = next(row for row in result['feature_pairs'] if row['features'] == ['leader', 'gui-lock'])
-        self.assertEqual(pair['disabled_reason'], 'no_catalog_profile')
-        self.assertEqual(pair['profiles'], [])
+        for pair in result['feature_pairs']:
+            expected = [name for name in self.catalog
+                        if set(pair['features']) <= set(matrix.profiles.PROFILES[name])]
+            self.assertEqual(pair['profiles'], expected)
+            self.assertEqual(pair['disabled_reason'], None if expected else 'no_catalog_profile')
 
     def test_import_rejects_stale_identity_and_failed_inspection(self):
         import configure_firmware as configured
-        fresh = {'configuration': matrix.profiles.configuration('main'),
+        fresh = {'configuration': matrix.profiles.configuration(self.catalog[0]),
                  'identity': {'ihx_sha256': 'current'}, 'resources': {}, 'short_calls': None}
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)
@@ -105,7 +113,9 @@ class MatrixTests(unittest.TestCase):
         selected = matrix.profiles.configuration('pointer', mouse_keys=dict(matrix.profiles.MOUSE_DEFAULTS, wheel_step=2))
         fresh = {'configuration': selected, 'identity': {'ihx_sha256': 'variant'},
                  'resources': {}, 'short_calls': None}
-        with tempfile.TemporaryDirectory() as tmp, patch.object(configured, 'inspect', return_value=fresh):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(configured, 'inspect', return_value=fresh), \
+                patch.object(matrix.profiles, 'RELEASE_PROFILES', ('pointer',)), \
+                patch.object(matrix.profiles, 'DEFAULT_PROFILE', 'pointer'):
             directory = Path(tmp)
             for qualified in (False, True):
                 (directory / 'configuration-report.json').write_text(json.dumps(
@@ -115,7 +125,7 @@ class MatrixTests(unittest.TestCase):
 
     def test_import_does_not_promote_unproved_pass_claim(self):
         import configure_firmware as configured
-        fresh = {'configuration': matrix.profiles.configuration('main'),
+        fresh = {'configuration': matrix.profiles.configuration(self.catalog[0]),
                  'identity': {'ihx_sha256': 'current'}, 'resources': {}, 'short_calls': None}
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)
@@ -128,17 +138,19 @@ class MatrixTests(unittest.TestCase):
     def test_settings_contract_uses_single_catalog_shape(self):
         sys.path.insert(0, str(matrix.ROOT / 'tools/installer'))
         import settings_backup as settings
-        row = matrix.default_row('main')
+        row = matrix.default_row(self.catalog[0])
         row['identity'] = {'ihx_sha256': '1' * 64, 'nvm_schema': row['configuration']['nvm_schema']}
-        row['settings_identity'] = settings.catalog_settings_identity(row['configuration'], '1' * 64, '2' * 64, '3' * 64)
-        catalog = matrix.matrix({'main': row})
+        row['settings_identity'] = settings.catalog_settings_identity(
+            row['configuration'], '1' * 64, '2' * 64, '3' * 64,
+            leader_default={'format': 'ak820-leader-default-1', 'milliseconds': 300})
+        catalog = matrix.matrix({self.catalog[0]: row})
         images = settings._catalog_images(catalog)
         self.assertEqual(list(images), ['1' * 64])
         self.assertEqual(images['1' * 64]['code_sha256'], '2' * 64)
         self.assertEqual(catalog['settings_transitions'], [])
         row['settings_identity']['supported_keycodes'].append(65535)
         with self.assertRaises(ValueError):
-            settings._catalog_images(matrix.matrix({'main': row}))
+            settings._catalog_images(matrix.matrix({self.catalog[0]: row}))
 
     def test_settings_hash_covers_contiguous_packed_code(self):
         import pack_ak820 as pack
@@ -148,16 +160,16 @@ class MatrixTests(unittest.TestCase):
             return captured
         settings = SimpleNamespace(catalog_settings_identity=helper, canonical=lambda value: b'definition')
         payload = bytes((index % 251 for index in range(pack.APP_END - pack.APP_START)))
-        fresh = {'configuration': matrix.profiles.configuration('main'), 'identity': {'ihx_sha256': 'linked-hash'}}
+        fresh = {'configuration': matrix.profiles.configuration(self.catalog[0]), 'identity': {'ihx_sha256': 'linked-hash'}}
         with tempfile.TemporaryDirectory() as tmp:
             native = Path(tmp) / 'native.bin'
             native.write_bytes(b'native')
-            (Path(tmp) / 'ajazz_ak820_vial.map').write_text('; test fixture\n')
+            (Path(tmp) / 'ajazz_ak820_vial.map').write_text('C: 00003100 _ak820_leader_default_marker\n')
+            code = {0x3100 + i: v for i, v in enumerate(b'AKL\x01' + (300).to_bytes(2, 'little'))}
             with patch.dict(sys.modules, {'settings_backup': settings}), \
                     patch('ak820_leader_marker.extract', return_value={'format': 'ak820-leader-default-1', 'milliseconds': 300}) as leader, \
                     patch.object(pack, 'validate_native') as validate, \
-                    patch.object(pack, 'read_ihex', return_value={}), \
-                    patch.object(pack, 'read_symbols', return_value={}), \
+                    patch.object(pack, 'read_ihex', return_value=code), \
                     patch.object(pack, 'pack', return_value=payload) as packed, \
                     patch.object(pack, 'verify_payload'), \
                     patch('build_capability_catalog.direct_contract', return_value={'available': True}):
@@ -171,10 +183,10 @@ class MatrixTests(unittest.TestCase):
             self.assertTrue(leader.called)
 
     def test_matrix_does_not_modify_measurement(self):
-        measured = matrix.default_row('main')
+        measured = matrix.default_row(self.catalog[0])
         measured.update(measurement_status='linked-memory-pass', resources={'code_bytes': 123})
         original = copy.deepcopy(measured)
-        result = matrix.matrix({'main': measured})
+        result = matrix.matrix({self.catalog[0]: measured})
         result['profiles'][0]['resources']['code_bytes'] = 999
         self.assertEqual(measured, original)
         self.assertFalse(original['release_approved'])

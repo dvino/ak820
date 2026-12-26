@@ -36,6 +36,10 @@
     this software.
 */
 
+#if defined(AK820_BOARD) && defined(__SDCC_mcs51)
+#    pragma constseg AK820LOW
+#endif
+
 #include "util.h"
 #include "report.h"
 #include "usb_descriptor.h"

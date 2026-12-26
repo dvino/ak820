@@ -26,6 +26,12 @@
 #include "debug.h"
 #include "util.h"
 #include <string.h>
+#if defined(AK820_BOARD) && defined(__SDCC_mcs51)
+#    include "ak820_bytes.h"
+#    define CLEAR_REPORT_KEYS(keys) AK820_ZERO_OBJECT(keys)
+#else
+#    define CLEAR_REPORT_KEYS(keys) memset((keys), 0, sizeof(keys))
+#endif
 
 #ifdef AK820_BOARD
 uint16_t KEYCODE2CONSUMER(uint8_t key) {
@@ -306,11 +312,11 @@ void clear_keys_from_report(report_keyboard_t AK820_REPORT_MEM* report_arg) {
     // not clear mods
 #ifdef NKRO_ENABLE
     if (keyboard_protocol && keymap_config.nkro) {
-        memset(keyboard_report->nkro.bits, 0, sizeof(keyboard_report->nkro.bits));
+        CLEAR_REPORT_KEYS(keyboard_report->nkro.bits);
         return;
     }
 #endif
-    memset(keyboard_report->keys, 0, sizeof(keyboard_report->keys));
+    CLEAR_REPORT_KEYS(keyboard_report->keys);
 }
 
 #ifdef MOUSE_ENABLE

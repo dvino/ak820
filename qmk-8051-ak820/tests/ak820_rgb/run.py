@@ -31,7 +31,8 @@ def main():
     reference = ROOT / 'tests/ak820_optimization/fixtures/color_rc4.c'
     config = ROOT / 'keyboards/ajazz/ak820/config.h'
     full = re.search(r'const uint8_t CIE1931_CURVE\[256\].*?\{(.*?)\};', tables.read_text(), re.S)[1]
-    body = (HERE / 'harness.c').read_text()
+    bytes_header = rgb.with_name('ak820_bytes.h')
+    body = bytes_header.read_text().replace('#pragma once', '') + '\n' + (HERE / 'harness.c').read_text()
     body = body.replace('/* SLOT MAP */', re.search(r'^#define AK820_RGB_SLOT_MAP (.*)$', config.read_text(), re.M)[1])
     body = body.replace('/* TABLE */', stripped(tables))
     body = body.replace('/* COLOR */', stripped(color))
@@ -49,7 +50,7 @@ def main():
         if result.returncode:
             raise RuntimeError(result.stdout + result.stderr)
         print(result.stdout)
-    paths = [rgb, shared, color, tables, reference, config, HERE / 'harness.c', Path(__file__)]
+    paths = [rgb, bytes_header, shared, color, tables, reference, config, HERE / 'harness.c', Path(__file__)]
     report = {'pass': True, 'summary': result.stdout.strip(),
               'limits': 'Host production C with fixtures; no SDCC ABI, physical timing, DMA or device validation.',
               'sha256': {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}}

@@ -9,7 +9,7 @@ One extra LCALL/RET adds two stack bytes. This tool is not hardware validation.
 from __future__ import annotations
 
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from fractions import Fraction
 import hashlib
@@ -238,6 +238,7 @@ def occurrences(blocks, min_instructions=2, max_instructions=40, used=frozenset(
 def describe(candidate):
     saving,size,key,matches = candidate
     return {"occurrences":len(matches),"body_bytes":size,"call_bytes_per_site":3,"return_bytes":1,
+            "owner":helper_owner(matches),
             "nominal_net_bytes":saving,"body":[i.assembly for i in matches[0]],
             "instruction_bytes":[i.data.hex() for i in matches[0]],
             "locations":[{"module":s[0].module,"function":s[0].function,"line":s[0].line+1,"address":s[0].address} for s in matches]}
@@ -308,6 +309,15 @@ def select_compact(blocks, max_helpers=200, min_saving=1):
     return best, {"selected_strategy": chosen, "strategies": trials}
 
 
+def helper_owner(matches):
+    """Favor short calls by keeping the helper near its most frequent caller.
+
+    The exact keys already bind private references to their original module.
+    For ties, Counter preserves the deterministic listing order.
+    """
+    return Counter(seq[0].module for seq in matches).most_common(1)[0][0]
+
+
 def outline_dce(source: Path, target: Path, selected):
     if any("_ak820_outline_" in p.read_text() for p in source.rglob("*.asm")):
         raise ValueError("Refusing an already outlined input: helpers must never nest")
@@ -319,7 +329,7 @@ def outline_dce(source: Path, target: Path, selected):
     for index,candidate in enumerate(selected):
         _,_,_,matches = candidate
         name = f"_ak820_outline_{index:04d}"
-        owner = matches[0][0].module
+        owner = helper_owner(matches)
         body = [i.assembly for i in matches[0]]
         helpers[owner].append((name,body))
         for sequence in matches:
@@ -334,9 +344,17 @@ def outline_dce(source: Path, target: Path, selected):
         result = "".join(edits[module].get(number,line) for number,line in enumerate(original))
         result += "\n; Experimental exact instruction outlining.\n"
         result += "".join("\t.globl " + name + "\n" for name in sorted(imports[module]))
+        prefix = ""
         for name,body in helpers[module]:
-            result += "\n\t.area CSEG (CODE)\n; function " + name[1:] + "\n" + name + ":\n"
-            result += "".join("\t"+line+"\n" for line in body) + "\tret\n"
+            prefix += "\n\t.area CSEG (CODE)\n; function " + name[1:] + "\n" + name + ":\n"
+            prefix += "".join("\t"+line+"\n" for line in body) + "\tret\n"
+        if prefix:
+            # Keep each helper cluster near the module entry. A missing
+            # named area must not silently redirect code into another bank.
+            area = re.search(r"(?m)^[ \t]*\.area[ \t]+CSEG[ \t]+\(CODE\)", result)
+            if not area:
+                raise ValueError(f"No CSEG boundary for outlined helpers in {module}")
+            result = result[:area.start()] + prefix + result[area.start():]
         path.write_text(result)
 
 
@@ -353,7 +371,7 @@ def outline_assembled(source_dce: Path, output_dce: Path, *, max_helpers=200, mi
         raise ValueError("Refusing an already outlined input: helpers must never nest")
     blocks,rejected = parse_dce(source_dce, ".lst")
     selected, selection = select_compact(blocks, max_helpers, min_saving)
-    report = {"algorithm": "exact-foreground-register-xdata-code-v4", "listing_suffix": ".lst",
+    report = {"algorithm": "exact-foreground-register-xdata-code-v5", "listing_suffix": ".lst",
               "selection": selection,
               "tool_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
               "input_asm_sha256": {p.relative_to(source_dce).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()

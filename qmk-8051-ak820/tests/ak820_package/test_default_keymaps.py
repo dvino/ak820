@@ -38,6 +38,27 @@ class DefaultKeymapsTest(unittest.TestCase):
             data.update(enumerate(values, symbols['_ak820_default_' + name]))
         return data, symbols, raw
 
+    def test_exact_tables_in_distinct_bootstrap_and_final_sections(self):
+        def table(name, data):
+            return name + ':\n.db ' + ','.join(f'#0x{v:02x}' for v in data) + '\n'
+
+        _, _, raw = self.fixture()
+        metadata = [16, 8, 2, 2, 0, 1]
+        bootstrap = ('.area CONST (CODE)\n' + table('_keymaps', raw)
+                     + table('_ak820_default_metadata', metadata))
+        tables = defaults.encode(list(raw), metadata)
+        final = '.area AK820LOW (CODE)\n' + ''.join(
+            table('_ak820_default_' + name, data)
+            for name, data in zip(('classes', 'payload', 'offsets'), tables))
+        defaults.verify_final(final, bootstrap)
+        with self.assertRaisesRegex(ValueError, 'Expected CONST CODE'):
+            defaults.verify_final(final, bootstrap.replace('CONST', 'AK820LOW'))
+        for wrong in ('CONST (CODE)', 'AK820LOW (XDATA)', 'AK820LOW2 (CODE)'):
+            with self.subTest(section=wrong), self.assertRaisesRegex(ValueError, 'Expected AK820LOW CODE'):
+                defaults.verify_final(final.replace('AK820LOW (CODE)', wrong), bootstrap)
+        with self.assertRaisesRegex(ValueError, 'Final default table differs'):
+            defaults.verify_final(final.replace('#0x00', '#0xff', 1), bootstrap)
+
     def test_compressed_defaults_recover_exact_little_endian_words(self):
         data, symbols, raw = self.fixture()
         self.assertEqual(packer.factory_keymaps(data, symbols), raw)

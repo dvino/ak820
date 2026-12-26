@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Authorize verified beta.4.1 or beta.5 catalog payloads."""
+"""Authorize a verified beta.6 catalog payload."""
 from __future__ import annotations
 
 import argparse
@@ -8,15 +8,14 @@ import json
 from pathlib import Path
 import re
 import tempfile
+import sys
 import zipfile
 
-PROFILES = (
-    'main', 'game', 'mmo', 'typing', 'code', 'pointer', 'onehand',
-    'creative', 'shortcuts', 'multios',
-)
-SOURCE_TAG = 'v0.6.0-beta.4'
-TARGET_TAG = 'v0.6.0-beta.4.1'
-ARCHIVE = 'AK820-Beta3-Catalog.zip'
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'qmk-8051-ak820' / 'util'))
+from ak820_profiles import RELEASE_PROFILES as PROFILES
+
+TARGET_TAG = 'v0.6.0-beta.6'
+ARCHIVE = 'AK820-Beta6-Catalog.zip'
 
 
 def canonical(value: object) -> bytes:
@@ -34,9 +33,9 @@ def file_records(payload: dict[str, bytes]) -> dict[str, dict[str, object]]:
 
 
 def promote(directory: Path, tag: str = TARGET_TAG) -> str:
-    if tag not in (TARGET_TAG, 'v0.6.0-beta.5'):
-        raise ValueError('Only the exact beta.4.1 or beta.5 catalog may authorize flashing')
-    source_tag = SOURCE_TAG if tag == TARGET_TAG else tag
+    if tag != TARGET_TAG:
+        raise ValueError('Only the exact beta.6 catalog may authorize flashing')
+    source_tag = tag
     archive_path = directory / ARCHIVE
     if archive_path.is_symlink() or not archive_path.is_file():
         raise ValueError('Missing regular source catalog archive')
@@ -76,7 +75,7 @@ def promote(directory: Path, tag: str = TARGET_TAG) -> str:
         raise ValueError('Source catalog is not the expected read-only release')
     rows = matrix.get('profiles')
     if not isinstance(rows, list) or [row.get('profile') for row in rows] != list(PROFILES):
-        raise ValueError('Firmware matrix is not the exact ordered ten-profile set')
+        raise ValueError('Firmware matrix is not the exact ordered release profile set')
     profile_identities = []
     for row in rows:
         profile = row['profile']

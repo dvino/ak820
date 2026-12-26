@@ -9,6 +9,7 @@ from unittest.mock import Mock, patch
 
 import ak820 as app
 from ak820_release_manifest import host_manifest
+from test_linked_fixture import add_leader_marker, update_report_identity
 
 
 class SnapshotTests(unittest.TestCase):
@@ -21,11 +22,13 @@ class SnapshotTests(unittest.TestCase):
             dest = self.root / name
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, dest)
-        self.bundle = self.root / 'releases/beta4/main'
+        self.bundle = self.root / 'releases/beta6/main'
         shutil.copytree(app.ROOT / 'releases/rc6', self.bundle)
+        add_leader_marker(self.bundle)
         report_path = self.bundle / 'reports/build-report.json'
         report = json.loads(report_path.read_bytes())
         report['configuration'] = app.ak820_profiles.configuration('main')
+        update_report_identity(report, self.bundle)
         report_path.write_text(json.dumps(report), encoding='utf-8')
         manifest = json.loads((self.bundle / 'installer-release.json').read_bytes())
         manifest['host_files'] = host_manifest(self.root)

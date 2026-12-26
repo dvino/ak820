@@ -97,6 +97,35 @@ class OutliningGates(unittest.TestCase):
         self.source('bank_one.asm',BODY+BODY,extra=['ar0 = 0x08'])
         self.assertEqual(self.parse(),[])
 
+    def test_owner_prefers_most_sites_then_first_listing(self):
+        extra = ['\t.globl _private']
+        self.source('a.asm', BODY, extra)
+        self.source('b.asm', BODY, extra)
+        selected = outline.select(self.parse())
+        self.assertEqual(outline.describe(selected[0])['owner'], 'quantum/a.asm')
+        self.source('b.asm', BODY + ['_other:'] + BODY, extra)
+        selected = outline.select(self.parse())
+        self.assertEqual(outline.describe(selected[0])['owner'], 'quantum/b.asm')
+        with tempfile.TemporaryDirectory() as target:
+            output = Path(target) / 'outlined'
+            outline.outline_dce(self.directory, output, selected)
+            for name in ('a', 'b'):
+                asm = (output / 'quantum' / (name + '.asm')).read_text()
+                self.assertEqual(asm.count('_ak820_outline_0000:'), int(name == 'b'))
+
+    def test_helpers_precede_original_cseg_with_variable_area_spacing(self):
+        listing(self.directory/'quantum'/'spaced.asm',
+                ['\t.area CSEG    (CODE)', '_function:'] + BODY + ['_again:'] + BODY)
+        selected = outline.select(self.parse())
+        self.assertTrue(selected)
+        with tempfile.TemporaryDirectory() as target:
+            output = Path(target) / 'outlined'
+            outline.outline_dce(self.directory, output, selected)
+            asm = (output / 'quantum' / 'spaced.asm').read_text()
+            self.assertLess(asm.index('_ak820_outline_0000:'), asm.index('_function:'))
+            self.assertEqual(asm.count('_ak820_outline_0000:'), 1)
+            self.assertEqual(asm.count('lcall\t_ak820_outline_0000'), 2)
+
     def test_default_selects_small_positive_saving(self):
         self.source('small.asm',BODY+['_again:']+BODY)
         selected=outline.select(self.parse())

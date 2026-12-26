@@ -136,19 +136,19 @@ void del_owned_mods(uint8_t mods);
 void add_owned_weak_mods(uint8_t mods);
 void del_owned_weak_mods(uint8_t mods);
 void clear_owned_mods(void);
-extern bool ak820_macro_primitive, ak820_macro_cancelled;
-/* Direct internal C predicates use the carry return on the 8051. */
-#if defined(__SDCC_mcs51)
-typedef __bit ak820_owner_result_t;
-#else
-typedef bool ak820_owner_result_t;
-#endif
+#include "ak820_predicate.h"
+typedef ak820_flag_t ak820_owner_result_t;
+extern ak820_flag_t ak820_macro_primitive, ak820_macro_cancelled;
 #if defined(__SDCC_mcs51)
 #    define AK820_STATE_MEM __xdata
 #else
 #    define AK820_STATE_MEM
 #endif
-ak820_owner_result_t ak820_macro_change(uint8_t AK820_STATE_MEM *bits, uint8_t index, bool pressed);
+/* Macro owners occupy disjoint whole bytes so each group clears independently.
+ * Keyboard usages 0..164, extra usages 168..197, layers 200..207. */
+enum { AK820_EXTRA_BIT = 168, AK820_LAYER_BIT = 200, AK820_MACRO_ADD = 0x100 };
+extern uint8_t ak820_macro_held[AK820_LAYER_BIT / 8 + 1];
+ak820_owner_result_t ak820_macro_change(uint16_t request);
 ak820_owner_result_t add_owned_key(uint8_t code);
 ak820_owner_result_t del_owned_key(uint8_t code);
 void clear_owned_keys(void);

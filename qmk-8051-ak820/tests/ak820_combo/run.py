@@ -10,6 +10,7 @@ with tempfile.TemporaryDirectory(prefix='ak820-combo-') as d:
 #include <stdint.h>
 #include <stdbool.h>
 #define AK820_STATE_MEM
+#define AK820_COPY_RECORD(dst, src) ((dst) = *(src))
 #define MATRIX_ROWS 16
 #define MATRIX_COLS 8
 #define VIAL_COMBO_ENTRIES 8

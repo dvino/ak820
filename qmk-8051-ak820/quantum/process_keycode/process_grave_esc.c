@@ -31,18 +31,21 @@
  */
 static bool grave_esc_was_shifted = false;
 
-bool process_grave_esc(uint16_t keycode, keyrecord_t *record_argument) {
-#if defined(AK820_BOARD) && defined(__SDCC_mcs51)
-    keyrecord_t __xdata *record = (keyrecord_t __xdata *)record_argument;
-#else
-    keyrecord_t *record = record_argument;
-#endif
+bool process_grave_esc(uint16_t keycode, keyrecord_t AK820_RECORD_MEM *record) {
     if (keycode == QK_GRAVE_ESCAPE) {
         /* Repeat restores remembered modifiers as weak mods. Use the
          * effective state so shifted Grave repeats Grave, not Escape. */
         const uint8_t mods    = get_mods() | get_weak_mods();
         uint8_t       shifted = mods & MOD_MASK_SG;
 
+#ifdef AK820_QMK_SETTINGS
+        /* Read the settings snapshot once for all four overrides. */
+        const uint8_t overrides = ak820_settings_grave_esc();
+        if (((overrides & 1) && (mods & MOD_MASK_ALT)) ||
+            ((overrides & 2) && (mods & MOD_MASK_CTRL)) ||
+            ((overrides & 4) && (mods & MOD_MASK_GUI)) ||
+            ((overrides & 8) && (mods & MOD_MASK_SHIFT))) shifted = 0;
+#else
 if (QS_grave_esc_alt_override) {
         // if ALT is pressed, ESC is always sent
         // this is handy for the cmd+opt+esc shortcut on macOS, among other things.
@@ -72,6 +75,8 @@ if (QS_grave_esc_shift_override) {
             shifted = 0;
         }
 }
+
+#endif
 
         if (record->event.pressed) {
 #ifdef AK820_BOARD

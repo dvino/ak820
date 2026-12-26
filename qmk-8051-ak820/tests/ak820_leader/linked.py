@@ -14,6 +14,29 @@ class Trace(tap.Trace):
  def lead(self):self.event((0,0),1,100);self.event((0,0),0,101)
  def select(self):self.event((0,1),1,120);self.event((0,1),0,121)
 def cases(fw):
+ if '_ak820_key_override_reload' in fw.symbols:
+  # Shift+A normally produces B. A Leader selector must own both edges,
+  # and the next press must still pass through the override.
+  t=Trace(fw,'leader-shifted-override')
+  t.commands += [tap.linked.memory('rom',0xc700+0x740,[4,0,5,0,63,0,2,0,2,0x87])]
+  t.commands += fw.call('_ak820_key_override_reload')
+  t.map((0,3),0xe1)
+  t.event((0,3),1,90)
+  t.lead()
+  t.event((0,2),1,120)
+  t.memory('selected','_leader_pending',[10])
+  t.check('selector-down',tap.packet(2))
+  t.event((0,2),0,121)
+  t.check('selector-up',tap.packet(2))
+  t.tick(122)
+  t.event((0,2),1,130)
+  # Override projection uses the last available 6KRO slot.
+  t.check('replacement',[0]*7+[5])
+  t.event((0,2),0,131)
+  t.check('shift-restored',tap.packet(2))
+  t.event((0,3),0,132)
+  t.check('released',tap.packet())
+  yield t.result()
  for i in range(16):
   t=Trace(fw,'leader-selector-'+str(i));t.map((0,1),0x1e+i if i<10 else 4+i-10);t.lead();t.event((0,1),1,120);t.memory('slot','_leader_pending',[i]);t.event((0,1),0,121);t.check('consumed',tap.packet());t.tick(122);t.memory('dispatched','_leader_pending',[255]);yield t.result()
  t=Trace(fw,'leader-preheld-release');t.event((0,2),1,90);t.lead();t.event((0,2),0,110);t.check('released',tap.packet());t.memory('still-waiting','_leader_waiting',[1]);yield t.result()

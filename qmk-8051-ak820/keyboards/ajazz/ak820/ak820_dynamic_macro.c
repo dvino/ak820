@@ -37,7 +37,7 @@ void ak820_dynamic_macro_cancel(void) {
     dm_play = dm_down = 0;
     ak820_dynamic_macro_source = false;
 }
-bool ak820_dynamic_macro_process(uint16_t code, bool pressed) {
+ak820_predicate_t ak820_dynamic_macro_process(uint16_t code, bool pressed) {
     if (code < QK_DYNAMIC_MACRO_RECORD_START_1 || code > QK_DYNAMIC_MACRO_PLAY_2) return true;
     if (!pressed || get_repeat_key_count()) return false;
     /* A playing slot cannot be overwritten or recursively invoked. Stop

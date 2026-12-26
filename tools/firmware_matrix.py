@@ -22,7 +22,8 @@ FORMAT = 'ak820-firmware-matrix-1'
 
 def candidate_names():
     names = tuple(profiles.RELEASE_PROFILES)
-    if not names or len(names) != len(set(names)) or set(names) - set(profiles.PROFILES):
+    if (not names or len(names) != len(set(names)) or set(names) - set(profiles.PROFILES)
+            or profiles.DEFAULT_PROFILE not in names):
         raise ValueError('Invalid curated profile catalog')
     return names
 
@@ -96,11 +97,11 @@ def settings_identity(build, inspected, native_reference):
     native = Path(native_reference).read_bytes()
     pack.validate_native(native)
     schema = inspected['configuration']['nvm_schema']
-    nvm = pack.empty_nvm()
-    if schema != pack.BUILD_ID:
-        nvm, _ = pack.migrate_vial_nvm(nvm, pack.BUILD_ID, target_build_id=schema)
     code = pack.read_ihex(build / 'ajazz_ak820_vial.ihx')
-    symbols = pack.read_symbols(build / 'ajazz_ak820_vial.map')
+    map_bytes = (build / 'ajazz_ak820_vial.map').read_bytes()
+    symbols = pack.parse_symbols_bytes(map_bytes)
+    nvm, _ = pack.nvm_for_target(pack.empty_nvm(), pack.BUILD_ID, target_build_id=schema,
+                                 code=code, map_bytes=map_bytes)
     payload = pack.pack(code, symbols, native, nvm, False, target_build_id=schema)
     pack.verify_payload(payload, target_build_id=schema)
     definition = json.loads((QMK / 'keyboards/ajazz/ak820/keymaps/vial/vial.json').read_text())
@@ -110,7 +111,7 @@ def settings_identity(build, inspected, native_reference):
         pack.digest(settings.canonical(definition)),
         direct_protocol=(1 if direct_contract(
             build, inspected['configuration'])['available'] else None),
-        leader_default=(extract_leader_marker((build / 'ajazz_ak820_vial.map').read_text(), code,
+        leader_default=(extract_leader_marker(map_bytes.decode('ascii'), code,
                         payload[:pack.CODE_END - pack.APP_START])
                         if 'qmk-settings' in inspected['configuration']['optional_features'] else None))
 

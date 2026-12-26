@@ -24,6 +24,8 @@ ALGORITHM = 'foreground-short-transfers-v2'
 FOREGROUND = frozenset({
     'ak820_tapping.asm', 'ak820_combo.asm', 'ak820_oneshot.asm',
     'ak820_macro.asm', 'ak820_settings.asm', 'ak820_tap_dance.asm',
+    'ak820_autoshift.asm', 'ak820_dynamic_macro.asm', 'ak820_leader.asm',
+    'ak820_os_indicators.asm', 'ak820_indicators.asm',
     'ak820_key_override.asm', 'keyboards/ajazz/ak820/ak820_rgb.asm',
     'protocol/report.asm', 'protocol/host.asm',
 })
@@ -158,12 +160,12 @@ def code_symbols(mapfile):
     # retain the full names; require each CODE map entry to match that output.
     code = set()
     for raw in mapfile.read_text().splitlines():
-        match = re.match(r'C:\s+([0-9A-F]{8})\s+(_\S+)', raw)
+        match = re.match(r'C:\s+([0-9A-F]{8})\s+(_\S+|s_[A-Za-z0-9_]+)', raw)
         if match:
             code.add((match[2], int(match[1],16)))
     result, matched = {}, set()
     for raw in mapfile.with_suffix('.noi').read_text().splitlines():
-        match = re.fullmatch(r'DEF (_\S+) 0x([0-9A-Fa-f]+)',raw)
+        match = re.fullmatch(r'DEF (_\S+|s_[A-Za-z0-9_]+) 0x([0-9A-Fa-f]+)',raw)
         if not match:
             continue
         name, value = match[1], int(match[2],16)
@@ -209,7 +211,7 @@ def edge(instruction):
     return None
 
 
-def select(baseline, symbols):
+def select(baseline, symbols, *, include_crosspage=False):
     candidates, excluded = [], Counter()
     for name, module in sorted(baseline.items()):
         if not eligible(name):
@@ -233,7 +235,8 @@ def select(baseline, symbols):
                 raise ValueError('Baseline transfer differs from intended symbol')
             if not page_eligible(row.address, target):
                 excluded['baseline_crosspage'] += 1
-                continue
+                if not include_crosspage:
+                    continue
             candidates.append({'module': name, 'line': line+1, 'function': row.function,
                 'kind': row.opcode, 'target': row.operand,
                 'source_line_sha256': hashlib.sha256(module.source[line].encode()).hexdigest(),
@@ -290,11 +293,54 @@ def checks(final, symbols, candidates):
     return result
 
 
+def immediate_value(module, row, symbols, expression):
+    """Resolve the SDCC symbol, optional offset and high-byte forms we can prove."""
+    expr = expression.strip('()')
+    match = re.fullmatch(r'(_[A-Za-z_$][\w$]*|s_[A-Za-z0-9_]+|\d+\$)(?:\+(0x[0-9a-fA-F]+|\d+))?(?:>>8)?', expr)
+    if not match:
+        return None
+    symbol, offset = match[1], match[2]
+    values = {address for (owner, name), address in module.labels.items()
+              if name == symbol and (symbol.startswith('_') or owner == row.function)}
+    if symbol in symbols:
+        values.add(symbols[symbol])
+    if len(values) > 1:
+        raise ValueError('Ambiguous symbolic immediate: ' + symbol)
+    if not values:
+        return None
+    value = values.pop()
+    value += int(offset, 0) if offset and offset.startswith('0x') else int(offset or '0')
+    return value >> 8 if expr.endswith('>>8') else value
+
+
+def verify_immediate(module, current_module, row, current, before_symbols, after_symbols):
+    immediates = [part[1:] for part in row.operand.split(',') if part.startswith('#')]
+    symbolic = [part for part in immediates if re.search(r'(?<![\w])(?:[A-Za-z_$][\w$]*|\d+\$)', part)]
+    if not symbolic:
+        if row.data != current.data:
+            raise ValueError('Unchanged nonrelocation instruction bytes differ')
+        return
+    width = 2 if row.opcode == 'mov' and row.operand.startswith('dptr,#') else 1
+    if row.data[:-width] != current.data[:-width]:
+        raise ValueError('Unchanged nonrelocation instruction bytes differ')
+    old = immediate_value(module, row, before_symbols, symbolic[0]) if len(symbolic) == 1 else None
+    new = immediate_value(current_module, current, after_symbols, symbolic[0]) if len(symbolic) == 1 else None
+    if (old is None) != (new is None):
+        raise ValueError('Symbolic immediate resolution changed')
+    if old is None:
+        if row.data != current.data:
+            raise ValueError('Unresolved symbolic immediate changed')
+        return
+    mask = (1 << (8 * width)) - 1
+    if int.from_bytes(row.data[-width:], 'big') != old & mask or int.from_bytes(current.data[-width:], 'big') != new & mask:
+        raise ValueError('Symbolic immediate differs from intended value')
+
+
 def verify(baseline, final, before_symbols, after_symbols, candidates):
     """Check exact source edits, every listed edge, and fixed/PC slot widths."""
     if baseline.keys() != final.keys():
         raise ValueError('Changed short-call module set')
-    admitted, _ = select(baseline, before_symbols)
+    admitted, _ = select(baseline, before_symbols, include_crosspage=True)
     admitted_by_line = {(c['module'],c['line']):c for c in admitted}
     if any(admitted_by_line.get((c['module'],c['line'])) != c for c in candidates):
         raise ValueError('Short-call candidate outside the verified scope')
@@ -335,12 +381,8 @@ def verify(baseline, final, before_symbols, after_symbols, candidates):
                 if len(row.data) != len(current.data) or not opcode_matches:
                     raise ValueError('Unchanged instruction opcode/width differs')
                 if target is None:
-                    immediates = [part[1:] for part in row.operand.split(',') if part.startswith('#')]
-                    symbolic = any(re.search(r'(?<![\w])(?:[A-Za-z_$][\w$]*|\d+\$)',part)
-                                   for part in immediates)
-                    width = (2 if row.opcode=='mov' and row.operand.startswith('dptr,#') else 1) if symbolic else 0
-                    if (row.data[:-width] != current.data[:-width] if width else row.data != current.data):
-                        raise ValueError('Unchanged nonrelocation instruction bytes differ')
+                    verify_immediate(module, final[name], row, current,
+                                     before_symbols, after_symbols)
             if target is not None:
                 if (row.data[0] not in (2,18) and row.data[0]&31 not in (1,17)
                         and row.data[:-1] != current.data[:-1]):
@@ -397,8 +439,11 @@ def prepare(source, work, link):
     symbols = code_symbols(image.with_suffix('.map'))
     candidates, excluded = select(baseline, symbols)
     active = candidates[:]
+    all_candidates, _ = select(baseline, symbols, include_crosspage=True)
+    blocked = set()
+    additions = 0
     history = []
-    for iteration in range(len(candidates)+1):
+    for iteration in range(len(all_candidates)+3):
         trial = work/('iteration-'+str(iteration))
         tree = trial/'dce'
         require_immutable(source, initial)
@@ -422,11 +467,29 @@ def prepare(source, work, link):
         if not invalid:
             if exit_code:
                 raise ValueError('Linker rejected independently valid short transfers')
+            # One bounded incremental batch based on the verified current layout.
+            # Candidates retain immutable baseline source identity and scope.
+            if additions == 0:
+                selected = {(c['module'], c['line']) for c in active}
+                eligible_now = []
+                for c in all_candidates:
+                    key = c['module'], c['line']
+                    if key in selected or key in blocked:
+                        continue
+                    row = final[c['module']].instructions[c['line']-1]
+                    target = resolve(final[c['module']], c['function'], c['target'], trial_symbols)
+                    if page_eligible(row.address, target):
+                        eligible_now.append(c)
+                additions += 1
+                if eligible_now:
+                    active.extend(eligible_now[:64])
+                    continue
             return {'candidates':active, 'initial_candidates':len(candidates),
                     'excluded':excluded, 'iterations':history,
                     'baseline_image_sha256':digest(work/'baseline.ihx'),
                     'baseline_occupied_bytes':len(before_image),
                     'input_sources_sha256':initial}
+        blocked.update(invalid)
         active = [c for c in active if (c['module'],c['line']) not in invalid]
     raise ValueError('Short-call relaxation did not converge')
 

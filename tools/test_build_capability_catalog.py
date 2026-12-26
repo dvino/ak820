@@ -18,16 +18,13 @@ class CatalogTests(unittest.TestCase):
             contract = catalog.module_contract(config.profiles.configuration(name), {'tap_dance': 8, 'key_overrides': 8})
             settings = contract['modules']['qmk_settings']
             leader = next(field for field in settings['fields'] if field['qsid'] == 23)
-            self.assertEqual(settings['accepted_record_versions'], [1, 2, 3])
+            self.assertEqual(settings['accepted_record_versions'], [3])
             self.assertEqual(leader['enabled'], name == 'main')
             self.assertEqual((leader['minimum'], leader['maximum'], leader['default']), (1, 1000, None))
             self.assertFalse(contract['restore']['write_authorization_granted'])
 
-    def test_ten_current_profile_contracts_use_main_default_and_schema03(self):
-        names = ('main', 'game', 'mmo', 'typing', 'code', 'pointer',
-                 'onehand', 'creative', 'shortcuts', 'multios')
-        self.assertEqual(config.profiles.RELEASE_PROFILES, names)
-        self.assertEqual(config.profiles.DEFAULT_PROFILE, 'main')
+    def test_current_profile_contracts_use_schema03(self):
+        names = config.profiles.RELEASE_PROFILES
         for name in names:
             selected = config.profiles.configuration(name)
             self.assertEqual(selected['nvm_schema'], config.profiles.EXTENSION_SCHEMA)
@@ -35,16 +32,35 @@ class CatalogTests(unittest.TestCase):
             for feature, module in (('tap-dance', 'tap_dance'), ('key-overrides', 'key_overrides')):
                 self.assertEqual(contract['modules'][module]['enabled_entries'],
                                  8 if feature in selected['optional_features'] else 0)
-            expected = [1,2,3,4,6,7,18,19,22] if name in ('main', 'typing') else [1,2,6,7,18,19,22]
             self.assertEqual(contract['modules']['qmk_settings']['enabled_qsids'],
-                             expected + ([23] if name not in ('game', 'mmo') else []))
+                             selected['runtime_qmk_settings'])
             self.assertFalse(contract['restore']['write_authorization_granted'])
             self.assertFalse(contract['physical_behavior_verified'])
+
+    def test_settings_sources_are_limited_to_the_exact_current_image(self):
+        for name in config.profiles.RELEASE_PROFILES:
+            with self.subTest(profile=name):
+                current = config.profiles.configuration(name)
+                storage = catalog.module_contract(current, {'tap_dance': 8, 'key_overrides': 8})
+                migration = storage['migration']
+                self.assertEqual(migration['accepted_source_schemas'], [current['nvm_schema']])
+                self.assertEqual(migration['scope'], 'exact-current-image-only')
+                self.assertTrue(migration['explicit_target_required'])
+                self.assertFalse(migration['schema03_downgrade_supported'])
+                self.assertNotIn('schema01_new_layers', migration)
+                self.assertNotIn('schema02-nonempty-combos', migration['preserves'])
+                restore = storage['restore']
+                self.assertTrue(restore['exact_reviewed_image_required'])
+                self.assertTrue(restore['offline_only'])
+                self.assertFalse(restore['write_authorization_granted'])
+                self.assertNotIn('legacy_target_extensions', restore)
+                self.assertEqual(storage['modules']['qmk_settings']['accepted_record_versions'],
+                                 [current['compact_controls_version']])
 
     def test_individual_module_contracts_are_capability_aware(self):
         limits={'tap_dance':8,'key_overrides':8}
         for name,td,ko,qsids in (('creative',8,0,[1,2,6,7,18,19,22,23]),
-                ('main',0,8,[1,2,3,4,6,7,18,19,22,23]), ('onehand',8,0,[1,2,6,7,18,19,22,23])):
+                ('main',8,8,[1,2,3,4,6,7,18,19,22,23]), ('onehand',8,0,[1,2,6,7,18,19,22,23])):
             with self.subTest(name=name):
                 contract=catalog.module_contract(config.profiles.configuration(name),limits)
                 modules=contract['modules']
@@ -68,6 +84,8 @@ class CatalogTests(unittest.TestCase):
         contract=catalog.module_contract(config.profiles.configuration('full'),{'tap_dance':8,'key_overrides':8})
         self.assertEqual(contract['modules']['tap_dance']['stored_entries'],0)
         self.assertEqual(contract['modules']['qmk_settings']['fields'],[])
+        self.assertEqual(contract['modules']['qmk_settings']['accepted_record_versions'], [])
+        self.assertEqual(contract['migration']['accepted_source_schemas'], [])
         self.assertFalse(contract['migration']['schema03_downgrade_supported'])
         forged=config.profiles.configuration('full-tap-dance')
         forged['runtime_qmk_settings']=[1,2,7,18,19]

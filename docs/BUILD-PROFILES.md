@@ -2,20 +2,23 @@
 
 # Build profiles
 
-The default profile is `main`. See the [profile catalog](profiles/README.md) and [module matrix](MODULE-MATRIX.md) for the ten current compositions. Older compositions remain for development reproduction; historical `typing` is available as `legacy-typing`.
+`main` is the only release profile. It enables all 17 selectable modules in
+one image. The other named compositions remain available for development and
+feature-guard comparisons. They are not installer choices or release targets.
+See the [profile catalog](profiles/README.md) and [module matrix](MODULE-MATRIX.md).
 
-Run commands from the repository root. Each image requires a fresh build directory, pinned SDCC 4.6.0 and a source/IRQ context certificate. Generate the certificate from a fresh seed build and complete IRQ analysis; a certificate from a different composition is rejected when protected modules differ.
+Run `python3 tools/configure_firmware.py list` in the repository root to
+inspect the available configurations. The [build guide](https://github.com/dvino/ak820/blob/main/docs/BUILD.md)
+shows how to build `main` with SDCC 4.6.0 and generate its interrupt analysis
+inputs. Use only inputs from the exact image being checked.
 
-```sh
-python tools/configure_firmware.py list
-python tools/configure_firmware.py build --profile main \
-  --build-dir qmk-8051-ak820/.build/main \
-  --toolchain toolchains/sdcc-4.6.0 \
-  --qmk-bin qmk-8051-ak820/.venv/bin/qmk \
-  --python qmk-8051-ak820/.venv/bin/python \
-  --parameter-spills-context /path/to/reviewed-context.json
-```
+The release profile uses the audited build transformations recorded in the
+build report. Qualification checks the exact linked image, its memory layout,
+foreground and startup paths, and every enabled interrupt before running the
+offline regression suites. A source composition or an unmeasured catalog row
+does not qualify an image. See [Testing](https://github.com/dvino/ak820/blob/main/docs/TESTING.md) and [Status](STATUS.md).
 
-Current profiles automatically use compressed default keymaps, short calls, ASM NVM read/update and keymap-word kernels, proven parameter/register save removal, tail sharing and outlining. Inspection binds the complete chain to exact sources, tools and image.
-
-Startup, stack bounds and every enabled IRQ of the exact image are checked before full regression suites. Unknown paths or memory overflow block qualification. Offline checks do not prove physical keyboard behavior. See [runtime stack checks](https://github.com/dvino/ak820/blob/v0.6.0-beta.2/docs/RUNTIME-STACK.md) and [Status](STATUS.md).
+Settings compatibility is current-image-only. No compatibility with an earlier
+image is implied. The installer and settings catalog must identify the exact
+current image. A profile name or shared NVM schema alone does not establish
+compatibility. Development compositions do not inherit release qualification.

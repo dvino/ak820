@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+#include <stddef.h>
 #include "quantum.h"
 #include "ak820_tap_dance.h"
+#include "ak820_tapping.h"
 #include "dynamic_keymap.h"
 
 #define TD_NONE 255
@@ -13,28 +15,29 @@ _Static_assert(TD_SOURCES < TD_NONE, "Tap Dance source width");
 struct td_slot { uint16_t output; uint8_t source, state; };
 static struct td_slot td_slots[VIAL_TAP_DANCE_ENTRIES];
 static struct td_slot AK820_STATE_MEM *td_wait, *td_work;
-static vial_tap_dance_entry_t td_entry;
+_Static_assert(offsetof(vial_tap_dance_entry_t, on_tap) == 0 &&
+               offsetof(vial_tap_dance_entry_t, on_hold) == 2 &&
+               offsetof(vial_tap_dance_entry_t, on_double_tap) == 4 &&
+               offsetof(vial_tap_dance_entry_t, on_tap_hold) == 6 &&
+               offsetof(vial_tap_dance_entry_t, custom_tapping_term) == 8 &&
+               sizeof(vial_tap_dance_entry_t) == 10, "Tap Dance field layout");
+/* Access the common uint16_t representations through the union array. */
+static union { vial_tap_dance_entry_t entry; uint16_t values[5]; } td_store;
+#define td_entry td_store.entry
 static uint16_t td_time;
-/* Values 0..7 select a slot; 8 means consumed until physical release. */
-#define TD_MAP_NONE 8
-static uint8_t td_map[(TD_SOURCES + 1) / 2];
+/* Only the eight accepted slots need a mapping. A rejected press
+ * transfers to tapping's existing block-until-release state. */
 static uint8_t td_map_get(uint8_t id) {
-    uint8_t packed = td_map[id >> 1];
-    return (id & 1) ? packed >> 4 : packed & 15;
+    return ak820_source_state[id] >> 5;
 }
-/* Callers pass only slot indices 0..7 or TD_MAP_NONE. */
-static void td_map_set(uint8_t id, uint8_t value) {
-    uint8_t AK820_STATE_MEM *packed = td_map + (id >> 1);
-    uint8_t shift = id & 1;
-    uint8_t mask = shift ? 15 : 240;
-    if (shift) value <<= 4;
-    *packed = (*packed & mask) | value;
+static void td_map_set(uint8_t id, uint8_t slot) {
+    ak820_source_state[id] = (ak820_source_state[id] & AK820_SOURCE_FLAGS) | (slot << 5);
 }
 static keyrecord_t td_record;
 static uint8_t td_step;
 static bool ak820_td_invoking;
 
-bool ak820_tap_dance_valid(const vial_tap_dance_entry_t AK820_STATE_MEM *entry) {
+ak820_predicate_t ak820_tap_dance_valid(const vial_tap_dance_entry_t AK820_STATE_MEM *entry) {
     const uint8_t AK820_STATE_MEM *bytes = (const uint8_t AK820_STATE_MEM *)entry;
     if (bytes[9] & 128) return false;
     for (uint8_t i = 0; i < 4; ++i, bytes += 2) {
@@ -72,7 +75,7 @@ static void td_finish(bool interrupted) {
         if ((state & TD_DOWN) && !interrupted) choice = 1;
     } else if (interrupted) extra = true;
     else choice = (state & TD_DOWN) ? 3 : 2;
-    td_work->output = ((uint16_t AK820_STATE_MEM *)&td_entry)[choice];
+    td_work->output = td_store.values[choice];
     if (!td_work->output) {
         if (choice >= 2) extra = true;
         td_work->output = choice == 3 && td_entry.on_hold ? td_entry.on_hold : td_entry.on_tap;
@@ -98,7 +101,7 @@ void ak820_tap_dance_task(uint16_t now) {
     if (!term) term = 200;
     if (td_wait && (uint16_t)(now - td_time) >= term) td_finish(false);
 }
-bool ak820_tap_dance_before(const keyevent_t AK820_STATE_MEM *event) {
+ak820_predicate_t ak820_tap_dance_before(const keyevent_t AK820_STATE_MEM *event) {
     uint8_t id;
     struct td_slot AK820_STATE_MEM *slot;
     if (IS_NOEVENT(*event)) return true;
@@ -107,10 +110,6 @@ bool ak820_tap_dance_before(const keyevent_t AK820_STATE_MEM *event) {
         return true;
     }
     id = event->key.row * MATRIX_COLS + event->key.col;
-    if (td_map_get(id) == TD_MAP_NONE) {
-        if (!event->pressed) td_map_set(id, 0);
-        return false;
-    }
     if (event->pressed && td_wait && (td_wait->source != id || (td_wait->state & 3) == 2)) td_finish(true);
     id = event->key.row * MATRIX_COLS + event->key.col;
     slot = td_slots + td_map_get(id);
@@ -129,7 +128,7 @@ bool ak820_tap_dance_before(const keyevent_t AK820_STATE_MEM *event) {
     }
     return true;
 }
-bool ak820_tap_dance_process(keyrecord_t AK820_STATE_MEM *record) {
+ak820_predicate_t ak820_tap_dance_process(keyrecord_t AK820_STATE_MEM *record) {
     uint8_t index, id;
     struct td_slot AK820_STATE_MEM *slot;
     if (get_repeat_key_count() || ak820_macro_primitive || record->event.type != KEY_EVENT ||
@@ -153,11 +152,12 @@ bool ak820_tap_dance_process(keyrecord_t AK820_STATE_MEM *record) {
     td_map_set(id, index);
     return false;
 suppress:
-    td_map_set(id, TD_MAP_NONE);
+    /* Tapping has already admitted this press. Drop its active bit and
+     * consume the eventual release even if the slot becomes free first. */
+    ak820_source_state[id] = AK820_SOURCE_BLOCKED;
     return false;
 }
 void ak820_tap_dance_cancel(void) {
     td_wait = 0;
     for (uint8_t i = 0; i < VIAL_TAP_DANCE_ENTRIES; ++i) td_slots[i].state = 0;
-    for (uint8_t i = 0; i < sizeof(td_map); ++i) td_map[i] = 0;
 }

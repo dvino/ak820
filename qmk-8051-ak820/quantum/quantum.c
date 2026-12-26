@@ -403,12 +403,7 @@ static bool process_ak820_override(keyrecord_t AK820_STATE_MEM *record) {
 #ifdef AK820_NKRO_CONTROL
 /* Switching reports first releases the old protocol. clear_keyboard also
  * cancels deferred owners so releases cannot revive a previous report. */
-static bool process_ak820_nkro(uint16_t keycode, keyrecord_t *record_argument) {
-#if defined(AK820_BOARD) && defined(__SDCC_mcs51)
-    keyrecord_t __xdata *record = (keyrecord_t __xdata *)record_argument;
-#else
-    keyrecord_t *record = record_argument;
-#endif
+static bool process_ak820_nkro(uint16_t keycode, keyrecord_t AK820_RECORD_MEM *record) {
     if (keycode < QK_MAGIC_NKRO_ON || keycode > QK_MAGIC_TOGGLE_NKRO) return true;
     if (record->event.pressed) {
         clear_keyboard();

@@ -211,7 +211,7 @@ class AssemblyPreflightTests(unittest.TestCase):
         import firmware_matrix
         sys.path.insert(0, str(ci.ROOT / 'tools/installer'))
         import settings_backup
-        names = ('main','game','mmo','typing','code','pointer','onehand','creative','shortcuts','multios')
+        names = ci.release_profile_names()
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory); builds_root = root/'builds'; builds_root.mkdir()
             source_map = ci.ROOT / 'releases/rc6/firmware/application.map'
@@ -236,7 +236,8 @@ class AssemblyPreflightTests(unittest.TestCase):
                     'source_manifest_sha256': f'{index+120:064x}',
                     'compiler_sha256': f'{index+140:064x}', 'nvm_schema': configuration['nvm_schema']}
                 contract = settings_backup.catalog_settings_identity(
-                    configuration, ihx, f'{index+20:064x}', f'{index+40:064x}')
+                    configuration, ihx, f'{index+20:064x}', f'{index+40:064x}',
+                    leader_default={'format': 'ak820-leader-default-1', 'milliseconds': 300})
                 rows.append({'profile': name, 'configuration': configuration,
                              'identity': {'ihx_sha256': ihx, 'nvm_schema': configuration['nvm_schema']},
                              'reproducible_identity': ci.reproducible_identity(builds_root/name, artifact_identity),
@@ -248,8 +249,9 @@ class AssemblyPreflightTests(unittest.TestCase):
                     'offline_tests_status': 'exact-image-pass', 'release_approved': False,
                     'installable': False}
             settings_catalog = root/'settings-catalog.json'
-            settings_catalog.write_text(json.dumps({'format': firmware_matrix.FORMAT,
-                'profiles': rows, 'settings_transitions': []}))
+            import ak820_beta_transition_policy as transition_policy
+            settings_catalog.write_text(json.dumps(transition_policy.compose_catalog(
+                {'format': firmware_matrix.FORMAT, 'profiles': rows})))
             with patch.object(firmware_matrix, 'measured_row', side_effect=lambda build, toolchain: measured[build.name]):
                 matrix, builds = ci.settings_matrix_from_builds(builds_root, root/'toolchain', settings_catalog)
             self.assertEqual(tuple(row['profile'] for row in matrix['profiles']), names)
@@ -284,50 +286,28 @@ class AssemblyPreflightTests(unittest.TestCase):
             changed_map.write_text(symbol_map)
             measured['main']['identity']['map_sha256'] = ci.sha(changed_map)
             catalog = json.loads(settings_catalog.read_text())
-            source = settings_backup.WORK_IHX
-            catalog['historical_sources'] = [{'ihx_sha256':source,
-                'code_sha256':settings_backup._legacy_images()[source]['code_sha256']}]
-            catalog['settings_transitions'] = [{'source':source,'target':rows[0]['identity']['ihx_sha256']}]
+            catalog['historical_sources'] = [{'ihx_sha256': settings_backup.WORK_IHX}]
             settings_catalog.write_text(json.dumps(catalog))
-            with patch.object(firmware_matrix, 'measured_row', side_effect=lambda build, toolchain: measured[build.name]):
-                matrix, _ = ci.settings_matrix_from_builds(builds_root, root/'toolchain', settings_catalog)
-            self.assertEqual(matrix['historical_sources'],catalog['historical_sources'])
-            self.assertEqual(matrix['settings_transitions'],catalog['settings_transitions'])
-            # Previous typed images retain their original contracts and source edges.
-            historical_rows = json.loads(json.dumps(rows))
-            for index, row in enumerate(historical_rows):
-                digest = f'{index+200:064x}'
-                row['identity']['ihx_sha256'] = digest
-                row['settings_identity']['ihx_sha256'] = digest
-                row['settings_identity']['code_sha256'] = f'{index+220:064x}'
-                row['settings_identity'].pop('combo_actions')
-            catalog['historical_profiles'] = historical_rows
-            catalog['settings_transitions'].extend(
-                {'source': row['settings_identity']['ihx_sha256'],
-                 'target': rows[index]['identity']['ihx_sha256']}
-                for index, row in enumerate(historical_rows))
-            settings_catalog.write_text(json.dumps(catalog))
-            with patch.object(firmware_matrix, 'measured_row', side_effect=lambda build, toolchain: measured[build.name]):
-                matrix, _ = ci.settings_matrix_from_builds(builds_root, root/'toolchain', settings_catalog)
-            self.assertEqual(matrix['historical_profiles'], historical_rows)
-            self.assertEqual(matrix['historical_sources'], catalog['historical_sources'])
-            self.assertEqual(matrix['settings_transitions'], catalog['settings_transitions'])
-            images = settings_backup._catalog_images(matrix)
-            for row in historical_rows:
-                self.assertEqual(images[row['settings_identity']['ihx_sha256']]['combo_actions'], [])
-            # Assembly must validate historical contracts before processing builds.
-            bad = json.loads(json.dumps(catalog))
-            bad['historical_profiles'][0]['settings_identity']['supported_keycodes'].append(65535)
-            settings_catalog.write_text(json.dumps(bad))
             with patch.object(firmware_matrix, 'measured_row') as measure:
-                with self.assertRaisesRegex(ValueError, 'Settings identity'):
+                with self.assertRaisesRegex(ValueError, 'Current catalog scope differs'):
                     ci.settings_matrix_from_builds(builds_root, root/'toolchain', settings_catalog)
                 measure.assert_not_called()
-            settings_catalog.write_text(json.dumps(catalog))
-            measured['shortcuts']['identity']['ihx_sha256'] = 'f' * 64
+            settings_catalog.write_text(json.dumps(transition_policy.compose_catalog(catalog)))
+            measured[names[-1]]['identity']['ihx_sha256'] = 'f' * 64
             with patch.object(firmware_matrix, 'measured_row', side_effect=lambda build, toolchain: measured[build.name]):
                 with self.assertRaisesRegex(ValueError, 'does not bind the measured profile'):
                     ci.settings_matrix_from_builds(builds_root, root/'toolchain', settings_catalog)
+
+    def test_release_profile_names_follow_nonempty_unique_registry(self):
+        import ak820_profiles
+        names = tuple(ak820_profiles.RELEASE_PROFILES)
+        for selected in (('main',), ('main', 'game')):
+            with self.subTest(selected=selected), patch.object(ak820_profiles, 'RELEASE_PROFILES', selected):
+                self.assertEqual(ci.release_profile_names(), selected)
+        for invalid in ((), (names[0], names[0]), ('not-a-profile',)):
+            with self.subTest(invalid=invalid), patch.object(ak820_profiles, 'RELEASE_PROFILES', invalid), \
+                 self.assertRaisesRegex(ValueError, 'Invalid curated profile catalog'):
+                ci.release_profile_names()
 
     def test_profile_release_requires_each_committed_policy_review_and_receipt_before_assembly(self):
         names = ci.release_profile_names()

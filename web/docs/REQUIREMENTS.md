@@ -8,7 +8,7 @@
 
 **Date:** 2026-10-24
 
-This document sets requirements for the AK820 browser configurator and the standalone application. It does not confirm that these features have been implemented or authorize operations on a physical keyboard. Current source files, built artifacts, and installed firmware are checked separately.
+This document sets requirements for the AK820 browser configurator and the standalone application. It does not confirm that these features have been implemented or authorize operations on a physical keyboard. Current source files, built artifacts, and installed firmware are checked separately. The beta.6 branch and packages produced by Actions on `main` are candidates. Companion catalog data is read-only, exact-tag publication is separate, and live v3 backup, export, update transfer and restore remain blocked. OEM-only initial installation is separate. Settings sources and targets are limited to exact current candidate images; beta.5 is not an allowed source.
 
 Requirements for the first browser version are marked **Web**. Standalone application requirements are marked **Desktop**. Each acceptance criterion is checked against the exact target image and stated keyboard model.
 
@@ -22,9 +22,9 @@ Requirements for the first browser version are marked **Web**. Standalone applic
 
 **Acceptance:** flashing is available only for the listed model and a confirmed revision. An unknown device or protected area blocks the write and explains why.
 
-**AKW-003 · Web/Desktop.** Offer firmware as a finite set of nine named profile packages, not as independent module switches or arbitrary combinations. The default package for new project-image selection is `work`; it includes NKRO control, One Shot, Space Cadet, Leader, Dynamic Macros and OS indicator control, while excluding Mouse Keys and Mac/PC mapping. The latest approved release remains a separate image choice. A package is available for download or installation only after its exact image has passed the required checks and release approval. Users cannot compile an image on demand.
+**AKW-003 · Web/Desktop.** The current release configuration has one selectable `main` image containing all 17 selectable modules. Do not present historical source profiles as release choices. Candidate catalog data is read-only and does not authorize device writes. A package is available for download or installation only after its exact image has passed the required checks and release approval. Users cannot compile an image on demand.
 
-**Acceptance:** the profile selector uses the generated package matrix, defaults to `work`, and shows the exact features and measured size for each qualified image. A package without exact-image qualification cannot be offered as installable. Capacity is never inferred by adding estimates for individual modules.
+**Acceptance.** The package matrix lists only `main`. It shows enabled features and the size measured during the build. Only an independently checked and approved image can be offered for installation.
 
 **AKW-004 · Foundation.** Compare Pipette and Entropy before choosing a foundation. Entropy is the first candidate for testing a shared Rust interface on desktop and in WebAssembly; Pipette is the fallback with a ready web version. Vialite remains an alternative. No fork has been selected.
 
@@ -92,29 +92,29 @@ Requirements for the first browser version are marked **Web**. Standalone applic
 
 **Acceptance:** before erase begins, the actual bytes, target image, and required files are checked. Losing the network after that point does not prevent completion.
 
-**AKW-034 · Catalog.** The editor, help, backup checks, compatibility checks, and release process use one catalog. It contains the bilingual feature-description registry, the nine named profile packages with `work` as their default, and a catalog of exact images with model, confirmed revision, settings schema, enabled features, measured resources, compatible transitions, release status, and file hashes. Stability, project verification, and revocation are separate properties.
+**AKW-034 · Catalog.** The editor, help, backup checks, compatibility checks, and release process use one catalog. It contains the bilingual feature-description registry, the single selectable `main` image with all 17 modules, and a catalog of exact images with model, confirmed revision, settings schema, enabled features, measured resources, compatible transitions, release status, and file hashes. Stability, project verification, and revocation are separate properties.
 
 **Acceptance:** CI checks the catalog against release files. The latest version is selected with pre-releases taken into account, not only from the moving `releases/latest` link. A manifest asserts identity but does not replace checking the actual CODE.
 
 ## 5. Settings backups and OEM firmware
 
-**AKW-040 · Web/Desktop.** The website and application use one backup format containing all supported, saveable settings: key and encoder mappings, macros, Combo, lighting, and required extensions. RAM-only state is not described as saveable. The file records the format version, source image, and data needed to check compatibility.
+**AKW-040 · Web/Desktop.** Future website and application work may use one backup format containing supported, saveable settings: key and encoder mappings, macros, Combo, lighting, and required extensions. RAM-only state is not described as saveable. The file records the format version, source image, and data needed to check compatibility.
 
 **Acceptance:** before applying, the file is checked for format, ranges, mappings, and compatibility. Incompatibility is explained along with the required version.
 
-**AKW-041 · Web/Desktop.** A backup can be downloaded, imported from a local file, viewed, restored, or deleted. Before import, the changes are summarized and the current state is backed up. “Undo settings import” restores the previous configuration and checks the result. Automatic backups made before flashing, reset, or import are shown with their date and reason.
+**AKW-041 · Web/Desktop.** A backup can be downloaded, imported from a local file, viewed, restored, or deleted. Before import, the changes are summarized and the current state is backed up. “Undo settings import” restores the previous configuration and checks the result. Automatic backups made before firmware installation, reset, or import are shown with their date and reason.
 
-**Acceptance:** backup creation failure is clearly shown as an error. Settings import and reset stop if a safety backup cannot be created or read. Only for a firmware update, the user may explicitly choose to continue with default settings after a warning if the full backup could not be read. Incompatible data is never silently deleted or truncated.
+**Acceptance.** Import, reset and update stop before writing if a required backup cannot be read, verified or saved. The user sees the error and retains the original data. Selecting defaults still requires a verified backup.
 
-**AKW-042 · Web/Desktop.** Settings are backed up automatically before an update, then restored and checked afterward. The “Start with default settings” checkbox disables restoration but not backup creation. When returning from OEM firmware, the user is offered a compatible saved backup or default values.
+**AKW-042 · Web/Desktop.** A future update flow must back up settings before an update, then restore and check them afterward. The “Start with default settings” checkbox disables restoration but not backup creation. When returning from OEM firmware, the user is offered a compatible saved backup or default values.
 
 **Acceptance:** a restoration failure is shown separately from the firmware result; the original backup remains available.
 
-**AKW-043 · Web.** Before the first installation from OEM firmware, the site attempts to read, check, and save the factory image locally in the browser and as a separate file. Saving this backup is optional for installation. If it is missing, a warning that return to stock firmware will not be possible is shown before selection and again at confirmation. Updates do not overwrite this backup, and deleting it requires separate confirmation and an offer to download the file.
+**AKW-043 · Web.** Initial installation from OEM firmware is separate. Live v3 settings transfer remains blocked. Before the first installation, the site must read and check the keyboard data and save a fresh local recovery copy. The user can also download a separate copy. Updates preserve the original. Before deleting it, offer a download and request separate confirmation.
 
 **Acceptance:** an unverified OEM file cannot be used for rollback. If the browser copy is missing, the selected file is opened and checked before use. The user is told that local browser data may be lost.
 
-**AKW-044 · Web/Desktop.** Even without a saved factory backup, the packer must read and check required device-specific data and prepare a safe image. The absence of an archived backup alone does not block installation; inability to prepare the image safely blocks it with a specific reason. ROM and recovery session data stay local.
+**AKW-044 · Web/Desktop.** A prior factory archive is optional for initial installation. The packer must check a fresh device read. A failed read, verification or image preparation stops the operation with a specific reason. ROM and recovery data stay local.
 
 **Acceptance:** all required device-specific data and protected areas are checked before writing; an archived file does not replace these checks.
 
@@ -126,9 +126,9 @@ Requirements for the first browser version are marked **Web**. Standalone applic
 
 **Acceptance:** success is shown only after checking the image and selected settings. A bootloader checksum alone does not prove successful installation.
 
-**AKW-052 · Confirmation.** If the current image has a lock, a fresh physical hold of Esc and left Ctrl for three seconds confirms the specific operation. The site shows unlock progress; an earlier unlocked state does not count as confirmation. If the lock module is disabled or this is the first installation from OEM, a second explicit confirmation with the “Start flashing” button is required. Typed text, a separate Vial app, and a manual bootloader transition are not required. Settings restoration is part of the confirmed plan.
+**AKW-052 · Confirmation.** For an update, select the image and click Update. Then start a fresh three-second hold of Esc and left Ctrl. The interface shows progress. If the installed image cannot verify this hold, the update is unavailable. Initial installation from OEM firmware has its own confirmation with the Start installation button.
 
-**Acceptance:** confirmation applies to the displayed image and action. Changing the image requires new confirmation.
+**Acceptance.** The hold confirms the displayed image and planned settings changes. A different image or plan requires fresh confirmation. An earlier unlock, a button click, typed input, a separate Vial session or manual bootloader entry cannot replace the hold for an update.
 
 **AKW-053 · Web/Desktop.** The operation can be cancelled before erase. Cancellation is unavailable after erase starts. On timeout, disconnect, storage error, or readback mismatch, the operation stops: no blind restore, automatic retry, reset, or continuation. The web page warns against closing or reloading; the application blocks ordinary closing until the operation ends.
 
@@ -188,7 +188,7 @@ Requirements for the first browser version are marked **Web**. Standalone applic
 
 **Acceptance:** the prototype confirms a working operation, not only that the interface launches. Record the source commit, licenses, feature gaps, and untested conditions.
 
-**AKW-083 · Release.** Before a commit, obtain an independent review of code, documentation, and verification evidence. Close findings and recheck substantive fixes. Public firmware releases, including releases paired with the website, retain the existing standalone Windows and Linux x86_64 firmware installers, SHA256 files and RU/EN instructions. These packages are separate from the shared configurator application. Once that application is released, provide its own Windows/Linux x86_64 installers and macOS arm64/x86_64 builds, SHA256 files and RU/EN instructions. Instructions explain package selection and download, checksum verification, extraction and launch.
+**AKW-083 · Release.** Before a commit, obtain an independent review of code, documentation, and verification evidence. Close findings and recheck substantive fixes. Public firmware releases, including releases paired with the website, include Python installation scripts for Windows and Linux x86_64, SHA256 files and RU/EN instructions. These packages are separate from the shared configurator application. Once that application is released, provide its own Windows/Linux x86_64 installers and macOS arm64/x86_64 builds, SHA256 files and RU/EN instructions. Instructions explain package selection and download, checksum verification, extraction and launch.
 
 **Acceptance:** instructions match the actual packages and commands. The site offers a button to reload an updated version. It does not reload the page during a write, firmware installation, or rollback.
 
@@ -198,4 +198,4 @@ Native development uses `desktop-dev`; `desktop` holds the native version prepar
 
 **Acceptance:** CI checks site, firmware, and help compatibility before publication.
 
-Readiness for a specific release is determined by the requirements above and the work plan in [PLAN.md](PLAN.md). Acceptance covers successful scenarios and safe stops for a damaged file, wrong device, incompatible backup, revocation, timeout, and readback mismatch. Firmware update checks separately cover continuing with default settings after a full-backup read failure and explicit warning, installation without a factory backup with a warning, and blocking rollback with an unsuitable dump. The site and application show only capabilities confirmed for the exact model and image.
+Release checks follow the requirements above and the [work plan](PLAN.md). They cover successful operations and safe stops for a damaged file, failed backup read or save, wrong device, incompatible settings, revocation, timeout and readback mismatch. Separate cases cover initial installation with only a fresh verified copy, selecting defaults after backup and rejecting an unsuitable recovery file. The site and application show only capabilities confirmed for the exact model and image.

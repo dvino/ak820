@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 #pragma once
+#include "ak820_predicate.h"
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -9,7 +10,7 @@
 #define AK820_MACRO_LENGTH_ADDR (AK820_MACRO_BUSY_ADDR + 1)
 
 void ak820_macro_init(void);
-bool ak820_macro_ready(void);
+ak820_predicate_t ak820_macro_ready(void);
 uint16_t ak820_macro_length(void);
-bool ak820_macro_write(uint16_t offset, uint16_t size, const uint8_t *data);
-bool ak820_macro_reset(void);
+ak820_predicate_t ak820_macro_write(uint16_t offset, uint16_t size, const uint8_t *data);
+ak820_predicate_t ak820_macro_reset(void);

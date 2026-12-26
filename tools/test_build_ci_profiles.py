@@ -13,10 +13,12 @@ class ProfileBuildOrchestrationTests(unittest.TestCase):
         self.exercise_profiles()
 
     def test_selected_profile_retains_all_qualification_steps(self):
-        self.exercise_profiles(('game',))
+        self.exercise_profiles((ak820_profiles.RELEASE_PROFILES[-1],))
 
     def test_multiple_selections_use_catalog_order(self):
-        self.exercise_profiles(('game', 'main'))
+        with patch.object(profiles.firmware_matrix, 'candidate_names', return_value=('main', 'game')), \
+             patch.object(ak820_profiles, 'RELEASE_PROFILES', ('main', 'game')):
+            self.exercise_profiles(('game', 'main'))
 
     def test_incomplete_or_foreground_only_proof_is_rejected(self):
         for proof in ({'whole_program_qualified': True}, {'whole_program_stack_qualified': False}):

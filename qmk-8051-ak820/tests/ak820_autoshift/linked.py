@@ -187,8 +187,8 @@ def mouse_cases(fw):
     # Exercise both features enabled, including their shared USB endpoint.
     # A, Q and B are populated physical positions; row 1/column 4 is masked.
     a,button,right=(1,3),(1,2),(6,4)
-    fw.symbols['_as_mouse_report']=fw.address('_input_snapshot')+40
-    fw.symbols['_as_mouse_buttons']=fw.address('_input_snapshot')+41
+    fw.symbols['_as_mouse_report']=fw.address('_input_snapshot')+(40 if fw.compiled_feature('nkro') else 8)
+    fw.symbols['_as_mouse_buttons']=fw.address('_input_snapshot')+(41 if fw.compiled_feature('nkro') else 9)
     setup=fw.initialize()+assign(*button,0xd1)+assign(*right,0xd0)
     ready=['fill xram 0x2201 0x2203 0x12']
     yield run_case(fw,'as-pending-mouse-button-interruption',setup,[

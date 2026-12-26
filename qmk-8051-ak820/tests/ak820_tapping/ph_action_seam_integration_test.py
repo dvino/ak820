@@ -38,7 +38,7 @@ assert tapping.count(duplicate_guard) == 1
 fix = out / 'reentrant'
 fix.mkdir()
 header = (BOARD / 'ak820_tapping.h').read_text()
-decl = 'bool ak820_tapping_before(const keyevent_t AK820_STATE_MEM *event);'
+decl = 'ak820_predicate_t ak820_tapping_before(const keyevent_t AK820_STATE_MEM *event);'
 impl = decl[:-1] + ' {'
 assert header.count(decl) == 1 and tapping.count(impl) == 1
 (fix / 'ak820_tapping.h').write_text(header.replace(decl, decl[:-1] + ' __reentrant;'))

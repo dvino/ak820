@@ -1,15 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #pragma once
+#include "ak820_predicate.h"
 #include "action.h"
 #include "action_util.h"
 #include "vial.h"
 
-/* These internal predicates return carry on SDCC; host callers retain bool. */
-#if defined(__SDCC_mcs51)
-typedef __bit ak820_key_override_result_t;
-#else
-typedef bool ak820_key_override_result_t;
-#endif
+typedef ak820_predicate_t ak820_key_override_result_t;
 
 ak820_key_override_result_t ak820_key_override_valid(const vial_key_override_entry_t AK820_STATE_MEM *entry);
 void ak820_key_override_reload(void);

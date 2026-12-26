@@ -6,12 +6,7 @@
  * are hidden from reads and execution without rewriting 128 flash pages.
  * Interrupted uploads disable macros; they do not roll back the previous set.
  */
-#if defined(__SDCC_mcs51)
-/* The preserved loader leaves this application code window free. The builder
- * binds it to 0x28a0 and proves the complete area ends before 0x3000. */
-#pragma codeseg AK820LOW
-#endif
-
+#include "ak820_predicate.h"
 #include "config.h"
 #include "ak820_macro.h"
 #include "ak820_nvm.h"
@@ -26,16 +21,13 @@ typedef struct {
     uint8_t arguments; /*0=text,1/2=nonzero operands,3=opcode after prefix1 */
 } macro_parse_t;
 
-#if defined(__SDCC_mcs51)
-#    define AK820_FLAG __bit
-#else
-#    define AK820_FLAG bool
-#endif
-
 static macro_parse_t parsed;
+/* Only the foreground packet writer enters the parser. Each upload step
+ * starts from parsed (or an empty prefix) and publishes only on success. */
+static macro_parse_t pending_parse;
 static uint16_t covered;
 static uint16_t used_length;
-static AK820_FLAG uploading;
+static ak820_flag_t uploading;
 
 static uint8_t macro_byte(uint16_t offset) {
     return eeprom_read_byte((const uint8_t *)(uintptr_t)(DYNAMIC_KEYMAP_MACRO_EEPROM_ADDR + offset));
@@ -58,18 +50,18 @@ static void commit_length(uint16_t length) {
 
 /* Operand bytes cannot be zero: Vial encodes 16-bit keycodes and delays to
  * avoid embedded terminators. Unknown opcodes are never executable. */
-static bool parse_byte(macro_parse_t AK820_XDATA *state, uint8_t value) {
-    if (state->terminated == DYNAMIC_KEYMAP_MACRO_COUNT) return value == 0;
-    if (state->arguments == 3) {
+static ak820_predicate_t parse_byte(uint8_t value) {
+    if (pending_parse.terminated == DYNAMIC_KEYMAP_MACRO_COUNT) return value == 0;
+    if (pending_parse.arguments == 3) {
         if ((uint8_t)(value - 1) >= 7) return false;
-        state->arguments = value <= 3 ? 1 : 2;
-    } else if (state->arguments) {
+        pending_parse.arguments = value <= 3 ? 1 : 2;
+    } else if (pending_parse.arguments) {
         if (!value) return false;
-        --state->arguments;
+        --pending_parse.arguments;
     } else if (!value) {
-        ++state->terminated;
+        ++pending_parse.terminated;
     } else if (value == 1) {
-        state->arguments = 3;
+        pending_parse.arguments = 3;
     } else if (value >= 128) {
         /* send_char() has ASCII tables. Binary keycode/delay operands were
          * handled above and may still use any nonzero byte, including 255. */
@@ -78,7 +70,7 @@ static bool parse_byte(macro_parse_t AK820_XDATA *state, uint8_t value) {
     return true;
 }
 
-static bool matches(uint16_t offset, uint16_t size, const uint8_t AK820_XDATA *data) {
+static ak820_predicate_t matches(uint16_t offset, uint16_t size, const uint8_t AK820_XDATA *data) {
     while (size--) {
         uint8_t value = !uploading && offset >= used_length ? 0 : macro_byte(offset);
         if (value != *data++) return false;
@@ -95,7 +87,7 @@ void ak820_macro_init(void) {
     used_length |= (uint16_t)eeprom_read_byte((const uint8_t *)(uintptr_t)(AK820_MACRO_LENGTH_ADDR + 1)) << 8;
 }
 
-bool ak820_macro_ready(void) {
+ak820_predicate_t ak820_macro_ready(void) {
     return ak820_nvm_ok() && used_length >= DYNAMIC_KEYMAP_MACRO_COUNT &&
         used_length <= DYNAMIC_KEYMAP_MACRO_EEPROM_SIZE &&
         eeprom_read_byte((const uint8_t *)(uintptr_t)AK820_MACRO_BUSY_ADDR) == 0;
@@ -103,11 +95,10 @@ bool ak820_macro_ready(void) {
 
 uint16_t ak820_macro_length(void) { return ak820_macro_ready() ? used_length : 0; }
 
-bool ak820_macro_write(uint16_t offset, uint16_t size, const uint8_t *packet) {
+ak820_predicate_t ak820_macro_write(uint16_t offset, uint16_t size, const uint8_t *packet) {
     /* The only firmware caller passes the fixed Raw HID XDATA packet. Keep
      * the generic public ABI while avoiding generic-memory reads per byte. */
     const uint8_t AK820_XDATA *data = (const uint8_t AK820_XDATA *)packet;
-    macro_parse_t next;
     uint16_t i, end;
     bool complete;
 
@@ -130,23 +121,23 @@ bool ak820_macro_write(uint16_t offset, uint16_t size, const uint8_t *packet) {
             covered = end;
             return true;
         }
-        next.terminated = next.arguments = 0;
+        pending_parse.terminated = pending_parse.arguments = 0;
     } else {
         if (offset > covered) return false; /* A hole is never old EEPROM data. */
         if (offset == covered) {
-            next.terminated = parsed.terminated;
-            next.arguments = parsed.arguments;
+            pending_parse.terminated = parsed.terminated;
+            pending_parse.arguments = parsed.arguments;
         } else {
             /* A changed retransmission may rewind to an already received
              * prefix, but must validate that prefix again. This also permits
              * restarting an aborted GUI edit whose initial chunks match. */
-            next.terminated = next.arguments = 0;
-            for (i = 0; i < offset; ++i) if (!parse_byte(&next, macro_byte(i))) return false;
+            pending_parse.terminated = pending_parse.arguments = 0;
+            for (i = 0; i < offset; ++i) if (!parse_byte(macro_byte(i))) return false;
         }
     }
     i = size;
-    while (i--) if (!parse_byte(&next, *data++)) return false;
-    complete = next.terminated == DYNAMIC_KEYMAP_MACRO_COUNT;
+    while (i--) if (!parse_byte(*data++)) return false;
+    complete = pending_parse.terminated == DYNAMIC_KEYMAP_MACRO_COUNT;
     if (!complete && end == DYNAMIC_KEYMAP_MACRO_EEPROM_SIZE) return false;
 
     ak820_nvm_begin();
@@ -161,13 +152,13 @@ bool ak820_macro_write(uint16_t offset, uint16_t size, const uint8_t *packet) {
     ak820_nvm_end();
     if (!ak820_nvm_ok()) return false;
     covered = end;
-    parsed.terminated = next.terminated;
-    parsed.arguments = next.arguments;
+    parsed.terminated = pending_parse.terminated;
+    parsed.arguments = pending_parse.arguments;
     uploading = !complete;
     return true;
 }
 
-bool ak820_macro_reset(void) {
+ak820_predicate_t ak820_macro_reset(void) {
     uint16_t i;
     ak820_nvm_begin();
     busy_write(1);

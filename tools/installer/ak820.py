@@ -41,7 +41,7 @@ BUNDLE = ROOT / 'releases' / RELEASE
 APPROVAL = ROOT / 'tools' / 'installer' / 'approved-release.json'
 ORIGINAL = ROOT / 'evidence' / 'oem-backup'
 RECOVERY_REFERENCE = None  # User-owned local inputs, never distributed.
-PROFILE_IDS = ('main','game','mmo','typing','code','pointer','onehand','creative','shortcuts','multios')
+PROFILE_IDS = tuple(ak820_profiles.RELEASE_PROFILES)
 def runs_directory(frozen=FROZEN):
     if not frozen:
         return ROOT / 'host' / 'runs'
@@ -152,8 +152,7 @@ def _utf8_text(raw):
 
 def profile_catalog():
     path = ROOT / 'tools/installer/profile-catalog.json'
-    if not path.exists():
-        return None
+    require(path.is_file(), 'Installer profile catalog is missing')
     return _profile_catalog_bytes(path.read_bytes())
 
 
@@ -163,7 +162,7 @@ def _profile_catalog_bytes(raw):
             value.get('default_profile') == 'main' and type(value.get('profiles')) is list,
             'Invalid installer profile catalog')
     release_dir = value.get('release_dir')
-    require(release_dir in ('beta3', 'beta4'),
+    require(release_dir == 'beta6',
             'Unknown installer release directory; select an exact approved catalog')
     ids = []
     for row in value['profiles']:
@@ -187,10 +186,7 @@ def release_context(profile=None, *, approved):
     catalog_path = ROOT / 'tools/installer/profile-catalog.json'
     catalog_bytes = catalog_path.read_bytes() if catalog_path.exists() else None
     catalog = _profile_catalog_bytes(catalog_bytes) if catalog_bytes is not None else None
-    if catalog is None:
-        require(profile is None, 'Installer profile catalog is missing')
-        snapshot = _release_snapshot(BUNDLE, APPROVAL, approved=approved)
-        return ReleaseContext('legacy', BUNDLE, APPROVAL, snapshot.manifest, snapshot=snapshot)
+    require(catalog is not None, 'Installer profile catalog is missing')
     profile = profile or catalog['default_profile']
     row = next((r for r in catalog['profiles'] if r['id'] == profile), None)
     require(row is not None, 'Unknown installer profile: ' + str(profile))
@@ -212,7 +208,7 @@ def release_context(profile=None, *, approved):
 
 def release_contexts(*, approved):
     catalog = profile_catalog()
-    return tuple(release_context(row['id'], approved=approved) for row in catalog['profiles']) if catalog else (release_context(approved=approved),)
+    return tuple(release_context(row['id'], approved=approved) for row in catalog['profiles'])
 
 
 def load_release(*, approved, context=None, profile=None):
@@ -456,7 +452,7 @@ def wait_state(hid, expected, seconds=25, *, cancel_event=None):
     deadline = time.monotonic() + seconds
     while time.monotonic() < deadline:
         if cancel_event is not None and cancel_event.is_set():
-            raise Cancelled('Ожидание отменено до записи прошивки')
+            raise Cancelled('Ожидание отменено до записи микропрограммы')
         state, selected, _ = inspect(hid)
         require(state != 'AMBIGUOUS', 'Multiple devices appeared; check stopped')
         if state == expected:
@@ -522,7 +518,8 @@ def prepare_trial(log, backup, *, image='permanent', context=None, reference_byt
         symbols = packer.parse_symbols_bytes(map_bytes)
         nvm, _ = packer.migrate(backup, data, symbols)
         if context.nvm_schema != packer.BUILD_ID:
-            nvm, _ = packer.migrate_vial_nvm(nvm, packer.BUILD_ID, target_build_id=context.nvm_schema)
+            nvm, _ = packer.nvm_for_target(nvm, packer.BUILD_ID, target_build_id=context.nvm_schema,
+                                           code=data, map_bytes=map_bytes)
         payload = packer.pack(data, symbols, stock, nvm, False, target_build_id=context.nvm_schema)
         result['images'][transport.IMAGES[image]] = packer.verify_payload(payload, target_build_id=context.nvm_schema)
         result['trial_only'] = False
@@ -709,7 +706,8 @@ def expected_install_payload(context, backup, image, stock):
     symbols = packer.parse_symbols_bytes(context.snapshot.files['firmware/application.map'])
     nvm, _ = packer.migrate(backup, data, symbols)
     if context.nvm_schema != packer.BUILD_ID:
-        nvm, _ = packer.migrate_vial_nvm(nvm, packer.BUILD_ID, target_build_id=context.nvm_schema)
+        nvm, _ = packer.nvm_for_target(nvm, packer.BUILD_ID, target_build_id=context.nvm_schema,
+                                       code=data, map_bytes=context.snapshot.files['firmware/application.map'])
     return packer.pack(data, symbols, stock, nvm, image == 'trial', target_build_id=context.nvm_schema)
 
 
@@ -810,7 +808,7 @@ def update_prepared(log, hid, source, *, context=None):
             raise Cancelled('Обновление отменено до следующей команды')
         log.record('device_mutation_attempt', command=event)
     instructions = ('Теперь удерживайте Esc + левый Ctrl 3 секунды. Это разрешает одну запись '
-                    'показанной прошивки и перезапуск после проверки.\n'
+                    'показанной микропрограммы и перезапуск после проверки.\n'
                     'Будут возвращены сохранённые настройки до проверки энкодера и удалена '
                     'ожидающая запись журнала. Временное изменение энкодера не повторится.\n'
                     'Подготовьте запасную клавиатуру и стабильное питание.\nSHA256: ' + plan['sha256'])
@@ -858,7 +856,7 @@ def update_prepared(log, hid, source, *, context=None):
         PROGRESS('loader_wait', {'seconds': 25})
     loader = wait_state(hid, 'LOADER', seconds=25, cancel_event=CANCEL_EVENT)
     if CANCEL_EVENT is not None and CANCEL_EVENT.is_set():
-        raise Cancelled('Ожидание отменено до записи прошивки')
+        raise Cancelled('Ожидание отменено до записи микропрограммы')
     if PROGRESS:
         PROGRESS('loader_detected', {})
     load_release(approved=True, context=context)
@@ -866,19 +864,19 @@ def update_prepared(log, hid, source, *, context=None):
     authorization = {'image': 'permanent', 'sha256': plan['sha256'], 'reset': False,
                      'erase': True, 'flash': True, 'restart': True}
     if CANCEL_EVENT is not None and CANCEL_EVENT.is_set():
-        raise Cancelled('Запись отменена до начала прошивки')
+        raise Cancelled('Установка отменена до начала записи микропрограммы')
     guard = phase_guard(log, hid, authorization, loader)
     def update_guard(phase, **details):
         guard(phase, **details)
         # Check after the guard's enumeration and only before the first write.
         # Once erase starts, cancellation must not interrupt checksum/restart.
         if phase == 'erase_and_flash' and CANCEL_EVENT is not None and CANCEL_EVENT.is_set():
-            raise Cancelled('Запись отменена до стирания прошивки')
+            raise Cancelled('Запись отменена до стирания микропрограммы')
         if phase == 'erase_and_flash':
             load_release(approved=True, context=context)
             transport.validate_prepared_update(session, snapshot, target_build_id=context.nvm_schema)
             if CANCEL_EVENT is not None and CANCEL_EVENT.is_set():
-                raise Cancelled('Запись отменена до стирания прошивки')
+                raise Cancelled('Запись отменена до стирания микропрограммы')
             log.record('device_mutation_attempt', command='loader_erase_flash')
             if PROGRESS:
                 PROGRESS('flashing', {})

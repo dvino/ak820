@@ -14,12 +14,7 @@ void clear_macro_tri_layer(void) { macro_targets[0] = macro_targets[1] = 255; }
 #include "repeat_key.h"
 #endif
 
-bool process_tri_layer(uint16_t keycode, keyrecord_t *record_argument) {
-#if defined(AK820_BOARD) && defined(__SDCC_mcs51)
-    keyrecord_t __xdata *record = (keyrecord_t __xdata *)record_argument;
-#else
-    keyrecord_t *record = record_argument;
-#endif
+bool process_tri_layer(uint16_t keycode, keyrecord_t AK820_RECORD_MEM *record) {
     uint8_t layer;
     if (keycode == QK_TRI_LAYER_LOWER) {
         layer = get_tri_layer_lower_layer();

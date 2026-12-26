@@ -202,7 +202,7 @@ void via_set_layout_options(uint32_t value) {
 }
 
 // Called by QMK core to process VIA-specific keycodes.
-bool process_record_via(uint16_t keycode, keyrecord_t *record) {
+bool process_record_via(uint16_t keycode, keyrecord_t AK820_RECORD_MEM *record) {
     // Handle macros
     if (record->event.pressed) {
         if (keycode >= QK_MACRO && keycode <= QK_MACRO_MAX) {
@@ -219,9 +219,36 @@ bool process_record_via(uint16_t keycode, keyrecord_t *record) {
 // See raw_hid_receive() implementation.
 // DO NOT call raw_hid_send() in the override function.
 __attribute__((weak)) void raw_hid_receive_kb(uint8_t *data, uint8_t length) {
-    uint8_t *command_id = &(data[0]);
-    *command_id         = id_unhandled;
+#if defined(AK820_BOARD) && defined(__SDCC_mcs51)
+    *((uint8_t __xdata *)data) = id_unhandled;
+#else
+    data[0] = id_unhandled;
+#endif
 }
+
+#if defined(AK820_BOARD) && defined(__SDCC_mcs51)
+extern __xdata uint8_t raw_buffer[32];
+_Static_assert(sizeof(const uint8_t *) == 3 && sizeof(raw_buffer) == VIAL_RAW_EPSIZE, "SDCC packet ABI");
+/* SDCC passes a generic pointer as B:DPTR. Only tag zero (XDATA) and
+ * the complete address of this transport buffer may reach either parser.
+ * This leaf compares all three bytes and returns the result in carry. */
+vial_flag_t ak820_is_raw_packet(const uint8_t *packet) __naked {
+    packet;
+    __asm
+        mov a,b
+        jnz 00001$
+        mov a,dpl
+        cjne a,#<(_raw_buffer),00001$
+        mov a,dph
+        cjne a,#>(_raw_buffer),00001$
+        setb c
+        ret
+00001$:
+        clr c
+        ret
+    __endasm;
+}
+#endif
 
 // VIA handles received HID messages first, and will route to
 // raw_hid_receive_kb() for command IDs that are not handled here.
@@ -234,8 +261,7 @@ void raw_hid_receive(uint8_t *packet, uint8_t length) {
 #if defined(AK820_BOARD) && defined(__SDCC_mcs51)
     /* The sole target transport calls with its fixed 32-byte XDATA buffer.
      * Reject other pointers before using fixed addresses in this parser. */
-    extern __xdata uint8_t raw_buffer[32];
-    if (packet != raw_buffer || length != 32) return;
+    if (length != sizeof(raw_buffer) || !ak820_is_raw_packet(packet)) return;
 #    define data raw_buffer
 #    define command_id (&raw_buffer[0])
 #    define command_data (&raw_buffer[1])
@@ -288,7 +314,11 @@ void raw_hid_receive(uint8_t *packet, uint8_t length) {
                         goto skip;
 #endif
 
-#if (((MATRIX_COLS + 7) / 8) * MATRIX_ROWS <= 28)
+#if defined(AK820_BOARD) && defined(__SDCC_mcs51)
+                    extern matrix_row_t matrix[MATRIX_ROWS];
+                    _Static_assert(sizeof(matrix_row_t) == 1 && sizeof(matrix) <= 28, "AK820 matrix reply size");
+                    ak820_copy_bytes(command_data + 1, matrix, sizeof(matrix));
+#elif (((MATRIX_COLS + 7) / 8) * MATRIX_ROWS <= 28)
                     uint8_t i = 1;
                     for (uint8_t row = 0; row < MATRIX_ROWS; row++) {
                         matrix_row_t value = matrix_get_row(row);
@@ -317,13 +347,10 @@ void raw_hid_receive(uint8_t *packet, uint8_t length) {
             switch (command_data[0]) {
                 case id_layout_options: {
 #if defined(AK820_BOARD) && defined(__SDCC_mcs51)
-                    /* SDCC mcs51 stores uint32_t least significant byte first. */
-                    union { uint32_t value; uint8_t bytes[4]; } value;
-                    value.bytes[3] = command_data[1];
-                    value.bytes[2] = command_data[2];
-                    value.bytes[1] = command_data[3];
-                    value.bytes[0] = command_data[4];
-                    via_set_layout_options(value.value);
+                    /* No override of the empty board hook is possible on
+                     * this target. Only the low layout byte is persistent. */
+                    _Static_assert(VIA_EEPROM_LAYOUT_OPTIONS_SIZE == 1, "AK820 layout option width");
+                    via_set_layout_options(command_data[4]);
 #else
                     uint32_t value = ((uint32_t)command_data[1] << 24) | ((uint32_t)command_data[2] << 16) | ((uint32_t)command_data[3] << 8) | (uint32_t)command_data[4];
                     via_set_layout_options(value);

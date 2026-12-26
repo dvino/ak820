@@ -6,22 +6,20 @@ Use a compatible Vial client with this firmware. Close the OEM configurator
 before connecting. The old `AK820-Vial-v2` OEM adapter uses a different protocol
 and is not the configuration interface for this QMK/Vial firmware.
 
-The current catalog contains ten curated profiles and defaults to `main`.
-All ten include modifier One Shot. NKRO control is available in `game` and
-`mmo`; limited Space Cadet actions are available in `typing` and `code`.
-See [Build profiles](BUILD-PROFILES.md).
+The [main profile](BUILD-PROFILES.md) enables all 17 selectable modules.
+Check which image is installed before changing settings.
 
-Select a key in Vial's keyboard picture and choose an action. Vial sends keymap
-and lighting changes to the keyboard as you make them. Export the layout when
-you want a separate backup; it is different from the ROM recovery copy made by
-the installer. See [Settings backup and restore](SETTINGS-BACKUP.md).
+Select a key in Vial's keyboard picture and choose an action. Vial sends
+keymap and lighting changes to the keyboard as you make them. Keep the
+personal OEM recovery copy even if you have a Vial layout file. The beta.6
+installer blocks [version 3 settings export](SETTINGS-BACKUP.md).
 
 ## Keys, layers and encoder
 
-The keymap has six layers, numbered 0–5.
-Assign keyboard actions to the encoder’s clockwise and counter-clockwise turns.
+The keyboard has six editable layers, numbered 0–5. Assign actions separately
+to clockwise and counter-clockwise encoder turns.
 
-The keyboard has six editable layers, numbered 0–5. A transparent key (`KC_TRNS`)
+A transparent key (`KC_TRNS`)
 uses the action on the next lower active layer. `KC_NO` blocks the key and sends
 nothing. Keep a working layer-switch key on any layer you use, or you may have
 no convenient way back.
@@ -70,7 +68,7 @@ system actions send media controls such as volume, play/pause or next track,
 and system controls such as sleep. The host must support the corresponding HID
 control for it to have an effect.
 
-The `game` and `mmo` profiles support both six-key rollover (6KRO) and NKRO reports. Assign
+The `main` release profile supports both six-key rollover (6KRO) and NKRO reports. Assign
 `NK_ON`, `NK_OFF` or `NK_TOGG` to switch the report mode until restart; after
 restart, the saved/default mode is used. Switching clears held keys and pending
 actions. No setting is written to flash. In 6KRO mode, holding more than six
@@ -87,7 +85,7 @@ pressed. A quick double press of left Shift also activates it when the second
 press begins less than 200 ms after the first press, with left Shift released
 between presses. Holding one Shift, waiting too long, pressing another key or
 clearing/unlocking the mode cancels the double-press sequence. These gestures
-are available in all ten profiles. Macro events, Repeat and non-matrix inputs
+are included in the `main` release profile. Macro events, Repeat and non-matrix inputs
 do not trigger them.
 Digits, Backspace, Delete and underscore continue the mode; minus is sent as
 underscore. Other ordinary keys that are not letters or listed word characters
@@ -135,7 +133,7 @@ It sends Escape normally and Grave while Shift or GUI is held. The key released
 is the same one selected when it was pressed. For example, tap it for Escape or
 hold Shift and press it to send Shift+Grave. The resulting character depends
 on the host keyboard layout. By default Alt and Ctrl do not change this choice.
-The `settings` profile can change the Grave Escape override flags through
+The `main` release profile can change the Grave Escape override flags through
 [QMK Settings](QMK-SETTINGS.md).
 
 ## Mod-Tap and Layer-Tap
@@ -165,8 +163,8 @@ tested limits.
 Switch the keyboard report between 6KRO and NKRO for the current session.
 
 Assign `NK_ON`, `NK_OFF` or `NK_TOGG` to a physical key. Switching clears held
-keys and pending actions, and the selection is not saved across restart. This
-control is present in `game` and `mmo`.
+keys and pending actions, and the selection is not saved across restart. The
+`main` release profile includes NKRO control.
 
 ## One Shot
 
@@ -197,7 +195,7 @@ keys before pressing again. The saved slots do not change.
 The firmware has eight configurable two-key Combo slots. A configured pair
 pressed within the selected interval sends one output instead of its two input
 keys. The interval defaults to 40 ms; QMK Settings can change it from 1 to
-1000 ms with the `settings` profile's QMK Settings module. For example, set `J` + `K` to
+1000 ms with the QMK Settings module in `main`. For example, set `J` + `K` to
 `Escape`, or `F` + `D` to `Ctrl+C`. Configure the pair and output using Vial's
 Combo controls. See [Two-key Combos](COMBOS.md) for supported inputs, outputs,
 timing, and backup behavior.
@@ -271,6 +269,6 @@ The available profiles and their limits are listed in
 support. Before assigning an action, check that it is supported by the installed
 firmware.
 
-Development profiles provide separate compact [Tap Dance](COMPACT-TAP-DANCE.md),
-[Key Overrides](COMPACT-KEY-OVERRIDES.md) and [QMK Settings](QMK-SETTINGS.md)
-modules. Select a supported combination from [Build profiles](BUILD-PROFILES.md).
+The `main` release profile includes compact [Tap Dance](COMPACT-TAP-DANCE.md),
+[Key Overrides](COMPACT-KEY-OVERRIDES.md) and [QMK Settings](QMK-SETTINGS.md).
+The other source build configurations are documented in [Build profiles](BUILD-PROFILES.md).

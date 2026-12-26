@@ -19,6 +19,9 @@ import ak820_diagnose as diag
 import ak820_tool as transport
 import ak820_extension_settings as extensions
 import ak820_profiles as profiles
+import ak820_leader_marker
+
+_LIVE_APPLICATION_TYPE = transport.Application
 
 
 def require(ok, message):
@@ -51,9 +54,8 @@ def bind(release: Path, session: Path, approval: Path):
     build_report = json.loads(snapshot.files['reports/build-report.json'].decode('utf-8'))
     configuration = build_report.get('configuration')
     require(isinstance(configuration, dict), 'Missing approved build configuration')
-    selected = (profiles.validate_configuration(configuration)
-                if configuration.get('profile') in profiles.RELEASE_PROFILES
-                else profiles.validate_legacy_configuration(configuration))
+    require(configuration.get('profile') in profiles.RELEASE_PROFILES, 'Not a current release profile')
+    selected = profiles.validate_configuration(configuration)
     schema = selected['nvm_schema']
     images, payload, backup = transport.session_image(session, 'permanent', target_build_id=schema)
     pack.validate_native(backup)
@@ -64,8 +66,11 @@ def bind(release: Path, session: Path, approval: Path):
     # The manifest binds CODE, while the personal payload binds its own NVM.
     require(all(payload[a-pack.APP_START] == v for a, v in code.items()
                 if pack.APP_START <= a < pack.CODE_END), 'Personal payload CODE differs from release')
-    return {'combo_media': selected.get('compact_controls_version', 1) >= 2,
-            'settings_record_version': selected.get('compact_controls_version', 1), 'nvm_schema': schema, 'release': manifest['release'], 'release_dir': str(release.resolve()),
+    version = selected.get('compact_controls_version', 1)
+    marker = ak820_leader_marker.extract(snapshot.files['firmware/application.map'].decode('ascii'),
+                                         code, payload[:pack.CODE_END-pack.APP_START]) if version == 3 else None
+    return {'combo_media': version >= 2, 'settings_record_version': version,
+            'leader_default': marker, 'nvm_schema': schema, 'release': manifest['release'], 'release_dir': str(release.resolve()),
             'session': str(session.resolve()), 'approval': str(approval.resolve()), 'payload_sha256': pack.digest(payload),
             'backup_sha256': pack.digest(backup), 'payload': payload, 'backup': backup,
             'code': code, 'definition': json.loads(snapshot.files['reference/vial.json'].decode('utf-8'))}
@@ -131,14 +136,20 @@ class DeviceAPI:
         self.trace = (output / 'transport.jsonl').open('a', encoding='utf-8')
         self.app = None
         try:
+            require(self._verification_paths != () or app_factory is not None,
+                    'Unverified context requires an offline application double')
             if app_factory is not None:
                 self.app = app_factory()
+                require(self._verification_paths != () or not isinstance(self.app, _LIVE_APPLICATION_TYPE),
+                        'Unverified context cannot use a live application')
             else:
                 selected = transport.select_application()
                 require((selected.get('vendor_id'), selected.get('product_id'), selected.get('usage_page'), selected.get('usage'))
                         == (0x320F, 0x505B, 0xFF60, 0x61), 'Expected exactly one Vial application')
                 self.app = transport.Application(selected)
         except Exception:
+            if self.app is not None:
+                self.app.close()
             self.trace.close()
             raise
         self.baseline = None
@@ -339,6 +350,8 @@ class DeviceAPI:
             # Explicit non-production unverified write context: no approved
             # release is bound, so the exact approved-write gate does not
             # apply. Only test doubles and offline models may pass ().
+            require(not isinstance(self.app, _LIVE_APPLICATION_TYPE),
+                    'Unverified context cannot use a live application')
             return
         require(all(self._verification_paths),
                 'Approved release, recovery session and approval are required')
@@ -412,12 +425,19 @@ class DeviceAPI:
                 and not status['vial_unlock_in_progress'], 'Storage failure, busy storage or unlock in progress')
         return status
 
+    def _validate_nvm(self, nvm):
+        schema = self.binding.get('nvm_schema', self.binding.get('schema'))
+        if self._settings_record_version() == 3:
+            require(schema == extensions.SCHEMA, 'Settings v3 requires schema03')
+            return pack.validate_image_nvm(nvm, schema, allow_blank=True)
+        return pack.validate_nvm(nvm, schema if schema is not None else int.from_bytes(nvm[37:40], 'little'))
+
     def read_nvm(self, *, require_unlocked=False):
         region = self.read_code(pack.NVM_START, pack.MANIFEST_START-pack.NVM_START)
         (self.output / 'current-nvm-journal.bin').write_bytes(region)
         require(not any(region[pack.NVM_END-pack.NVM_START+64:]), 'Dirty journal header')
         nvm = region[:pack.NVM_END-pack.NVM_START]
-        pack.validate_nvm(nvm, int.from_bytes(nvm[37:40], 'little'))
+        self._validate_nvm(nvm)
         require(self.read_code(pack.NVM_START, len(nvm)) == nvm, 'Unstable NVM')
         status = self.status()
         if require_unlocked:
@@ -671,14 +691,13 @@ class DeviceAPI:
         require(reply[:4] == packet[:4], 'Macro getter header mismatch')
         return reply[4:4+count]
 
-    @staticmethod
-    def macro_view(nvm):
+    def macro_view(self, nvm):
         """Protocol hides stale tail after the published logical upload length.
 
         dynamic_keymap_macro_get_buffer uses ak820_macro_length(), not the
         physical allocation size. Busy or invalid metadata is a hard failure.
         """
-        metadata = pack.validate_nvm(nvm)
+        metadata = self._validate_nvm(nvm)
         start = metadata['macro_addr']
         length = metadata['published_macro_length']
         return nvm[start:start+length] + bytes(metadata['macro_size']-length)

@@ -74,9 +74,12 @@ def runtime_proof(build, inspected, toolchain):
 
 
 def fixed_limits(build):
+    return fixed_limits_from_sources(configured.load_json(build / 'build-report.json')['sources'])
+
+
+def fixed_limits_from_sources(sources):
     path = configured.QMK / 'keyboards/ajazz/ak820/config.h'
-    report = configured.load_json(build / 'build-report.json')
-    matches = [row for row in report['sources'] if row.get('origin') == 'source' and
+    matches = [row for row in sources if row.get('origin') == 'source' and
                row.get('path', '').replace('\\', '/') == 'keyboards/ajazz/ak820/config.h']
     configured.require(len(matches) == 1 and matches[0].get('sha256') == configured.sha(path),
                        'Fixed limits are not bound to compiled source')
@@ -122,8 +125,8 @@ def module_contract(configuration, limits):
     names.update({3: ('auto_shift_flags', ['auto-shift']), 6: ('one_shot_timeout_ms', ['one-shot']), 22: ('caps_word_language', ['caps-word']), 23: ('leader_timeout_ms', ['leader'])})
     qsids = configuration['runtime_qmk_settings']
     settings = []
+    version = configuration.get('compact_controls_version', 1) if schema03 else None
     if schema03:
-        version = configuration.get('compact_controls_version', 1)
         for qsid, (offset,width,low,high,default) in sorted(extensions.fields_for(version).items()):
             name, consumers = names[qsid]
             settings.append({'qsid': qsid, 'name': name, 'stored': True,
@@ -137,23 +140,25 @@ def module_contract(configuration, limits):
                 'consumer_key_filter': 'caps-lock' if qsid == 19 else ('except-caps-lock' if qsid == 18 else None)})
     modules['qmk_settings'] = {'enabled': 'qmk-settings' in enabled,
         'stored_record_bytes': 24 if schema03 else 0,
-        'record_version': configuration.get('compact_controls_version', 1) if schema03 else None,
-        'accepted_record_versions': list(range(1, configuration.get('compact_controls_version', 1) + 1)) if schema03 else [],
+        'record_version': version,
+        'accepted_record_versions': [version] if schema03 else [],
         'record_offset': extensions.SETTINGS_ADDR if schema03 else None,
         'enabled_qsids': list(qsids), 'fields': settings,
         'wire_commands': {'query': 9, 'get': 10, 'set': 11, 'reset': 12}}
+    # Low-level OEM conversion and historical codecs are not settings sources.
+    profile = configuration['profile']
+    current = (profile in configured.profiles.RELEASE_PROFILES
+               and configuration == configured.profiles.configuration(profile))
     return {'format': 'ak820-module-storage-contract-1', 'schema': configuration['nvm_schema'],
         'address_space': 'NVM-relative', 'modules': modules,
-        'migration': {'explicit_target_required': schema03,
-            'accepted_source_schemas': [0x082001,0x082002,extensions.SCHEMA] if schema03 else [0x082001,0x082002],
+        'migration': {'scope': 'exact-current-image-only', 'explicit_target_required': True,
+            'accepted_source_schemas': [configuration['nvm_schema']] if current else [],
             'schema03_downgrade_supported': False,
-            'preserves': ['source-keymap-layers','source-encoder-map','schema02-nonempty-combos','published-macros'],
-            'schema01_new_layers': 'transparent',
+            'preserves': ['source-keymap-layers', 'source-encoder-map', 'nonempty-combos', 'published-macros'],
             'macro_capacity_check_required': True},
         'restore': {'backup_format': 'ak820-settings-backup-2' if schema03 else 'ak820-settings-backup-1',
-            'exact_reviewed_image_required': True,
+            'exact_reviewed_image_required': True, 'offline_only': True,
             'inactive_data': 'preserve; reject differences before any write',
-            'legacy_target_extensions': 'require empty tables and default settings',
             'write_authorization_granted': False, 'failure_action': 'stop-without-retry'},
         'limits': {'tap_dance': {'maximum_waiting_gestures': 1, 'maximum_gesture_presses': 2,
             'term_zero_default_ms': 200, 'explicit_term_ms': [1,32767],

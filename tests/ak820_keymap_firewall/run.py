@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from typing import NoReturn
 
 TEST_DIR = Path(__file__).resolve().parent
 REPO = TEST_DIR.parents[1]
@@ -23,7 +24,7 @@ def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def fail(message: str) -> "NoReturn":
+def fail(message: str) -> NoReturn:
     raise SystemExit(f"FAIL closed: {message}")
 
 

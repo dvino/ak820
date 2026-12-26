@@ -97,8 +97,30 @@ class ShortCallTests(unittest.TestCase):
             modified=fixture();modified.instructions[8]=instruction(0x1020,opcode,operand,data=b'\x73')
             self.assertEqual(short.select({'quantum/test.asm':modified},{})[0],[])
 
+    def test_crosspage_candidate_requires_valid_final_relocation(self):
+        name='quantum/test.asm'
+        before=fixture(); after=fixture()
+        before.instructions[2]=instruction(0x7fd,'lcall','_g',data=b'\x12\x08\x00')
+        before.instructions[3]=instruction(0x800,'ret','',data=b'\x22')
+        before.instructions[6]=instruction(0x800,'ret','','g',b'\x22')
+        before.labels={('f','_f'):0x7fd,('g','_g'):0x800}
+        self.assertEqual(short.select({name:before},{})[0],[])
+        candidates=short.select({name:before},{},include_crosspage=True)[0]
+        self.assertEqual(len(candidates),1)
+        after.source[2]=short.rewrite(after.source[2],candidates[0])
+        after.instructions[2]=instruction(0x7fd,'acall','_g',data=encoding(0x7ff))
+        after.instructions[3]=instruction(0x7ff,'ret','',data=b'\x22')
+        after.instructions[6]=instruction(0x7ff,'ret','','g',b'\x22')
+        after.labels={('f','_f'):0x7fd,('g','_g'):0x7ff}
+        short.verify({name:before},{name:after},{},{},candidates)
+        after.instructions[2]=instruction(0x7fd,'acall','_g',data=encoding(0x7fe))
+        with self.assertRaisesRegex(ValueError,'edge differs'):
+            short.verify({name:before},{name:after},{},{},candidates)
+
     def test_explicit_foreground_modules_and_outline_calls_are_admitted(self):
-        for name in ('ak820_settings.asm','ak820_tap_dance.asm','ak820_key_override.asm'):
+        for name in ('ak820_settings.asm','ak820_tap_dance.asm','ak820_key_override.asm',
+                     'ak820_autoshift.asm','ak820_dynamic_macro.asm','ak820_leader.asm',
+                     'ak820_os_indicators.asm','ak820_indicators.asm'):
             with self.subTest(module=name):
                 before=fixture();after=fixture()
                 for module in (before,after):
@@ -191,6 +213,64 @@ class ShortCallTests(unittest.TestCase):
         after.instructions[3]=instruction(0x1003,'mov','a,#0x42',data=b'\x74\x43')
         with self.assertRaisesRegex(ValueError,'nonrelocation'):
             short.verify({name:before},{name:after},{},{},[])
+
+    def test_symbolic_immediate_values_and_unresolved_changes(self):
+        name='quantum/test.asm'
+        cases=[('mov','dptr,#_table',b'\x90\x12\x34',b'\x90\x23\x45'),
+               ('mov','dptr,#(_table+0x0002)',b'\x90\x12\x36',b'\x90\x23\x47'),
+               ('mov','a,#(_table>>8)',b'\x74\x12',b'\x74\x23'),
+               ('add','a,#_table',b'\x24\x34',b'\x24\x45'),
+               ('mov','r3,#s_XINIT',b'\x7b\x34',b'\x7b\x45')]
+        for opcode,operand,old,new in cases:
+            with self.subTest(operand=operand):
+                before=fixture();after=fixture()
+                before.source[3]=after.source[3]='\t'+opcode+'\t'+operand+'\n'
+                before.instructions[3]=instruction(0x1003,opcode,operand,data=old)
+                after.instructions[3]=instruction(0x1003,opcode,operand,data=new)
+                symbols={'_table':0x1234,'s_XINIT':0x1234}
+                moved={'_table':0x2345,'s_XINIT':0x2345}
+                short.verify({name:before},{name:after},symbols,moved,[])
+                after.instructions[3]=instruction(0x1003,opcode,operand,data=new[:-1]+b'\x99')
+                with self.assertRaisesRegex(ValueError,'Symbolic immediate'):
+                    short.verify({name:before},{name:after},symbols,moved,[])
+                with self.assertRaisesRegex(ValueError,'Unresolved symbolic'):
+                    short.verify({name:before},{name:after},{},{},[])
+                after.instructions[3]=instruction(0x1003,opcode,operand,data=old)
+                short.verify({name:before},{name:after},{},{},[])
+
+    def test_symbolic_immediate_local_label_and_wrong_baseline(self):
+        name='quantum/test.asm';before=fixture();after=fixture()
+        for module in (before,after):
+            module.source[3]='\tmov\tdptr,#001$\n'
+        before.labels[('f','001$')]=0x1234
+        after.labels[('f','001$')]=0x2345
+        before.instructions[3]=instruction(0x1003,'mov','dptr,#001$',data=b'\x90\x12\x34')
+        after.instructions[3]=instruction(0x1003,'mov','dptr,#001$',data=b'\x90\x23\x45')
+        short.verify({name:before},{name:after},{},{},[])
+        before.instructions[3]=instruction(0x1003,'mov','dptr,#001$',data=b'\x90\x99\x99')
+        with self.assertRaisesRegex(ValueError,'Symbolic immediate'):
+            short.verify({name:before},{name:after},{},{},[])
+
+    def test_symbolic_immediate_ambiguous_or_partial_resolution_fails(self):
+        name='quantum/test.asm';before=fixture();after=fixture()
+        for module in (before,after):
+            module.source[3]='\tmov\tdptr,#_table\n'
+            module.instructions[3]=instruction(0x1003,'mov','dptr,#_table',data=b'\x90\x12\x34')
+        with self.assertRaisesRegex(ValueError,'resolution changed'):
+            short.verify({name:before},{name:after},{'_table':0x1234},{},[])
+        before.labels[('f','_table')]=0x4321
+        with self.assertRaisesRegex(ValueError,'Ambiguous symbolic'):
+            short.verify({name:before},{name:after},{'_table':0x1234},{'_table':0x1234},[])
+
+    def test_code_area_symbol_requires_matching_noice(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path=Path(temporary)/'image.map'
+            path.write_text('C:   00001234  s_XINIT\n')
+            path.with_suffix('.noi').write_text('DEF s_XINIT 0x1234\n')
+            self.assertEqual(short.code_symbols(path),{'s_XINIT':0x1234})
+            path.with_suffix('.noi').write_text('DEF s_XINIT 0x1235\n')
+            with self.assertRaisesRegex(ValueError,'Incomplete'):
+                short.code_symbols(path)
 
     def test_relative_branch_condition_bytes_are_invariant(self):
         name='quantum/test.asm';before=fixture();after=fixture()

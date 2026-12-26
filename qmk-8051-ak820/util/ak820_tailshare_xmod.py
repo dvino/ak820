@@ -39,36 +39,58 @@ def sha(path):
 
 def collect_symbols(modules, lines_by_module):
     """Return symbols defined in exactly one module and .globl-exported there."""
-    definitions = {}  # name -> module (single definition enforced)
-    exported = set()
+    definitions = {}
+    exports_by_module = {}
     ambiguous = set()
+    location_definitions = set()
     for module, lines in lines_by_module.items():
         declared = set()
         for line in lines:
             text = line.split(';', 1)[0].strip()
-            m = re.fullmatch(r'\.globl\s+(\S+)', text)
+            m = re.fullmatch(r'\.globl\s+([A-Za-z_$][\w$]*)', text)
             if m:
                 declared.add(m[1])
-                exported.add(m[1])
-        for line in lines:
-            text = line.split(';', 1)[0].strip()
-            m = re.fullmatch(r'([A-Za-z_$][\w$]*)\s*=', text)
-            if m:
-                name = m[1]
+            label = LABEL.match(text)
+            assignment = re.match(r'^([A-Za-z_$][\w$]*)\s*=\s*(.*)$', text)
+            if label:
+                name, location = label[1], True
+            elif assignment:
+                name, location = assignment[1], assignment[2].strip() == '.'
             else:
-                m = LABEL.match(line)
-                if not m:
-                    continue
-                name = m[1]
-            if name in definitions and definitions[name] != module:
+                continue
+            if name in definitions:
                 ambiguous.add(name)
-            definitions.setdefault(name, module)
-            if name in declared:
-                exported.add(name)
+            else:
+                definitions[name] = module
+            if location:
+                location_definitions.add(name)
+        exports_by_module[module] = declared
     shared = {name for name, module in definitions.items()
-              if name in exported and name not in ambiguous
-              and definitions[name] == module}
+              if name in exports_by_module[module] and name in location_definitions
+              and name not in ambiguous}
     return shared, ambiguous, definitions
+
+
+# Tokenize the entire expression; unknown syntax and local numeric labels fail
+# closed. In particular, consume hexadecimal literals before identifiers.
+OPERAND_TOKEN = re.compile(r'0[xX][0-9a-fA-F]+|[0-9]+|[A-Za-z_$][\w$]*|[#+@()<>\-*/&|^~.]')
+
+
+def operand_symbols(operand):
+    if re.search(r'\d+\$', operand):
+        return None
+    tokens = OPERAND_TOKEN.findall(operand)
+    if not tokens or ''.join(tokens) != operand:
+        return None
+    names = {token for token in tokens
+             if re.fullmatch(r'[A-Za-z_$][\w$]*', token) and token not in REGISTERS}
+    # A direct expression containing numeric arithmetic could address a control
+    # SFR even if no literal token alone denotes one. Decline it.
+    if not operand.startswith('#') and len(tokens) > 1 and any(
+            re.fullmatch(r'0[xX][0-9a-fA-F]+|[0-9]+', token) for token in tokens):
+        if not re.fullmatch(r'(?:0[xX][0-9a-fA-F]+|[0-9]+)\.[0-7]', operand):
+            return None
+    return names
 
 
 def eligible_suffix_blocks(assembly: Path, listing: Path, module: str):
@@ -132,12 +154,11 @@ def eligible_suffix_blocks(assembly: Path, listing: Path, module: str):
                      and (op != 'ret' or not args))
         symbols = []
         if valid:
-            for operand in args.split(','):
-                if operand.startswith('#'):
-                    continue
-                names = set(re.findall(r'[A-Za-z_$][\w$]*', operand)) - REGISTERS
-                if names & control_aliases:
+            for operand in args.split(',') if args else []:
+                names = operand_symbols(operand)
+                if names is None or names & control_aliases:
                     valid = False
+                    break
                 symbols.extend(names)
                 if re.fullmatch(r'(?:0x[0-9a-fA-F]+|[0-9]+)(?:\.[0-7])?', operand):
                     value = int(operand.split('.')[0], 0)

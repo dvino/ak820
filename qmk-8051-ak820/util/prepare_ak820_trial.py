@@ -62,8 +62,8 @@ def _write_trial(data, symbols, ihx_bytes, map_bytes, stock, backup, out, *,
     if current_rom is None:
         nvm, migration = packer.migrate(backup, data, symbols)
         if target_build_id != packer.BUILD_ID:
-            nvm, schema_migration = packer.migrate_vial_nvm(
-                nvm, packer.BUILD_ID, target_build_id=target_build_id)
+            nvm, schema_migration = packer.nvm_for_target(
+                nvm, packer.BUILD_ID, target_build_id=target_build_id, code=data, map_bytes=map_bytes)
             migration = {'native_migration': migration, 'schema_migration': schema_migration}
         provenance = {"mode": "native_backup", "source_sha256": packer.digest(backup)}
     else:
@@ -73,9 +73,9 @@ def _write_trial(data, symbols, ihx_bytes, map_bytes, stock, backup, out, *,
         # This preserves the existing protected-loader/tail, full code/entry,
         # manifest, marker, journal and incomplete-macro checks.
         updater.verify_live(current_rom, current_trial, 'trial', stock, target_build_id=source_build_id)
-        nvm, migration = packer.migrate_vial_nvm(
+        nvm, migration = packer.nvm_for_target(
             current_rom[packer.NVM_START:packer.NVM_END], old['build_id'],
-            target_build_id=target_build_id)
+            target_build_id=target_build_id, code=data, map_bytes=map_bytes)
         provenance = {'mode': 'verified_trial_readback',
                       'source_sha256': packer.digest(current_rom),
                       'prior_trial_sha256': packer.digest(current_trial),

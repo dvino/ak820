@@ -2,30 +2,24 @@ English source of truth: [Module matrix](../MODULE-MATRIX.md).
 
 # Матрица модулей
 
-Прошивка модульная: все реализованные функции одновременно не помещаются в память контроллера. Десять готовых составов меняют отдельные возможности `main` на другие. QMK Settings есть во всех профилях.
+В [main](profiles/main.md) включены все 17 модулей. Для назначения действий и изменения [параметров](QMK-SETTINGS.md) используется Vial. Общие функции и ограничения модулей перечислены в [каталоге](FEATURES.md).
 
-[Выбор и описание каждого профиля](profiles/README.md). [Ограничения функций](FEATURES.md). [Результаты проверки и состояние выпуска](STATUS.md).
-
-| Модуль | `main` | `game` | `mmo` | `typing` | `code` | `pointer` | `onehand` | `creative` | `shortcuts` | `multios` |
-| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| auto-shift | ✓ | — | — | ✓ | — | — | — | — | — | — |
-| ctrl-gui-swap | — | — | — | — | — | — | — | — | — | ✓ |
-| dynamic-macros | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| grave-escape | — | — | — | — | ✓ | — | — | — | — | — |
-| gui-lock | — | ✓ | ✓ | — | — | — | — | — | — | — |
-| key-overrides | ✓ | ✓ | — | ✓ | ✓ | ✓ | — | — | ✓ | ✓ |
-| leader | ✓ | — | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| mac-pc | — | — | — | — | — | — | — | — | — | ✓ |
-| mouse-keys | — | — | — | — | — | ✓ | ✓ | — | — | — |
-| nkro | — | ✓ | ✓ | — | — | — | — | ✓ | ✓ | — |
-| nkro-control | — | ✓ | ✓ | — | — | — | — | ✓ | ✓ | — |
-| one-shot | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| os-indicators | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| qmk-settings | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| space-cadet | — | — | — | ✓ | ✓ | — | — | — | — | — |
-| tap-dance | — | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| vialrgb-direct | ✓ | ✓ | ✓ | — | — | — | — | ✓ | — | — |
-
-Во всех профилях также есть шесть слоёв, 16 сохраняемых макросов Vial с общим буфером 8192 байта, восемь двухклавишных Combo, Mod-Tap/Layer-Tap, настройка энкодера, мультимедийные клавиши, Caps Word, Repeat/Alt Repeat, Tri Layer и встроенные RGB-эффекты. Отсутствие Direct сохраняет общее управление режимом, цветом, яркостью и скоростью; передача отдельных кадров для каждого светодиода требует Direct.
-
-Размеры модулей не складываются: проверяется каждый полный образ после всех оптимизаций. Старые измерения девяти профилей нельзя переносить на эти составы. Точные размеры и доказательства для выпуска приводятся в Status.
+| Модуль | Параметр сборки | main |
+| --- | --- | :---: |
+| [Компактный Auto Shift](COMPACT_AUTOSHIFT.md) | `auto-shift` | ✓ |
+| [Перестановка Ctrl/GUI](GUI-CONTROL.md) | `ctrl-gui-swap` | ✓ |
+| [Динамические макросы](COMPACT-DYNAMIC-MACROS.md) | `dynamic-macros` | ✓ |
+| [Grave Escape](CONFIGURATION.md#grave-escape) | `grave-escape` | ✓ |
+| [Блокировка GUI](GUI-CONTROL.md) | `gui-lock` | ✓ |
+| [Подмена клавиш](COMPACT-KEY-OVERRIDES.md) | `key-overrides` | ✓ |
+| [Компактный Leader](COMPACT-LEADER.md) | `leader` | ✓ |
+| [Режим Mac/PC](MAC-PC.md) | `mac-pc` | ✓ |
+| [Управление мышью](COMPACT-MOUSE-KEYS.md) | `mouse-keys` | ✓ |
+| [NKRO-отчёты](CONFIGURATION.md#действия-клавиш) | `nkro` | ✓ |
+| [Управление NKRO](CONFIGURATION.md#управление-nkro) | `nkro-control` | ✓ |
+| [Одноразовый модификатор](CONFIGURATION.md#one-shot) | `one-shot` | ✓ |
+| [Управление индикатором OS](INDICATORS.md) | `os-indicators` | ✓ |
+| [Настройки QMK](QMK-SETTINGS.md) | `qmk-settings` | ✓ |
+| [Space Cadet](CONFIGURATION.md#space-cadet) | `space-cadet` | ✓ |
+| [Tap Dance](COMPACT-TAP-DANCE.md) | `tap-dance` | ✓ |
+| [VialRGB Direct](CONFIGURATION.md#подсветка) | `vialrgb-direct` | ✓ |

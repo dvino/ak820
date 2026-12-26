@@ -50,6 +50,9 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #endif
 #ifdef AK820_COMPACT_TAPPING
 #    include "ak820_tapping.h"
+#    ifdef TRI_LAYER_ENABLE
+#        include "process_tri_layer.h"
+#    endif
 #    ifdef AK820_COMPACT_AUTOSHIFT
 #        include "ak820_autoshift.h"
 #    endif
@@ -151,7 +154,7 @@ void action_exec(keyevent_t event) {
 
     //keyrecord_t record = {.event = event};
     keyrecord_t record;
-    record.event = event;
+    AK820_COPY_RECORD(record.event, &event);
 #ifdef AK820_COMPACT_TAPPING
     record.tap.count = 0;
 #endif
@@ -525,6 +528,11 @@ void process_record_tap_hint(keyrecord_t *record) {
  *
  * FIXME: Needs documentation.
  */
+#if defined(AK820_COMPACT_ONESHOT) && defined(__SDCC_mcs51)
+/* SDCC model-large locals can be shared across nested process_record
+ * calls. The dispatch below saves the release owner on the CPU stack. */
+static volatile __data uint8_t oneshot_source;
+#endif
 void process_record(keyrecord_t AK820_RECORD_MEM *record_argument) {
 #if defined(AK820_BOARD) && defined(__SDCC_mcs51)
     /* All retained board callers own model-large XDATA records. */
@@ -536,24 +544,34 @@ void process_record(keyrecord_t AK820_RECORD_MEM *record_argument) {
         return;
     }
 
-#ifdef AK820_COMPACT_DYNAMIC_MACRO
-    if (record->event.key.row < MATRIX_ROWS && record->event.key.col < MATRIX_COLS && !ak820_macro_primitive &&
-        !ak820_dynamic_macro_process(get_record_keycode(record, true), record->event.pressed)) return;
-#endif
 #ifdef AK820_COMPACT_ONESHOT
+    /* Resolve once for recording, One Shot and the downstream processors. */
+    uint16_t current_keycode = get_record_keycode(record, true);
+#    ifdef AK820_COMPACT_DYNAMIC_MACRO
+    if (record->event.key.row < MATRIX_ROWS && record->event.key.col < MATRIX_COLS && !ak820_macro_primitive &&
+        !ak820_dynamic_macro_process(current_keycode, record->event.pressed)) return;
+#    endif
 #    ifdef __SDCC_mcs51
-    uint8_t oneshot_source = ak820_tapping_source_ptr(&record->event.key);
+    oneshot_source = ak820_tapping_source_ptr(&record->event.key);
 #    else
     uint8_t oneshot_source = ak820_tapping_source(record->event.key);
 #    endif
     bool oneshot_pressed = record->event.pressed;
-    record->keycode = get_record_keycode(record, true);
-    if (!ak820_oneshot_process(record->keycode, oneshot_source, oneshot_pressed)) return;
-#endif
+    record->keycode = current_keycode;
+    if (!ak820_oneshot_process(current_keycode, oneshot_source, oneshot_pressed)) return;
+    if (oneshot_pressed) oneshot_source = 255;
+#    ifdef __SDCC_mcs51
+    __asm
+        push _oneshot_source
+    __endasm;
+#    endif
+    if (!process_record_quantum_helper(current_keycode, record)) goto oneshot_done;
+#else
+#    ifdef AK820_COMPACT_DYNAMIC_MACRO
+    if (record->event.key.row < MATRIX_ROWS && record->event.key.col < MATRIX_COLS && !ak820_macro_primitive &&
+        !ak820_dynamic_macro_process(get_record_keycode(record, true), record->event.pressed)) return;
+#    endif
     if (!process_record_quantum(record)) {
-#ifdef AK820_COMPACT_ONESHOT
-        ak820_oneshot_post(oneshot_source, oneshot_pressed);
-#endif
 #ifndef NO_ACTION_ONESHOT
         if (is_oneshot_layer_active() && record->event.pressed && keymap_config.oneshot_enable) {
             clear_oneshot_layer_state(ONESHOT_OTHER_KEY_PRESSED);
@@ -561,6 +579,7 @@ void process_record(keyrecord_t AK820_RECORD_MEM *record_argument) {
 #endif
         return;
     }
+#endif
 
 #ifdef AK820_COMPACT_DYNAMIC_MACRO
     ak820_dynamic_macro_source = record->event.key.row < MATRIX_ROWS && record->event.key.col < MATRIX_COLS && !get_repeat_key_count() && !ak820_macro_primitive;
@@ -573,7 +592,13 @@ void process_record(keyrecord_t AK820_RECORD_MEM *record_argument) {
     post_process_record_quantum(record);
 #endif
 #ifdef AK820_COMPACT_ONESHOT
-    ak820_oneshot_post(oneshot_source, oneshot_pressed);
+oneshot_done:
+#    ifdef __SDCC_mcs51
+    __asm
+        pop _oneshot_source
+    __endasm;
+#    endif
+    ak820_oneshot_post(oneshot_source);
 #endif
 }
 
@@ -634,30 +659,30 @@ void process_record_handler(keyrecord_t AK820_RECORD_MEM *record_argument) {
     if (hi != 0x52) return;
     layer = lo & 31;
     group = lo >> 5;
-    switch (group) {
-        case 0:
-            if (pressed) layer_state_set(layer < 8 ? (uint8_t)(1u << layer) : 0);
-            break;
-        case 1:
-            if (pressed) layer_hold_on(layer); else layer_hold_off(layer);
-            return;
-        case 2:
-            if (!pressed) default_layer_set(layer < 8 ? (uint8_t)(1u << layer) : 0);
-            break;
-        case 3:
-        case 6:
-            if (!pressed) layer_xor(layer < 8 ? (uint8_t)(1u << layer) : 0);
-            break;
-        case 5:
-            mods = layer & 15;
-            if (layer & 16) mods <<= 4;
-            lo = 0;
-            goto ordinary;
-        default:
-            return;
+    if (group == 1) {
+        if (pressed) layer_hold_on(layer); else layer_hold_off(layer);
+        return;
+    }
+    if (group == 5) {
+        mods = layer & 15;
+        if (layer & 16) mods <<= 4;
+        lo = 0;
+        goto ordinary;
+    }
+    uint8_t mask = layer < 8 ? (uint8_t)(1u << layer) : 0;
+    if (!group) {
+        if (pressed) layer_state_set(mask);
+    } else if (group == 2) {
+        if (!pressed) default_layer_set(mask);
+    } else if (group == 3 || group == 6) {
+        if (!pressed) layer_xor(mask);
+    } else {
+        return;
     }
 led:
+#if !defined(__SDCC_mcs51)
     led_set(host_keyboard_leds());
+#endif
     return;
 ordinary:
     if (pressed) {

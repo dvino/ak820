@@ -12,7 +12,7 @@ from ak820_profiles import configuration
 POLICY = 'ak820-canonical-pass30-inputs-1'
 # Feature lists and Make options are frozen independently of the profile registry.
 FEATURES = {
-    'main': 'one-shot leader dynamic-macros os-indicators qmk-settings key-overrides vialrgb-direct auto-shift',
+    'main': 'nkro grave-escape vialrgb-direct tap-dance key-overrides qmk-settings mac-pc os-indicators leader nkro-control one-shot space-cadet mouse-keys auto-shift gui-lock ctrl-gui-swap dynamic-macros',
     'game': 'one-shot dynamic-macros os-indicators qmk-settings key-overrides vialrgb-direct nkro nkro-control gui-lock',
     'mmo': 'one-shot dynamic-macros os-indicators qmk-settings vialrgb-direct nkro nkro-control gui-lock tap-dance',
     'typing': 'one-shot leader dynamic-macros os-indicators qmk-settings key-overrides auto-shift space-cadet tap-dance',

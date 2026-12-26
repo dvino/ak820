@@ -14,17 +14,14 @@ p = s.pack
 
 
 def profile_for(name, seed):
-    assert name in s.ak820_profiles.RELEASE_PROFILES
     return _profile_for(name, seed)
 
 
 def legacy_profile_for(name, seed):
-    assert name not in s.ak820_profiles.RELEASE_PROFILES
     return _profile_for(name, seed)
 
 
 def pre_v3_profile_for(name, seed):
-    assert name in s.ak820_profiles.RELEASE_PROFILES
     return _profile_for(name, seed, pre_v3=True)
 
 
@@ -34,7 +31,7 @@ def _profile_for(name, seed, *, pre_v3=False):
               if pre_v3 else s.ak820_profiles.configuration(name))
     nvm = model.base_nvm()
     if config['nvm_schema'] != p.BUILD_ID:
-        nvm, _ = p.migrate_vial_nvm(nvm, p.BUILD_ID, target_build_id=config['nvm_schema'])
+        nvm, _ = p.migrate_vial_nvm(nvm, p.BUILD_ID, target_build_id=config['nvm_schema'], default_leader=350)
         nvm = bytearray(nvm)
         nvm[s.extensions.SETTINGS_ADDR:s.extensions.SETTINGS_ADDR+24] = (
             s.extensions.settings_record(version=2) if pre_v3 else
@@ -52,6 +49,7 @@ def _profile_for(name, seed, *, pre_v3=False):
     at = p.MANIFEST_START-p.APP_START
     payload[at:at+48] = p.MAGIC + b'\1\0\0\0' + config['nvm_schema'].to_bytes(4, 'little') + bytes.fromhex(code_hash)
     payload[p.NVM_START-p.APP_START:p.NVM_END-p.APP_START] = nvm
+    payload[-16:] = bytes.fromhex(p.digest(nvm))[:16]
     profile.update(payload=bytes(payload), ihx_sha256=p.digest(bytes((seed,))), code_sha256=code_hash, schema=config['nvm_schema'])
     contract = (s._settings_identity(config, profile['ihx_sha256'], code_hash, profile['definition_sha256'],
                                      combo_actions=['caps-word-toggle'], macro_layer_tap=True)
@@ -90,6 +88,23 @@ def backup_at(folder, profile, nvm=None):
 
 
 class CatalogSettings(unittest.TestCase):
+    def test_production_requires_current_only_catalog_and_never_merges_pinned_images(self):
+        _, row = profile_for('main', 201)
+        catalog = catalog_for(row)
+        for extra in ({'historical_sources': [{'ihx_sha256': s.SUPPORTED_IHX}]},
+                      {'historical_profiles': [row]}):
+            with self.subTest(extra=extra), self.assertRaisesRegex(ValueError, 'current-only'):
+                s.load_profile('.', b'', trusted_catalog={**catalog, **extra})
+        with self.assertRaisesRegex(ValueError, 'current-only'):
+            s.load_profile('.', b'')
+        with tempfile.TemporaryDirectory() as temp:
+            bundle = Path(temp)
+            (bundle / 'firmware').mkdir()
+            (bundle / 'firmware/application.ihx').write_bytes(b'synthetic')
+            with patch.object(s.pack, 'digest', return_value=s.SUPPORTED_IHX):
+                with self.assertRaisesRegex(ValueError, 'Unsupported firmware'):
+                    s._load_profile_offline(bundle, b'', trusted_catalog=catalog)
+
     def test_v3_explicit_records_normalize_with_synthetic_packed_marker(self):
         # These artificial bytes exercise codec semantics, not image approval or planning.
         for name, qsid22, default in (('main', 1, 517), ('game', 0, 713)):
@@ -258,11 +273,12 @@ class CatalogSettings(unittest.TestCase):
                 catalog = catalog_for(sr, tr, transitions=[edge])
                 bind(catalog, source, target)
                 backup = backup_at(Path(temp), source)
+                if version != 3:
+                    with self.assertRaisesRegex(ValueError, 'Earlier settings records are ineligible'):
+                        s._plan_restore_offline(backup, target)
+                    continue
                 plan = s._plan_restore_offline(backup, target)
-                expected = {**all_values, '23': 375 if version == 3 else 517}
-                if version == 1:
-                    expected.update({'3': 1, '6': 0, '22': 0})
-                self.assertEqual(plan['extension_data']['qmk_settings'], expected)
+                self.assertEqual(plan['extension_data']['qmk_settings'], all_values)
                 with self.assertRaisesRegex(ValueError, 'qualification and identity gates are pending'):
                     s.plan_restore(backup, target)
                 target_nvm = bytearray(target['payload'][p.NVM_START-p.APP_START:p.NVM_END-p.APP_START])
@@ -346,7 +362,7 @@ class CatalogSettings(unittest.TestCase):
                     s._plan_restore_offline(backup, target)
 
     def test_offline_v3_inactive_tables_must_match(self):
-        for name, kind, raw in (('main', 'tap_dance', '0400050000000000c800'),
+        for name, kind, raw in (('game', 'tap_dance', '0400050000000000c800'),
                                 ('mmo', 'key_overrides', '04000500010000000001')):
             with self.subTest(kind=kind), tempfile.TemporaryDirectory() as temp:
                 profile, row = profile_for(name, 188)
@@ -389,7 +405,15 @@ class CatalogSettings(unittest.TestCase):
             bad['settings_identity']['leader_default'] = default
             with self.subTest(default=default), self.assertRaises(ValueError):
                 s._catalog_images(catalog_for(bad))
+        with self.assertRaisesRegex(ValueError, 'Invalid exact-image Leader default'):
+            s.catalog_settings_identity(row['configuration'], profile['ihx_sha256'],
+                profile['code_sha256'], profile['definition_sha256'])
         nvm = bytearray(profile['payload'][p.NVM_START-p.APP_START:p.NVM_END-p.APP_START])
+        for version in (1, 2):
+            nvm[s.extensions.SETTINGS_ADDR:s.extensions.SETTINGS_ADDR+24] = s.extensions.settings_record(version=version)
+            with self.subTest(older_version=version), self.assertRaisesRegex(ValueError, 'version differs'):
+                s.settings_from_nvm(nvm, s.rgb_wire(nvm[24:32], image=image),
+                                    settings_version=3, default_leader=350)
         for fill in (0, 255):
             nvm[s.extensions.SETTINGS_ADDR:s.extensions.SETTINGS_ADDR+24] = bytes([fill]) * 24
             with self.subTest(fill=fill), self.assertRaisesRegex(ValueError, 'authenticated QSID 22'):
@@ -398,6 +422,19 @@ class CatalogSettings(unittest.TestCase):
             for version in (None, 2, 3):
                 with self.subTest(fill=fill, version=version), self.assertRaisesRegex(ValueError, 'authenticated QSID 22'):
                     s._extensions_from_explicit_record(nvm, version=version, default_leader=350)
+
+    def test_v3_offline_plan_preserves_explicit_english_setting(self):
+        profile, row = profile_for('main', 191)
+        bind(catalog_for(row), profile)
+        nvm = bytearray(profile['payload'][p.NVM_START-p.APP_START:p.NVM_END-p.APP_START])
+        start = s.extensions.SETTINGS_ADDR
+        values = s.extensions.decode_settings(bytes(nvm[start:start+24]), version=3, default_leader=350)
+        values['22'] = 0
+        nvm[start:start+24] = s.extensions.settings_record(values, version=3)
+        with tempfile.TemporaryDirectory() as temp:
+            backup = backup_at(Path(temp), profile, nvm)
+            self.assertEqual(backup['settings']['extensions']['qmk_settings']['22'], 0)
+            self.assertEqual(s._plan_restore_offline(backup, profile)['extension_data']['qmk_settings']['22'], 0)
 
     def test_v3_inactive_leader_still_has_authenticated_storage_default(self):
         profile, row = profile_for('game', 172)
@@ -540,8 +577,7 @@ class CatalogSettings(unittest.TestCase):
                 backup_at(Path(temp), new, nvm)
 
     def test_all_curated_contracts_exact_and_no_release_approval(self):
-        self.assertEqual(s.ak820_profiles.RELEASE_PROFILES,
-            ('main', 'game', 'mmo', 'typing', 'code', 'pointer', 'onehand', 'creative', 'shortcuts', 'multios'))
+        self.assertIn('main', s.ak820_profiles.RELEASE_PROFILES)
         self.assertEqual(s.ak820_profiles.DEFAULT_PROFILE, 'main')
         for i, name in enumerate(s.ak820_profiles.RELEASE_PROFILES, 20):
             with self.subTest(name=name):
@@ -802,7 +838,7 @@ class CatalogSettings(unittest.TestCase):
                             with self.assertRaisesRegex(ValueError,'Unsupported keycode in macro'):s.plan_restore(backup,profile)
 
     def test_macro_module_keycode_cannot_cross_profile_even_with_transition(self):
-        source,sr=pre_v3_profile_for('game',61);target,tr=pre_v3_profile_for('main',62)
+        source,sr=pre_v3_profile_for('game',61);target,tr=pre_v3_profile_for('typing',62)
         catalog=catalog_for(sr,tr,transitions=[{'source':source['ihx_sha256'],'target':target['ihx_sha256']}])
         bind(catalog,source,target)
         nvm=bytearray(source['payload'][p.NVM_START-p.APP_START:p.NVM_END-p.APP_START])
@@ -948,7 +984,7 @@ class CatalogSettings(unittest.TestCase):
                 api=s.DeviceAPI(profile,root/'wire',lambda:raw,allow_writes=True,verification=())
                 api.settings_query=Mock(return_value=row['configuration']['runtime_qmk_settings'])
                 api.get_setting=lambda qsid:s.extensions.decode_settings(bytes(raw.nvm[0x6a8:0x6c0]),version=2)[str(qsid)]
-                api.dynamic_entry_counts=Mock(return_value=(0,8,8))
+                api.dynamic_entry_counts=Mock(return_value=(8,8,8))
                 api.get_extension=lambda kind,index:bytes(raw.nvm[s.extensions.slot_offset(kind,index):s.extensions.slot_offset(kind,index)+10])
                 try:
                     # Synthetic approval lookup; live ROM validation and restore checks remain real.
@@ -1010,12 +1046,16 @@ class CatalogSettings(unittest.TestCase):
             mapfile.write_text('C:   000028A0  _ak820_leader_default_marker synthetic\n', encoding='ascii')
             code = {at: profile['payload'][at-p.APP_START]
                     for lo, hi in s.ak820_leader_marker.WINDOWS for at in range(lo, hi)}
-            with patch.object(p,'validate_native'),patch.object(s.diagnostic,'diagnostic_build',return_value=code),patch.object(p,'read_symbols',return_value={}),patch.object(p,'migrate',return_value=(model.base_nvm(),{})),patch.object(p,'pack',return_value=profile['payload']) as packed:
+            with patch.object(p,'validate_native'),patch.object(s.diagnostic,'diagnostic_build',return_value=code),patch.object(p,'read_symbols',return_value={}),patch.object(p,'migrate',return_value=(model.base_nvm(),{})),patch.object(p,'nvm_for_target', wraps=p.nvm_for_target) as converted,patch.object(p,'pack',return_value=profile['payload']) as packed:
                 with self.assertRaisesRegex(ValueError, 'qualification and identity gates are pending'):
                     s.load_profile(bundle,profile['backup'],trusted_catalog=catalog_for(row))
                 offline = s._load_profile_offline(bundle, profile['backup'], trusted_catalog=catalog_for(row))
                 self.assertEqual(offline['code_sha256'], profile['code_sha256'])
                 self.assertEqual(packed.call_args.kwargs['target_build_id'],s.extensions.SCHEMA)
+                self.assertEqual(converted.call_args.kwargs['map_bytes'], mapfile.read_bytes())
+                converted_nvm = packed.call_args.args[3]
+                values = s._extensions_from_explicit_record(converted_nvm, version=3, default_leader=350)['qmk_settings']
+                self.assertEqual((values['22'], values['23']), (1, 350))
                 wrong_default = copy.deepcopy(row)
                 wrong_default['settings_identity']['leader_default']['milliseconds'] = 300
                 with self.assertRaisesRegex(ValueError, 'Leader default differs'):
@@ -1039,7 +1079,7 @@ class CatalogSettings(unittest.TestCase):
                 mapfile.write_text('C:   000028A0  _ak820_leader_default_marker synthetic\n', encoding='ascii')
                 row['settings_identity']['code_sha256']='0'*64
                 with self.assertRaisesRegex(ValueError,'CODE does not match'):s.load_profile(bundle,profile['backup'],trusted_catalog=catalog_for(row))
-                with self.assertRaisesRegex(ValueError,'Unsupported firmware'):s.load_profile(bundle,profile['backup'])
+                with self.assertRaisesRegex(ValueError,'current-only settings catalog'):s.load_profile(bundle,profile['backup'])
 
 
 if __name__ == '__main__': unittest.main()

@@ -11,7 +11,10 @@ p=s.pack
 class ExtensionBackup(unittest.TestCase):
     def fixture(self, directory, name='full-qmk-settings'):
         profile=model.synthetic_profile()
-        nvm,_=p.migrate_vial_nvm(model.base_nvm(),p.BUILD_ID,target_build_id=p.EXTENSION_BUILD_ID)
+        nvm,_=p.migrate_vial_nvm(model.base_nvm(),p.BUILD_ID,target_build_id=p.EXTENSION_BUILD_ID,default_leader=350)
+        nvm=bytearray(nvm)
+        nvm[s.extensions.SETTINGS_ADDR:s.extensions.SETTINGS_ADDR+24]=s.extensions.settings_record(version=2)
+        nvm=bytes(nvm)
         payload=bytearray(profile['payload'])
         payload[p.NVM_START-p.APP_START:p.NVM_END-p.APP_START]=nvm
         at=p.MANIFEST_START-p.APP_START

@@ -36,7 +36,11 @@ void ak820_board_init(void);
 void ak820_led_irq(void);
 
 /* Copies a completed matrix sweep into rows, returns whether it changed. */
+#ifdef __SDCC_mcs51
+bool ak820_matrix_snapshot(uint8_t __xdata *rows);
+#else
 bool ak820_matrix_snapshot(uint8_t *rows);
+#endif
 
 /* LED electrical index is the same 0..127 slot as row * 8 + column. */
 void ak820_set_slot_rgb(uint8_t slot, uint8_t r, uint8_t g, uint8_t b);

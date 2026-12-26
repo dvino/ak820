@@ -14,8 +14,7 @@ static bool healthy = true, fail_write;
 static uint8_t storage[AK820_NVM_SIZE];
 bool ak820_nvm_ok(void) { return healthy; }
 void ak820_nvm_schema_fault(void) { ++schema_faults; healthy = false; }
-void ak820_nvm_begin(void) {}
-void ak820_nvm_end(void) {}
+void ak820_nvm_flush(void) {}
 void clear_keyboard(void) { ++clears; }
 void ak820_eeprom_read_block_xdata(void *out, const void *addr, size_t n) { memcpy(out, storage + (size_t)addr, n); }
 void ak820_eeprom_update_block_xdata(const void *in, void *addr, size_t n) {
@@ -329,27 +328,17 @@ int main(void) {
     memset(storage + AK820_SETTINGS_ADDR, 255, AK820_SETTINGS_SIZE);
     healthy = true; ak820_settings_init();
     assert(healthy && ak820_settings_combo_term() == 40);
-    /* Validate old persisted records before upgrading in RAM. A read or
-     * unchanged write never touches old bytes. */
+    /* An obsolete record, even with its own valid CRC, cannot be written
+     * back as current settings or silently replaced at startup. */
     {
         static const uint8_t legacy[] = {0x51,0x53,1,11,0x3f,0,40,0,200,0,0,0,80,0,175,0,0,0,0,0,0,0,0x7b,0xc9};
         unsigned before = writes;
+        assert(ak820_crc16(legacy, 22) == 0xc97b);
         memcpy(storage + AK820_SETTINGS_ADDR, legacy, sizeof(legacy));
         healthy = true; ak820_settings_init();
-        assert(healthy && writes == before && ak820_settings_autoshift_flags() == 1);
-        assert(applied_language == 0 && ak820_settings_oneshot_timeout() == 0);
-        v[0] = 0; v[1] = 0;
-        assert(!ak820_settings_set(22, v, 1) && writes == before);
+        assert(!healthy && applied_language == 1 && ak820_settings_autoshift_flags() == 1);
+        assert(ak820_settings_reset() == -1 && writes == before);
         assert(!memcmp(storage + AK820_SETTINGS_ADDR, legacy, sizeof(legacy)));
-        v[0] = 1;
-        assert(!ak820_settings_set(22, v, 1) && writes == before + 1);
-        assert(storage[AK820_SETTINGS_ADDR + 2] == 3 && applied_language == 1);
-        ak820_settings_init(); assert(healthy && applied_language == 1);
-        /* Reserved legacy bytes with a valid CRC are not a future record. */
-        memcpy(good, legacy, sizeof(good)); good[16] = 1;
-        unsigned crc = ak820_crc16(good, 22); good[22] = crc; good[23] = crc >> 8;
-        memcpy(storage + AK820_SETTINGS_ADDR, good, sizeof(good));
-        healthy = true; ak820_settings_init(); assert(!healthy && applied_language == 1);
     }
 #ifdef AK820_COMPACT_LEADER
     {
@@ -376,12 +365,10 @@ int main(void) {
         i = ak820_crc16(legacy_v2, 22); legacy_v2[22] = i; legacy_v2[23] = i >> 8;
         memcpy(storage + AK820_SETTINGS_ADDR, legacy_v2, sizeof(legacy_v2));
         before = writes; ak820_settings_init();
-        assert(healthy && writes == before && ak820_settings_leader_timeout() == AK820_LEADER_TIMEOUT);
-        assert(!memcmp(storage + AK820_SETTINGS_ADDR, legacy_v2, sizeof(legacy_v2)));
+        assert(!healthy && ak820_settings_leader_timeout() == AK820_LEADER_TIMEOUT);
         v[0] = 1; v[1] = 0;
-        assert(!ak820_settings_set(23, v, 2));
-        assert(storage[AK820_SETTINGS_ADDR + 2] == 3 && ak820_settings_leader_timeout() == 1);
-        assert(!memcmp(storage + AK820_SETTINGS_ADDR + 5, legacy_v2 + 5, 15));
+        assert(ak820_settings_set(23, v, 2) == -1 && writes == before);
+        assert(!memcmp(storage + AK820_SETTINGS_ADDR, legacy_v2, sizeof(legacy_v2)));
     }
 #else
     assert(ak820_settings_get(23, out, sizeof(out)) == -1);

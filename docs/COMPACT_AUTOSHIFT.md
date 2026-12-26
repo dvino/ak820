@@ -6,12 +6,11 @@ Auto Shift lets you type a shifted character without holding Shift: tap A for
 `a`, or hold it for at least 175 ms for `A`, with a typical English computer
 layout. The computer's layout determines the actual character.
 
-In published beta.5 this feature is included only in the `main` and `typing`
-profiles (a profile is a set of firmware features, not a layer). Mapping a key
-in Vial cannot add it to another profile. The current source is separate and not
-release-qualified; see [Status](STATUS.md). Fresh or reset settings enable Auto
-Shift for all supported categories with a 175 ms hold interval; saved settings
-can differ.
+Auto Shift is included in the `main` release profile. A profile is a set of
+firmware features, not a layer; mapping a key in Vial cannot add a missing
+firmware feature. Fresh or reset settings enable Auto Shift for all supported
+categories with a 175 ms hold interval; saved settings can differ. The source
+configuration does not establish physical validation or installation.
 
 ## Using Vial
 
@@ -26,9 +25,8 @@ are excluded. Its value adds the desired flags: enabled 1, exclude punctuation
 persists after restart. Entry 4 sets the interval from 1 to 1000 ms. `AS_UP`,
 `AS_DOWN` and `AS_RPT` are not supported.
 
-**Before changing anything:** the published beta.5 catalog does not authorize
-settings writes. Compatibility alone does not authorize them. On affected
-firmware, avoid standard Vial QMK Settings Save and Reset until the client and
+Settings writes require explicit authorization; compatibility alone does not
+authorize them. On affected firmware, avoid standard Vial QMK Settings Save and Reset until the client and
 exact image are confirmed compatible: saving an unrelated value can change the
 Caps Word language. See [QMK Settings](QMK-SETTINGS.md) and
 [backup and restore](SETTINGS-BACKUP.md) for details and recovery limits.
@@ -69,10 +67,10 @@ Auto Shift and tapping enabled. For an eligible successful output, timing starts
 when the second input completes the pair; the first input release ends the output.
 Disabled or filtered Auto Shift, active modifiers, a busy owner and ineligible
 outputs retain the immediate Combo path. This is a compile-time opt-in, not a
-persistent setting or profile-builder option. Standard profile names and build
+persistent setting or release profile option. Standard profile names and build
 metadata alone do not identify an image built with this define. The opt-in has
 host tests only and still needs exact-image stack, interrupt and regression
-qualification; it is not a published catalog profile.
+qualification.
 
 Mod-Tap, Layer-Tap and Space Cadet taps also bypass Auto Shift. Encoder actions,
 macros and generated Repeat actions are immediate.
@@ -87,6 +85,3 @@ pending key is resolved before the physical control key changes the mode.
 This is a bounded board feature. It does not enable upstream QMK Auto Shift,
 Retro Shift, per-key callbacks or repeat-on-second-tap. The timing and report-wide Shift behavior follow the
 relevant concepts in the [QMK Auto Shift documentation](https://docs.qmk.fm/features/auto_shift).
-
-
-Development status and limits are recorded in the [technical report](https://github.com/dvino/ak820/blob/v0.6.0-beta.2/audits/rc6/compact-runtime-20261024/README.md).

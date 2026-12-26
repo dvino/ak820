@@ -36,14 +36,11 @@ SWITCHES = {
     'dynamic-macros': 'AK820_COMPACT_DYNAMIC_MACRO',
 }
 DEFAULT_PROFILE = 'main'
-# The desktop and release builder offer these broad, finite feature packages.
-# Historical names below remain usable to reproduce earlier development builds.
-RELEASE_PROFILES = ('main', 'game', 'mmo', 'typing', 'code', 'pointer',
-                    'onehand', 'creative', 'shortcuts', 'multios')
+# Only main is offered for installation. Smaller configurations exercise
+# feature guards and remain available for source-level comparisons.
+RELEASE_PROFILES = (DEFAULT_PROFILE,)
 
 PROFILES = {
-    # Development-only union used to measure whole-program compression.
-    'maximal': tuple(SWITCHES),
     'work': ('nkro-control', 'one-shot', 'space-cadet', 'leader',
              'dynamic-macros', 'os-indicators'),
     'essential': ('nkro-control', 'one-shot', 'space-cadet', 'os-indicators'),
@@ -90,7 +87,7 @@ _MAIN = ('one-shot', 'leader', 'dynamic-macros', 'os-indicators',
 def _variant(remove=(), add=()):
     return tuple(feature for feature in _MAIN if feature not in remove) + tuple(add)
 PROFILES = {
-    'main': _variant(add=('auto-shift',)),
+    'main': tuple(SWITCHES),
     'game': _variant(('leader',), ('nkro', 'nkro-control', 'gui-lock')),
     'mmo': _variant(('leader', 'key-overrides'), ('nkro', 'nkro-control', 'gui-lock', 'tap-dance')),
     'typing': _variant(('vialrgb-direct',), ('auto-shift', 'space-cadet', 'tap-dance')),
@@ -141,7 +138,7 @@ def _configuration(name, enabled, *, current=False):
         'format': FORMAT, 'profile': name, 'optional_features': list(enabled),
         'base_features': list(BASE_FEATURES) + [label for feature, label in
             (('nkro', 'nkro-reports'), ('grave-escape', 'grave-escape'),
-             ('vialrgb-direct', 'vialrgb-direct-ram')) if feature in enabled],
+             ('vialrgb-direct', 'vialrgb-direct-ram')) if feature in enabled and (current != 3 or label != feature)],
         'nvm_schema': EXTENSION_SCHEMA if any(f in enabled for f in ('tap-dance', 'key-overrides', 'qmk-settings')) else SCHEMA,
         'make_options': {switch: 'yes' if feature in enabled else 'no'
                          for feature, switch in SWITCHES.items()},

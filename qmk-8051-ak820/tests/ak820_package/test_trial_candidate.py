@@ -37,6 +37,10 @@ class TrialCandidateTest(preparation.PreparationTest):
     def test_explicit_schema3_target_preserves_existing_schema2_trial_settings(self):
         self.completed_save()
         out = self.root / 'schema3-candidate'
+        # Only the synthetic target has the v3 Leader default.
+        self.symbols['_ak820_leader_default_marker'] = 0x3100
+        self.data.update(enumerate(b'AKL\x01' + (517).to_bytes(2, 'little'), 0x3100))
+        self.write_build_inputs()
         metadata = trial_builder.write_trial(self.ihx, self.mapfile,
             self.root / 'reference/stock-full.bin', self.nativepath,
             self.backup, out, current_rom=bytes(self.live), current_trial=self.payloads['trial'],
@@ -46,8 +50,11 @@ class TrialCandidateTest(preparation.PreparationTest):
         self.assertEqual(packer.verify_payload(payload, target_build_id=packer.EXTENSION_BUILD_ID)['build_id'],
                          packer.EXTENSION_BUILD_ID)
         expected, _ = packer.migrate_vial_nvm(self.live[packer.NVM_START:packer.NVM_END],
-            packer.BUILD_ID, target_build_id=packer.EXTENSION_BUILD_ID)
+            packer.BUILD_ID, target_build_id=packer.EXTENSION_BUILD_ID, default_leader=517)
         self.assertEqual(payload[packer.NVM_START-packer.APP_START:packer.NVM_END-packer.APP_START], expected)
+        record = expected[0x6A8:0x6C0]
+        self.assertEqual(record[:5], b'QS\x03\x11\xff')
+        self.assertEqual((record[17], int.from_bytes(record[20:22], 'little')), (1, 517))
         self.assertEqual(metadata['migration']['target_build_id'], packer.EXTENSION_BUILD_ID)
         self.application.assert_not_called()
         self.hid.assert_not_called()

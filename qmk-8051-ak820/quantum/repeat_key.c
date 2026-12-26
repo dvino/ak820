@@ -67,7 +67,7 @@ void set_last_mods(uint8_t mods) {
 }
 
 void set_last_record(uint16_t keycode, keyrecord_t AK820_RECORD_MEM *record) {
-    last_record         = *record;
+    AK820_COPY_RECORD(last_record, record);
     last_record.keycode = keycode;
     last_repeat_count   = 0;
 }
@@ -104,7 +104,7 @@ static void repeat_invoke(const keyevent_t AK820_RECORD_MEM *event, bool alterna
         /* A second Repeat position must not replace a still-held action.
          * Ignore it until the owning position has released. */
         if (registered_record.keycode || !last_record.keycode) return;
-        registered_record = last_record;
+        AK820_COPY_RECORD(registered_record, &last_record);
         registered_mods = last_mods;
 #ifndef NO_ALT_REPEAT_KEY
         if (alternate) {
@@ -124,7 +124,7 @@ static void repeat_invoke(const keyevent_t AK820_RECORD_MEM *event, bool alterna
     }
 
     // Generate a keyrecord and plumb it into the event pipeline.
-    registered_record.event = *event;
+    AK820_COPY_RECORD(registered_record.event, event);
     processing_repeat_count = registered_repeat_count;
 #ifdef AK820_BOARD
     ak820_repeat_invoking = true;

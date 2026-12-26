@@ -991,6 +991,11 @@ def profile_test_plan(name, build, toolchain, selected=None):
                                         '-s', 'tools/installer', '-p', 'test_catalog_settings.py']),
         ('capability-catalog-gates', ROOT, [sys.executable, '-B', '-m', 'unittest', 'discover',
                                           '-s', 'tools', '-p', 'test_build_capability_catalog.py']),
+        ('dce-gates', QMK, [sys.executable, '-B', 'tests/ak820_optimization/test_dce.py']),
+        ('tapping-sources', QMK, [sys.executable, '-B', 'tests/ak820_tapping/source_id_exhaustive.py']),
+        ('tapping-flags', QMK, [sys.executable, '-B', 'tests/ak820_tapping_state_bytes/run.py']),
+        ('tail-sharing-gates', QMK, [sys.executable, '-B', '-m', 'unittest', 'discover',
+                                     '-s', 'tests/ak820_tailshare', '-p', 'test_*.py']),
         ('outline-gates', QMK, [sys.executable, 'tests/ak820_optimization/outline_unit.py']),
         ('short-call-gates', QMK, [sys.executable, '-B', '-m', 'unittest', 'discover',
                                  '-s', 'tests/ak820_shortcalls', '-p', 'test_*.py']),
@@ -1151,7 +1156,8 @@ def run_profile_tests(name, build, toolchain, identity, selected=None):
     output.mkdir()
     sources = test_source_snapshot()
     records = []
-    test_env = dict(os.environ, AK820_SDCC_BIN=str((Path(toolchain) / 'bin').resolve()))
+    test_env = dict(os.environ, AK820_SDCC_BIN=str((Path(toolchain) / 'bin').resolve()),
+                    AK820_ASSEMBLER=str((Path(toolchain) / 'bin' / 'sdas8051').resolve()))
     for identifier, cwd, command in profile_test_plan(name, build, toolchain, selected):
         started = time.monotonic()
         before = inspect(build, toolchain)['identity']

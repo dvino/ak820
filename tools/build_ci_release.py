@@ -419,12 +419,8 @@ def assemble(build_dir: Path, qualification_path: Path, policy_path: Path,
 
 
 def release_profile_names() -> tuple[str, ...]:
-    import ak820_profiles
-    names = tuple(ak820_profiles.RELEASE_PROFILES)
-    expected = ('main','game','mmo','typing','code','pointer','onehand','creative','shortcuts','multios')
-    if names != expected:
-        raise ValueError('Release profile order differs from the reviewed ten-profile catalog')
-    return names
+    import firmware_matrix
+    return firmware_matrix.candidate_names()
 
 
 def reproducible_identity(build: Path, measured_identity: dict) -> dict:
@@ -477,6 +473,7 @@ def settings_matrix_from_builds(builds_root: Path, toolchain: Path,
     """
     import firmware_matrix
     import ak820_profiles
+    import ak820_beta_transition_policy as transition_policy
     sys.path.insert(0, str(ROOT / 'tools/installer'))
     import settings_backup
     names = release_profile_names()
@@ -485,10 +482,11 @@ def settings_matrix_from_builds(builds_root: Path, toolchain: Path,
             not isinstance(catalog.get('settings_transitions'), list) or
             not isinstance(catalog.get('profiles'), list)):
         raise ValueError('Settings catalog is not a trusted firmware matrix')
+    transition_policy.validate_catalog_scope(catalog)
     catalog_entries = catalog['profiles']
     if (not all(isinstance(row, dict) for row in catalog_entries)
             or tuple(row.get('profile') for row in catalog_entries) != names):
-        raise ValueError('Settings catalog must contain exactly ten unique profiles in catalog order')
+        raise ValueError('Settings catalog must contain exactly the release profiles in catalog order')
     catalog_rows = {row['profile']: row for row in catalog_entries}
     catalog_images = settings_backup._catalog_images(catalog)
     builds = {}
@@ -528,16 +526,10 @@ def settings_matrix_from_builds(builds_root: Path, toolchain: Path,
     identities = [row['identity']['ihx_sha256'] for row in measured.values()]
     if len(identities) != len(set(identities)):
         raise ValueError('Release profiles do not have unique exact image identities')
-    historical = {source['ihx_sha256'] for source in catalog.get('historical_sources', [])}
-    historical.update(row['settings_identity']['ihx_sha256']
-                      for row in catalog.get('historical_profiles', []))
-    if set(catalog_images) != set(identities) | historical:
-        raise ValueError('Settings catalog does not contain exactly the measured and historical identities')
+    if set(catalog_images) != set(identities):
+        raise ValueError('Settings catalog does not contain exactly the measured current identities')
     result = firmware_matrix.matrix(measured)
-    result['settings_transitions'] = catalog['settings_transitions']
-    for section in ('historical_sources', 'historical_profiles'):
-        if section in catalog:
-            result[section] = catalog[section]
+    result = transition_policy.compose_catalog(result)
     if any(row.get('release_approved') is not False or row.get('installable') is not False
            for row in result['profiles']):
         raise ValueError('Measured candidate matrix must remain unapproved until bundle gates pass')
@@ -547,7 +539,7 @@ def settings_matrix_from_builds(builds_root: Path, toolchain: Path,
 def assemble_profiles(builds_root: Path, policies_root: Path, output_root: Path,
                       toolchain: Path, source_commit: str,
                       settings_catalog_path: Path | None = None) -> dict:
-    """Assemble ten separately authorized profile bundles as one atomic output.
+    """Assemble separately authorized profile bundles as one atomic output.
 
     Every profile carries its own committed exact-image policy, review and
     packing receipt. The existing single-image assembly gate validates each
@@ -609,7 +601,7 @@ def assemble_profiles(builds_root: Path, policies_root: Path, output_root: Path,
                                         paths['receipt'], destination, toolchain, source_commit,
                                         expected_profile=profile)
             # Per-profile ZIPs are retained separately from the deployable
-            # ten-profile archive, avoiding archive files in the profile tree.
+            # release-profile archive, avoiding archive files in the profile tree.
             profile_archive = Path(results[profile]['archive'])
             archive_dir = stage / 'profile-archives'
             archive_dir.mkdir(exist_ok=True)
@@ -641,7 +633,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument('--all-profiles', action='store_true',
-                      help='Assemble ten independently authorized exact-profile bundles')
+                      help='Assemble all independently authorized exact-profile bundles')
     mode.add_argument('--build-dir', type=Path)
     parser.add_argument('--qualification', type=Path)
     parser.add_argument('--policy', type=Path)

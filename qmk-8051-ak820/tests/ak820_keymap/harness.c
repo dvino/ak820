@@ -10,6 +10,7 @@
 #include "config.h"
 #include "ak820_nvm.h"
 #include "ak820_macro.h"
+#include "ak820_settings.h"
 #include "eeprom.h"
 #define VIAL_ENABLE
 #define __xdata
@@ -19,10 +20,37 @@
 #define VIA_PROTOCOL_VERSION 9
 #define QK_BOOT 0x7C00
 #define KC_NO 0
+#define TAPPING_TERM 200
+#define AK820_STATE_MEM
+#define AK820_COMPACT_KEY_OVERRIDE
+#define AK820_COMPACT_TAP_DANCE
+#define VIAL_TAP_DANCE_ENABLE
+#define VIAL_COMBO_ENABLE
+#define VIAL_KEY_OVERRIDE_ENABLE
+#define ENCODER_MAP_ENABLE
+#define DYNAMIC_KEYMAP_ENCODER_EEPROM_ADDR 0x640
+#define VIAL_COMBO_EEPROM_ADDR 0x658
+#define AK820_COMBO_MARKER 0x0820
+#define AK820_COMBO_VERSION 1
+/* VIAL_TYPES */
+/* Use the real reload functions with instrumentable tables. Row validation
+ * has separate exhaustive fixtures. Here every supplied record is valid. */
+static struct { uint8_t a, b; uint16_t output; } combos[VIAL_COMBO_ENTRIES];
+static struct { vial_combo_entry_t entry; } combo_work;
+static vial_key_override_entry_t entries[VIAL_KEY_OVERRIDE_ENTRIES];
+bool ak820_combo_valid(const vial_combo_entry_t *entry) { return entry != NULL; }
+bool ak820_key_override_valid(const vial_key_override_entry_t *entry) { return entry != NULL; }
+bool ak820_tap_dance_valid(const vial_tap_dance_entry_t *entry) { return entry != NULL; }
+void ak820_key_override_cancel(void) {}
+uint16_t keycode_at_encodermap_location_raw(uint8_t layer, uint8_t encoder, bool clockwise) {
+    assert(layer < 6 && !encoder);
+    return (clockwise ? 4 : 12) + layer;
+}
 typedef uint16_t dynamic_buffer_size_t;
 typedef uint8_t matrix_row_t;
 static uint8_t flash_image[65536];
 static unsigned erases, programs, replies;
+static unsigned fail_erase, erase_attempts;
 bool vial_unlocked, vial_unlock_in_progress;
 enum { vial_get_keyboard_id = 0, vial_get_size = 1, vial_get_def = 2,
        vial_get_unlock_status = 5, vial_unlock_start = 6, vial_unlock_poll = 7, vial_lock = 8 };
@@ -30,6 +58,7 @@ void eeprom_driver_init(void);
 uint8_t ak820_flash_read(uint16_t address) { return flash_image[address]; }
 bool ak820_flash_erase(uint16_t address) {
     assert(address >= AK820_NVM_BASE && address < AK820_NVM_WRITE_END && !(address & 63));
+    if (++erase_attempts == fail_erase) return false;
     memset(flash_image + address, 0, 64);
     ++erases;
     return true;
@@ -52,6 +81,7 @@ bool ak820_flash_program_page(uint16_t address, const uint8_t *data) {
 uint32_t timer_read32(void) { return 0; }
 uint32_t via_get_layout_options(void) { return 0; }
 void via_init_kb(void) {}
+void clear_keyboard(void) {}
 void via_set_layout_options_kb(uint32_t value) { (void)value; }
 void via_set_layout_options(uint32_t value) { (void)value; }
 matrix_row_t matrix_get_row(uint8_t row) { (void)row; return 0; }
@@ -68,8 +98,7 @@ uint8_t dynamic_keymap_get_layer_count(void) { return DYNAMIC_KEYMAP_LAYER_COUNT
 void raw_hid_send(uint8_t *data, uint8_t length) {
     (void)data; assert(length == 32);
     ak820_nvm_flush();
-    assert(ak820_nvm_ok());
-    ++replies;
+    if (ak820_nvm_ok()) ++replies;
 }
 void wait_ms(uint16_t delay) { (void)delay; }
 void bootloader_jump(void) { assert(!"a loader operation must never be executed by this test"); }
@@ -97,6 +126,122 @@ static void set_bulk(uint8_t *packet, uint16_t code) {
     packet[4] = code >> 8; packet[5] = code;
     command(packet);
 }
+static void fresh(void) {
+    memset(flash_image, 0, sizeof(flash_image));
+    for (unsigned j = 0; j < 3; ++j)
+        flash_image[AK820_NVM_BASE + VIA_EEPROM_MAGIC_ADDR + j] = BUILD_ID >> (8 * j);
+    erase_attempts = fail_erase = 0;
+    eeprom_driver_init();
+    via_init();
+    ak820_settings_init();
+    assert(ak820_nvm_ok());
+}
+
+static void test_settings_batch(void) {
+    uint8_t term[2] = {55, 0};
+    fresh();
+    ak820_nvm_begin();
+    assert(!ak820_settings_set(2, term, sizeof(term)));
+    assert(ak820_settings_combo_term() == 55 && erase_attempts);
+    unsigned stages = erase_attempts;
+    ak820_nvm_end();
+    eeprom_driver_init();
+    ak820_settings_init();
+    assert(ak820_nvm_ok() && ak820_settings_combo_term() == 55);
+    for (unsigned i = 1; i <= stages; ++i) {
+        fresh();
+        fail_erase = i;
+        ak820_nvm_begin();
+        assert(ak820_settings_set(2, term, sizeof(term)) == -1);
+        assert(!ak820_nvm_ok() && ak820_settings_combo_term() == 40);
+        ak820_nvm_end();
+        assert(erase_attempts == i && ak820_settings_combo_term() == 40);
+    }
+}
+
+static void reset_packet(void) {
+    uint8_t packet[32] = {id_dynamic_keymap_reset};
+    ak820_nvm_begin();
+    raw_hid_receive(packet, sizeof(packet));
+    ak820_nvm_end();
+    assert(!vial_unlocked);
+}
+
+static void test_reset(void) {
+    static uint8_t start[65536], complete[AK820_NVM_SIZE];
+    uint8_t *nvm = flash_image + AK820_NVM_BASE;
+    fresh();
+    ak820_nvm_begin();
+    for (unsigned layer = 0; layer < 6; ++layer) {
+        for (unsigned row = 0; row < 16; ++row)
+            for (unsigned col = 0; col < 8; ++col)
+                dynamic_keymap_set_keycode(layer, row, col, 42);
+        for (unsigned cw = 0; cw < 2; ++cw)
+            dynamic_keymap_set_encoder(layer, 0, cw, 42);
+    }
+    const vial_combo_entry_t combo = {{4, 5, 0, 0}, 6};
+    const vial_key_override_entry_t ko = {.trigger=4, .replacement=6, .layers=1, .options=0x81};
+    const vial_tap_dance_entry_t td = {.on_tap=4, .custom_tapping_term=125};
+    for (unsigned i = 0; i < 8; ++i) {
+        assert(!dynamic_keymap_set_combo(i, &combo));
+        assert(!dynamic_keymap_set_key_override(i, &ko));
+        assert(!dynamic_keymap_set_tap_dance(i, &td));
+    }
+    uint8_t term[2] = {55, 0};
+    assert(!ak820_settings_set(2, term, sizeof(term)));
+    ak820_nvm_end();
+    nvm[AK820_TAP_DANCE_ADDR + 60] = nvm[AK820_KEY_OVERRIDE_ADDR + 60] = 0xa5;
+    eeprom_driver_init();
+    ak820_combo_reload();
+    ak820_key_override_reload();
+    assert(combos[7].output == 6 && entries[7].options == 0x81);
+    memcpy(start, flash_image, sizeof(start));
+    erase_attempts = 0;
+    unsigned before = replies;
+    reset_packet();
+    assert(replies == before + 1 && ak820_nvm_ok() && via_eeprom_is_valid());
+    assert(ak820_settings_combo_term() == 40);
+    assert(nvm[AK820_TAP_DANCE_ADDR + 60] == 0xa5 && nvm[AK820_KEY_OVERRIDE_ADDR + 60] == 0xa5);
+    for (unsigned layer = 0; layer < 6; ++layer) {
+        for (unsigned cw = 0; cw < 2; ++cw)
+            assert(dynamic_keymap_get_encoder(layer, 0, cw) == keycode_at_encodermap_location_raw(layer, 0, cw));
+    }
+    for (unsigned i = 0; i < 8; ++i) {
+        vial_tap_dance_entry_t got;
+        vial_combo_entry_t empty;
+        assert(!dynamic_keymap_get_combo(i, &empty) && !empty.output && !empty.input[0]);
+        assert(!dynamic_keymap_get_tap_dance(i, &got) && !got.on_tap && got.custom_tapping_term == TAPPING_TERM);
+        assert(!combos[i].a && !combos[i].output && !entries[i].options);
+    }
+    memcpy(complete, nvm, sizeof(complete));
+    unsigned stages = erase_attempts, faults = 0;
+    /* Two schema commits, 24 map pages, two combined encoder/Combo/settings
+     * pages, two Tap Dance and two Override pages. Four erases per commit. */
+    assert(stages == (2 + 24 + 2 + 2 + 2) * 4);
+    for (unsigned i = 1; i <= stages; ++i) {
+        memcpy(flash_image, start, sizeof(start));
+        eeprom_driver_init();
+        ak820_settings_init();
+        fail_erase = i;
+        erase_attempts = 0;
+        before = replies;
+        reset_packet();
+        assert(!ak820_nvm_ok() && replies == before && erase_attempts == i);
+        fail_erase = 0;
+        eeprom_driver_init();
+        via_init();
+        if (ak820_nvm_ok()) {
+            assert(!memcmp(nvm, start + AK820_NVM_BASE, sizeof(complete)) ||
+                   !memcmp(nvm, complete, sizeof(complete)));
+        } else {
+            assert(!via_eeprom_is_valid());
+            ++faults;
+        }
+    }
+    assert(faults);
+    printf("VIA reset: %u injected erase failures, %u incomplete resets blocked after replay\n", stages, faults);
+}
+
 int main(void) {
     uint8_t packet[32];
     memset(flash_image, 0, sizeof(flash_image));
@@ -189,6 +334,8 @@ int main(void) {
         assert(!memcmp(saved, flash_image, sizeof(saved)) && erases + programs == mutations);
         assert(eeprom_read_byte((const uint8_t *)37) == (uint8_t)schemas[i]);
     }
-    puts("PASS: real VIA/NVM: locked boot firewall, six-layer reset, page-crossing bulk reads/writes, unchanged-write wear avoidance, overflow rejection, macro boundary and schema fault without writes.");
+    test_settings_batch();
+    test_reset();
+    puts("PASS: real VIA/NVM: locked boot firewall, six-layer reset, page-crossing bulk reads/writes, unchanged-write wear avoidance, overflow rejection, macro boundary, nested settings writes and schema fault without writes.");
     return 0;
 }

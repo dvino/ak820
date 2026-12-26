@@ -323,6 +323,7 @@ class EndToEndWorkflowTests(unittest.TestCase):
             source_nvm = wire.SettingsTests.changed_nvm(None, b'ab\0'*16, off=True)
             raw = wire.WireDevice(profile, source_nvm)
             events = []
+            cancel_event = threading.Event()
             def unlock_command(command):
                 events.append(('unlock', command))
                 raw.unlocked = False
@@ -385,8 +386,36 @@ class EndToEndWorkflowTests(unittest.TestCase):
                     return status
                 with patch.object(sys, 'stdin', Mock(isatty=Mock(return_value=True))), \
                      contextlib.redirect_stdout(io.StringIO()):
-                    return app.main(args, progress=lambda stage, payload: progress.append((stage, payload)))
+                    return app.main(args, progress=lambda stage, payload: progress.append((stage, payload)),
+                                    cancel_event=cancel_event)
             saved = root/'source-settings'
+            if failure in ('cancel_before_erase', 'cancel_after_erase'):
+                loader = fixtures.TransportTests.loader(self)
+                loader_descriptor = fixtures.descriptor('LOADER')
+                context['target'].mkdir()
+                original_device = loader.device
+                def device_with_cancel():
+                    device = original_device()
+                    read = device.get_feature_report
+                    def get_report(*args):
+                        reply = read(*args)
+                        if device.command == (1 if failure == 'cancel_before_erase' else 2):
+                            cancel_event.set()
+                        if device.command == 2:
+                            raw.nvm = wire.base_nvm()
+                            raw.ram_rgb = bytearray(raw.nvm[24:32])
+                            raw.unlocked = False
+                        return reply
+                    device.get_feature_report = get_report
+                    return device
+                loader.device = device_with_cancel
+                manifest = {'nvm_provenance': {'mode': 'native_backup', 'source_sha256': app.sha(profile['backup'])}}
+                stack.enter_context(patch.object(app.transport, 'session_image', return_value=(manifest, profile['payload'], profile['backup'])))
+                stack.enter_context(patch.object(app.transport, 'validate_native'))
+                stack.enter_context(patch.object(app.transport, 'hid_module', return_value=loader))
+                stack.enter_context(patch.object(app.transport.time, 'sleep'))
+                stack.enter_context(patch.object(app, 'wait_state', side_effect=lambda _hid, state, **kw: loader_descriptor if state == 'LOADER' else selected))
+                stack.enter_context(patch.object(app.transport, 'flash', side_effect=actual_flash))
             if failure in ('valid_restore_swap', 'valid_update_swap', 'valid_setter_swap', 'valid_swap_back', 'valid_flash_swap', 'valid_flash_swap_back'):
                 import shutil
                 alternate = root/'alternate-settings'
@@ -582,6 +611,15 @@ class EndToEndWorkflowTests(unittest.TestCase):
                 self.assertNotIn(('flash', 1), events)
             else:
                 status = run(['update', '--session', str(root), '--backup-dir', str(saved)])
+                if failure in ('cancel_before_erase', 'cancel_after_erase'):
+                    self.assertEqual(status, 2)
+                    self.assertEqual(loader.commands, [1] if failure == 'cancel_before_erase' else [1, 2, 3, 4, 5])
+                    self.assertEqual(raw.writes, [])
+                    self.assertEqual([value for kind, value in events if kind == 'unlock'], [8, 6])
+                    if failure == 'cancel_after_erase':
+                        self.assertIn('verifying', [kind for kind, _ in progress])
+                        self.assertTrue(list((root/'runs').rglob('after-update-settings/manifest.json')))
+                    return [kind for kind, _ in progress]
                 if failure in ('valid_update_swap', 'valid_flash_swap'):
                     self.assertEqual(status, 1)
                     self.assertEqual(events.count(('flash', 1)), 1)
@@ -647,6 +685,11 @@ class EndToEndWorkflowTests(unittest.TestCase):
             with self.subTest(operation=operation):
                 stages = self.run_scenario(operation=operation, failure=failure)
                 self.assertIn('complete', stages)
+
+    def test_cancel_before_and_after_fake_loader_erase(self):
+        for failure in ('cancel_before_erase', 'cancel_after_erase'):
+            with self.subTest(failure=failure):
+                self.run_scenario(operation='update', failure=failure)
 
     def test_valid_backup_swap_after_fake_loader_erase_stops_before_restart(self):
         self.run_scenario(operation='update', failure='valid_flash_swap')

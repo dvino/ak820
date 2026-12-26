@@ -71,7 +71,7 @@ class BoundaryTests(unittest.TestCase):
             self.assertIn('actual worker failure detail', stderr.getvalue())
 
     def test_incomplete_and_duplicate_origins_rejected(self):
-        with self.assertRaisesRegex(ValueError, 'exactly ten'):
+        with self.assertRaisesRegex(ValueError, 'canonical profile origins'):
             a.origins([])
         with tempfile.TemporaryDirectory() as folder:
             with self.assertRaisesRegex(ValueError, 'duplicate'):
@@ -87,11 +87,38 @@ class BoundaryTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Symlink'):
                 a.checked(root, 'link/policy')
 
-    def test_catalog_order_and_duplicates_rejected_before_measurement(self):
-        for rows in ([], [{'profile': 'main'}] * 10,
-                     [{'profile': name} for name in reversed(a.ci.release_profile_names())]):
-            with self.assertRaisesRegex(ValueError, 'ten ordered'):
-                a.catalog_rows({'format': a.matrix.FORMAT, 'settings_transitions': [], 'profiles': rows})
+    def test_catalog_order_and_current_scope(self):
+        names = ('main', 'synthetic')
+        rows = [{'profile': name, 'configuration': {'optional_features': []},
+                 'settings_identity': {'features': [], 'ihx_sha256': str(i) * 64,
+                                       'code_sha256': str(i + 2) * 64}}
+                for i, name in enumerate(names)]
+        with patch.object(a.ci, 'release_profile_names', return_value=names), \
+             patch.object(a.transition_policy, 'RELEASE_PROFILES', names), \
+             patch.object(a.settings, '_catalog_images', return_value={}):
+            catalog = a.transition_policy.compose_catalog({'format': a.matrix.FORMAT, 'profiles': rows})
+            self.assertEqual(list(a.catalog_rows(catalog)), list(names))
+            for changed in (dict(catalog, profiles=list(reversed(rows))),
+                            dict(catalog, profiles=[rows[0], rows[0]]),
+                            dict(catalog, historical_sources=[{'ihx_sha256': 'f' * 64}]),
+                            dict(catalog, settings_transitions=[])):
+                with self.subTest(changed=changed), self.assertRaises(ValueError):
+                    a.catalog_rows(changed)
+
+    def test_current_main_catalog_and_origin(self):
+        self.assertEqual(a.ci.release_profile_names(), ('main',))
+        config = a.profiles.configuration('main')
+        self.assertEqual(len(config['optional_features']), 17)
+        row = {'profile': 'main', 'configuration': config,
+               'settings_identity': {'features': sorted(config['optional_features']),
+                                     'ihx_sha256': 'a' * 64, 'code_sha256': 'b' * 64}}
+        catalog = a.transition_policy.compose_catalog({'format': a.matrix.FORMAT, 'profiles': [row]})
+        with patch.object(a.settings, '_catalog_images', return_value={'a' * 64: row}):
+            self.assertEqual(a.catalog_rows(catalog), {'main': row})
+            with self.assertRaisesRegex(ValueError, 'historical_profiles'):
+                a.catalog_rows(dict(catalog, historical_profiles=[row]))
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertEqual(a.origins(['main=' + folder]), {'main': Path(folder)})
 
     def test_unqualified_row_rejected(self):
         with self.assertRaisesRegex(ValueError, 'Incomplete exact-profile'):
@@ -111,7 +138,7 @@ class BoundaryTests(unittest.TestCase):
         for key, value in (('release_approved', True), ('installable', True),
                            ('reproducible_identity', dict(identity, ihx_sha256='b' * 64)),
                            ('settings_identity', dict(identity, nvm_schema=-1)),
-                           ('configuration', a.profiles.configuration('game'))):
+                           ('configuration', dict(configuration, nvm_schema=-1))):
             changed = copy.deepcopy(approved)
             changed[key] = value
             with self.subTest(key=key), self.assertRaisesRegex(ValueError, 'Static settings contract'):
@@ -120,9 +147,29 @@ class BoundaryTests(unittest.TestCase):
             a.bind_row('main', dict(row, installable=True), approved, identity)
 
     def test_partial_or_duplicate_results_rejected(self):
-        for rows in ([], [{'profile': 'main'}] * 10):
-            with self.assertRaisesRegex(ValueError, 'exactly ten ordered'):
-                a.combine(rows, {})
+        names = ('main', 'synthetic')
+        with patch.object(a.ci, 'release_profile_names', return_value=names):
+            for rows in ([], [{'profile': 'main'}], [{'profile': 'main'}] * 2,
+                         [{'profile': name} for name in reversed(names)]):
+                with self.subTest(rows=rows), self.assertRaisesRegex(ValueError, 'canonical ordered'):
+                    a.combine(rows, {})
+
+    def test_duplicate_exact_identities_rejected(self):
+        names = ('main', 'synthetic')
+        def result(name, ihx, code):
+            identity = {'ihx_sha256': ihx}
+            return {'profile': name, 'row': {'identity': identity, 'reproducible_identity': {}},
+                    'capability': {'profile': name, 'build_identity': identity,
+                                   'code_identity': {'sha256': code}, 'status': 'development',
+                                   'project_verified': True, 'compatible_transitions': [],
+                                   **{flag: False for flag in ('release_approved', 'hardware_validated',
+                                      'settings_writes_authorized', 'flashing_authorized')}}}
+        with patch.object(a.ci, 'release_profile_names', return_value=names), \
+             patch.object(a, 'catalog_rows', return_value={name: {} for name in names}), \
+             patch.object(a, 'bind_row', side_effect=lambda name, row, approved, identity: row):
+            for second in (result('synthetic', 'a', 'd'), result('synthetic', 'b', 'c')):
+                with self.subTest(second=second), self.assertRaisesRegex(ValueError, 'Duplicate exact'):
+                    a.combine([result('main', 'a', 'c'), second], {})
 
     def test_changed_source_and_missing_committed_helper_rejected(self):
         with tempfile.TemporaryDirectory() as folder:

@@ -30,22 +30,12 @@ typedef void (*rgb_func_pointer)(void);
 #else
 #define AK820_RGB_CODE
 #endif
-typedef char ak820_rgb_order[(RGB_MODE_FORWARD == RGB_MODE_FORWARD + 0 && RGB_MODE_REVERSE == RGB_MODE_FORWARD + 1 && RGB_HUI == RGB_MODE_FORWARD + 2 && RGB_HUD == RGB_MODE_FORWARD + 3 && RGB_SAI == RGB_MODE_FORWARD + 4 && RGB_SAD == RGB_MODE_FORWARD + 5 && RGB_VAI == RGB_MODE_FORWARD + 6 && RGB_VAD == RGB_MODE_FORWARD + 7 && RGB_SPI == RGB_MODE_FORWARD + 8 && RGB_SPD == RGB_MODE_FORWARD + 9) ? 1 : -1];
-#ifdef __SDCC
-typedef char ak820_rgb_pointer_width[(sizeof(rgb_func_pointer) == 2) ? 1 : -1];
-#endif
-static const rgb_func_pointer AK820_RGB_CODE ak820_rgb_actions[] = {
-    rgb_matrix_step,
-    rgb_matrix_step_reverse,
-    rgb_matrix_increase_hue,
-    rgb_matrix_decrease_hue,
-    rgb_matrix_increase_sat,
-    rgb_matrix_decrease_sat,
-    rgb_matrix_increase_val,
-    rgb_matrix_decrease_val,
-    rgb_matrix_increase_speed,
-    rgb_matrix_decrease_speed,
-};
+_Static_assert(RGB_MODE_REVERSE == RGB_MODE_FORWARD + 1 &&
+               RGB_HUI == RGB_MODE_FORWARD + 2 && RGB_HUD == RGB_MODE_FORWARD + 3 &&
+               RGB_SAI == RGB_MODE_FORWARD + 4 && RGB_SAD == RGB_MODE_FORWARD + 5 &&
+               RGB_VAI == RGB_MODE_FORWARD + 6 && RGB_VAD == RGB_MODE_FORWARD + 7 &&
+               RGB_SPI == RGB_MODE_FORWARD + 8 && RGB_SPD == RGB_MODE_FORWARD + 9,
+               "AK820 RGB adjustment keys must be ordered in pairs");
 #endif
 
 
@@ -82,7 +72,7 @@ static void __attribute__((noinline, unused)) handleKeycodeRGBMode(const uint8_t
 /**
  * Handle keycodes for both rgblight and rgbmatrix
  */
-bool process_rgb(const uint16_t keycode, const keyrecord_t *record) {
+bool process_rgb(const uint16_t keycode, const keyrecord_t AK820_RECORD_MEM *record) {
 #if defined(AK820_BOARD) && defined(RGB_MATRIX_ENABLE) && !defined(RGB_MATRIX_DISABLE_KEYCODES) && !defined(RGBLIGHT_ENABLE) && defined(ENABLE_RGB_MATRIX_BREATHING) && defined(ENABLE_RGB_MATRIX_CYCLE_LEFT_RIGHT) && !defined(ENABLE_RGB_MATRIX_CYCLE_PINWHEEL)
     _Static_assert(RGB_TOG == 0x7820 && RGB_MODE_FORWARD == 0x7821 &&
                    RGB_SPD == 0x782a && RGB_MODE_PLAIN == 0x782b &&
@@ -102,7 +92,7 @@ bool process_rgb(const uint16_t keycode, const keyrecord_t *record) {
     } else if (action <= 10) {
         --action;
         if (get_mods() & MOD_MASK_SHIFT) action ^= 1;
-        ak820_rgb_actions[action]();
+        ak820_rgb_adjust(action);
     } else if (action <= 13) {
         static const uint8_t AK820_RGB_CODE modes[] = {
             RGB_MATRIX_SOLID_COLOR, RGB_MATRIX_BREATHING, RGB_MATRIX_CYCLE_LEFT_RIGHT
@@ -126,7 +116,7 @@ bool process_rgb(const uint16_t keycode, const keyrecord_t *record) {
         if (keycode >= RGB_MODE_FORWARD && keycode <= RGB_SPD) {
             uint8_t action = (uint8_t)(keycode - RGB_MODE_FORWARD);
             if (shifted) action ^= 1;
-            ak820_rgb_actions[action]();
+            ak820_rgb_adjust(action);
             return false;
         }
 #endif

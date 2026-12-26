@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later
  * QMK host glue for the AK820 three-IN-endpoint transport.
  */
+#include "ak820_bytes.h"
 #include "report.h"
 #include "host.h"
 #include "host_driver.h"
@@ -28,7 +29,7 @@ volatile uint8_t keyboard_protocol = 1;
 static report_keyboard_t last_keyboard_report;
 static uint16_t last_keyboard_time;
 enum { PENDING_KEYBOARD = 1, PENDING_SYSTEM = 2, PENDING_CONSUMER = 4 };
-static uint8_t pending_reports;
+static __data uint8_t pending_reports;
 #ifdef AK820_COMPACT_DYNAMIC_MACRO
 bool ak820_keyboard_report_pending(void) { return (pending_reports & PENDING_KEYBOARD) || ak820_usb_keyboard_blocked(); }
 #endif
@@ -46,7 +47,7 @@ static void send_keyboard(report_keyboard_t *report) {
         length = sizeof(struct nkro_report);
     }
 #endif
-    last_keyboard_report = *report;
+    AK820_COPY_OBJECT(last_keyboard_report, (const report_keyboard_t __xdata *)report);
     pending_reports |= PENDING_KEYBOARD;
     if (ak820_usb_send(endpoint, (const uint8_t __xdata *)&last_keyboard_report, length)) {
         pending_reports &= (uint8_t)~PENDING_KEYBOARD;
@@ -64,7 +65,7 @@ static void send_mouse(report_mouse_t *report) {
 
 static void send_extra(report_extra_t *report) {
 #ifdef EXTRAKEY_ENABLE
-    uint8_t pending = report->report_id == REPORT_ID_SYSTEM ? PENDING_SYSTEM : PENDING_CONSUMER;
+    uint8_t pending = ((report_extra_t __xdata *)report)->report_id == REPORT_ID_SYSTEM ? PENDING_SYSTEM : PENDING_CONSUMER;
     if (ak820_usb_send(SHARED_IN_EPNUM, (const uint8_t __xdata *)report, sizeof(report_extra_t))) {
         pending_reports &= (uint8_t)~pending;
     } else {
@@ -125,7 +126,7 @@ void protocol_pre_task(void) {
         ak820_direct_cancel();
 #endif
         pending_reports = 0;
-        memset(&last_keyboard_report, 0, sizeof(last_keyboard_report));
+        AK820_ZERO_OBJECT(last_keyboard_report);
         last_keyboard_time = timer_read();
         clear_keyboard();
     }

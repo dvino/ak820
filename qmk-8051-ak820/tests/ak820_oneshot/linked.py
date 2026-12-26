@@ -48,6 +48,23 @@ results.append(f.run_case(fw,'repeat-retains-consumed-modifier',setup+f.assign(*
  ('repeat','_actual_keyboard_report',8,f.report(4,2),fw.transition(f.rows(),160)+fw.transition(f.rows(rep),180)),
  ('repeat_release','_actual_keyboard_report',8,f.report(),fw.transition(f.rows(),200)),
 ]))
+# Synthetic macro events re-enter process_record with a different source.
+# The outer Repeat release must free the consumed modifier exactly once.
+macro_key=(0,0)
+macro=bytes([1,6,0x21,0x52,ord('a'),1,7,0x21,0x52])+bytes(16)
+nested=(setup+f.assign(*rep,0x7c79)+f.assign(*macro_key,0x7700)+
+        [f.emitted.memory('rom',0xcef0,[0,len(macro),0]),
+         f.emitted.memory('rom',0xcf00,macro)]+fw.call('_ak820_macro_init'))
+results.append(f.run_case(fw,'osm-nested-repeat-macro',nested,[
+ ('original','_layer_state',1,[0],fw.transition(f.rows(macro_key),100)+fw.transition(f.rows(),120)),
+ ('armed','_owned_mods',1,[2],fw.transition(f.rows(osm),140)+fw.transition(f.rows(),160)),
+ ('repeat_down','_owned_mods',1,[2],fw.transition(f.rows(rep),180)),
+ ('consumed','_ak820_oneshot_consumed',1,[2],[]),
+ ('layer_released','_layer_state',1,[0],[]),
+ ('repeat_up','_owned_mods',1,[0],fw.transition(f.rows(),200)),
+ ('owner_released','_ak820_oneshot_target',1,[255],[]),
+ ('following_plain','_actual_keyboard_report',8,f.report(4),fw.transition(f.rows(key),220)),
+]))
 results.append(f.run_case(fw,'caps-word-and-osm-owners',setup+fw.call('_caps_word_on'),[
  ('shifted','_actual_keyboard_report',8,f.report(4,2),fw.transition(f.rows(osm),100)+fw.transition(f.rows(),120)+fw.transition(f.rows(key),140)),
  ('osm_consumed','_owned_mods',1,[0],fw.transition(f.rows(),160)),

@@ -12,26 +12,26 @@ parser.add_argument('--simulator', type=Path, required=True)
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[2]
 source = (root / 'keyboards/ajazz/ak820/ak820_macro.c').read_text()
-start = source.index('static bool parse_byte(')
+start = source.index('static ak820_predicate_t parse_byte(')
 end = source.index('\n}\n', start) + 2
 program = '''#include <stdint.h>
 #include <stdbool.h>
-#define AK820_XDATA __xdata
+#include "ak820_predicate.h"
 #define DYNAMIC_KEYMAP_MACRO_COUNT 16
 typedef struct { uint8_t terminated, arguments; } macro_parse_t;
+static __xdata macro_parse_t pending_parse;
 ''' + source[start:end] + '''
-__xdata macro_parse_t state;
 __xdata volatile uint8_t status;
 void finished(void) __naked { __asm ret __endasm; }
 void main(void) {
     uint16_t value;
     bool actual, expected;
     for (value = 0; value < 256; ++value) {
-        state.terminated = 0; state.arguments = 3;
-        actual = parse_byte(&state, (uint8_t)value);
+        pending_parse.terminated = 0; pending_parse.arguments = 3;
+        actual = parse_byte((uint8_t)value);
         expected = value >= 1 && value <= 7;
-        if (actual != expected || state.terminated != 0 ||
-            state.arguments != (expected ? (value <= 3 ? 1 : 2) : 3)) {
+        if (actual != expected || pending_parse.terminated != 0 ||
+            pending_parse.arguments != (expected ? (value <= 3 ? 1 : 2) : 3)) {
             status = 0xee; finished(); for (;;) {}
         }
     }
@@ -44,7 +44,7 @@ with tempfile.TemporaryDirectory(prefix='ak820-macro-cpu-') as folder:
     image = directory / 'fixture.ihx'
     fixture.write_text(program)
     subprocess.run([str(args.sdcc.resolve()), '--std-c11', '-mmcs51', '--model-large', '--opt-code-size',
-                    str(fixture), '-o', str(image)], check=True)
+                    '-I' + str(root / 'keyboards/ajazz/ak820'), str(fixture), '-o', str(image)], check=True)
     mapping = image.with_suffix('.map').read_text()
     def address(name):
         match = re.search(r'^\s*(?:C:|D:)?\s*([0-9A-Fa-f]+)\s+_' + name + r'\s', mapping, re.M)

@@ -131,11 +131,20 @@ def optimize(source: Path, target: Path, external_roots=()):
 
     target.mkdir(parents=True)
     optimized = {}
+    unused_imports = []
+    # In SDAS, a .globl declaration can pull a whole library member into
+    # the link even after the only call has been removed. Restrict removal
+    # to audited C library functions referenced by a discarded body.
+    library_calls = {'_rand', '_memset', '___memcpy'}
     for path, (lines, parsed, owner) in modules.items():
         output = []
+        discarded_calls = set()
         for i, line in enumerate(lines):
             c = code(line)
             if owner.get(i) in removed:
+                call = re.fullmatch(r'\s*(?:lcall|ljmp|acall|ajmp)\s+(_\w+)\s*', c)
+                if call and call[1] in library_calls:
+                    discarded_calls.add(call[1])
                 # ar0..ar7 aliases are only emitted in the first function and
                 # can be referenced by all following retained functions.
                 if EQUATE.match(c):
@@ -145,6 +154,21 @@ def optimize(source: Path, target: Path, external_roots=()):
             if m and resolve(path, m.group(1)) in removed:
                 continue
             output.append(line)
+        if discarded_calls:
+            # Scan retained text including labels, equates, addresses in
+            # tables and any unsupported directives before touching imports.
+            for line in output:
+                if not GLOBAL.match(code(line)):
+                    discarded_calls.difference_update(SYMBOL.findall(line))
+            discarded_calls.difference_update(external_roots)
+            retained = []
+            for line in output:
+                declaration = GLOBAL.match(code(line))
+                if declaration and declaration[1] in discarded_calls:
+                    unused_imports.append({'module': path, 'symbol': declaration[1]})
+                else:
+                    retained.append(line)
+            output = retained
         blob = ''.join(output)
         # Independent retained-text check: no removed callable symbol may remain
         # as any actual reference (declarations and equates excluded).
@@ -223,6 +247,7 @@ def optimize(source: Path, target: Path, external_roots=()):
         'roots': root_reasons,
         'removed': sorted(removed),
         'pruned_storage': pruned,
+        'pruned_library_imports': unused_imports,
         'retained_edges': {key: sorted(edges[key]) for key in sorted(reachable)},
         'input_output_hashes': hashes,
         'limits': [

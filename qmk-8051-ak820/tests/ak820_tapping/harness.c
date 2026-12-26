@@ -38,6 +38,7 @@ void caps_word_shift_task(void);
 #define DYNAMIC_KEYMAP_MACRO_DELAY 0
 #define AK820_XDATA
 typedef struct {uint8_t terminated,arguments;} macro_parse_t;
+static macro_parse_t pending_parse;
 bool vial_unlock_in_progress;
 uint16_t g_vial_magic_keycode_override;
 static uint8_t macro_bytes[8192];
@@ -104,7 +105,7 @@ static void event(uint8_t id,bool down,uint16_t time) {
 }
 static void tick(uint16_t time) { keyevent_t e={0};e.type=TICK_EVENT;e.time=now=time;action_exec(e); }
 static void reset(void) {
- clear_keyboard();caps_word_off();memset(source_state,0,sizeof(source_state));
+ clear_keyboard();caps_word_off();memset(ak820_source_state,0,sizeof(ak820_source_state));
  memset(fixture_combos,0,sizeof(fixture_combos));ak820_combo_reload();
  ak820_macro_primitive=false;repeat_key_cancel();set_tri_layer_layers(1,2,3);layer_clear();default_layer_set(0);memset(map,0,sizeof(map));memset(enc,0,sizeof(enc));log_count=extra_count=0;
 }
@@ -114,16 +115,16 @@ static void encoder(bool ccw,bool down,uint16_t time) {
 }
 static void macro_load(const uint8_t *body,unsigned length) {
  assert(length+16<=sizeof(macro_bytes));memcpy(macro_bytes,body,length);memset(macro_bytes+length,0,16);macro_length=length+16;macro_available=true;
- macro_parse_t state={0};for(unsigned i=0;i<macro_length;i++)assert(parse_byte(&state,macro_bytes[i]));assert(state.terminated==16&&!state.arguments);
+ pending_parse=(macro_parse_t){0};for(unsigned i=0;i<macro_length;i++)assert(parse_byte(macro_bytes[i]));assert(pending_parse.terminated==16&&!pending_parse.arguments);
 }
 static void macro_one(uint8_t op,uint16_t code) {
  uint8_t body[4]={1,op,code&255,code>>8};macro_load(body,op>=5?4:3);dynamic_keymap_macro_send(0);
 }
 static uint16_t usage(uint8_t key) {return key<KC_AUDIO_MUTE?KEYCODE2SYSTEM(key):KEYCODE2CONSUMER(key);}
 static uint16_t current_usage(uint8_t key) {return key<KC_AUDIO_MUTE?last_system:last_consumer;}
-static void clean(void) {for(unsigned i=0;i<USAGE_COUNT;i++)assert(!usage_refs[i]);assert(!usage_head[0]&&!usage_head[1]);for(unsigned i=0;i<=KC_EXSEL;i++)assert(!key_refs[i]);assert(!get_mods()&&!get_weak_mods()&&!layer_state&&pending==NONE);for(unsigned i=0;i<SOURCES;i++)assert(!(source_state_get(i)&(SOURCE_ACTIVE|SOURCE_HELD)));}
+static void clean(void) {for(unsigned i=0;i<USAGE_COUNT;i++)assert(!usage_refs[i]);assert(!usage_next[0]&&!usage_next[1]);for(unsigned i=0;i<=KC_EXSEL;i++)assert(!key_refs[i]);assert(!get_mods()&&!get_weak_mods()&&!layer_state&&pending==NONE);for(unsigned i=0;i<SOURCES;i++)assert(!(source_state_get(i)&(SOURCE_ACTIVE|SOURCE_HELD)));}
 int main(int argc,char **argv) {
- assert(sizeof(source_state)==SOURCE_STATE_BYTES);
+ assert(sizeof(ak820_source_state)==SOURCE_STATE_BYTES);
  const uint8_t expected_pattern[4]={0,8,16,31};uint8_t expected[SOURCES];
  for(unsigned i=0;i<SOURCES;i++){expected[i]=expected_pattern[i%4];source_state_set(i,expected[i]);}
  for(unsigned i=0;i<SOURCES;i++)assert(source_state_get(i)==expected[i]);
@@ -310,7 +311,7 @@ int main(int argc,char **argv) {
     clean();
    }
  }
- reset();assign(0,KC_AUDIO_MUTE);assign(1,KC_SYSTEM_POWER);event(0,1,10);event(1,1,20);clear_keyboard();assert(!last_system&&!last_consumer&&!usage_head[0]&&!usage_head[1]);event(0,0,30);event(1,0,40);event(0,1,50);assert(last_consumer==usage(KC_AUDIO_MUTE));event(0,0,60);clean();
+ reset();assign(0,KC_AUDIO_MUTE);assign(1,KC_SYSTEM_POWER);event(0,1,10);event(1,1,20);clear_keyboard();assert(!last_system&&!last_consumer&&!usage_next[0]&&!usage_next[1]);event(0,0,30);event(1,0,40);event(0,1,50);assert(last_consumer==usage(KC_AUDIO_MUTE));event(0,0,60);clean();
  reset();assign(0,QK_TRI_LAYER_LOWER);event(0,1,10);assert(layer_state==2);set_tri_layer_layers(4,2,3);event(0,0,20);clean();
  reset();layer_hold_on(1);layer_hold_on(2);assert(layer_state==14);set_tri_layer_layers(4,2,3);assert(layer_state==6);set_tri_layer_lower_layer(1);assert(layer_state==14);set_tri_layer_adjust_layer(5);assert(layer_state==38);set_tri_layer_upper_layer(4);assert(layer_state==6);layer_hold_off(1);layer_hold_off(2);clean();
  for(unsigned dir=0;dir<2;dir++){reset();enc[0][dir]=QK_TRI_LAYER_LOWER;encoder(dir,1,10);assert(layer_state==2);set_tri_layer_layers(4,2,3);encoder(dir,0,20);clean();}

@@ -113,14 +113,7 @@ static bool handle_shift(uint16_t keycode, keyrecord_t* record) {
 }
 #endif // CAPS_WORD_INVERT_ON_SHIFT
 
-bool process_caps_word(uint16_t keycode, keyrecord_t* event_record) {
-#if defined(AK820_BOARD) && defined(__SDCC_mcs51)
-    /* action_exec()/encoder/Vial records live in XDATA under model-large.
-     * Retain the generic public ABI and avoid generic reads in this handler. */
-    keyrecord_t __xdata* record = (keyrecord_t __xdata*)event_record;
-#else
-    keyrecord_t* record = event_record;
-#endif
+bool process_caps_word(uint16_t keycode, keyrecord_t AK820_RECORD_MEM *record) {
 #if defined(AK820_COMPACT_TAPPING)
 #    ifdef __SDCC_mcs51
     __bit eligible;
@@ -280,11 +273,11 @@ bool process_caps_word(uint16_t keycode, keyrecord_t* event_record) {
     if (!(mods & ~(MOD_MASK_SHIFT | MOD_BIT(KC_RALT)))) {
         //switch (keycode) {
             // Ignore MO, TO, TG, TT, and OSL layer switch keys.
-            if ( (keycode >= QK_MOMENTARY && keycode <= QK_MOMENTARY_MAX) ||
-                 (keycode >= QK_TO               && keycode <= QK_TO_MAX) ||
-                 (keycode >= QK_TOGGLE_LAYER     && keycode <= QK_TOGGLE_LAYER_MAX) ||
+            _Static_assert(QK_TO_MAX + 1 == QK_MOMENTARY && QK_TOGGLE_LAYER_MAX + 1 == QK_ONE_SHOT_LAYER,
+                           "Caps Word requires contiguous layer keycode ranges");
+            if ( (keycode >= QK_TO               && keycode <= QK_MOMENTARY_MAX) ||
+                 (keycode >= QK_TOGGLE_LAYER     && keycode <= QK_ONE_SHOT_LAYER_MAX) ||
                  (keycode >= QK_LAYER_TAP_TOGGLE && keycode <= QK_LAYER_TAP_TOGGLE_MAX) ||
-                 (keycode >= QK_ONE_SHOT_LAYER   && keycode <= QK_ONE_SHOT_LAYER_MAX) ||
                  (keycode >= QK_TRI_LAYER_LOWER  && keycode <= QK_TRI_LAYER_UPPER) ||
             // Ignore AltGr.
                  (keycode == KC_RALT) ||

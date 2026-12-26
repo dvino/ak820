@@ -45,11 +45,11 @@ extern void ak820_nvm_flush(void);
 extern void ak820_nvm_end(void);
 
 volatile UINT8 D0SetupReqCode;
-volatile UINT16 D0SetupLen;
+volatile __data UINT16 D0SetupLen;
 volatile PUINT8 pD0Descr; /* retained ABI; descriptor transfers use code pointers */
-volatile UINT8 D0UsbConfig;
-volatile UINT8 USB_EnumStatus;
-volatile UINT8 USB_SleepStatus;
+volatile __data UINT8 D0UsbConfig;
+volatile __data UINT8 USB_EnumStatus;
+volatile __data UINT8 USB_SleepStatus;
 volatile UINT8 MCU_Sleep_Operate;
 volatile UINT8 KB_USB_UpStatus;
 volatile UINT8 KB_USB_SetReport;
@@ -61,14 +61,19 @@ enum { RAW_IDLE, RAW_RX, RAW_READY, RAW_WORK, RAW_TX_ACTIVE, RAW_TX_WAIT,
 enum { CTRL_IDLE, CTRL_DATA_IN, CTRL_STATUS_OUT, CTRL_STATUS_IN, CTRL_DATA_OUT };
 enum { OUTPUT_NONE, OUTPUT_RAW, OUTPUT_LED, OUTPUT_SHARED_LED };
 
-static volatile __xdata uint8_t raw_state;
+static volatile __data uint8_t raw_state;
 __xdata uint8_t raw_buffer[RAW_EPSIZE];
 static __bit raw_reply_without_nvm; /* main only; classified before handler edits */
 static volatile __xdata uint8_t keyboard_reset;
 /* Keep each report independently: EP2 multiplexes several report IDs. */
 #define SNAPSHOT_KEYBOARD 0
 #define SNAPSHOT_NKRO 8
-#define SNAPSHOT_MOUSE (SNAPSHOT_NKRO + SHARED_EPSIZE)
+#ifdef NKRO_ENABLE
+#    define SNAPSHOT_NKRO_LENGTH SHARED_EPSIZE
+#else
+#    define SNAPSHOT_NKRO_LENGTH 0
+#endif
+#define SNAPSHOT_MOUSE (SNAPSHOT_NKRO + SNAPSHOT_NKRO_LENGTH)
 #ifdef MOUSE_ENABLE
 #    define SNAPSHOT_MOUSE_LENGTH sizeof(report_mouse_t)
 #else
@@ -79,12 +84,12 @@ static volatile __xdata uint8_t keyboard_reset;
 #define SNAPSHOT_SIZE (SNAPSHOT_CONSUMER + sizeof(report_extra_t))
 static __xdata uint8_t input_snapshot[SNAPSHOT_SIZE];
 static const __code uint8_t shared_offsets[] = {0,0,SNAPSHOT_MOUSE,SNAPSHOT_SYSTEM,SNAPSHOT_CONSUMER,0,SNAPSHOT_NKRO};
-static const __code uint8_t shared_lengths[] = {0,0,SNAPSHOT_MOUSE_LENGTH,sizeof(report_extra_t),sizeof(report_extra_t),0,SHARED_EPSIZE};
-static __xdata uint8_t control_phase;
-static __xdata uint8_t output_kind;
+static const __code uint8_t shared_lengths[] = {0,0,SNAPSHOT_MOUSE_LENGTH,sizeof(report_extra_t),sizeof(report_extra_t),0,SNAPSHOT_NKRO_LENGTH};
+static __data uint8_t control_phase;
+static __data uint8_t output_kind;
 static __xdata uint8_t output_report_id;
 static __xdata uint8_t control_zlp;
-static const uint8_t __code *control_pointer;
+static const uint8_t __code * __data control_pointer;
 
 /* Runtime calls use the interrupt service. USB_Device_Init also calls
  * endpoints_reset/raw_abort while IE_USB is disabled. Private storage prevents
@@ -120,7 +125,9 @@ static void endpoints_reset(void) {
     D0_EP3RES = bUEP_X_AUTO_TOG | UEP_X_RES_NAK;
     D0_EP1T_L = D0_EP2T_L = D0_EP3T_L = 0;
     for (i = 0; i < SNAPSHOT_SIZE; ++i) input_snapshot[i] = 0;
+#ifdef NKRO_ENABLE
     input_snapshot[SNAPSHOT_NKRO] = REPORT_ID_NKRO;
+#endif
 #ifdef MOUSE_ENABLE
     input_snapshot[SNAPSHOT_MOUSE] = REPORT_ID_MOUSE;
 #endif
@@ -164,28 +171,30 @@ static const interface_descriptors_t __code interface_descriptors[TOTAL_INTERFAC
 };
 
 /* Descriptor indexes are checked before the EP0 buffer can be overwritten. */
-static uint16_t descriptor_select(uint8_t type, uint8_t index, uint16_t interface) {
-    if (type == USB_DESCR_TYP_DEVICE && !index && !interface) {
+static uint16_t descriptor_select(uint8_t type, uint8_t index, uint8_t interface, uint8_t interface_high) {
+    if (type == USB_DESCR_TYP_DEVICE && !index && !interface && !interface_high) {
         control_pointer = (const uint8_t __code *)&DeviceDescriptor;
         return sizeof(DeviceDescriptor);
     }
-    if (type == USB_DESCR_TYP_CONFIG && !index && !interface) {
+    if (type == USB_DESCR_TYP_CONFIG && !index && !interface && !interface_high) {
         control_pointer = (const uint8_t __code *)&ConfigurationDescriptor;
         return sizeof(ConfigurationDescriptor);
     }
     if (type == USB_DESCR_TYP_STRING) {
-        if (interface != 0 && interface != 0x0409) return 0;
-        switch (index) {
-            case 0: control_pointer = (const uint8_t __code *)&LanguageString; return LanguageString.Header.Size;
-            case 1: control_pointer = (const uint8_t __code *)&ManufacturerString; return ManufacturerString.Header.Size;
-            case 2: control_pointer = (const uint8_t __code *)&ProductString; return ProductString.Header.Size;
+        if ((interface_high || interface) && (interface_high != 4 || interface != 9)) return 0;
+        static const uint8_t __code * const __code strings[] = {
+            (const uint8_t __code *)&LanguageString,
+            (const uint8_t __code *)&ManufacturerString,
+            (const uint8_t __code *)&ProductString,
 #ifdef SERIAL_NUMBER
-            case 3: control_pointer = (const uint8_t __code *)&SerialNumberString; return SerialNumberString.Header.Size;
+            (const uint8_t __code *)&SerialNumberString,
 #endif
-            default: return 0;
-        }
+        };
+        if (index >= sizeof(strings) / sizeof(strings[0])) return 0;
+        control_pointer = strings[index];
+        return *control_pointer;
     }
-    if (index || interface >= TOTAL_INTERFACES) return 0;
+    if (index || interface_high || interface >= TOTAL_INTERFACES) return 0;
     if (type == USB_DESCR_TYP_REPORT || type == USB_DESCR_TYP_HID) {
         const USB_HID_Descriptor_HID_t __code *hid = interface_descriptors[(uint8_t)interface].hid;
         if (!hid) return 0;
@@ -203,17 +212,18 @@ static void control_setup(void) {
     uint8_t type = pD0_SETUP_REQ->bRequestType;
     uint8_t value_low = pD0_SETUP_REQ->wValueL;
     uint8_t value_high = pD0_SETUP_REQ->wValueH;
-    uint16_t index = pD0_SETUP_REQ->wIndexL | ((uint16_t)pD0_SETUP_REQ->wIndexH << 8);
+    uint8_t index = pD0_SETUP_REQ->wIndexL;
+    uint8_t index_high = pD0_SETUP_REQ->wIndexH;
     uint16_t length;
     /* Byte fields avoid promoted 16-bit comparisons. Interface equality uses
      * the full-width validity predicate before narrowing to the low byte.
      * These predicates use this SETUP packet only. No branch tests them after
      * changing D0SetupLen, and this service is not reentrant. */
-    __bit valid_interface = index < TOTAL_INTERFACES;
+    __bit valid_interface = !index_high && index < TOTAL_INTERFACES;
     __bit keyboard_interface = valid_interface && (uint8_t)index == KEYBOARD_INTERFACE;
     __bit raw_interface = valid_interface && (uint8_t)index == RAW_INTERFACE;
     __bit shared_interface = valid_interface && (uint8_t)index == SHARED_INTERFACE;
-    __bit zero_index = !index;
+    __bit zero_index = !(index | index_high);
     __bit zero_value = !(value_low | value_high);
     __bit zero_length;
     uint8_t endpoint;
@@ -238,7 +248,7 @@ static void control_setup(void) {
                 if ((value_high == USB_DESCR_TYP_HID || value_high == USB_DESCR_TYP_REPORT) != (type == 0x81)) {
                     control_stall(); return;
                 }
-                length = descriptor_select(value_high, value_low, index);
+                length = descriptor_select(value_high, value_low, index, index_high);
                 if (!length) { control_stall(); return; }
                 control_zlp = length < D0SetupLen && !(length & (DEF_ENDP0_SIZE - 1));
                 if (D0SetupLen > length) D0SetupLen = length;
@@ -304,7 +314,7 @@ static void control_setup(void) {
         case USB_GET_STATUS:
             if (zero_value && D0SetupLen == 2 &&
                 ((type == 0x80 && zero_index) || (type == 0x81 && valid_interface && D0UsbConfig) ||
-                 (type == 0x82 && D0UsbConfig && (index == 0 || index == 0x80 || (index >= 0x81 && index <= 0x83))))) {
+                 (type == 0x82 && D0UsbConfig && !index_high && (index == 0 || index == 0x80 || (index >= 0x81 && index <= 0x83))))) {
                 endpoint = index & 7;
                 pD0_EP0_BUF[0] = type == 0x80 ? ((USB_SleepStatus & 1) << 1) :
                     ((type == 0x82 && endpoint && (EP_RESPONSE(endpoint) & MASK_UEP_X_RES) == UEP_X_RES_STALL) ? 1 : 0);
@@ -319,7 +329,7 @@ static void control_setup(void) {
                 if (type == 0x00 && (!value_high && value_low == 1) && zero_index) {
                     if (D0SetupReqCode == USB_SET_FEATURE) USB_SleepStatus |= 1;
                     else USB_SleepStatus &= ~1;
-                } else if (type == 0x02 && zero_value && index >= 0x81 && index <= 0x83) {
+                } else if (type == 0x02 && zero_value && !index_high && index >= 0x81 && index <= 0x83) {
                     endpoint = index & 7;
                     /* Clearing HALT restarts DATA0 and discards any undelivered packet. */
                     EP_RESPONSE(endpoint) = bUEP_X_AUTO_TOG | (D0SetupReqCode == USB_SET_FEATURE ? UEP_X_RES_STALL : UEP_X_RES_NAK);
@@ -343,11 +353,13 @@ static void control_setup(void) {
                     pD0_EP0_BUF[0] = KB_USB_SetReport;
                     length = 0;
                     D0SetupLen = 1;
+#if defined(NKRO_ENABLE) && defined(SHARED_EP_ENABLE)
                 } else if ((value_high == 2 && value_low == REPORT_ID_NKRO) && shared_interface) {
                     pD0_EP0_BUF[0] = REPORT_ID_NKRO;
                     pD0_EP0_BUF[1] = KB_USB_SetReport;
                     length = 0;
                     if (D0SetupLen > 2) D0SetupLen = 2;
+#endif
                 } else if ((value_high == 3 && !value_low) && raw_interface) {
                     /* Read-only EP0 Feature report, independent of Raw HID main-loop
                      * dispatch and EP3. Never flush NVM or change raw_state here. */
@@ -528,12 +540,14 @@ bool ak820_usb_send(uint8_t endpoint, const uint8_t __xdata *report, uint8_t len
     while ((EP_RESPONSE(endpoint) & MASK_UEP_X_RES) == UEP_X_RES_ACK && timeout--) wait_us(40);
     saved_ea = EA;
     EA = 0;
-    if (!USB_EnumStatus || (EP_RESPONSE(endpoint) & MASK_UEP_X_RES) != UEP_X_RES_NAK ||
+    if (!USB_EnumStatus || (USB_SleepStatus & 2) || (EP_RESPONSE(endpoint) & MASK_UEP_X_RES) != UEP_X_RES_NAK ||
         (endpoint == RAW_IN_EPNUM && raw_state != RAW_WORK)) { EA = saved_ea; return false; }
+    /* Endpoints 1..3 and length <=64 keep the buffer offset <=255. */
+    uint8_t base = endpoint << 6;
     for (i = 0; i < length; ++i) {
-        /* Endpoint 1..3 and length <=64 keep the buffer offset <=255. */
-        pUSB_BUF_DEV0[(uint8_t)((endpoint << 6) + i)] = report[i];
-        if (offset != SNAPSHOT_SIZE) input_snapshot[offset + i] = report[i];
+        uint8_t value = report[i];
+        pUSB_BUF_DEV0[(uint8_t)(base + i)] = value;
+        if (offset != SNAPSHOT_SIZE) input_snapshot[offset + i] = value;
     }
     EP_LENGTH(endpoint) = length;
     if (endpoint == RAW_IN_EPNUM) raw_state = RAW_TX_ACTIVE;
@@ -568,19 +582,20 @@ _Static_assert(dynamic_vial_tap_dance_get == dynamic_vial_get_number_of_entries 
 _Static_assert(vial_qmk_settings_set == vial_get_keyboard_id + 11 && vial_qmk_settings_reset == vial_get_keyboard_id + 12 && vial_dynamic_entry_op == vial_get_keyboard_id + 13, "Vial excluded command tail changed");
 _Static_assert(vial_set_encoder == 4 && dynamic_vial_tap_dance_set == 2 && dynamic_vial_combo_set == 4, "setter holes changed");
 
-static bool raw_request_is_nonpersistent(void) {
-    if (raw_buffer[0] == id_get_protocol_version || raw_buffer[0] == id_dynamic_keymap_get_keycode ||
-        raw_buffer[0] == id_dynamic_keymap_macro_get_count || raw_buffer[0] == id_dynamic_keymap_macro_get_buffer_size ||
-        raw_buffer[0] == id_dynamic_keymap_macro_get_buffer || raw_buffer[0] == id_dynamic_keymap_get_layer_count ||
-        raw_buffer[0] == id_dynamic_keymap_get_buffer || raw_buffer[0] == id_bootloader_jump) return true;
-    if (raw_buffer[0] == id_get_keyboard_value)
-        return raw_buffer[1] >= id_uptime && raw_buffer[1] <= id_firmware_version;
-    if (raw_buffer[0] == id_lighting_get_value)
-        return raw_buffer[1] >= vialrgb_get_info && raw_buffer[1] <= vialrgb_get_led_info;
-    if (raw_buffer[0] == id_vial_prefix) {
-        if (raw_buffer[1] >= vial_get_keyboard_id && raw_buffer[1] <= vial_qmk_settings_get && raw_buffer[1] != vial_set_encoder)
+static vial_flag_t raw_request_is_nonpersistent(void) {
+    uint8_t command = raw_buffer[0], selector = raw_buffer[1];
+    if (command == id_get_protocol_version || command == id_dynamic_keymap_get_keycode ||
+        command == id_dynamic_keymap_macro_get_count || command == id_dynamic_keymap_macro_get_buffer_size ||
+        command == id_dynamic_keymap_macro_get_buffer || command == id_dynamic_keymap_get_layer_count ||
+        command == id_dynamic_keymap_get_buffer || command == id_bootloader_jump) return true;
+    if (command == id_get_keyboard_value)
+        return selector >= id_uptime && selector <= id_firmware_version;
+    if (command == id_lighting_get_value)
+        return selector >= vialrgb_get_info && selector <= vialrgb_get_led_info;
+    if (command == id_vial_prefix) {
+        if (selector >= vial_get_keyboard_id && selector <= vial_qmk_settings_get && selector != vial_set_encoder)
             return true;
-        if (raw_buffer[1] == vial_dynamic_entry_op)
+        if (selector == vial_dynamic_entry_op)
             return raw_buffer[2] >= dynamic_vial_get_number_of_entries && raw_buffer[2] <= dynamic_vial_key_override_get &&
                    raw_buffer[2] != dynamic_vial_tap_dance_set && raw_buffer[2] != dynamic_vial_combo_set;
     }
@@ -591,6 +606,10 @@ void ak820_usb_raw_send(const uint8_t *report, uint8_t length) {
     if (length != RAW_EPSIZE) return;
     ak820_nvm_flush();
     if (raw_reply_without_nvm || ak820_nvm_ok()) ak820_usb_send(RAW_IN_EPNUM, (const uint8_t __xdata *)report, length);
+}
+
+static void raw_clear_from(uint8_t first) {
+    for (uint8_t i = first; i < RAW_EPSIZE; ++i) raw_buffer[i] = 0;
 }
 
 void ak820_usb_raw_task(void) {
@@ -605,7 +624,7 @@ void ak820_usb_raw_task(void) {
 #if defined(VIALRGB_ENABLE) && !defined(VIALRGB_NO_DIRECT)
     if (ak820_direct_request()) {
         /* Direct RAM reads/uploads never enter or flush an NVM transaction. */
-        ak820_usb_send(RAW_IN_EPNUM, raw_buffer, RAW_EPSIZE);
+        goto raw_send;
     } else
 #endif
     if (raw_buffer[0] == 0xfd && raw_buffer[1] == 0) {
@@ -613,7 +632,7 @@ void ak820_usb_raw_task(void) {
          * FD 00 addr_hi addr_lo count, followed by at most 27 code bytes. */
         address = ((uint16_t)raw_buffer[2] << 8) | raw_buffer[3];
         length = raw_buffer[4];
-        for (i = 5; i < RAW_EPSIZE; ++i) raw_buffer[i] = 0;
+        raw_clear_from(5);
         if (length > RAW_EPSIZE - 5 || (length && address > 0xffffu - (length - 1))) {
             raw_buffer[1] = 0xff;
             raw_buffer[4] = 0;
@@ -622,11 +641,11 @@ void ak820_usb_raw_task(void) {
         }
         /* Readback must remain available after an NVM fault, without causing
          * a write/flush. Normal Vial replies retain their persistence gate. */
-        ak820_usb_send(RAW_IN_EPNUM, raw_buffer, RAW_EPSIZE);
+        goto raw_send;
     } else if (raw_buffer[0] == 0xfd && raw_buffer[1] == 1) {
         /* FD01 v1: read-only RAM status, deliberately outside NVM batching.
          * Never flush, clear a failure, or acknowledge a previous setter. */
-        for (i = 2; i < RAW_EPSIZE; ++i) raw_buffer[i] = 0;
+        raw_clear_from(2);
         raw_buffer[2] = 1;
         raw_buffer[3] = 0xa8;
         ak820_nvm_diagnostic(&raw_buffer[4]);
@@ -636,7 +655,7 @@ void ak820_usb_raw_task(void) {
         raw_buffer[19] = USB_EnumStatus;
         raw_buffer[20] = USB_SleepStatus;
         raw_buffer[21] = raw_state;
-        ak820_usb_send(RAW_IN_EPNUM, raw_buffer, RAW_EPSIZE);
+        goto raw_send;
 #ifdef AK820_OS_INDICATORS
     } else if (raw_buffer[0] == 0xfd && raw_buffer[1] == 2) {
         /* FD02 v1: temporary OS override, outside every NVM transaction.
@@ -659,7 +678,7 @@ void ak820_usb_raw_task(void) {
                 EA = saved_ea;
             }
         }
-        for (i = 2; i < RAW_EPSIZE; ++i) raw_buffer[i] = 0;
+        raw_clear_from(2);
         raw_buffer[2] = 1;
         raw_buffer[3] = length;
         raw_buffer[4] = ak820_os_indicator_get();
@@ -668,7 +687,7 @@ void ak820_usb_raw_task(void) {
         raw_buffer[7] = (uint8_t)(AK820_OS_INDICATOR_LEASE_MS >> 8);
         raw_buffer[8] = (uint8_t)AK820_OS_INDICATOR_PERIOD_MS;
         raw_buffer[9] = (uint8_t)(AK820_OS_INDICATOR_PERIOD_MS >> 8);
-        ak820_usb_send(RAW_IN_EPNUM, raw_buffer, RAW_EPSIZE);
+        goto raw_send;
 #endif
     } else {
         raw_reply_without_nvm = raw_request_is_nonpersistent();
@@ -676,7 +695,11 @@ void ak820_usb_raw_task(void) {
         raw_hid_receive(raw_buffer, RAW_EPSIZE);
         ak820_nvm_end();
         raw_reply_without_nvm = false;
+        goto raw_done;
     }
+raw_send:
+    ak820_usb_send(RAW_IN_EPNUM, raw_buffer, RAW_EPSIZE);
+raw_done:
     saved_ea = EA;
     EA = 0;
     /* Retain the buffer until both main and hardware have finished with it. */

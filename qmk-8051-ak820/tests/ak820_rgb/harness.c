@@ -2,6 +2,7 @@
 #include <assert.h>
 #include <stdbool.h>
 #include <stdint.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <string.h>
 #define AK820_BOARD
@@ -138,6 +139,30 @@ static void reactive(void) {
     rgb_matrix_sethsv_noeeprom(0,255,160);
     rgb_matrix_set_speed_noeeprom(0);
 }
+static void adjustments(void) {
+    static void (*const adjust[])(void) = {
+        rgb_matrix_step, rgb_matrix_step_reverse, rgb_matrix_increase_hue, rgb_matrix_decrease_hue,
+        rgb_matrix_increase_sat, rgb_matrix_decrease_sat, rgb_matrix_increase_val, rgb_matrix_decrease_val,
+        rgb_matrix_increase_speed, rgb_matrix_decrease_speed
+    };
+    for (unsigned action = 0; action < 10; ++action) {
+        for (unsigned x = 0; x < 256; ++x) {
+            rgb_config_t cfg;
+            memset(&cfg, x, sizeof(cfg));
+            cfg.mode = x % (RGB_MATRIX_EFFECT_MAX - 1) + 1;
+            rgb_matrix_config = cfg;
+            adjust[action]();
+            rgb_config_t expected = rgb_matrix_config;
+            rgb_matrix_config = cfg;
+            dirty = false;
+            now = x + 1;
+            ak820_rgb_adjust(action);
+            assert(rgb_matrix_config.raw == expected.raw && dirty && changed_at == now);
+        }
+    }
+    dirty = false;
+    now = 0;
+}
 int main(void) {
     for (unsigned x = 0; x < 256; ++x) {
         for (unsigned y = 0; y < 256; ++y) {
@@ -145,6 +170,7 @@ int main(void) {
         }
     }
     assert(sizeof(rgb_config_t)==8);
+    adjustments();
     rgb_matrix_init();
     /* Public signed index validation must happen before narrowing to a byte. */
     RGB saved_output[82];

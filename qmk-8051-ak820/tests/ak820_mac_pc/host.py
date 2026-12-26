@@ -49,7 +49,7 @@ bool ak820_macro_primitive, ak820_macro_cancelled;
 static unsigned sends;
 void host_keyboard_send(report_keyboard_t *report) { sent = *report; ++sends; }
 void send_keyboard_report(void);
-''' + text[text.index('static void change_owned('):text.index('/* Keyboard usages need ownership')] + function('bool ak820_gui_process(') + function('void send_keyboard_report(') + r'''
+''' + text[text.index('/* Low byte is the modifier mask.'):text.index('/* Keyboard usages need ownership')] + function('bool ak820_gui_process(') + function('void send_keyboard_report(') + r'''
 static uint8_t oracle(uint8_t m) {
     uint8_t out=m & (uint8_t)~0xcc;
     if (m&0x04) out|=0x08;

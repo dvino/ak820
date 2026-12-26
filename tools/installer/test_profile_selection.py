@@ -13,7 +13,16 @@ class ProfileSelectionTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
-        self.catalog = json.loads(Path(__file__).with_name('profile-catalog.json').read_text())
+        names = ('main', 'game', 'typing', 'code', 'pointer', 'creative', 'mmo')
+        rows = []
+        for name in names:
+            bundle = 'releases/beta6/' + name
+            rows.append({'id': name, 'bundle': bundle, 'approval': bundle + '/approved-release.json',
+                         'name': {'en': name, 'ru': name}, 'description': {'en': name, 'ru': name},
+                         'added_to_main': [], 'removed_from_main': []})
+        self.catalog = {'format': 'ak820-installer-profile-catalog-1', 'default_profile': 'main',
+                        'release_dir': 'beta6', 'profiles': rows}
+        patch.object(app, 'PROFILE_IDS', names).start()
         path = self.root / 'tools/installer/profile-catalog.json'
         path.parent.mkdir(parents=True)
         path.write_text(json.dumps(self.catalog))
@@ -36,12 +45,12 @@ class ProfileSelectionTests(unittest.TestCase):
                                    {'reports/build-report.json': (bundle / 'reports/build-report.json').read_bytes()},
                                    {}, None)
 
-    def test_all_ten_contexts_and_default(self):
+    def test_all_contexts_and_default(self):
         contexts = app.release_contexts(approved=True)
         self.assertEqual([c.profile for c in contexts], [r['id'] for r in self.catalog['profiles']])
         self.assertEqual(app.release_context(approved=True).profile, 'main')
         for context in contexts:
-            self.assertEqual(context.bundle, self.root / ('releases/beta4/' + context.profile))
+            self.assertEqual(context.bundle, self.root / ('releases/beta6/' + context.profile))
             self.assertEqual(context.approval, context.bundle / 'approved-release.json')
         self.assertTrue(all(c.kwargs['approved'] for c in self.loader.call_args_list))
 
@@ -56,18 +65,23 @@ class ProfileSelectionTests(unittest.TestCase):
             app.release_context('main', approved=True)
         path.unlink()
         with self.assertRaisesRegex(ValueError, 'catalog is missing'):
-            app.release_context('main', approved=True)
+            app.profile_catalog()
+        with self.assertRaisesRegex(ValueError, 'catalog is missing'):
+            app.release_contexts(approved=True)
+        for profile in (None, 'main'):
+            with self.assertRaisesRegex(ValueError, 'catalog is missing'):
+                app.release_context(profile, approved=True)
 
     def test_release_directory_must_be_reviewed_and_paths_cannot_escape(self):
         path = self.root / 'tools/installer/profile-catalog.json'
-        for version in ('../beta4', 'beta4/../../elsewhere', 'beta5', '', None):
+        for version in ('../beta6', 'beta6/../../elsewhere', 'beta4', 'beta5', '', None):
             bad = copy.deepcopy(self.catalog)
             bad['release_dir'] = version
             path.write_text(json.dumps(bad))
             with self.assertRaisesRegex(ValueError, 'release directory'):
                 app.profile_catalog()
         bad = copy.deepcopy(self.catalog)
-        bad['profiles'][0]['bundle'] = 'releases/beta3/main'
+        bad['profiles'][0]['bundle'] = 'releases/beta4/main'
         path.write_text(json.dumps(bad))
         with self.assertRaisesRegex(ValueError, 'asset path'):
             app.profile_catalog()
@@ -78,8 +92,18 @@ class ProfileSelectionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Exact approved profile assets'):
             app.release_context('main', approved=True)
 
+    def test_exact_variable_catalog_and_single_profile(self):
+        catalog = copy.deepcopy(self.catalog)
+        catalog['profiles'] = [row for row in catalog['profiles'] if row['id'] == 'main']
+        with patch.object(app, 'PROFILE_IDS', ('main',)):
+            self.assertEqual(app._profile_catalog_bytes(json.dumps(catalog).encode()), catalog)
+            for rows in ([], catalog['profiles'] * 2, self.catalog['profiles']):
+                bad = dict(catalog, profiles=rows)
+                with self.assertRaises(ValueError):
+                    app._profile_catalog_bytes(json.dumps(bad).encode())
+
     def test_wrong_image_profile_and_unbound_catalog(self):
-        report = self.root / 'releases/beta4/game/reports/build-report.json'
+        report = self.root / 'releases/beta6/game/reports/build-report.json'
         report.write_text(json.dumps({'configuration': app.ak820_profiles.configuration('main')}))
         with self.assertRaisesRegex(ValueError, 'build configuration'):
             app.release_context('game', approved=True)

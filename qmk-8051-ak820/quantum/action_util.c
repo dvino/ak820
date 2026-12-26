@@ -58,34 +58,37 @@ static bool ctrl_gui_swapped;
 #        endif
 #    endif
 bool ak820_gui_process(uint16_t code, bool pressed) {
+    if ((code >> 8) != 0x70) return true;
+    uint8_t command = (uint8_t)code;
 #    if defined(AK820_MAC_PC)
-    if (code == QK_MAGIC_SWAP_ALT_GUI || code == QK_MAGIC_UNSWAP_ALT_GUI || code == QK_MAGIC_TOGGLE_ALT_GUI) {
-        if (pressed) {
-            ak820_mac_mode = code == QK_MAGIC_TOGGLE_ALT_GUI ? !ak820_mac_mode : code == QK_MAGIC_SWAP_ALT_GUI;
-            send_keyboard_report();
-        }
-        return false;
+    _Static_assert(QK_MAGIC_SWAP_ALT_GUI == 0x7014 && QK_MAGIC_UNSWAP_ALT_GUI == 0x7015 && QK_MAGIC_TOGGLE_ALT_GUI == 0x7016, "Mac control range");
+    if ((uint8_t)(command - (uint8_t)QK_MAGIC_SWAP_ALT_GUI) < 3) {
+        if (!pressed) return false;
+        ak820_mac_mode = command == (uint8_t)QK_MAGIC_TOGGLE_ALT_GUI ? !ak820_mac_mode : command == (uint8_t)QK_MAGIC_SWAP_ALT_GUI;
+        goto changed;
     }
 #    endif
 #    if defined(AK820_COMPACT_CTRL_GUI_SWAP)
-    if (code == QK_MAGIC_SWAP_CTL_GUI || code == QK_MAGIC_UNSWAP_CTL_GUI || code == QK_MAGIC_TOGGLE_CTL_GUI) {
-        if (pressed) {
-            ctrl_gui_swapped = code == QK_MAGIC_TOGGLE_CTL_GUI ? !ctrl_gui_swapped : code == QK_MAGIC_SWAP_CTL_GUI;
-            send_keyboard_report();
-        }
-        return false;
+    _Static_assert(QK_MAGIC_SWAP_CTL_GUI == 0x701b && QK_MAGIC_UNSWAP_CTL_GUI == 0x701c && QK_MAGIC_TOGGLE_CTL_GUI == 0x701d, "Ctrl/GUI control range");
+    if ((uint8_t)(command - (uint8_t)QK_MAGIC_SWAP_CTL_GUI) < 3) {
+        if (!pressed) return false;
+        ctrl_gui_swapped = command == (uint8_t)QK_MAGIC_TOGGLE_CTL_GUI ? !ctrl_gui_swapped : command == (uint8_t)QK_MAGIC_SWAP_CTL_GUI;
+        goto changed;
     }
 #    endif
 #    if defined(AK820_COMPACT_GUI_LOCK)
-    if (code < QK_MAGIC_GUI_ON || code > QK_MAGIC_TOGGLE_GUI) return true;
-    if (pressed) {
-        gui_disabled = code == QK_MAGIC_TOGGLE_GUI ? !gui_disabled : code == QK_MAGIC_GUI_OFF;
-        send_keyboard_report();
-    }
-    return false;
+    _Static_assert(QK_MAGIC_GUI_ON == 0x7009 && QK_MAGIC_GUI_OFF == 0x700a && QK_MAGIC_TOGGLE_GUI == 0x700b, "GUI lock control range");
+    if ((uint8_t)(command - (uint8_t)QK_MAGIC_GUI_ON) >= 3) return true;
+    if (!pressed) return false;
+    gui_disabled = command == (uint8_t)QK_MAGIC_TOGGLE_GUI ? !gui_disabled : command == (uint8_t)QK_MAGIC_GUI_OFF;
 #    else
     return true;
 #    endif
+#    if defined(AK820_MAC_PC) || defined(AK820_COMPACT_CTRL_GUI_SWAP)
+changed:
+#    endif
+    send_keyboard_report();
+    return false;
 }
 #    ifdef AK820_COMPACT_GUI_LOCK
 bool ak820_gui_lock_is_active(void) { return gui_disabled; }
@@ -97,19 +100,137 @@ bool ak820_gui_lock_is_active(void) { return gui_disabled; }
 static uint8_t owned_mod_refs[8], owned_weak_refs[8];
 static uint8_t owned_mods, owned_weak_mods;
 static uint8_t macro_mods[2];
-bool ak820_macro_primitive, ak820_macro_cancelled;
-ak820_owner_result_t ak820_macro_change(uint8_t AK820_STATE_MEM *bits, uint8_t index, bool pressed) {
+ak820_flag_t ak820_macro_primitive, ak820_macro_cancelled;
+uint8_t ak820_macro_held[AK820_LAYER_BIT / 8 + 1];
+#ifdef __SDCC_mcs51
+/* Low byte selects one owner bit, bit 8 requests a press. Return in carry
+ * only when a macro changed the bit or a physical owner bypassed the map.
+ * SDCC can keep a caller's key in R7 across this local naked function.
+ * Leave R0..R7 intact. Only the mask occupies a temporary stack byte. */
+ak820_owner_result_t ak820_macro_change(uint16_t request) __naked {
+    request;
+    __asm
+        jnb _ak820_macro_primitive,00003$
+        mov a,dpl
+        anl a,#7
+        inc a
+        mov b,a
+        mov a,#0x80
+00001$:
+        rl a
+        djnz b,00001$
+        push acc
+        mov b,dph
+        mov a,dpl
+        rr a
+        rr a
+        rr a
+        anl a,#0x1f
+        add a,#<(_ak820_macro_held)
+        mov dpl,a
+        clr a
+        addc a,#>(_ak820_macro_held)
+        mov dph,a
+        movx a,@dptr
+        jnb b.0,00002$
+        cpl a
+00002$:
+        pop b
+        anl a,b
+        jz 00004$
+        movx a,@dptr
+        xrl a,b
+        movx @dptr,a
+00003$:
+        setb c
+        ret
+00004$:
+        clr c
+        ret
+    __endasm;
+}
+#else
+ak820_owner_result_t ak820_macro_change(uint16_t request) {
     if (!ak820_macro_primitive) return true;
+    uint8_t index = request;
     uint8_t mask = 1u << (index & 7);
-    uint8_t AK820_STATE_MEM *target = bits + (index >> 3);
+    uint8_t *target = ak820_macro_held + (index >> 3);
     uint8_t old = *target;
-    uint8_t delta = mask & (pressed ? ~old : old);
+    uint8_t delta = mask & (request & AK820_MACRO_ADD ? ~old : old);
     *target = old ^ delta;
     return delta != 0;
 }
-static void change_owned(uint8_t mods, uint8_t mode) {
-    /* The four private callers pass 0..3: low bit adds/removes a reference,
-     * high bit selects the weak owners. Walk the eight counters directly. */
+#endif
+/* Low byte is the modifier mask. In the high byte bit 0 adds an owner
+ * and bit 1 selects weak modifiers. A macro can own each bit only once. */
+#ifdef __SDCC_mcs51
+static void change_owned(uint16_t request) __naked {
+    request;
+    /* DPL = mask, DPH = mode. Leaf, caller-saved A/B/DPTR/R5..R7.
+     * Each counter is loaded once. R6 walks the bits, R5 collects the result. */
+    __asm
+        mov r7,dpl
+        mov b,dph
+        jnb _ak820_macro_primitive,00003$
+        mov dptr,#_macro_mods
+        jnb b.1,00001$
+        inc dptr
+00001$:
+        movx a,@dptr
+        mov r5,a
+        jnb b.0,00002$
+        cpl a
+00002$:
+        anl a,r7
+        mov r7,a
+        xrl a,r5
+        movx @dptr,a
+00003$:
+        mov dptr,#_owned_mod_refs
+        jnb b.1,00004$
+        mov dptr,#_owned_weak_refs
+00004$:
+        mov r5,#0
+        mov r6,#1
+00005$:
+        mov a,r7
+        anl a,r6
+        jz 00008$
+        movx a,@dptr
+        jb b.0,00006$
+        jz 00010$
+        dec a
+        sjmp 00007$
+00006$:
+        inc a
+00007$:
+        movx @dptr,a
+        sjmp 00009$
+00008$:
+        movx a,@dptr
+00009$:
+        jz 00010$
+        mov a,r5
+        orl a,r6
+        mov r5,a
+00010$:
+        inc dptr
+        mov a,r6
+        add a,r6
+        mov r6,a
+        jnz 00005$
+        mov dptr,#_owned_mods
+        jnb b.1,00011$
+        mov dptr,#_owned_weak_mods
+00011$:
+        mov a,r5
+        movx @dptr,a
+        ret
+    __endasm;
+}
+#else
+static void change_owned(uint16_t request) {
+    uint8_t mods = request, mode = request >> 8;
     uint8_t AK820_STATE_MEM *refs = (mode & 2) ? owned_weak_refs : owned_mod_refs;
     if (ak820_macro_primitive) {
         uint8_t old = macro_mods[mode >> 1];
@@ -131,10 +252,11 @@ static void change_owned(uint8_t mods, uint8_t mode) {
     if (mode & 2) owned_weak_mods = result;
     else owned_mods = result;
 }
-void add_owned_mods(uint8_t mods) { change_owned(mods, 1); }
-void del_owned_mods(uint8_t mods) { change_owned(mods, 0); }
-void add_owned_weak_mods(uint8_t mods) { change_owned(mods, 3); }
-void del_owned_weak_mods(uint8_t mods) { change_owned(mods, 2); }
+#endif
+void add_owned_mods(uint8_t mods) { change_owned(0x100u | mods); }
+void del_owned_mods(uint8_t mods) { change_owned(mods); }
+void add_owned_weak_mods(uint8_t mods) { change_owned(0x300u | mods); }
+void del_owned_weak_mods(uint8_t mods) { change_owned(0x200u | mods); }
 void clear_owned_mods(void) {
     for (uint8_t i = 0; i < 8; ++i) owned_mod_refs[i] = owned_weak_refs[i] = 0;
     owned_mods = owned_weak_mods = macro_mods[0] = macro_mods[1] = 0;
@@ -144,14 +266,14 @@ void clear_owned_mods(void) {
  * The usage-domain bound also covers synthetic Repeat and immediate taps. */
 static uint8_t key_refs[KC_EXSEL + 1];
 static uint8_t distinct_keys;
-static uint8_t macro_keys[(KC_EXSEL + 8) / 8];
+_Static_assert(KC_EXSEL < AK820_EXTRA_BIT, "Macro key bit range");
 void clear_owned_keys(void) {
     for (uint8_t i = 0; i <= KC_EXSEL; ++i) key_refs[i] = 0;
     distinct_keys = 0;
-    for (uint8_t i = 0; i < sizeof(macro_keys); ++i) macro_keys[i] = 0;
+    for (uint8_t i = 0; i < AK820_EXTRA_BIT / 8; ++i) ak820_macro_held[i] = 0;
 }
 ak820_owner_result_t add_owned_key(uint8_t code) {
-    if (!ak820_macro_change(macro_keys, code, true)) return false;
+    if (!ak820_macro_change(AK820_MACRO_ADD + code)) return false;
     if (key_refs[code]++) return false;
     ++distinct_keys;
 #ifdef NKRO_ENABLE
@@ -163,7 +285,7 @@ ak820_owner_result_t add_owned_key(uint8_t code) {
     return true;
 }
 ak820_owner_result_t del_owned_key(uint8_t code) {
-    if (!ak820_macro_change(macro_keys, code, false)) return false;
+    if (!ak820_macro_change(code)) return false;
     if (!key_refs[code] || --key_refs[code]) return false;
     --distinct_keys;
 #ifdef NKRO_ENABLE
@@ -183,39 +305,36 @@ ak820_owner_result_t del_owned_key(uint8_t code) {
  * most recently activated remaining usage, never a later deferred tap. */
 #define USAGE_COUNT (KC_LAUNCHPAD - KC_SYSTEM_POWER + 1)
 #define SYSTEM_COUNT (KC_SYSTEM_WAKE - KC_SYSTEM_POWER + 1)
-/* Zero is the end; a node is its usage index plus one. Removing an interior
- * owner only relinks its predecessor, without shifting the remaining list. */
-static uint8_t usage_refs[USAGE_COUNT], usage_next[USAGE_COUNT], usage_head[2];
-static uint8_t macro_usages[(USAGE_COUNT + 7) / 8];
+/* Zero terminates the list. Slots 0 and 1 hold the two heads; real
+ * nodes are indexed from 2 so a removal always updates one link. */
+static uint8_t usage_refs[USAGE_COUNT], usage_next[USAGE_COUNT + 2];
+_Static_assert(AK820_EXTRA_BIT + USAGE_COUNT <= AK820_LAYER_BIT, "Macro usage bit range");
 _Static_assert(USAGE_COUNT == 30 && SYSTEM_COUNT == 3, "owned extra usage domain");
 void clear_owned_usages(void) {
     for (uint8_t i = 0; i < USAGE_COUNT; ++i) usage_refs[i] = 0;
-    usage_head[0] = usage_head[1] = 0;
-    for (uint8_t i = 0; i < sizeof(macro_usages); ++i) macro_usages[i] = 0;
+    usage_next[0] = usage_next[1] = 0;
+    for (uint8_t i = AK820_EXTRA_BIT / 8; i < AK820_LAYER_BIT / 8; ++i) ak820_macro_held[i] = 0;
 }
 void owned_usage_key(uint8_t code, bool pressed) {
     uint8_t which = code >= KC_AUDIO_MUTE;
     uint8_t index = code - KC_SYSTEM_POWER;
-    uint8_t node = index + 1;
-    if (!ak820_macro_change(macro_usages, index, pressed)) return;
+    uint8_t node = index + 2;
+    if (!ak820_macro_change((pressed ? AK820_MACRO_ADD : 0) + AK820_EXTRA_BIT + index)) return;
     if (pressed) {
         if (usage_refs[index]++) return;
-        usage_next[index] = usage_head[which];
-        usage_head[which] = node;
+        usage_next[node] = usage_next[which];
+        usage_next[which] = node;
     } else {
         if (!usage_refs[index] || --usage_refs[index]) return;
-        if (usage_head[which] != node) {
-            uint8_t previous = usage_head[which] - 1;
-            while (usage_next[previous] != node) previous = usage_next[previous] - 1;
-            usage_next[previous] = usage_next[index];
-            return; /* A non-winning owner changed only storage. */
-        }
-        usage_head[which] = usage_next[index];
+        uint8_t previous = which;
+        while (usage_next[previous] != node) previous = usage_next[previous];
+        usage_next[previous] = usage_next[node];
+        if (previous != which) return;
     }
-    code = usage_head[which];
-    if (code) code += KC_SYSTEM_POWER - 1;
-    if (which) host_consumer_send(code ? KEYCODE2CONSUMER(code) : 0);
-    else host_system_send(code ? KEYCODE2SYSTEM(code) : 0);
+    /* The empty sentinel is below both conversion domains, yielding zero. */
+    code = usage_next[which] + (KC_SYSTEM_POWER - 2);
+    if (which) host_consumer_send(KEYCODE2CONSUMER(code));
+    else host_system_send(KEYCODE2SYSTEM(code));
 }
 
 #endif
@@ -490,9 +609,11 @@ void send_keyboard_report(void) {
     /* Projection owns no shared references. Macros/other physical keys may
      * hold the same usage; releasing the override cannot remove them. */
     static report_keyboard_t projected;
-    uint8_t AK820_STATE_MEM *out = (uint8_t AK820_STATE_MEM *)&projected;
-    const uint8_t AK820_STATE_MEM *base = (const uint8_t AK820_STATE_MEM *)keyboard_report;
-    for (uint8_t i = 0; i < sizeof(projected); ++i) out[i] = base[i];
+#    ifdef __SDCC_mcs51
+    AK820_COPY_OBJECT(projected, keyboard_report);
+#    else
+    projected = *keyboard_report;
+#    endif
     uint8_t overlay_key = ak820_key_override_key();
     if (overlay_key) {
 #    ifdef NKRO_ENABLE
@@ -523,14 +644,12 @@ projected_ready: ;
     /* Only send the report if there are changes to propagate to the host. */
 #ifdef AK820_BOARD
     _Static_assert(sizeof(report_keyboard_t) <= UINT8_MAX, "Report byte index range");
-    bool changed = false;
 #    if defined(__SDCC_mcs51)
-    uint8_t __xdata *dest = (uint8_t __xdata *)&last_report;
-    const uint8_t __xdata *src = (const uint8_t __xdata *)AK820_REPORT_OUT;
+    if (ak820_copy_bytes(&last_report, AK820_REPORT_OUT, sizeof(last_report))) host_keyboard_send(AK820_REPORT_OUT);
 #    else
+    bool changed = false;
     uint8_t *dest = (uint8_t *)&last_report;
     const uint8_t *src = (const uint8_t *)AK820_REPORT_OUT;
-#    endif
     for (uint8_t i = 0; i < sizeof(report_keyboard_t); ++i) {
         if (dest[i] != src[i]) {
             dest[i] = src[i];
@@ -538,6 +657,7 @@ projected_ready: ;
         }
     }
     if (changed) host_keyboard_send(AK820_REPORT_OUT);
+#    endif
 #else
     if (memcmp(AK820_REPORT_OUT, &last_report, sizeof(report_keyboard_t)) != 0) {
         memcpy(&last_report, AK820_REPORT_OUT, sizeof(report_keyboard_t));

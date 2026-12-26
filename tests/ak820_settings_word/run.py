@@ -13,13 +13,13 @@ c='''#include <stdint.h>
 #include "'''+str(source)+'''"
 #include "'''+str(qmk/'keyboards/ajazz/ak820/ak820_crc.c')+'''"
 volatile __xdata __at(0x2000) uint8_t result[8];
+__xdata uint8_t raw_buffer[32];
 static __xdata uint8_t work[258];
 static uint8_t __xdata *ptr_value;
 static __xdata uint16_t received;
 static __xdata uint8_t saved_sp,abi_failed;
 bool ak820_nvm_ok(void){return true;}
-void ak820_nvm_begin(void){}
-void ak820_nvm_end(void){}
+void ak820_nvm_flush(void){}
 void ak820_nvm_schema_fault(void){}
 void clear_keyboard(void){}
 void ak820_eeprom_read_block_xdata(void __xdata *b,const void *p,size_t n){b;p;n;}

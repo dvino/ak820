@@ -11,9 +11,8 @@ Policy staging requires frozen catalog backup preflight and supplied validated b
 --source-rom and --source-bundle are draft-only. No installation is performed.
 Final-tree integration design and exact-image validation remain mandatory before approval.
 --settings-run accepts a successful record with command, exit_code, source_files,
-log_path and log_sha256; every source and log is checked before reuse. Previous-beta
-bundles must be authenticated before this script is run. Earlier releases are not admitted. Their linked
-IHX and reconstructed packed CODE are checked against retained exact identities.
+log_path and log_sha256; every source and log is checked before reuse.
+Only current release exact images are admitted.
 No independent approval is generated. No device is opened.
 """
 import argparse
@@ -37,9 +36,8 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from build_windows_installer import guide_files
 from ak820_release_manifest import host_manifest
 
-GROUPS = {'a': ('main', 'game', 'mmo', 'creative'),
-          'b': ('typing', 'code', 'multios'),
-          'c': ('pointer', 'onehand', 'shortcuts')}
+from ak820_profiles import RELEASE_PROFILES
+GROUPS = {'current': RELEASE_PROFILES}
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -96,9 +94,8 @@ def fresh_evidence(path, inputs=(), reserve=True):
 def evidence_inputs(args):
     """Validate selected paths and output separation before reserving either output."""
     directories = [args.builds_root, args.toolchain, args.oem_reference_dir,
-                   args.source_backups_root, args.historical_builds_root,
-                   args.historical_bundles_root]
-    files = [args.historical_catalog, args.settings_run]
+                   args.source_backups_root]
+    files = [args.settings_run]
     names = set(sum((list(group) for group in GROUPS.values()), []))
     for values, kind, profile in ((args.profile_build, directories, True),
                                    (args.profile_origin, directories, True),
@@ -127,8 +124,10 @@ def evidence_inputs(args):
         if folder.is_dir() and (folder / 'manifest.json').is_file():
             require(folder.name not in labels, 'Duplicate source fixture label: ' + folder.name)
             labels.add(folder.name)
-    reserved = {prefix + name for prefix in ('fresh-', 'historical-', 'caps-word-', 'macro-layer-')
+    reserved = {prefix + name for prefix in ('caps-word-', 'macro-layer-', 'tap-dance-key-')
                 for name in names}
+    if not args.write_policies:
+        reserved.update('fresh-' + name for name in names)
     require(not labels.intersection(reserved), 'Source fixture label reserved for generated evidence')
     for item in args.source_rom + args.source_bundle:
         label = item.partition('=')[0]
@@ -182,12 +181,10 @@ def add_generated_backup(backups, generated, label, profile, create):
 
 def produce_transition_evidence(root, audit, profile, report, packed, tests):
     """Produce the same scoped witness consumed by the exact-image safety gate."""
-    previous_path = audit / 'previous-beta4-catalog.json'
     catalog_path = audit / 'settings-catalog-draft.json'
     matrix_path = audit / 'transition-preflight.json'
-    previous = beta_policy.load_previous_catalog(previous_path)
     catalog, matrix = safety.load(catalog_path), safety.load(matrix_path)
-    sources = beta_policy.validate_transition_matrix(matrix, catalog, previous)
+    sources = beta_policy.validate_transition_matrix(matrix, catalog)
     row = next(r for r in catalog['profiles'] if r['profile'] == profile)
     target = row['settings_identity']
     require(row['configuration'] == report['configuration'] and
@@ -198,11 +195,12 @@ def produce_transition_evidence(root, audit, profile, report, packed, tests):
         return dict(record(path), path=str(path.relative_to(root)))
     return {'format': 'ak820-settings-transition-2', 'passed': bool(tests),
             'offline_only': True, 'physical_device_commands': 0,
-            'scope': 'Previous published beta and current exact images to current only; offline plans, no physical restore proof.',
+            'scope': 'Current exact images to current only; offline plans, no physical restore proof.',
             'target': {'ihx_sha256': target['ihx_sha256'], 'code_sha256': target['code_sha256'],
                        'schema': report['build_id'], 'optional_features': report['configuration']['optional_features']},
             'source_images': sorted(sources), 'tests': tests,
-            'previous_beta_catalog': reference(previous_path), 'settings_catalog': reference(catalog_path),
+            'source_manifests': {case['source']: case['backup_manifest_sha256'] for case in matrix['cases']},
+            'settings_catalog': reference(catalog_path),
             'preflight_matrix': reference(matrix_path)}
 
 
@@ -223,8 +221,6 @@ def main():
             require(digest(safety.safe_path(ROOT, name)) == sha, 'Stale settings test source: ' + name)
         require(digest(safety.safe_path(ROOT, test['log_path'])) == test['log_sha256'], 'Stale settings test log')
     if args.evidence_output is not None:
-        require(not args.write_policies or not (args.source_rom or args.source_bundle),
-                'Policy staging requires validated source backups; ROM and bundle fixtures are draft-only')
         require(not args.write_policies or args.settings_run is not None,
                 '--write-policies requires a frozen successful --settings-run record')
         OUTPUT = fresh_evidence(args.evidence_output, evidence_inputs(args), reserve=False)
@@ -276,7 +272,7 @@ def main():
                 'check_module_matrix.py', 'module-matrix-check.json')}
             source_names |= {relative(OUTPUT / 'origin-measurements' / profile / leaf)
                              for leaf in ('binding.json', 'matrix.json', 'measurement.log')}
-            source_names |= {relative(OUTPUT / name) for name in ('previous-beta4-catalog.json', 'settings-catalog-draft.json', 'transition-preflight.json')}
+            source_names |= {relative(OUTPUT / name) for name in ('settings-catalog-draft.json', 'transition-preflight.json')}
             source_names |= {name for test in tests for name in test['source_files']}
             sources = {name: record(ROOT / name) for name in sorted(source_names)}
             symbols = authorization.symbols_sha256(build / 'ajazz_ak820_vial.map')
@@ -302,12 +298,12 @@ def main():
             write(dest / 'packing-validation.json', receipt)
             required = set(host_manifest(ROOT)) | set(sources) | set(guide_files()) | {
                 '.github/workflows/windows-installer.yml', '.github/workflows/firmware-catalog.yml',
-                'ci/beta41_catalog.py', 'ci/test_beta41_catalog.py', 'ci/beta5-release-notes.md',
+                'ci/beta41_catalog.py', 'ci/test_beta41_catalog.py', 'ci/beta6-release-notes.md',
                 'tools/ci_checks.py', 'tools/test_keyboard.py', 'tools/build_ci_release.py', 'tools/build_ci_profiles.py',
                 'qmk-8051-ak820/dependencies/lufa.json', relative(policy_dest / 'release-safety.json')}
             required |= {relative(evidence / (name + '.json')) for name in ('stack', 'startup', 'irq', 'transition')}
-            required |= {relative(OUTPUT / name) for name in ('transition-preflight.json', 'settings-catalog-draft.json', 'previous-beta4-catalog.json')}
-            required |= {relative(OUTPUT / name) for name in ('packing-preflight.json', 'previous-beta4-catalog.json')}
+            required |= {relative(OUTPUT / name) for name in ('transition-preflight.json', 'settings-catalog-draft.json')}
+            required |= {relative(OUTPUT / name) for name in ('packing-preflight.json',)}
             required |= {t['log_path'] for t in tests}
             required |= set(configured.test_source_snapshot())
             required |= {'qmk-8051-ak820/' + row['path'].replace('\\', '/') for row in report['sources']
@@ -330,7 +326,7 @@ def main():
 
 def preparation_arguments(parser):
     parser.add_argument('--builds-root', required=True, type=Path,
-                        help='Qualified fresh builds in ten profile-named directories')
+                        help='Qualified builds in current profile directories')
     parser.add_argument('--profile-build', action='append', default=[], metavar='PROFILE=PATH',
                         help='Explicit qualified build directory for a canonical profile')
     parser.add_argument('--profile-origin', action='append', default=[], metavar='PROFILE=PATH',
@@ -340,19 +336,12 @@ def preparation_arguments(parser):
                         help='Private stock-full.bin and native-installed.bin directory')
     parser.add_argument('--private-output', required=True, type=Path,
                         help='New private directory outside the repository for packed ROMs and fixtures')
-    parser.add_argument('--historical-catalog', required=True, type=Path,
-                        help='Authenticated beta.4.1 catalog; published beta.3 and beta.4/4.1 profiles remain source-only')
     parser.add_argument('--source-backups-root', required=True, type=Path,
-                        help='Private validated backups covering exactly beta.3, beta.4/4.1 and current images')
+                        help='Private validated backups covering exactly current images')
     parser.add_argument('--source-rom', action='append', default=[], metavar='NAME=FILE',
-                        help='Saved ROM of beta.3, beta.4/4.1 or this beta; derive offline backup, never a live capture')
+                        help='Saved current ROM; derive offline backup, never a live capture')
     parser.add_argument('--source-bundle', action='append', default=[], metavar='NAME=DIR',
-                        help='Authenticated beta.3, beta.4/4.1 or current bundle; derive an offline packed-default fixture')
-    historical = parser.add_mutually_exclusive_group()
-    historical.add_argument('--historical-builds-root', type=Path,
-                        help='Optional exact beta.4/4.1 ten-profile builds for offline default fixtures' )
-    historical.add_argument('--historical-bundles-root', type=Path,
-                        help='Extracted authenticated beta.4/4.1 firmware-bundle profiles directory')
+                        help='Current bundle; derive an offline packed-default fixture')
     parser.add_argument('--write-policies', action='store_true',
                         help='Prepare policies; opt-in evidence mode stages them without installation')
 
@@ -387,23 +376,6 @@ def make_backup(folder, rom, profile):
         path.write_bytes(data)
         path.chmod(0o600)
     return s.validate_backup(folder, profile)
-
-
-def historical_default_rom(rom, profile):
-    """Reconstruct defaults according to the authenticated source contract."""
-    import settings_backup as s
-    image = s._profile_images(profile)[profile['ihx_sha256']]
-    version = image.get('settings_record_version', 1)
-    require(version in (1, 2), 'Unsupported historical settings record version')
-    result = bytearray(rom)
-    if version == 1:
-        # The current packer supplies v2 defaults even for a beta.3 IHX.
-        start = s.pack.NVM_START + s.extensions.SETTINGS_ADDR
-        result[start:start+24] = s.extensions.settings_record(version=1)
-        nvm = bytes(result[s.pack.NVM_START:s.pack.NVM_END])
-        result[s.pack.MANIFEST_START+48:s.pack.MANIFEST_START+64] = bytes.fromhex(s.pack.digest(nvm))[:16]
-    s.validate_rom(bytes(result), profile)
-    return bytes(result)
 
 
 def preflight_origin(build, origin, toolchain):
@@ -450,13 +422,13 @@ def preflight_backup_files(root, settings):
                     'Backup manifest changed during read')
 
 
-def preflight_frozen_backups(args, settings, stock, previous):
+def preflight_frozen_backups(args, settings, stock):
     """Validate policy-phase backup semantics using the already frozen catalog."""
     catalogs = [ROOT / 'tools/installer/settings-catalog.json', ROOT / 'web/firmware-matrix.json']
     raw = catalogs[0].read_bytes()
     require(catalogs[1].read_bytes() == raw, 'Frozen catalogs differ')
     catalog = json.loads(raw)
-    beta_policy.validate_catalog_scope(catalog, previous)
+    beta_policy.validate_catalog_scope(catalog)
     require(not args.source_rom and not args.source_bundle,
             'Policy staging requires validated source backups; ROM and bundle fixtures are draft-only')
     definition = ROOT / 'qmk-8051-ak820/keyboards/ajazz/ak820/keymaps/vial/vial.json'
@@ -473,34 +445,33 @@ def preflight_frozen_backups(args, settings, stock, previous):
                 profile['code_sha256'] == expected['code_sha256'],
                 'Frozen target image differs: ' + row['profile'])
         profiles.append(profile)
-    identities = beta_policy.source_identities(catalog)
+    backups = {}
     for folder in sorted(args.source_backups_root.iterdir()):
         if folder.is_dir() and (folder / 'manifest.json').is_file():
-            backup = settings.validate_backup(folder, profiles[0])
-            ihx, code = backup['source_identity']
-            require(identities.get(ihx) == code, 'Backup image absent from retained catalog')
-            for profile in profiles:
+            backups[folder.name] = settings.validate_backup(folder, profiles[0])
+    beta_policy.validate_backup_scope(backups, catalog)
+    for backup in backups.values():
+        for profile in profiles:
+            try:
                 settings._plan_restore_offline(backup, profile)
+            except ValueError as error:
+                require(backup['source_identity'][0] != profile['ihx_sha256'] and
+                        beta_policy.unsupported_rejection(str(error)),
+                        'Unexpected transition failure: ' + str(error))
 
 
-def preflight_historical_inputs(args, settings, stock, source_catalog, previous):
-    if not (args.historical_builds_root or args.historical_bundles_root):
-        return
-    definition = ROOT / 'qmk-8051-ak820/keyboards/ajazz/ak820/keymaps/vial/vial.json'
-    for row in previous['profiles']:
-        name = row['profile']
-        if args.historical_builds_root:
-            build = args.historical_builds_root / name
-            files = {'firmware/application.ihx': (build / 'ajazz_ak820_vial.ihx').read_bytes(),
-                     'firmware/application.map': (build / 'ajazz_ak820_vial.map').read_bytes(),
-                     'reports/build-report.json': (build / 'build-report.json').read_bytes(),
-                     'reference/vial.json': definition.read_bytes()}
-            image = settings._load_profile_offline(ROOT, stock, trusted_catalog=source_catalog, release_files=files)
-        else:
-            image = settings._load_profile_offline(args.historical_bundles_root / name, stock, trusted_catalog=source_catalog)
-        expected = row['settings_identity']
-        require(image['ihx_sha256'] == expected['ihx_sha256'] and
-                image['code_sha256'] == expected['code_sha256'], 'Historical build identity differs: ' + name)
+def complete_source_backups(backups, catalog, profiles, write_policies, create):
+    """Only the draft can generate missing defaults. Staging uses validated inputs."""
+    if not write_policies:
+        supplied = {tuple(b['source_identity']) for b in backups.values()}
+        generated = {}
+        for name, profile in profiles.items():
+            if (profile['ihx_sha256'], profile['code_sha256']) in supplied:
+                continue
+            label = 'fresh-' + name
+            add_generated_backup(backups, generated, label, profile,
+                                 lambda: create(label, profile))
+    beta_policy.validate_backup_scope(backups, catalog)
 
 
 def prepare(args):
@@ -530,15 +501,11 @@ def prepare(args):
     require(not private.exists(), 'Private output must be a new directory')
     require(not args.write_policies or args.settings_run is not None,
             '--write-policies requires a frozen successful --settings-run record')
+    require(not args.write_policies or not (args.source_rom or args.source_bundle),
+            'Policy staging requires validated source backups; ROM and bundle fixtures are draft-only')
     stock = (args.oem_reference_dir / 'stock-full.bin').read_bytes()
     native = (args.oem_reference_dir / 'native-installed.bin').read_bytes()
     p.validate_native(stock, stock, native)
-    old = beta_policy.load_previous_catalog(args.historical_catalog)
-    # Validate old typed contracts without reinterpreting them as the new images.
-    source_catalog = beta_policy.previous_source_catalog(old)
-    s._catalog_images(source_catalog)
-    require(tuple(row['profile'] for row in old['profiles']) == matrix.candidate_names(),
-            'Historical catalog must retain the previous ten-profile catalog')
     if args.evidence_output is not None:
         for name in matrix.candidate_names():
             build = profile_build(args, name)
@@ -548,9 +515,8 @@ def prepare(args):
                 require((build / leaf).is_file(), 'Missing profile input: ' + name + '/' + leaf)
             preflight_origin(build, args.profile_origins.get(name, ROOT), args.toolchain)
         preflight_backup_files(args.source_backups_root, s)
-        preflight_historical_inputs(args, s, stock, source_catalog, old)
         if args.write_policies:
-            preflight_frozen_backups(args, s, stock, old)
+            preflight_frozen_backups(args, s, stock)
     if args.evidence_output is not None:
         # Exclusive reservation assumes no untrusted process can replace parent directories.
         OUTPUT.mkdir()
@@ -575,7 +541,8 @@ def prepare(args):
         code, symbols = p.read_ihex(build / 'ajazz_ak820_vial.ihx'), p.read_symbols(build / 'ajazz_ak820_vial.map')
         nvm, _ = p.migrate(stock, code, symbols)
         if report['build_id'] != p.BUILD_ID:
-            nvm, _ = p.migrate_vial_nvm(nvm, p.BUILD_ID, target_build_id=report['build_id'])
+            nvm, _ = p.nvm_for_target(nvm, p.BUILD_ID, target_build_id=report['build_id'],
+                                      code=code, map_bytes=(build / 'ajazz_ak820_vial.map').read_bytes())
         folder = private / 'packed' / name
         folder.mkdir(parents=True)
         packed = {}
@@ -583,6 +550,14 @@ def prepare(args):
             payload = p.pack(code, symbols, stock, nvm, trial, target_build_id=report['build_id'])
             (folder / leaf).write_bytes(payload)
             packed['trial' if trial else 'permanent'] = p.verify_payload(payload, target_build_id=report['build_id'])
+            identity = row['settings_identity']
+            if identity.get('settings_record_version') == 3:
+                start = p.NVM_START - p.APP_START + s.extensions.SETTINGS_ADDR
+                record = payload[start:start+24]
+                default = identity['leader_default']['milliseconds']
+                require(record == s.extensions.settings_record(version=3, default_leader=default)
+                        and record[17] == 1 and int.from_bytes(record[20:22], 'little') == default,
+                        'Fresh packed settings differ from the current image defaults')
         recovery = stock[p.APP_START:p.APP_END]
         (folder / 'restore-native.bin').write_bytes(recovery)
         permanent = (folder / 'ak820-vial-permanent.bin').read_bytes()
@@ -592,10 +567,9 @@ def prepare(args):
             'settings_code_sha256': code_sha, **packed, 'recovery_byte_equal': True,
             'recovery_sha256': p.digest(recovery), 'hardware_validated': False, 'physical_device_commands': 0})
     catalog = beta_policy.compose_catalog(
-        matrix.matrix({row['profile']: row for row in rows}), old)
+        matrix.matrix({row['profile']: row for row in rows}))
     all_sources = set(beta_policy.source_identities(catalog))
     s._catalog_images(catalog)
-    # No historical target edges: old images cannot consume Caps Word combo actions.
     def load_build(build, name, contracts):
         bundle = private / 'bundles' / name
         for part in ('firmware', 'reports', 'reference'):
@@ -626,45 +600,35 @@ def prepare(args):
                 all(char.isalnum() or char in '-_' for char in label), 'Invalid source bundle label')
         require(label not in backups, 'Duplicate source fixture label: ' + label)
         profile = s._load_profile_offline(Path(filename), stock, trusted_catalog=catalog)
-        require(profile['ihx_sha256'] in all_sources, 'Historical bundle image absent from retained catalog')
+        require(profile['ihx_sha256'] in all_sources, 'Bundle image absent from current catalog')
         rom = bytearray(stock)
         rom[p.APP_START:p.APP_END] = profile['payload']
-        backups[label] = make_backup(private / 'backups' / label, historical_default_rom(rom, profile), first)
-    generated = {}
-    if args.historical_builds_root or args.historical_bundles_root:
-        for name in matrix.candidate_names():
-            profile = (load_build(args.historical_builds_root / name, 'historical-' + name, source_catalog)
-                       if args.historical_builds_root else
-                       s._load_profile_offline(args.historical_bundles_root / name, stock, trusted_catalog=source_catalog))
-            expected = next(row['settings_identity'] for row in old['profiles'] if row['profile'] == name)
-            require(profile['ihx_sha256'] == expected['ihx_sha256'] and
-                    profile['code_sha256'] == expected['code_sha256'], 'Historical build identity differs: ' + name)
-            rom = bytearray(stock)
-            rom[p.APP_START:p.APP_END] = profile['payload']
-            label = 'historical-' + name
-            require(label not in backups, 'Duplicate source fixture label: ' + label)
-            def create_historical():
-                make_backup(private / 'backups' / label, historical_default_rom(rom, profile), profile)
-                return s.validate_backup(private / 'backups' / label, first)
-            add_generated_backup(backups, generated, label, profile, create_historical)
-    for name, profile in profiles.items():
+        backups[label] = make_backup(private / 'backups' / label, bytes(rom), first)
+    def default_backup(label, profile):
         rom = bytearray(stock)
         rom[p.APP_START:p.APP_END] = profile['payload']
-        label = 'fresh-' + name
-        require(label not in backups, 'Duplicate source fixture label: ' + label)
-        add_generated_backup(backups, generated, label, profile,
-                             lambda: make_backup(private / 'backups' / label, bytes(rom), profile))
-    beta_policy.validate_backup_scope(backups, catalog)
+        # The source directory can be passed intact to the frozen phase.
+        # Action-specific fixtures under backups/ are separate probes.
+        return make_backup(private / 'sources' / label, bytes(rom), profile)
+    complete_source_backups(backups, catalog, profiles, args.write_policies, default_backup)
     cases = []
     for name, profile in profiles.items():
         for label, backup in backups.items():
-            plan = s._plan_restore_offline(backup, profile)
+            try:
+                plan = s._plan_restore_offline(backup, profile)
+                outcome = {'outcome': 'accepted', 'key_count': plan['key_count'],
+                           'encoder_count': plan['encoder_count'],
+                           'combo_count': len(plan['combo_entries'] or [])}
+            except ValueError as error:
+                message = str(error)
+                require(beta_policy.unsupported_rejection(message),
+                        'Unexpected transition failure: ' + message)
+                outcome = {'outcome': 'rejected', 'reason': message}
             cases.append({'source': backup['source_identity'][0], 'target': profile['ihx_sha256'],
                 'source_code_sha256': backup['source_identity'][1],
                 'target_code_sha256': profile['code_sha256'],
                 'source_case': label, 'target_profile': name, 'passed': True, 'offline_only': True,
-                'physical_device_commands': 0, 'key_count': plan['key_count'],
-                'encoder_count': plan['encoder_count'], 'combo_count': len(plan['combo_entries'] or []),
+                'physical_device_commands': 0, **outcome,
                 'source_scope': backup['manifest'].get('scope', 'Validated saved backup; capture provenance not recorded'),
                 'backup_manifest_sha256': backup['identity']})
     action_cases = []
@@ -709,12 +673,29 @@ def prepare(args):
                 'source_ihx_sha256': profile['ihx_sha256'], 'source_code_sha256': profile['code_sha256'],
                 'target_ihx_sha256': target['ihx_sha256'], 'target_code_sha256': target['code_sha256'],
                 'matrix_keycode': '0x43f0', 'macro_data_sha256': p.digest(stream), 'passed': True})
-    frozen = OUTPUT / 'previous-beta4-catalog.json'
-    if frozen.exists():
-        require(json.loads(frozen.read_text()) == old, 'Frozen historical catalog differs from supplied input')
-    else:
-        copy_evidence(args.historical_catalog, frozen)
-    beta_policy.load_previous_catalog(frozen)
+    tap_dance_cases = []
+    for name, profile in profiles.items():
+        source_image = profile['compatible_images'][profile['ihx_sha256']]
+        if 'tap-dance' not in source_image['features']:
+            continue
+        rom = bytearray(stock)
+        rom[p.APP_START:p.APP_END] = profile['payload']
+        at = p.NVM_START + s.DeviceAPI.key_offset(0, s.PHYSICAL[0])
+        rom[at:at+2] = (0x5700).to_bytes(2, 'big')
+        backup = make_backup(private / 'backups' / ('tap-dance-key-' + name), bytes(rom), profile)
+        for target_name, target in profiles.items():
+            target_image = target['compatible_images'][target['ihx_sha256']]
+            supported = s.image_keycode_supported(0x5700, target_image, context='matrix')
+            try:
+                s._plan_restore_offline(backup, target)
+                require(supported, 'Unsupported tap dance key was accepted')
+            except ValueError as error:
+                require(not supported and 'Unsupported keycode 0x5700:' in str(error),
+                        'Unexpected tap dance transition failure: ' + str(error))
+            tap_dance_cases.append({'source_profile': name, 'target_profile': target_name,
+                'source_ihx_sha256': profile['ihx_sha256'], 'source_code_sha256': profile['code_sha256'],
+                'target_ihx_sha256': target['ihx_sha256'], 'target_code_sha256': target['code_sha256'],
+                'matrix_keycode': '0x5700', 'outcome': 'accepted' if supported else 'rejected', 'passed': True})
     write(OUTPUT / 'settings-catalog-draft.json', catalog)
     write(OUTPUT / 'packing-preflight.json', {'format': 'ak820-caps-word-packing-preflight-1',
         'offline_only': True, 'physical_device_commands': 0, 'hardware_validated': False,
@@ -724,9 +705,10 @@ def prepare(args):
         'sources_per_target': len(backups), 'cases': cases,
         'caps_word_combo_cases': action_cases,
         'macro_layer_tap_cases': macro_layer_cases,
+        'tap_dance_keycode_cases': tap_dance_cases,
         'limitations': ['Default packed fixtures and supplied offline backups; no physical restore proof.',
                         'No transition to historical images is authorized.']}
-    beta_policy.validate_transition_matrix(transition_matrix, catalog, old)
+    beta_policy.validate_transition_matrix(transition_matrix, catalog)
     write(OUTPUT / 'transition-preflight.json', transition_matrix)
     if args.write_policies and args.evidence_output is not None:
         require_frozen_catalog(catalog)

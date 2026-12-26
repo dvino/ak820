@@ -211,9 +211,9 @@ def verify_live(live,expected,name,stock,*,target_build_id=BUILD_ID,allow_legacy
             raise ValueError('NVM journal header is not empty; retry after idle, investigate if persistent')
         # Current installers disable legacy acceptance explicitly; historical
         # read-only migration may inspect the known older schema.
-        from pack_ak820 import validate_nvm
+        from pack_ak820 import validate_image_nvm
         metadata=verify_payload(expected,target_build_id=target_build_id,allow_legacy=allow_legacy)
-        validate_nvm(live[NVM_START:NVM_END],metadata['build_id'])
+        validate_image_nvm(live[NVM_START:NVM_END],metadata['build_id'],allow_blank=True)
     marker=live[0x27C0:0x2800]
     if name=='trial':
         if any(marker):

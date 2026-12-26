@@ -168,7 +168,7 @@ void     via_set_layout_options_kb(uint32_t value);
 void via_set_device_indication(uint8_t value);
 
 // Called by QMK core to process VIA-specific keycodes.
-bool process_record_via(uint16_t keycode, keyrecord_t *record);
+bool process_record_via(uint16_t keycode, keyrecord_t AK820_RECORD_MEM *record);
 
 // These are made external so that keyboard level custom value handlers can use them.
 #if defined(BACKLIGHT_ENABLE)

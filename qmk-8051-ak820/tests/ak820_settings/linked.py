@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
 """Exact linked Vial settings packet API, real EEPROM cache and effective input timing.
 
-Successful setters run inside an explicit outer NVM batch: cache/ABI execution
-is checked, while unmodelled flash persistence is deliberately not claimed.
+Successful changes use a clean page already containing the desired bytes.
+Changed pages exercise flush failure because the generic CPU lacks flash I/O.
 """
 import argparse
 import binascii
 import hashlib
 import importlib.util
 import json
+import sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'util'))
 spec=importlib.util.spec_from_file_location('tapping',ROOT/'tests/ak820_tapping/emitted.py')
 tapping=importlib.util.module_from_spec(spec);spec.loader.exec_module(tapping)
 emitted=tapping.linked
@@ -36,7 +38,7 @@ def record(grave=0,combo=40,tapping_term=200,tap_delay=0,caps_delay=80,autoshift
 def setup(fw,name,active_autoshift=False,**values):
     t=tapping.Trace(fw,name)
     t.settings_record=record(**values)
-    if values.get('version')==1:t.settings_record[16]=1
+    if values.get('version',3)!=3:t.settings_record=record(caps_word_language=1)
     t.commands += [emitted.memory('rom',0xc700+0x6a8,record(**values))]+fw.call('_ak820_settings_init')
     if fw.has_auto_shift and not active_autoshift:
         # Reinitialization applies saved admission flags. General settings
@@ -98,6 +100,30 @@ def cases(fw):
     ids=[1,2]+([3,4] if has_autoshift else [])+([6] if has_oneshot else [])+[7,18,19,22]
     has_leader='_ak820_leader_process' in fw.symbols
     if has_leader:ids += [23]
+    # Exercise the public OEM conversion against the exact linked image, then
+    # initialize the actual C implementation with the generated record.
+    packer=tapping.packer
+    ihx_path=fw.build/'ajazz_ak820_vial.ihx'
+    map_path=fw.build/'ajazz_ak820_vial.map'
+    code=packer.read_ihex(ihx_path)
+    nvm,_migration=packer.nvm_for_target(
+        packer.empty_nvm(),packer.BUILD_ID,target_build_id=packer.EXTENSION_BUILD_ID,
+        code=code,map_bytes=map_path.read_bytes())
+    marker_address=fw.address('_ak820_leader_default_marker')
+    marker=bytes(fw.code[marker_address+i] for i in range(6))
+    if marker[:4]!=b'AKL\x01':raise ValueError('Invalid linked Leader default marker')
+    leader=int.from_bytes(marker[4:6],'little')
+    generated=list(nvm[0x6a8:0x6c0])
+    if generated!=record(caps_word_language=1,leader=leader):
+        raise ValueError('OEM conversion settings differ from linked defaults')
+    converted=tapping.Trace(fw,'settings-oem-conversion-linked-init')
+    converted.settings_record=generated
+    converted.commands += [emitted.memory('rom',0xc700+0x6a8,generated)]+fw.call('_ak820_settings_init')
+    observe(converted,'no-schema-fault',fw.address('_storage_failed'),[0],fw.symbol_space('_storage_failed'))
+    for qsid,value,width in [(1,0,1),(2,40,2),(7,200,2),(18,0,2),(19,80,2),(22,1,1)]+([(3,1,1),(4,175,2)] if has_autoshift else [])+([(6,0,2)] if has_oneshot else [])+([(23,leader,2)] if has_leader else []):
+        api(converted,'get',qsid,label=f'converted-get-{qsid}')
+        observe(converted,f'converted-value-{qsid}',BUFFER,list(value.to_bytes(width,'little')))
+    results.append(converted.run())
     api(t,'query',0,label='query')
     expected=sum(([v,0] for v in ids),[])+[255]*(32-len(ids)*2)
     observe(t,'query-values',fw.address('_raw_buffer'),expected)
@@ -133,36 +159,42 @@ def cases(fw):
     t.commands+=fw.dump('foreign-packet@','xram',BUFFER,32)
     alias='_settings_fixture_foreign-packet@';fw.symbols[alias]=BUFFER;fw.symbol_spaces[alias]='xram'
     t.expected.append(('foreign-packet@',alias,packet))
-    page=[0x5a]*40+record(combo=60)
+    # Exercise cancellation and publication without assuming a successful
+    # flash operation. The cache and simulated ROM already have the target.
+    page=[0x5a]*40+record(caps_word_language=1)
+    t.commands += [emitted.memory('rom',0xc700+0x680,page)]
     t.commands+=fw.write('_page_data',page)+fw.write_scalar('_cached_page',0x6a8//64)+fw.write('_page_valid',[1])+fw.write('_batch_depth',[1])
     api(t,'reset',label='reset-packet')
     t.check_memory('reset-cached-record','_page_data',0,[0x5a]*40+record(caps_word_language=1))
     api(t,'get',2,label='reset-value');observe(t,'reset-combo',BUFFER,[40,0])
     results.append(t.run())
-    t=setup(fw,'settings-v1-ram-migration',version=1,combo=60)
-    api(t,'get',2,label='legacy-value');observe(t,'legacy-combo',BUFFER,[60,0])
-    api(t,'get',22,label='legacy-language');observe(t,'default-language',BUFFER,[0])
-    if has_autoshift:
-        api(t,'get',3,label='legacy-flags');observe(t,'default-flags',BUFFER,[1])
-    if has_oneshot:
-        api(t,'get',6,label='legacy-oneshot');observe(t,'default-timeout',BUFFER,[0,0])
-    api(t,'set',2,[60,0],label='legacy-noop')
-    observe(t,'legacy-not-written',0xc700+0x6a8,record(version=1,combo=60),'rom')
-    observe(t,'legacy-no-dirty-page',fw.address('_page_dirty'),[0],fw.symbol_space('_page_dirty'))
-    t.commands+=fw.write('_page_data',[0x5a]*40+record(version=1,combo=60))+fw.write_scalar('_cached_page',0x6a8//64)+fw.write('_page_valid',[1])+fw.write('_batch_depth',[1])
-    api(t,'set',22,[1],label='legacy-upgrade-on-change')
-    t.check_memory('upgraded-v2-record','_page_data',0,[0x5a]*40+record(combo=60,caps_word_language=1))
+    for version in (1,2):
+        t=setup(fw,f'settings-reject-v{version}',version=version,combo=60)
+        observe(t,'older-schema-fault',fw.address('_storage_failed'),[1],fw.symbol_space('_storage_failed'))
+        api(t,'get',2,label='default-value');observe(t,'default-combo',BUFFER,[40,0])
+        api(t,'set',2,[60,0],expected=-1,label='refuse-migration')
+        observe(t,'unchanged-record',0xc700+0x6a8,record(version=version,combo=60),'rom')
+        observe(t,'no-dirty-page',fw.address('_page_dirty'),[0],fw.symbol_space('_page_dirty'))
+        results.append(t.run())
+    t=setup(fw,'settings-outer-batch-flush-failure')
+    t.commands+=fw.write('_batch_depth',[1])+[emitted.memory('sfr',0x86,[0])]
+    api(t,'set',2,[60,0],expected=-1,label='batch-flush-fault')
+    observe(t,'failure-before-reply',fw.address('_storage_failed'),[1],fw.symbol_space('_storage_failed'))
+    observe(t,'outer-batch-retained',fw.address('_batch_depth'),[1],fw.symbol_space('_batch_depth'))
+    api(t,'get',2,label='old-runtime');observe(t,'unchanged-value',BUFFER,[40,0])
+    observe(t,'unchanged-ROM',0xc700+0x6a8,record(),'rom')
     results.append(t.run())
     t=setup(fw,'settings-noop-and-batched-transaction')
     t.map((0,0),4);t.event((0,0),1,100)
     api(t,'set',2,[40,0],label='unchanged')
     t.check('noop-retains-owner',tapping.packet(0,4))
-    page=[0x5a]*40+record()
+    page=[0x5a]*40+record(combo=60)
+    t.commands += [emitted.memory('rom',0xc700+0x680,page)]
     t.commands+=fw.write('_page_data',page)+fw.write_scalar('_cached_page',0x6a8//64)+fw.write('_page_valid',[1])+fw.write('_batch_depth',[1])
     api(t,'set',2,[60,0],label='batch-set')
     t.check('changed-cancels-owner',tapping.packet())
     t.check_memory('cached-record','_page_data',0,[0x5a]*40+record(combo=60))
-    observe(t,'dirty-cache',fw.address('_page_dirty'),[1],fw.symbol_space('_page_dirty'))
+    observe(t,'clean-cache',fw.address('_page_dirty'),[0],fw.symbol_space('_page_dirty'))
     api(t,'get',2,label='get-changed');observe(t,'changed-value',BUFFER,[60,0])
     t.event((0,0),1,110);t.check('held-source-blocked',tapping.packet())
     t.event((0,0),0,120);t.event((0,0),1,130);t.check('fresh-source',tapping.packet(0,4))
@@ -191,6 +223,41 @@ def cases(fw):
         t.check('grave-or-escape' if has_grave_escape else 'disabled-key-retains-shift',
                 tapping.packet(2,usage) if has_grave_escape else tapping.packet(2))
         t.event((0,0),0,120);t.event((0,1),0,130);t.check('grave-release',tapping.packet());results.append(t.run())
+    # Each override must change the result only when its modifier is present.
+    # Shift supplies the normal Grave condition for Alt and Ctrl.
+    modifier_cases=(
+        ('alt-left',1,(0xe1,0xe2)),('alt-right',1,(0xe1,0xe6)),
+        ('ctrl-left',2,(0xe1,0xe0)),('ctrl-right',2,(0xe1,0xe4)),
+        ('gui-left',4,(0xe3,)),('gui-right',4,(0xe7,)),
+        ('shift-left',8,(0xe1,)),('shift-right',8,(0xe5,)),
+    )
+    grave_cases=[]
+    for name,flag,mods in modifier_cases:
+        grave_cases.extend(((name+'-off',0,mods,0x35),
+                            (name+'-on',flag,mods,0x29)))
+    grave_cases.extend((
+        ('alt-with-ctrl-override',2,(0xe1,0xe2),0x35),
+        ('ctrl-with-alt-override',1,(0xe1,0xe0),0x35),
+        ('gui-with-shift-override',8,(0xe3,),0x35),
+        ('shift-with-gui-override',4,(0xe1,),0x35),
+        ('alt-ctrl-one-match',1,(0xe1,0xe2,0xe0),0x29),
+        ('gui-shift-one-match',4,(0xe3,0xe5),0x29),
+        ('combined-flags-no-match',3,(0xe7,),0x35),
+    ))
+    for name,flags,mods,usage in grave_cases:
+        t=setup(fw,'settings-grave-escape-'+name,grave=flags)
+        api(t,'get',1,label='grave-setting-readable')
+        observe(t,'grave-setting-value',BUFFER,[flags])
+        t.map((0,0),0x7c16)
+        mask=0
+        for index,code in enumerate(mods,1):
+            t.map((0,index),code);t.event((0,index),1,100+index)
+            mask |= 1 << (code-0xe0)
+        t.event((0,0),1,110)
+        t.check('resolved-press',tapping.packet(mask,usage) if has_grave_escape else tapping.packet(mask))
+        t.event((0,0),0,120);t.check('resolved-release',tapping.packet(mask))
+        for index in range(len(mods),0,-1):t.event((0,index),0,130+index)
+        t.check('modifiers-released',tapping.packet());results.append(t.run())
     t=setup(fw,'settings-tapping-consumer',tapping_term=60)
     t.map((0,0),0x2104);t.event((0,0),1,100);t.tick(159);t.check('early',tapping.packet())
     t.tick(160);t.check('new-threshold',tapping.packet(1));t.event((0,0),0,170);t.check('released',tapping.packet());results.append(t.run())
@@ -290,6 +357,6 @@ def main():
     fw.address('_ak820_settings_init')
     tests,timings=cases(fw)
     for t in tests:t['pass']=t.pop('pass_')
-    report=dict(level='exact linked C52 Vial 32-byte packet API, EEPROM batched cache and real handler timing consumers',image_sha256=hashlib.sha256(fw.image.read_bytes()).hexdigest(),runner_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),tests=tests,helper_delay_comparisons=timings,limits='Successful setters use an explicit outer batch and prove cache updates, not durable IAP. Separate ROM fixtures model restart. No physical flash, USB, IRQ overlap or physical latency proof.',pass_=all(t['pass'] for t in tests))
+    report=dict(level='exact linked C52 Vial 32-byte packet API, EEPROM batched cache and real handler timing consumers',image_sha256=hashlib.sha256(fw.image.read_bytes()).hexdigest(),runner_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),tests=tests,helper_delay_comparisons=timings,limits='Successful setters use preseeded clean target pages. A changed page must fail its nested flush on C52. ROM fixtures model restart. No physical flash, USB, IRQ overlap or physical latency proof.',pass_=all(t['pass'] for t in tests))
     report['pass']=report.pop('pass_');(fw.output/'results.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps({'pass':report['pass'],'tests':len(tests),'failed':[t['name'] for t in tests if not t['pass']]},indent=2));return int(not report['pass'])
 if __name__=='__main__':raise SystemExit(main())
