@@ -27,7 +27,7 @@ int main(void) {
  ctl(DM_PLY1);step();assert(has(KC_A)&&get_mods()==2);step();assert(!get_mods());step();
  fresh();ctl(DM_REC1);assign(5,LCTL(KC_C));tap(5);ctl(DM_RSTP);assert(dm_taps[0].code==KC_C&&dm_taps[0].mods==1);
  fresh();ctl(DM_REC1);caps_word_on();tap(0);caps_word_off();ctl(DM_RSTP);assert(dm_taps[0].mods==2);
- fresh();as_flags=1;ctl(DM_REC1);event(0,true,t+=20);tick(t+=175);event(0,false,t+=20);ctl(DM_RSTP);assert(dm_lengths[0]==1&&dm_taps[0].mods==2);
+ fresh();assign(5,QK_AUTO_SHIFT_ON);tap(5);assert(as_flags==1);ctl(DM_REC1);event(0,true,t+=20);tick(t+=175);event(0,false,t+=20);ctl(DM_RSTP);assert(dm_lengths[0]==1&&dm_taps[0].mods==2);
  /* Generated Repeat, encoder, Vial macro and unsupported usage excluded. */
  fresh();ctl(DM_REC1);tap(0);assign(5,QK_REPEAT_KEY);tap(5);enc[0][0]=KC_B;encoder(false,true,t+=20);encoder(false,false,t+=20);vial_keycode_down(KC_C);vial_keycode_up(KC_C);assign(5,KC_EXSEL);tap(5);ctl(DM_RSTP);assert(dm_lengths[0]==1);
  /* Tap-hold/Combo outputs are physical handlers; synthetic Grave Escape is excluded. */

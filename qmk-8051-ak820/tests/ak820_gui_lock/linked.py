@@ -125,8 +125,7 @@ if 'dynamic-macros' in features:
         ('clean-report','_actual_keyboard_report',8,f.report(),[]),
     ]))
 if 'auto-shift' in features:
-    # Ordinary GUI cases explicitly use AS_OFF; this interaction keeps the
-    # production Auto Shift default enabled and reports that fixture mode.
+    # Dedicated interaction enables Auto Shift through AS_ON.
     afw=f.emitted.Firmware(a.build_dir.resolve(),a.s51.resolve(),a.output_dir.resolve(),auto_shift=True)
     def as_tick(now):
         return afw.clock(now)+afw.call('_protocol_task')+['fill xram 0x2201 0x2203 0x12']

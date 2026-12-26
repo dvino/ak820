@@ -12,6 +12,22 @@ import ak820_extension_settings as e
 import pack_ak820 as p
 
 class Extensions(unittest.TestCase):
+    def test_v3_default_and_blank(self):
+        raw = e.settings_record(version=3, default_leader=517)
+        self.assertEqual(raw[16], 0)
+        self.assertEqual(e.decode_settings(raw)['3'], 0)
+        for blank in (bytes(24), b'\xff' * 24):
+            self.assertEqual(e.decode_settings(blank, version=3, default_leader=517)['3'], 0)
+        self.assertEqual(e.decode_settings(e.settings_record(version=2))['3'], 1)
+
+    def test_saved_flags_and_invalid_mask(self):
+        defaults = e.decode_settings(e.settings_record(version=3, default_leader=517))
+        for flags in (0, 1, 5, 9, 17, 29):
+            saved = dict(defaults, **{'3': flags})
+            self.assertEqual(e.decode_settings(e.settings_record(saved, version=3)), saved)
+        with self.assertRaises(ValueError):
+            e.settings_record(dict(defaults, **{'3': 2}), version=3)
+
     def test_settings_crc_and_reserved(self):
         raw = e.settings_record()
         self.assertEqual(e.decode_settings(raw)['7'], 200)

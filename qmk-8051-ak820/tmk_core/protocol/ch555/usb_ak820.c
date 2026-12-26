@@ -64,7 +64,7 @@ enum { OUTPUT_NONE, OUTPUT_RAW, OUTPUT_LED, OUTPUT_SHARED_LED };
 static volatile __data uint8_t raw_state;
 __xdata uint8_t raw_buffer[RAW_EPSIZE];
 static __bit raw_reply_without_nvm; /* main only; classified before handler edits */
-static volatile __xdata uint8_t keyboard_reset;
+static volatile ak820_flag_t keyboard_reset;
 /* Keep each report independently: EP2 multiplexes several report IDs. */
 #define SNAPSHOT_KEYBOARD 0
 #define SNAPSHOT_NKRO 8
@@ -521,13 +521,21 @@ void USB_WakeUp_PC(void) {
     USB_CTRL = saved;
 }
 
-bool ak820_usb_send(uint8_t endpoint, const uint8_t __xdata *report, uint8_t length) {
+#ifdef __SDCC_mcs51
+#    if !defined(__SDCC_MODEL_LARGE) || defined(__SDCC_STACK_AUTO) || defined(__SDCC_USE_XSTACK) || defined(SDCC_PARMS_IN_BANK1) || defined(__SDCC_PARMS_IN_BANK1) || defined(__SDCC_ALL_CALLEE_SAVES)
+#        error The USB copy helper requires the AK820 large-model caller-save ABI
+#    endif
+/* Keep a normal C declaration. A naked declaration would make SDCC
+ * assume that the helper preserves all live registers. */
+static void stage_input(uint8_t base, uint8_t offset);
+#endif
+
+ak820_predicate_t ak820_usb_send(uint8_t endpoint, const uint8_t __xdata *report, uint8_t length, uint8_t mode) {
     uint8_t saved_ea;
-    uint8_t i;
-    uint8_t timeout = 250;
     uint8_t offset = SNAPSHOT_SIZE;
     uint8_t report_id;
-    if (endpoint < 1 || endpoint > 3 || length > 64 || !USB_EnumStatus) return false;
+    if (endpoint < 1 || endpoint > 3 || !length || length > 64 ||
+        mode > AK820_USB_WAIT || !USB_EnumStatus) return false;
     if (endpoint == KEYBOARD_IN_EPNUM) {
         if (length != KEYBOARD_EPSIZE) return false;
         offset = SNAPSHOT_KEYBOARD;
@@ -535,20 +543,32 @@ bool ak820_usb_send(uint8_t endpoint, const uint8_t __xdata *report, uint8_t len
         report_id = report[0];
         if (report_id >= sizeof(shared_lengths) || !shared_lengths[report_id] || length != shared_lengths[report_id]) return false;
         offset = shared_offsets[report_id];
-    } else if (length != RAW_EPSIZE) return false;
-    if (USB_SleepStatus & 2) { USB_WakeUp_PC(); return false; }
-    while ((EP_RESPONSE(endpoint) & MASK_UEP_X_RES) == UEP_X_RES_ACK && timeout--) wait_us(40);
+    } else if (length != RAW_EPSIZE || mode != AK820_USB_WAIT) return false;
+    if (USB_SleepStatus & 2) {
+        if (mode != AK820_USB_RETRY) USB_WakeUp_PC();
+        return false;
+    }
+    if (mode == AK820_USB_WAIT) {
+        uint8_t polls = 250;
+        while ((EP_RESPONSE(endpoint) & MASK_UEP_X_RES) == UEP_X_RES_ACK && polls--) wait_us(40);
+    }
     saved_ea = EA;
     EA = 0;
-    if (!USB_EnumStatus || (USB_SleepStatus & 2) || (EP_RESPONSE(endpoint) & MASK_UEP_X_RES) != UEP_X_RES_NAK ||
+    /* SET_PROTOCOL or a reset can interrupt a foreground send after
+     * choosing the wire format, including during the bounded wait. */
+    if (!USB_EnumStatus || (USB_SleepStatus & 2) || (endpoint != RAW_IN_EPNUM && keyboard_reset) ||
+        (EP_RESPONSE(endpoint) & MASK_UEP_X_RES) != UEP_X_RES_NAK ||
         (endpoint == RAW_IN_EPNUM && raw_state != RAW_WORK)) { EA = saved_ea; return false; }
-    /* Endpoints 1..3 and length <=64 keep the buffer offset <=255. */
     uint8_t base = endpoint << 6;
-    for (i = 0; i < length; ++i) {
+#ifdef __SDCC_mcs51
+    stage_input(base, offset);
+#else
+    for (uint8_t i = 0; i < length; ++i) {
         uint8_t value = report[i];
         pUSB_BUF_DEV0[(uint8_t)(base + i)] = value;
         if (offset != SNAPSHOT_SIZE) input_snapshot[offset + i] = value;
     }
+#endif
     EP_LENGTH(endpoint) = length;
     if (endpoint == RAW_IN_EPNUM) raw_state = RAW_TX_ACTIVE;
     EP_RESPONSE(endpoint) = (EP_RESPONSE(endpoint) & ~MASK_UEP_X_RES) | UEP_X_RES_ACK;
@@ -556,21 +576,59 @@ bool ak820_usb_send(uint8_t endpoint, const uint8_t __xdata *report, uint8_t len
     return true;
 }
 
-bool ak820_usb_try_send(uint8_t endpoint, const uint8_t __xdata *report, uint8_t length) {
-    uint8_t saved_ea = EA;
-    bool sent = false;
-    EA = 0;
-    /* Keep the ready/reset test and publication atomic. With this NAK checked
-     * under EA=0, send cannot enter its busy wait or wake-up delay. Its report
-     * copy is bounded by 64 bytes and restores the disabled state on return. */
-    if (endpoint >= 1 && endpoint <= 2 && USB_EnumStatus &&
-        !(USB_SleepStatus & 2) && !keyboard_reset &&
-        (EP_RESPONSE(endpoint) & MASK_UEP_X_RES) == UEP_X_RES_NAK) {
-        sent = ak820_usb_send(endpoint, report, length);
-    }
-    EA = saved_ea;
-    return sent;
+#ifdef __SDCC_mcs51
+/* Private to ak820_usb_send. In the non-reentrant large model the source
+ * and count are already in its XDATA parameter slots. Reuse them while
+ * interrupts are masked. The validated nonempty transfer fits one 64-byte
+ * slot in the USB DMA page. Only EP1 and EP2 have GET_REPORT snapshots. */
+_Static_assert((uint16_t)pUSB_BUF_DEV0 == 0x1000 && RAW_IN_EPNUM == 3, "AK820 USB DMA page and raw slot");
+static void stage_input(uint8_t base, uint8_t offset) __naked {
+    base; offset;
+    __asm
+        mov r5,dpl
+        mov r2,dpl
+        mov dptr,#_stage_input_PARM_2
+        movx a,@dptr
+        add a,#_input_snapshot
+        mov r0,a
+        clr a
+        addc a,#(_input_snapshot >> 8)
+        mov r1,a
+        mov dptr,#_ak820_usb_send_PARM_3
+        movx a,@dptr
+        mov b,a
+        mov dptr,#_ak820_usb_send_PARM_2
+        movx a,@dptr
+        mov r3,a
+        inc dptr
+        movx a,@dptr
+        mov r4,a
+00835$:
+        mov dpl,r3
+        mov dph,r4
+        movx a,@dptr
+        inc dptr
+        mov r3,dpl
+        mov r4,dph
+        mov dpl,r2
+        mov dph,#0x10
+        movx @dptr,a
+        inc r2
+        cjne r5,#0xc0,00836$
+        sjmp 00837$
+00836$:
+        mov dpl,r0
+        mov dph,r1
+        movx @dptr,a
+        inc dptr
+        mov r0,dpl
+        mov r1,dph
+00837$:
+        djnz b,00835$
+        ret
+    __endasm;
 }
+#endif
 
 /* Permit discovery and the existing physical-unlock recovery flow after an
  * NVM fault. Unknown commands/subcommands and every setter stay fail-closed.
@@ -593,10 +651,12 @@ static vial_flag_t raw_request_is_nonpersistent(void) {
     if (command == id_lighting_get_value)
         return selector >= vialrgb_get_info && selector <= vialrgb_get_led_info;
     if (command == id_vial_prefix) {
-        if (selector >= vial_get_keyboard_id && selector <= vial_qmk_settings_get && selector != vial_set_encoder)
+        _Static_assert(vial_get_keyboard_id == 0 && dynamic_vial_get_number_of_entries == 0,
+                       "Vial read ranges start at zero");
+        if (selector <= vial_qmk_settings_get && selector != vial_set_encoder)
             return true;
         if (selector == vial_dynamic_entry_op)
-            return raw_buffer[2] >= dynamic_vial_get_number_of_entries && raw_buffer[2] <= dynamic_vial_key_override_get &&
+            return raw_buffer[2] <= dynamic_vial_key_override_get &&
                    raw_buffer[2] != dynamic_vial_tap_dance_set && raw_buffer[2] != dynamic_vial_combo_set;
     }
     return false;
@@ -605,7 +665,7 @@ static vial_flag_t raw_request_is_nonpersistent(void) {
 void ak820_usb_raw_send(const uint8_t *report, uint8_t length) {
     if (length != RAW_EPSIZE) return;
     ak820_nvm_flush();
-    if (raw_reply_without_nvm || ak820_nvm_ok()) ak820_usb_send(RAW_IN_EPNUM, (const uint8_t __xdata *)report, length);
+    if (raw_reply_without_nvm || ak820_nvm_ok()) ak820_usb_send(RAW_IN_EPNUM, (const uint8_t __xdata *)report, length, AK820_USB_WAIT);
 }
 
 static void raw_clear_from(uint8_t first) {
@@ -698,7 +758,7 @@ void ak820_usb_raw_task(void) {
         goto raw_done;
     }
 raw_send:
-    ak820_usb_send(RAW_IN_EPNUM, raw_buffer, RAW_EPSIZE);
+    ak820_usb_send(RAW_IN_EPNUM, raw_buffer, RAW_EPSIZE, AK820_USB_WAIT);
 raw_done:
     saved_ea = EA;
     EA = 0;
@@ -709,17 +769,27 @@ raw_done:
 }
 
 #ifdef AK820_COMPACT_DYNAMIC_MACRO
-bool ak820_usb_keyboard_blocked(void) {
+ak820_predicate_t ak820_usb_keyboard_blocked(void) {
     return !USB_EnumStatus || (USB_SleepStatus & 2) || keyboard_reset;
 }
 #endif
 
-bool ak820_usb_take_keyboard_reset(void) {
-    uint8_t result;
-    uint8_t saved_ea = EA;
-    EA = 0;
-    result = keyboard_reset;
-    keyboard_reset = 0;
-    EA = saved_ea;
-    return result != 0;
+#if defined(__SDCC_mcs51)
+/* The IRQ sets the latch. JBC tests and clears that single bit as one
+ * instruction, without masking other interrupts. Return the result in carry. */
+ak820_predicate_t ak820_usb_take_keyboard_reset(void) __naked {
+    __asm
+        setb c
+        jbc _keyboard_reset,00841$
+        clr c
+00841$:
+        ret
+    __endasm;
 }
+#else
+ak820_predicate_t ak820_usb_take_keyboard_reset(void) {
+    bool result = keyboard_reset;
+    keyboard_reset = false;
+    return result;
+}
+#endif

@@ -5,15 +5,15 @@
   "images": [
     {
       "build_identity": {
-        "build_report_sha256": "8da7e30e657820185aed13f68c9ecc6f79b846296831a5aaa6b0eb567c8fd1c0",
+        "build_report_sha256": "6c81d0d35b50e4651530520c83320ee502da7bed1aefacee2aaaab71423d6b34",
         "compiler_sha256": "3387975f6c295af8913065804c2f7f8d54a668849237ba98b119ad9b38d27891",
         "configuration_sha256": "b94417805e63aa41ff19c1797e616abc6b021e5219909ca4f27c1ebf9e46f93c",
-        "ihx_sha256": "ee78b0a7cc173d2d85231ea64975a5c0830dd36b6fc5bd0d33a0af30936fcda9",
-        "map_sha256": "0aaffd2969e9b2f6fbf20100dfb2f0ae0dcd6df928ea5fc9b064187d0fa3d82e",
-        "mem_sha256": "cf645f7ac085a8e9d5c35fc4b4d600cf4c27dc81331b975e8a1280d58807a00e",
+        "ihx_sha256": "1c289ce673cd97d89cdb0bc6bf83ada4c0a96edc8c90988f5edf7174e3152f2f",
+        "map_sha256": "bb5def215c0aff50a87edbcff476d07ffde9dd37146fc14a5eb3ad36434bad99",
+        "mem_sha256": "1b9ec41d87d8f73883796f00e61a037d99737ee8020bb6e793da58e08fce4e97",
         "nvm_schema": 532483,
         "profile": "main",
-        "source_manifest_sha256": "f9a5c97a951deb87f712946375b4e5ae6925b41b7f0aae726edab7cc4b5b9d15"
+        "source_manifest_sha256": "ce9fa750a461ba2d4728b93576938a3d3536c9cee9f4d85e4388fe4509b547b4"
       },
       "code_identity": {
         "algorithm": "sha256-code-windows-zero-v1",
@@ -29,7 +29,7 @@
             "start": 12327
           }
         ],
-        "sha256": "29d1ae8cef807701c32486df2488ae37f16281218ff2ac93eee718eca4536984"
+        "sha256": "179ee61a1e118802b0443415b7a78215498608722809741d8851ab1c3fcf05ea"
       },
       "compatible_transitions": [],
       "direct": {
@@ -49,10 +49,10 @@
         "version": 1
       },
       "evidence_sha256": {
-        "base_suites": "9f07ef33df26e8c6bf1fcaa4c7cb9fb3b654758f726835b676baf74884a47234",
-        "configuration": "c3258c0b0f10def403bc702535d014a8d60a00c43f5f9d80b9d4f8b92babcf61",
-        "runtime": "5a64a0dd8a440043c962141e509d1af1e364c3e3ed949409614cb80d57e205e8",
-        "supplemental_suites": "324bdc736577c469c150490ee37da38f660e0ee84c4fdb289af81655ff01a6b2"
+        "base_suites": "19ca4481657ed40a50d3ba7bdb4c4e3b3b60c2c121affb6197a98993fe9e773b",
+        "configuration": "8614d13ead89fe514102aa3b6a816ca56a81a62e450d92b644e36f7d1a5f8b0e",
+        "runtime": "31cbb563bebd54df1a26ae0c965e2b1000ca0c97d11f69cf03b05716b8d8dbba",
+        "supplemental_suites": "f4512570794b5422bfa1de39dc27ff5ba69081bd384c1493e60aa9de226abb9c"
       },
       "features": [
         "alternate-repeat",
@@ -230,7 +230,7 @@
                 "consumers": [
                   "auto-shift"
                 ],
-                "default": 1,
+                "default": 0,
                 "enabled": true,
                 "encoding": "uint8",
                 "maximum": 29,
@@ -419,7 +419,7 @@
             "symbol": "_ak820_flash_stage"
           }
         ],
-        "code_bytes": 40419,
+        "code_bytes": 40478,
         "code_windows": [
           {
             "end_exclusive": 12288,
@@ -431,30 +431,30 @@
           },
           {
             "end_exclusive": 50944,
-            "highest_address": 50868,
+            "highest_address": 50927,
             "name": "main",
-            "occupied_bytes": 38537,
+            "occupied_bytes": 38596,
             "start": 12327,
-            "trailing_free_bytes": 75
+            "trailing_free_bytes": 16
           }
         ],
         "internal_ram": {
           "initial_sp": 84,
-          "runtime_stack_bound": 162,
+          "runtime_stack_bound": 166,
           "stack_capacity": 171,
-          "stack_margin": 9,
+          "stack_margin": 5,
           "stack_qualified": true,
           "static_bytes": 85
         },
         "protected_windows_clear": true,
         "xram": {
-          "bytes": 2926,
+          "bytes": 2942,
           "capacity": 3008,
-          "end_inclusive": 4013,
+          "end_inclusive": 4029,
           "physical_capacity": 3072,
           "reserved_bytes": 64,
           "start": 1088,
-          "total_bytes": 2990
+          "total_bytes": 3006
         }
       },
       "runtime_qmk_settings": [

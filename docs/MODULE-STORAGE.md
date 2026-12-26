@@ -36,7 +36,7 @@ All two-byte values are little-endian. Offsets below start at `0x6a8`.
 | 18 | 10–11 | Tap delay | 0 ms | 0–100 ms |
 | 19 | 12–13 | Caps Lock delay | 80 ms | 0–100 ms |
 | 4 | 14–15 | Auto Shift timeout | 175 ms | 1–1000 ms |
-| 3 | 16 | Auto Shift flags | 1 | Bits 0, 2, 3, 4 |
+| 3 | 16 | Auto Shift flags | 0 | Bits 0, 2, 3, 4 |
 | 22 | 17 | Caps Word rules | 1 | English 0, Russian 1 |
 | 6 | 18–19 | One Shot timeout | 0 | 0–30000 ms, 0 disables the timeout |
 | 23 | 20–21 | Leader timeout | 300 ms in `main` | 1–1000 ms |

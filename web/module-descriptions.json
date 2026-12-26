@@ -389,16 +389,16 @@
         "ru": "Компактный Auto Shift"
       },
       "summary": {
-        "en": "Holding a supported key past 175 ms sends its shifted form.",
-        "ru": "Если удерживать поддерживаемую клавишу дольше 175 мс, отправится её вариант с Shift."
+        "en": "When enabled, holding a supported key past the 175 ms timeout sends its shifted form. Disabled by default.",
+        "ru": "При включённой функции удержание поддерживаемой клавиши дольше порога 175 мс отправляет её вариант с Shift. По умолчанию выключена."
       },
       "guide": {
         "en": "../docs/COMPACT_AUTOSHIFT.md",
         "ru": "../docs/ru/COMPACT_AUTOSHIFT.md"
       },
       "limits": {
-        "en": "Only documented physical basic keys; the default 175 ms threshold can be changed with QMK Settings. Several QMK actions are excluded.",
-        "ru": "Только описанные физические обычные клавиши; порог по умолчанию 175 мс меняется через QMK Settings. Некоторые действия QMK исключены."
+        "en": "Included in the only main profile. Enable with AS_ON or QMK Settings. Only documented physical basic keys; the default 175 ms threshold can be changed with QMK Settings. Several QMK actions are excluded.",
+        "ru": "Входит в единственный профиль main. Включается через AS_ON или QMK Settings. Только описанные физические обычные клавиши; порог по умолчанию 175 мс меняется через QMK Settings. Некоторые действия QMK исключены."
       }
     },
     {

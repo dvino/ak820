@@ -1,6 +1,7 @@
 static bool has(uint8_t code) { return is_key_pressed(keyboard_report,code); }
 static void fresh(void) {
- reset();ak820_autoshift_configure(1);ak820_caps_word_configure(0);
+ reset();ak820_autoshift_configure(0);ak820_caps_word_configure(0);
+ assign(7,QK_AUTO_SHIFT_ON);event(7,true,1);event(7,false,2);assert(as_flags == 1);
  assign(0,KC_A);assign(1,KC_B);
  fixture_combos[0]=(vial_combo_entry_t){{KC_A,KC_B,0,0},KC_C};ak820_combo_reload();
 }

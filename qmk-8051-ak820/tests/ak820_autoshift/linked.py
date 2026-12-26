@@ -216,5 +216,5 @@ def main():
     args=parser.parse_args();require_fresh_output(args.output_dir.resolve());fw=emitted.Firmware(args.build_dir.resolve(),args.s51.resolve(),args.output_dir.resolve(),auto_shift=True)
     if max(fw.code)>=0xc700:raise ValueError('Requires a bounded image below fake NVM')
     result={'linked_image_sha256':hashlib.sha256(fw.image.read_bytes()).hexdigest(),'level':'uCsim generic C52, exact linked pipeline; no hardware/USB/IRQ timing proof','hardware_validated':False,'tests':list(cases(fw))+list(direct_cases(fw))+list(mouse_cases(fw))}
-    result['pass']=all(t['pass'] and t['fixture_auto_shift']=='enabled-default' for t in result['tests']);(fw.output/'results.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result,indent=2));raise SystemExit(not result['pass'])
+    result['pass']=all(t['pass'] and t['fixture_auto_shift']=='enabled-with-AS_ON' for t in result['tests']);(fw.output/'results.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result,indent=2));raise SystemExit(not result['pass'])
 if __name__=='__main__':main()

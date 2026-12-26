@@ -6,13 +6,13 @@
 {
   "format": "ak820-ci-program-review-1",
   "hardware_validated": false,
-  "ihx_sha256": "ee78b0a7cc173d2d85231ea64975a5c0830dd36b6fc5bd0d33a0af30936fcda9",
+  "ihx_sha256": "1c289ce673cd97d89cdb0bc6bf83ada4c0a96edc8c90988f5edf7174e3152f2f",
   "physical_device_commands": 0,
-  "policy_sha256": "5ea82da37dd56ae9ca51db287f61368a5ba0062f3c2ab0f1c062991444a69304",
+  "policy_sha256": "c60fb4e9117f942d2463399772496283e7b9ceb90273a60dfbdf4053e3ce7904",
   "profile": "main",
   "review_report": "ci/profiles/main/program-review.md#exact-tree-review-record",
-  "scope": "Independent AI offline review on 2026-12-26 of the staged beta.6 policy and targeted source, documentation and retained evidence, with prior targeted independent reviews as context. Recomputed the policy and IHX digests and ran the staged-byte policy verifier, which checked source, host, linked image, symbols, runtime and qualification bindings. Inspected runtime combination contracts, current-only settings policy and v3 production guards, catalogs and stated user limits. The retained exact-image analysis reports 162 of 171 stack bytes, including startup and all three enabled interrupt sources; it assumes the pinned public OEM wrapper and specified ABI and startup conditions. This reviewer did not rebuild, rerun the regression suites, assemble release packages, access a device or validate hardware. Recorded host and CPU models do not establish physical behavior or durable storage. Live v3 backup, export, restore and update with settings transfer remain blocked. Committed-tree and CI reproduction, final packages, physical behavior and installation remain unverified. This record is not human review or authorization for device operations.",
+  "scope": "Independent AI offline review on 2026-12-26 of the staged beta.6 candidate against d22a80ae, including targeted changed firmware, feature defaults, settings guards, release documentation, package receipt and qualification evidence. The staged-byte verifier passed for the exact qual16d main image, binding source and host files, policy, packing receipt, image, symbols and runtime witnesses. Independently checked policy and receipt hashes and IHX identity. The runtime evidence combines 104 foreground, 2 main-entry and 60 interrupt bytes: 166 of 171; startup before main is bounded at 2 bytes. The result assumes disabled interrupts at CRT entry, valid memory, the specified bank-0 ABI and the pinned public OEM wrapper, not a connected-device identity. The three IRQ sources are covered under the stated MCS-51 nesting model. The settings transition evidence is offline and current-image only; production v3 backup, export, restore and update with transfer remain blocked. Prior independent findings and corrections are recorded in docs/REVIEW.md. This review did not rebuild, rerun regression suites, assemble packages, access a device or validate hardware; CI and committed-tree reproduction, physical behavior and durable storage remain unverified. This AI review is not human approval or authorization for device operations.",
   "status": "passed",
-  "symbols_sha256": "c2124aab7b31239dbd52bd3e5c47ca74772a4309c0abc332a775db8bd8ef2cd5"
+  "symbols_sha256": "197de6ddb193a3d43bcaa188ab3bcb00c8f443de341e762610d3b6e4375be62b"
 }
 ```

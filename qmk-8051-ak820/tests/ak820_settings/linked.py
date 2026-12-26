@@ -19,7 +19,7 @@ emitted=tapping.linked
 BUFFER=0x2400
 
 def record(grave=0,combo=40,tapping_term=200,tap_delay=0,caps_delay=80,autoshift=175,
-           autoshift_flags=1,caps_word_language=0,oneshot_timeout=0,leader=300,version=3):
+           autoshift_flags=0,caps_word_language=0,oneshot_timeout=0,leader=300,version=3):
     if version==1:
         header=b'QS\x01\x0b\x3f';tail=bytes(6)
     elif version==2:
@@ -35,15 +35,11 @@ def record(grave=0,combo=40,tapping_term=200,tap_delay=0,caps_delay=80,autoshift
     assert len(result)==24
     return list(result)
 
-def setup(fw,name,active_autoshift=False,**values):
+def setup(fw,name,**values):
     t=tapping.Trace(fw,name)
     t.settings_record=record(**values)
     if values.get('version',3)!=3:t.settings_record=record(caps_word_language=1)
     t.commands += [emitted.memory('rom',0xc700+0x6a8,record(**values))]+fw.call('_ak820_settings_init')
-    if fw.has_auto_shift and not active_autoshift:
-        # Reinitialization applies saved admission flags. General settings
-        # traces explicitly select immediate input through the real key path.
-        t.map((15,7),0x7c14);t.event((15,7),1,0);t.event((15,7),0,0);t.map((15,7),0)
     return t
 
 def observe(t,label,address,expected,space='xram'):
@@ -120,7 +116,7 @@ def cases(fw):
     converted.settings_record=generated
     converted.commands += [emitted.memory('rom',0xc700+0x6a8,generated)]+fw.call('_ak820_settings_init')
     observe(converted,'no-schema-fault',fw.address('_storage_failed'),[0],fw.symbol_space('_storage_failed'))
-    for qsid,value,width in [(1,0,1),(2,40,2),(7,200,2),(18,0,2),(19,80,2),(22,1,1)]+([(3,1,1),(4,175,2)] if has_autoshift else [])+([(6,0,2)] if has_oneshot else [])+([(23,leader,2)] if has_leader else []):
+    for qsid,value,width in [(1,0,1),(2,40,2),(7,200,2),(18,0,2),(19,80,2),(22,1,1)]+([(3,0,1),(4,175,2)] if has_autoshift else [])+([(6,0,2)] if has_oneshot else [])+([(23,leader,2)] if has_leader else []):
         api(converted,'get',qsid,label=f'converted-get-{qsid}')
         observe(converted,f'converted-value-{qsid}',BUFFER,list(value.to_bytes(width,'little')))
     results.append(converted.run())
@@ -128,7 +124,7 @@ def cases(fw):
     expected=sum(([v,0] for v in ids),[])+[255]*(32-len(ids)*2)
     observe(t,'query-values',fw.address('_raw_buffer'),expected)
     fields=[(1,0,1),(2,40,2),(7,200,2),(18,0,2),(19,80,2),(22,0,1)]
-    if has_autoshift:fields += [(3,1,1),(4,175,2)]
+    if has_autoshift:fields += [(3,0,1),(4,175,2)]
     if has_oneshot:fields += [(6,0,2)]
     for qsid,value,width in fields:
         api(t,'get',qsid,label=f'get-{qsid}')
@@ -267,6 +263,36 @@ def cases(fw):
         t.map((0,0),4);t.event((0,0),1,100);t.tick(119);t.check('combo-waiting',tapping.packet())
         t.tick(120);t.check('combo-flush-at-setting',tapping.packet(0,4));t.event((0,0),0,130);t.check('combo-released',tapping.packet());results.append(t.run())
     if has_autoshift:
+        # Seed the simulator's cache and ROM with the target page: the generic
+        # C52 cannot emulate a successful physical flash transaction.
+        t=setup(fw,'settings-autoshift-qsid-selection-and-reset')
+        t.map((0,0),4);t.event((0,0),1,100);t.check('default-immediate',tapping.packet(0,4));t.event((0,0),0,110)
+        page=[0x5a]*40+record(autoshift_flags=1)
+        t.commands += [emitted.memory('rom',0xc700+0x680,page)]
+        t.commands += fw.write('_page_data',page)+fw.write_scalar('_cached_page',0x6a8//64)+fw.write('_page_valid',[1])+fw.write('_batch_depth',[1])
+        api(t,'set',3,[1],label='enable-qsid')
+        observe(t,'enabled-applied',fw.address('_as_flags'),[1],fw.symbol_space('_as_flags'))
+        t.commands += fw.call('_ak820_settings_init')
+        observe(t,'enabled-after-init',fw.address('_as_flags'),[1],fw.symbol_space('_as_flags'))
+        api(t,'set',3,[2],expected=-1,label='invalid-qsid')
+        observe(t,'invalid-keeps-selection',fw.address('_as_flags'),[1],fw.symbol_space('_as_flags'))
+        t.event((0,0),1,200);t.check('enabled-defers',tapping.packet());t.tick(375);t.check('enabled-shifts',tapping.packet(2,4));t.event((0,0),0,380)
+        page=[0x5a]*40+record(caps_word_language=1)
+        t.commands += [emitted.memory('rom',0xc700+0x680,page)]
+        t.commands += fw.write('_page_data',page)+fw.write_scalar('_cached_page',0x6a8//64)+fw.write('_page_valid',[1])
+        api(t,'reset',label='reset-selection')
+        observe(t,'reset-disabled',fw.address('_as_flags'),[0],fw.symbol_space('_as_flags'))
+        t.commands += fw.call('_ak820_settings_init')
+        observe(t,'reset-after-init',fw.address('_as_flags'),[0],fw.symbol_space('_as_flags'))
+        t.event((0,0),1,500);t.check('reset-immediate',tapping.packet(0,4));t.event((0,0),0,510)
+        results.append(t.run())
+        t=setup(fw,'settings-autoshift-qsid-write-failure',autoshift_flags=1)
+        t.commands += [emitted.memory('sfr',0x86,[0])]
+        api(t,'set',3,[0],expected=-1,label='failed-disable')
+        observe(t,'failure-keeps-selection',fw.address('_as_flags'),[1],fw.symbol_space('_as_flags'))
+        api(t,'reset',expected=-1,label='failed-reset')
+        observe(t,'failed-reset-keeps-selection',fw.address('_as_flags'),[1],fw.symbol_space('_as_flags'))
+        results.append(t.run())
         t=setup(fw,'settings-autoshift-consumer',autoshift=60)
         t.map((0,0),4);t.map((0,1),0x7c13)
         t.event((0,1),1,90);t.event((0,1),0,91)
@@ -274,7 +300,7 @@ def cases(fw):
         t.tick(160);t.check('as-new-threshold',tapping.packet(2,4))
         t.event((0,0),0,170);t.check('as-released',tapping.packet());results.append(t.run())
         for flags,code,shifted in ((0,4,False),(1,4,True),(17,4,False),(9,0x1e,False),(5,0x2f,False)):
-            t=setup(fw,f'settings-autoshift-category-{flags}-{code}',active_autoshift=True,autoshift=60,autoshift_flags=flags)
+            t=setup(fw,f'settings-autoshift-category-{flags}-{code}',autoshift=60,autoshift_flags=flags)
             t.map((0,0),code);t.event((0,0),1,100)
             t.check('admission',tapping.packet() if shifted else tapping.packet(0,code))
             t.tick(160);t.check('held',tapping.packet(2 if shifted else 0,code))

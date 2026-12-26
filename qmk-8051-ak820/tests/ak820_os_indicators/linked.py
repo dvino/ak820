@@ -9,7 +9,6 @@ import argparse
 import hashlib
 import importlib.util
 import json
-import re
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 spec=importlib.util.spec_from_file_location('os_unlock',ROOT/'tests/ak820_unlock/run.py')
@@ -32,11 +31,9 @@ def run_case(fw,name,setup,checks):
         commands+=transition+fw.dump(label+'@',space,addr,len(expected))
         observations.append((label,addr,expected))
     log,stack=fw.execute(name,commands)
-    actual={}
-    for label,addr,expected in observations:
-        tail=log.rsplit('@@'+label+'@',1)[1]
-        sfr=re.search(r'^0x'+format(addr,'x')+r'\s+\w+:.*?0x([0-9a-f]{2})',tail,re.M)
-        actual[label]=[int(sfr[1],16)] if sfr and len(expected)==1 else fw.extract(log,label+'@',addr,len(expected))
+    # The shared reader stops at the marked dump. A later write to the
+    # same register must never supply the value for an earlier observation.
+    actual={label:fw.extract(log,label+'@',addr,len(expected)) for label,addr,expected in observations}
     expected={label:value for label,addr,value in observations}
     return {'name':name,'pass':actual==expected,'observations':actual,'expected':expected,**stack}
 

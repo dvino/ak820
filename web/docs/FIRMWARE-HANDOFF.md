@@ -32,7 +32,23 @@ Keep the existing six-layer keymap, encoder mapping, macros, Combo, and RGB beha
 
 - **Tap Dance:** eight entries, `TD(0)`–`TD(7)`. Actions accept `KC_NO` or basic/modified basic keycodes in the documented ranges; special actions, nested dances, layers, macros, consumer and mouse actions are rejected. A term of zero means 200 ms; explicit terms are 1–32767 ms. Each entry uses its own term, not QMK Settings QSID 7.
 - **Key Overrides:** eight rows. Validate the trigger (`0x04–0xa4`), replacement (`KC_NO` or a supported modified basic keycode), six-layer mask (1–63), and option bits. Empty rows are all zero; invalid disabled rows are still invalid. Unsupported option bits and rows without an activation option must fail validation.
-- **QMK Settings:** expose only IDs advertised by the image. The current typed set includes Grave Escape modifiers (0–15), Combo term (1–1000 ms), tapping term (1–1000 ms), tap-code delay (0–100 ms), Caps Lock delay (0–100 ms), and Auto Shift flags (QSID 3: bit 0 enabled, bits 2/3/4 exclude punctuation/digits/letters; default 1), Auto Shift time (QSID 4, 1–1000 ms, default 175), One Shot timeout (QSID 6, 0–30000 ms, default 0), and Caps Word language (QSID 22, 0 English/1 Russian). One Shot timeout starts or refreshes on release of an unused OSM. QSID 22 does not detect host layout; changing the selected language ends active Caps Word; selecting the same language preserves the word and idle deadline. Tap-code delays apply to the documented `tap_code()` helpers, not compact tap/hold gestures, Tap Dance, or explicit macro timing.
+- **QMK Settings**. Expose only the IDs advertised by the image. Use the
+  [field ranges and defaults](../../docs/QMK-SETTINGS.md) for Grave Escape,
+  Combo, tapping term, tap-code delay and Caps Lock delay. The two delays
+  apply to the documented `tap_code()` helpers. Tap Dance, compact tap/hold
+  actions and explicit macro timing have separate intervals.
+  - QSID 3 stores the Auto Shift flags. Bit 0 enables it. Bits 2, 3 and 4
+    exclude punctuation, digits and letters. The mask is `0x1d`. The default
+    is `0` (off). QSID 4 sets the hold time to 1–1000 ms, initially 175 ms.
+  - QSID 6 sets the One Shot timeout to 0–30000 ms. The default 0 disables
+    the timeout. Releasing an unused OSM starts or refreshes the timer.
+  - QSID 22 selects English (0) or Russian (1, default) Caps Word rules.
+    Changing the value ends the active word. Saving the same value preserves
+    the word and idle deadline. The keyboard does not detect or switch the
+    host layout. The Vial GUI revision cited in the field guide labels this
+    ID Permissive Hold.
+  - QSID 23 sets the Leader timeout to 1–1000 ms. Read the default from the
+    exact image marker. The beta.6 `main` image specifies 300 ms.
 
 Use the shared typed codec and firmware contract for range, reserved-byte, CRC and row validation. A setting write must check the response, getter and full NVM readback, including neighboring bytes. Stop at the first error or mismatch; do not retry or attempt blind recovery. An unchanged effective value must preserve blank/default storage without an unnecessary write. See [Tap Dance](../../docs/COMPACT-TAP-DANCE.md), [Key Overrides](../../docs/COMPACT-KEY-OVERRIDES.md), and [QMK Settings](../../docs/QMK-SETTINGS.md).
 

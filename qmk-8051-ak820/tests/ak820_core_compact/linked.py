@@ -161,6 +161,48 @@ def debounce(fw):
     return cases, check_dumps(fw, log, 'debounce', expected)
 
 
+def matrix_snapshot(fw):
+    """Check all row masks, both IRQ states, no frame and a page-crossing destination."""
+    masks = [0x3f, 0x2f, 0x3f, 0x1f, 0x1f, 0x3f, 0x1f, 0x1f,
+             0x1f, 0x3f, 0x3f, 0x3f, 0x07, 0x3f, 0x3c, 0x2e]
+    dest = 0x18f8
+    zero = [0] * 16
+    full = [255] * 16
+    cases = 0
+    failures = []
+    for irq in (0xdb, 0xfb):
+        commands = fw.initialize()
+        expected = []
+        patterns = [(0, full, zero), (0, zero, masks), (1, full, masks),
+                    (1, full, zero), (1, zero, masks), (1, zero, full)]
+        for bit in range(128):
+            row, col = divmod(bit, 8)
+            down = zero.copy()
+            down[row] = 1 << col
+            up = full.copy()
+            up[row] ^= 1 << col
+            patterns.extend([(1, down, zero), (1, up, masks)])
+        for ready, source, before in patterns:
+            after = [v & mask for v, mask in zip(source, masks)] if ready else before
+            commands += [emitted.memory('sfr', 0xe8, [irq]),
+                         emitted.memory('xram', dest - 1, [0xa5] + before + [0x5a])]
+            commands += fw.write('_ak820_scan_rows', source) + fw.write('_ak820_scan_ready', [ready])
+            commands += fw.call('_ak820_matrix_snapshot', dest)
+            for name, space, addr, data in (
+                    ('changed', 'sfr', 0x82, [int(after != before)]),
+                    ('irq', 'sfr', 0xe8, [irq]),
+                    ('ready', 'xram', fw.address('_ak820_scan_ready'), [0]),
+                    ('source', 'xram', fw.address('_ak820_scan_rows'), source),
+                    ('rows', 'xram', dest - 1, [0xa5] + after + [0x5a])):
+                label = f'snapshot-{cases}-{name}'
+                commands += fw.dump(label, space, addr, len(data))
+                expected.append((label, addr, data))
+            cases += 1
+        log, _ = fw.execute(f'snapshot-{irq}', commands)
+        failures.extend(check_dumps(fw, log, 'snapshot', expected))
+    return cases, failures
+
+
 def byte_operations(fw):
     """Check all byte counts, untouched guards and both DPTR page carries."""
     failures = []
@@ -194,17 +236,22 @@ def byte_operations(fw):
                     commands += fw.dump(label, 'xram', addr - 1, len(data))
                     expected.append((label, addr - 1, data))
                 if copy:
-                    # An unchanged repeat must not send another report. One
-                    # changed bit in the final byte must be detected too.
-                    for change in range(1 + int(bool(n))):
+                    # Detect both a late difference and one followed by
+                    # equal bytes, which must not clear the changed flag.
+                    for change in range(1 + min(n, 2)):
                         if change:
-                            commands += [emitted.memory('xram', dest + n - 1, [pattern[n] ^ (1 << (n & 7))])]
+                            index = n - 1 if change == 1 else 0
+                            value = pattern[index + 1] ^ (1 << (n & 7))
+                            commands += [emitted.memory('xram', dest + index, [value])]
                         commands += fw.write(name + '_PARM_2', source.to_bytes(2, 'little'))
                         commands += fw.write(name + '_PARM_3', [n])
                         commands += fw.call(name, dest)
-                        label = f'bytes-{n}-repeat-{change}-carry'
-                        commands += fw.dump(label, 'sfr', 0xd0, 1)
-                        expected.append((label, 0xd0, [change]))
+                        label = f'bytes-{n}-repeat-{change}'
+                        commands += fw.dump(label + '-carry', 'sfr', 0xd0, 1)
+                        expected.append((label + '-carry', 0xd0, [int(change != 0)]))
+                        if change:
+                            commands += fw.dump(label, 'xram', dest + index, 1)
+                            expected.append((label, dest + index, [pattern[index + 1]]))
                         cases += 1
                 cases += 1
             log, _ = fw.execute(f'{name}-{first}', commands)
@@ -289,7 +336,7 @@ def main():
         if actual != event or original != event:
             failures.append({'label': label, 'expected': event, 'actual': actual, 'input_after': original})
     counts = {'event_copy_cases': len(observations)}
-    for fn in (encoder, debounce, owner_map, packet_identity, byte_operations, modifier_owners):
+    for fn in (encoder, matrix_snapshot, debounce, owner_map, packet_identity, byte_operations, modifier_owners):
         count, errors = fn(fw)
         failures.extend(errors)
         counts[fn.__name__ + '_cases'] = count

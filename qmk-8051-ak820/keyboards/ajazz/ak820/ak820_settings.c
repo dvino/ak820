@@ -48,7 +48,7 @@ static void seal(void) { uint16_t crc = checksum(); candidate[22] = (uint8_t)crc
  * are the CRC of the completed record. */
 static const SETTINGS_CODE uint8_t default_record[] = {
     'Q', 'S', AK820_SETTINGS_VERSION, 17, AK820_SETTINGS_CAPABILITIES, 0,
-    40, 0, 200, 0, 0, 0, 80, 0, 175, 0, 1, 1, 0, 0
+    40, 0, 200, 0, 0, 0, 80, 0, 175, 0, 0, 1, 0, 0
 };
 _Static_assert(sizeof(default_record) + 4 == AK820_SETTINGS_SIZE, "settings layout");
 const SETTINGS_CODE uint8_t ak820_leader_default_marker[6] = {

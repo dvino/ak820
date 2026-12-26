@@ -51,7 +51,7 @@ builds. See [Status](STATUS.md) for the scope of testing.
 | --- | --- | --- |
 | Grave Escape modifiers (1) | Normally Escape, or Grave with Shift or GUI. Overrides force Escape with the selected modifiers. Useful in `main`. See [Grave Escape](CONFIGURATION.md#grave-escape). | Flags: Alt 1, Ctrl 2, GUI 4, Shift 8; add them (e.g. 1 + 2 = 3). Default 0 |
 | Combo time (2) | Maximum interval between the two keys of a [Combo](COMBOS.md). | 1–1000 ms; 40 ms |
-| Auto Shift state (3) | Enables [Auto Shift](COMPACT_AUTOSHIFT.md) and can exclude punctuation, digits or letters. Available in `main`. | Flags: enabled 1, exclude punctuation 4, digits 8, letters 16; add the desired values. Default 1 |
+| Auto Shift state (3) | Enables [Auto Shift](COMPACT_AUTOSHIFT.md) and can exclude punctuation, digits or letters. Available in `main`. | Flags: enabled 1, exclude punctuation 4, digits 8, letters 16; add the desired values. Default 0 |
 | Auto Shift time (4) | How long to hold a key for its shifted form. Available in `main`. | 1–1000 ms; 175 ms |
 | One Shot timeout (6) | How long a [One Shot modifier](CONFIGURATION.md#one-shot) waits for the next key. | 0–30000 ms; 0 means no timeout |
 | Tap/hold time (7) | Time before a [dual-function key](TAP-HOLD.md) is treated as held; another key press can trigger the hold sooner. | 1–1000 ms; 200 ms |

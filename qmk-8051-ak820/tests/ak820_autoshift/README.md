@@ -16,6 +16,9 @@ One Shot, Space Cadet and NKRO controls. Its highest code address must be below
 not be used. The build report must identify the enabled features before a
 release; an environment-only probe does not update the profile catalog.
 
+The shared linked fixture checks the disabled startup state. Dedicated cases
+enable Auto Shift with `AS_ON` before testing deferred input.
+
 The host suite compiles the production Auto Shift engine, action pipeline,
 Combo engine, modifier owners and relevant Quantum handlers. It shares the
 existing tap-hold fixture's hardware hooks. UBSan is enabled. Four deliberate

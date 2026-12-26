@@ -26,11 +26,11 @@ the corresponding feature:
   The stored tap retains both raw modifiers. GUI controls add no recording
   entries. Replay stays masked until GU_ON reveals the same active tap;
   playback release preserves physical Ctrl and leaves no modifier owner.
-- `auto-shift`: keeps Auto Shift enabled at its production default. Held GUI
+- `auto-shift`: enables Auto Shift through AS_ON. Held GUI
   still bypasses Auto Shift while masked. Without GUI, A remains deferred at
   174 ms and gains Shift at 175 ms. GUI toggles preserve the active Shift
   owner, and all owners clear on release. Ordinary GUI cases explicitly use
-  the production AS_OFF path.
+  the disabled production default.
 
 A full-profile image with either optional feature therefore runs twelve
 cases; an image with both runs thirteen. These checks observe production

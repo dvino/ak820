@@ -27,7 +27,7 @@ static void assert_defaults(void) {
     assert(ak820_settings_grave_esc() == 0);
     assert(ak820_settings_combo_term() == 40 && ak820_settings_tapping_term() == 200);
     assert(ak820_settings_caps_delay() == 80 && ak820_settings_tap_code_delay() == 0);
-    assert(ak820_settings_autoshift_timeout() == 175 && ak820_settings_autoshift_flags() == 1);
+    assert(ak820_settings_autoshift_timeout() == 175 && ak820_settings_autoshift_flags() == 0);
     assert(ak820_settings_caps_word_language() == 1 && ak820_settings_oneshot_timeout() == 0);
 #ifdef AK820_COMPACT_LEADER
     assert(ak820_settings_leader_timeout() == AK820_LEADER_TIMEOUT);
@@ -96,7 +96,7 @@ int main(void) {
     assert(healthy && !writes && ak820_settings_combo_term() == 40);
     assert(ak820_settings_tapping_term() == 200 && ak820_settings_caps_delay() == 80);
     assert(ak820_settings_tap_code_delay() == 0 && ak820_settings_autoshift_timeout() == 175);
-    assert(ak820_settings_autoshift_flags() == 1 && ak820_settings_caps_word_language() == 1);
+    assert(ak820_settings_autoshift_flags() == 0 && ak820_settings_caps_word_language() == 1);
     assert(ak820_settings_oneshot_timeout() == 0 && applied_language == 1);
     /* Blank records are quiet; any single-byte mismatch is classified once. */
     for (i = 0; i < AK820_SETTINGS_SIZE; ++i) {
@@ -182,10 +182,26 @@ int main(void) {
     assert(ak820_settings_get(3, out, sizeof(out)) == -1);
     assert(ak820_settings_get(4, out, sizeof(out)) == -1);
 #else
-    assert(applied_as == 1);
+    assert(applied_as == 0);
 #endif
 #ifndef AK820_COMPACT_ONESHOT
     assert(ak820_settings_get(6, out, sizeof(out)) == -1);
+#endif
+#ifdef AK820_COMPACT_AUTOSHIFT
+    /* QSID 3 is durable, validated, and applied only after a successful write. */
+    assert(!ak820_settings_get(3, out, sizeof(out)) && out[0] == 0);
+    v[0] = 1; assert(!ak820_settings_set(3, v, 1) && applied_as == 1);
+    ak820_settings_init();
+    assert(healthy && applied_as == 1 && ak820_settings_autoshift_flags() == 1);
+    v[0] = 2; assert(ak820_settings_set(3, v, 1) == -1 && applied_as == 1);
+    fail_write = true; v[0] = 0;
+    assert(ak820_settings_set(3, v, 1) == -1 && applied_as == 1);
+    assert(ak820_settings_reset() == -1 && applied_as == 1);
+    fail_write = false; healthy = true;
+    ak820_settings_init(); assert(applied_as == 1);
+    assert(!ak820_settings_reset() && applied_as == 0);
+    ak820_settings_init(); assert(applied_as == 0);
+    writes = clears = 0;
 #endif
     /* Exercise every advertised field at each short-buffer boundary. */
     {
@@ -336,7 +352,7 @@ int main(void) {
         assert(ak820_crc16(legacy, 22) == 0xc97b);
         memcpy(storage + AK820_SETTINGS_ADDR, legacy, sizeof(legacy));
         healthy = true; ak820_settings_init();
-        assert(!healthy && applied_language == 1 && ak820_settings_autoshift_flags() == 1);
+        assert(!healthy && applied_language == 1 && ak820_settings_autoshift_flags() == 0);
         assert(ak820_settings_reset() == -1 && writes == before);
         assert(!memcmp(storage + AK820_SETTINGS_ADDR, legacy, sizeof(legacy)));
     }

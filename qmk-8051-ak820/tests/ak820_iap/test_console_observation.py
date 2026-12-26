@@ -22,6 +22,18 @@ RESPONSE = ('echo @@read6\n'
 
 
 class ConsoleObservationTests(unittest.TestCase):
+    def test_interrupt_enable_dump_ends_before_next_register_write(self):
+        reader = iap.emitted.Firmware
+        log = ('@@before@\ndump /h sfr 0xa8 0xa8 16\n0xa8 00 .\n'
+               'set memory sfr 0xa8 0x80\n0xa8 IE: 0b10000000 0x80 \'.\' 128 (-128)\n'
+               'echo @@after@\n@@after@\ndump /h sfr 0xa8 0xa8 16\n0xa8 80 .\nstate\n')
+        self.assertEqual(reader.dump('before@', 'sfr', 0xa8, 1),
+                         ['echo @@before@', 'dump /h sfr 0xa8 0xa8 16'])
+        self.assertEqual(reader.extract(log, 'before@', 0xa8, 1), [0])
+        self.assertEqual(reader.extract(log, 'after@', 0xa8, 1), [128])
+        with self.assertRaises(ValueError):
+            reader.extract(log.replace('0xa8 00 .\n', ''), 'before@', 0xa8, 1)
+
     def test_rom_hex_captured_framing(self):
         log = ('echo @@read1\ndump /h rom 0xef00 0xef3f 16\n'
                'echo __DONE_2__\n@@read1\n' +

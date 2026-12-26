@@ -23,41 +23,82 @@
 volatile uint8_t keyboard_idle;
 volatile uint8_t keyboard_protocol = 1;
 
-/* Main owns the latest desired keyboard report. USB's separate snapshots
- * remain the last accepted reports for GET_REPORT. A timed-out release must
- * stay pending even though the QMK change detector has already seen it. */
-static report_keyboard_t last_keyboard_report;
+/* Keep the desired state for each wire format apart from the USB
+ * FIFO and the accepted GET_REPORT snapshot. Only main uses these slots. */
+static uint8_t last_keyboard_report[KEYBOARD_REPORT_SIZE];
+#ifdef NKRO_ENABLE
+static uint8_t last_nkro_report[sizeof(struct nkro_report)];
+#endif
+static uint8_t last_system_report[sizeof(report_extra_t)];
+static uint8_t last_consumer_report[sizeof(report_extra_t)];
 static uint16_t last_keyboard_time;
-enum { PENDING_KEYBOARD = 1, PENDING_SYSTEM = 2, PENDING_CONSUMER = 4 };
+enum { PENDING_KEYBOARD = 1, PENDING_NKRO = 2, PENDING_SYSTEM = 4, PENDING_CONSUMER = 8,
+       PENDING_SHARED = PENDING_NKRO | PENDING_SYSTEM | PENDING_CONSUMER };
 static __data uint8_t pending_reports;
+static __bit clearing_keyboard;
 #ifdef AK820_COMPACT_DYNAMIC_MACRO
-bool ak820_keyboard_report_pending(void) { return (pending_reports & PENDING_KEYBOARD) || ak820_usb_keyboard_blocked(); }
+bool ak820_keyboard_report_pending(void) { return (pending_reports & (PENDING_KEYBOARD | PENDING_NKRO)) || ak820_usb_keyboard_blocked(); }
 #endif
 
 static uint8_t keyboard_leds(void) {
     return KB_USB_SetReport;
 }
 
-static void send_keyboard(report_keyboard_t *report) {
-    uint8_t endpoint = KEYBOARD_IN_EPNUM;
-    uint8_t length = KEYBOARD_REPORT_SIZE;
+/* An initial send has a single bit and a new report. A retry selects
+ * one pending state in keyboard, system, consumer order. */
+static void publish(uint8_t mask, const uint8_t __xdata *source, uint8_t mode) {
+    uint8_t endpoint = SHARED_IN_EPNUM;
+    uint8_t length = sizeof(report_extra_t);
+    uint8_t __xdata *slot;
+    uint8_t bit = mask & (uint8_t)-mask;
+    if (bit == PENDING_KEYBOARD) {
+        slot = last_keyboard_report;
+        endpoint = KEYBOARD_IN_EPNUM;
+        length = sizeof(last_keyboard_report);
 #ifdef NKRO_ENABLE
-    if (keyboard_protocol && keymap_config.nkro) {
-        endpoint = SHARED_IN_EPNUM;
-        length = sizeof(struct nkro_report);
-    }
+    } else if (bit == PENDING_NKRO) {
+        slot = last_nkro_report;
+        length = sizeof(last_nkro_report);
 #endif
-    AK820_COPY_OBJECT(last_keyboard_report, (const report_keyboard_t __xdata *)report);
-    pending_reports |= PENDING_KEYBOARD;
-    if (ak820_usb_send(endpoint, (const uint8_t __xdata *)&last_keyboard_report, length)) {
-        pending_reports &= (uint8_t)~PENDING_KEYBOARD;
-        last_keyboard_time = timer_read();
+    } else {
+        slot = bit == PENDING_SYSTEM ? last_system_report : last_consumer_report;
     }
+    if (source) {
+        ak820_copy_bytes(slot, source, length);
+        pending_reports |= bit;
+        if (clearing_keyboard || (pending_reports & PENDING_SHARED & (bit - 1))) return;
+    }
+    if (ak820_usb_send(endpoint, slot, length, mode)) {
+        pending_reports &= (uint8_t)~bit;
+        if (bit == PENDING_KEYBOARD) last_keyboard_time = timer_read();
+    }
+}
+
+static void enqueue(uint8_t bit, const void __xdata *report) {
+    uint8_t previous = pending_reports & (bit == PENDING_KEYBOARD ? PENDING_KEYBOARD : PENDING_SHARED);
+    /* One state can wait behind a busy FIFO without blocking the main loop.
+     * Give it the bounded send window before a second change replaces it. */
+    if (previous && !clearing_keyboard && !(USB_SleepStatus & 2)) publish(previous, NULL, AK820_USB_WAIT);
+    publish(bit, report, AK820_USB_QUEUE);
+}
+
+static void send_keyboard(report_keyboard_t *report) {
+    uint8_t bit = PENDING_KEYBOARD;
+    if (clearing_keyboard) return;
+#ifdef NKRO_ENABLE
+    if (keyboard_protocol && keymap_config.nkro) bit = PENDING_NKRO;
+#endif
+    enqueue(bit, (const void __xdata *)report);
+}
+
+ak820_predicate_t ak820_usb_try_send(uint8_t endpoint, const uint8_t __xdata *report, uint8_t length) {
+    if (endpoint == SHARED_IN_EPNUM && (pending_reports & PENDING_SHARED)) return false;
+    return ak820_usb_send(endpoint, report, length, AK820_USB_RETRY);
 }
 
 static void send_mouse(report_mouse_t *report) {
 #ifdef MOUSE_ENABLE
-    ak820_usb_send(MOUSE_IN_EPNUM, (const uint8_t __xdata *)report, sizeof(report_mouse_t));
+    ak820_usb_try_send(MOUSE_IN_EPNUM, (const uint8_t __xdata *)report, sizeof(report_mouse_t));
 #else
     (void)report;
 #endif
@@ -65,12 +106,8 @@ static void send_mouse(report_mouse_t *report) {
 
 static void send_extra(report_extra_t *report) {
 #ifdef EXTRAKEY_ENABLE
-    uint8_t pending = ((report_extra_t __xdata *)report)->report_id == REPORT_ID_SYSTEM ? PENDING_SYSTEM : PENDING_CONSUMER;
-    if (ak820_usb_send(SHARED_IN_EPNUM, (const uint8_t __xdata *)report, sizeof(report_extra_t))) {
-        pending_reports &= (uint8_t)~pending;
-    } else {
-        pending_reports |= pending;
-    }
+    const report_extra_t __xdata *extra = (const report_extra_t __xdata *)report;
+    enqueue(extra->report_id == REPORT_ID_SYSTEM ? PENDING_SYSTEM : PENDING_CONSUMER, extra);
 #else
     (void)report;
 #endif
@@ -125,56 +162,39 @@ void protocol_pre_task(void) {
 #if defined(RGB_MATRIX_ENABLE) && !defined(VIALRGB_NO_DIRECT)
         ak820_direct_cancel();
 #endif
-        pending_reports = 0;
+        /* SET_PROTOCOL can change the active endpoint before this task.
+         * Replace pending state with releases on both formats. Keep pending
+         * system/consumer bits until clear_keyboard has cleared their usages. */
         AK820_ZERO_OBJECT(last_keyboard_report);
+        /* clear_keyboard may emit a release or suppress it as unchanged.
+         * Queue one explicit release per format and skip duplicate sends. */
+        pending_reports |= PENDING_KEYBOARD;
+#ifdef NKRO_ENABLE
+        AK820_ZERO_OBJECT(last_nkro_report);
+        last_nkro_report[0] = REPORT_ID_NKRO;
+        if (keymap_config.nkro) pending_reports |= PENDING_NKRO;
+#endif
         last_keyboard_time = timer_read();
+        clearing_keyboard = 1;
         clear_keyboard();
+        clearing_keyboard = 0;
     }
 }
 
 void protocol_post_task(void) {
-    uint8_t endpoint = KEYBOARD_IN_EPNUM;
-    uint8_t length = KEYBOARD_REPORT_SIZE;
     ak820_boot_stage = 3;
     ++ak820_main_heartbeat;
     ak820_usb_raw_task();
-#ifdef NKRO_ENABLE
-    if (keyboard_protocol && keymap_config.nkro) {
-        endpoint = SHARED_IN_EPNUM;
-        length = sizeof(struct nkro_report);
-    }
-#endif
-    /* At most one attempt per available endpoint per task. A busy/suspended
-     * endpoint is skipped, so retry work cannot add the send timeout again.
-     * HID idle uses four-ms units; NKRO needs retries but no idle resends. */
+    /* Avoid masking interrupts for a retry while the FIFO is busy.
+     * The final send rechecks ownership with interrupts disabled. */
+    if ((pending_reports & PENDING_SHARED) && (D0_EP2RES & MASK_UEP_X_RES) == UEP_X_RES_NAK)
+        publish(pending_reports & PENDING_SHARED, NULL, AK820_USB_RETRY);
+    /* HID idle uses four-ms units for the boot-compatible report. */
     if (((pending_reports & PENDING_KEYBOARD) ||
          (keyboard_idle && (!keyboard_protocol || !keymap_config.nkro) &&
           timer_elapsed(last_keyboard_time) >= (uint16_t)keyboard_idle * 4u)) &&
-        ak820_usb_try_send(endpoint, (const uint8_t __xdata *)&last_keyboard_report, length)) {
-        pending_reports &= (uint8_t)~PENDING_KEYBOARD;
-        last_keyboard_time = timer_read();
-    }
-#ifdef EXTRAKEY_ENABLE
-    if (pending_reports & (PENDING_SYSTEM | PENDING_CONSUMER)) {
-        /* Core stores each latest requested usage before invoking send_extra.
-         * Keep independent pending bits: the two IDs share EP2 but a consumer
-         * update must not overwrite an outstanding system release. */
-        report_extra_t report;
-        uint8_t pending;
-        if (pending_reports & PENDING_SYSTEM) {
-            pending = PENDING_SYSTEM;
-            report.report_id = REPORT_ID_SYSTEM;
-            report.usage = host_last_system_usage();
-        } else {
-            pending = PENDING_CONSUMER;
-            report.report_id = REPORT_ID_CONSUMER;
-            report.usage = host_last_consumer_usage();
-        }
-        if (ak820_usb_try_send(SHARED_IN_EPNUM, (const uint8_t __xdata *)&report, sizeof(report))) {
-            pending_reports &= (uint8_t)~pending;
-        }
-    }
-#endif
+        (D0_EP1RES & MASK_UEP_X_RES) == UEP_X_RES_NAK)
+        publish(PENDING_KEYBOARD, NULL, AK820_USB_RETRY);
     /* LED output state is maintained by SET_REPORT; active-layer state
      * includes held, toggled, momentary and default layers. The indicators
      * are forced dark until USB is configured and awake. */

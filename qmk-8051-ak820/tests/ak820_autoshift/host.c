@@ -4,8 +4,12 @@ static unsigned report_find(unsigned start,uint8_t code,bool present,uint8_t mod
  for(unsigned i=start;i<log_count;i++)if(report_has(i,code)==present&&log_reports[i][0]==mods)return i;
  assert(!"expected report not found");return log_count;
 }
-static void fresh(void) {reset();ak820_autoshift_configure(1);ak820_caps_word_configure(0);assign(0,KC_A);assign(1,KC_B);assign(2,KC_LSFT);assign(3,KC_LCTL);}
+static void fresh(void) {reset();ak820_autoshift_configure(0);ak820_caps_word_configure(0);assign(7,QK_AUTO_SHIFT_ON);event(7,true,1);event(7,false,2);assert(as_flags == 1);assign(0,KC_A);assign(1,KC_B);assign(2,KC_LSFT);assign(3,KC_LCTL);}
 int main(void) {
+ /* The static startup default admits an ordinary key immediately. */
+ assert(as_flags == 0);reset();assign(0,KC_A);event(0,true,100);
+ assert(has(KC_A) && !as_state);event(0,false,110);
+
  /* All accepted basic keys, exact threshold and rollover. */
  for(unsigned code=KC_A;code<=KC_NONUS_BACKSLASH;code++) {
   bool eligible=(code<=KC_0)||(code>=KC_MINUS&&code<=KC_SLASH)||code==KC_NONUS_BACKSLASH;

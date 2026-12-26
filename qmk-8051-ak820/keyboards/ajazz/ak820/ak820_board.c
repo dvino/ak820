@@ -323,11 +323,11 @@ void ak820_direct_publish_row(void) __naked {
         mov dptr, #_ak820_rgb_led_for_slot
         mov a, r5
         movc a, @a+dptr
-        cjne a, #0xff, 00903$
-        sjmp 00908$
-00903$:
-        mov b, #3
-        mul ab
+        ; Valid LED indices are 0..81. The only other entry is 0xff.
+        jb acc.7, 00908$
+        mov r2, a
+        rl a
+        add a, r2
         add a, #<(_ak820_direct_stage)
         mov dpl, a
         clr a
@@ -342,11 +342,12 @@ void ak820_direct_publish_row(void) __naked {
         movx a, @dptr
         mov r4, a
         mov a, r5
-        mov b, #4
-        mul ab
+        ; Four bytes per slot. The second doubling carries into page 3.
+        rl a
+        add a, acc
         mov dpl, a
-        mov a, b
-        add a, #2
+        clr a
+        addc a, #2
         mov dph, a
         mov a, r2
         orl a, r3
@@ -373,34 +374,65 @@ void ak820_direct_publish_row(void) __naked {
 }
 #endif
 
-bool ak820_matrix_snapshot(uint8_t __xdata *rows) {
-    uint8_t row;
-    uint8_t value;
-    uint8_t irq_enabled;
-    bool changed = false;
-
-    if (!ak820_scan_ready) {
-        return false;
-    }
-    /* Mask only the scan interrupt during the16-byte snapshot; USB remains
-     * responsive. Preserve its previous enable state instead of forcing it. */
-    irq_enabled = IE_EX & 0x20;
-    IE_PWM_I2C = 0;
-    ak820_scan_ready = 0;
-    for (row = 0; row < AK820_SCAN_ROWS; ++row) {
-        value = ak820_scan_rows[row];
+/* SDCC large model, DPTR points to the 16 raw rows. Only the LED
+ * interrupt is masked while copying. Keep its old enable bit in R4 and
+ * restore only that bit. The other IRQ handlers preserve the register bank.
+ * A ready snapshot replaces each changed row after applying its mask. */
+bool ak820_matrix_snapshot(uint8_t __xdata *rows) __naked {
+    _Static_assert(AK820_SCAN_ROWS == 16 && AK820_SCAN_COLS == 8, "AK820 matrix span");
+    rows;
+    __asm
+        mov r2,dpl
+        mov r3,dph
+        mov dptr,#_ak820_scan_ready
+        movx a,@dptr
+        jz 00924$
+        mov r4,_IE_EX
+        clr _IE_PWM_I2C
+        clr a
+        movx @dptr,a
+        mov r5,a
+        mov r6,a
+00921$:
 #ifdef AK820_MATRIX_MASK
-        value &= ak820_matrix_mask[row];
+        mov dptr,#_ak820_matrix_mask
+        mov a,r5
+        movc a,@a+dptr
+        mov r7,a
 #endif
-        if (rows[row] != value) {
-            rows[row] = value;
-            changed = true;
-        }
-    }
-    if (irq_enabled) {
-        IE_PWM_I2C = 1;
-    }
-    return changed;
+        mov a,r5
+        add a,#<(_ak820_scan_rows)
+        mov dpl,a
+        clr a
+        addc a,#>(_ak820_scan_rows)
+        mov dph,a
+        movx a,@dptr
+#ifdef AK820_MATRIX_MASK
+        anl a,r7
+#endif
+        mov r7,a
+        mov dpl,r2
+        mov dph,r3
+        movx a,@dptr
+        xrl a,r7
+        jz 00922$
+        mov a,r7
+        movx @dptr,a
+        mov r6,#1
+00922$:
+        inc dptr
+        mov r2,dpl
+        mov r3,dph
+        inc r5
+        cjne r5,#16,00921$
+        mov a,r4
+        mov c,0xe5
+        mov _IE_PWM_I2C,c
+        mov a,r6
+00924$:
+        mov dpl,a
+        ret
+    __endasm;
 }
 
 void ak820_set_slot_rgb(uint8_t slot, uint8_t r, uint8_t g, uint8_t b) __naked {
@@ -427,11 +459,11 @@ void ak820_set_slot_rgb(uint8_t slot, uint8_t r, uint8_t g, uint8_t b) __naked {
         movx a,@dptr
         mov r4,a
         mov a,r7
-        add a,acc
+        rl a
         add a,acc
         mov dpl,a
-        mov a,#2
-        addc a,#0
+        clr a
+        addc a,#2
         mov dph,a
         mov a,r2
         orl a,r3
@@ -521,10 +553,11 @@ __bit ak820_copy_bytes(void __xdata *dst, const void __xdata *src, uint8_t count
         mov b,a
         movx a,@dptr
         xrl a,b
-        orl a,r7
+        jz 00002$
         mov r7,a
         mov a,b
         movx @dptr,a
+00002$:
         inc dptr
         mov r2,dpl
         mov r3,dph

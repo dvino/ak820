@@ -27,6 +27,65 @@ def reactive_mode(fw):
     return 6 if direct == 'yes' else 5
 
 
+def check_fade(fw):
+    """Check all starting ages, the two end guards and register preservation."""
+    base = fw.address('_reactive_age')
+    if fw.symbol_sizes['_reactive_age'] != 82:
+        raise ValueError('Unexpected reactive span')
+    regs = [17 * i for i in range(8)]
+    commands, checks = fw.initialize(), []
+    for decay in (0, 1, 63, 127, 128, 254, 255):
+        for start in range(0, 256, 82):
+            values = [(start + i) & 255 for i in range(82)]
+            label = f'fade-{decay}-{start}'
+            commands += [support.memory('xram', base - 1, [0xA5, *values, 0x5A]),
+                         support.memory('iram', 0, regs)]
+            commands += fw.call('_fade_reactive', decay)
+            commands += fw.dump(label, 'xram', base - 1, 84) + fw.dump(label + '-bank', 'iram', 0, 8)
+            checks.append((label, [0xA5, *(max(0, value - decay) for value in values), 0x5A]))
+    log, stack = fw.execute('reactive-byte-saturation', commands)
+    failed = [label for label, expected in checks
+              if fw.extract(log, label, base - 1, 84) != expected or
+              fw.extract(log, label + '-bank', 0, 8) != regs]
+    return {'name': 'reactive_saturation', 'pass': not failed, 'failed': failed,
+            'samples': len(checks) * 82, 'address': base,
+            'crosses_page': base >> 8 != (base + 81) >> 8, **stack}
+
+
+def check_uniform(fw):
+    """Compare every LED in all eleven batches, including the final pair."""
+    dma = fw.address('_ak820_led_dma')
+    commands, labels = fw.initialize(), []
+    for mode in (1, 2, 3):
+        for hue in (0, 170):
+            label = f'uniform-{mode}-{hue}'
+            labels.append(label)
+            commands += fw.write('_rgb_matrix_config', [(mode << 2) | 1, hue, 255, 160, 96, 255, 0, 0])
+            commands += fw.write('_phase', [0, 128])
+            commands += fw.frame(len(labels) * 32) + fw.dump(label, 'xram', dma, 512)
+    # Change modes after one batch. The next frame must start at LED 0,
+    # even if the previous frame had a different color every eight slots.
+    commands += fw.call('_rgb_matrix_mode_noeeprom', 4) + fw.clock(224) + fw.call('_rgb_matrix_task')
+    commands += fw.call('_rgb_matrix_mode_noeeprom', 1) + fw.frame(256)
+    labels.append('restart-solid')
+    commands += fw.dump(labels[-1], 'xram', dma, 512)
+    # Captured for every LED from the beta.5 main image 3e5b53ff49e11e3b
+    # with the same hue, brightness, speed and phase. Includes DMA intensity.
+    expected = [[255, 80, 0, 0], [255, 0, 0, 80], [255, 78, 0, 0], [255, 0, 0, 78],
+                [255, 0, 79, 80], [255, 80, 79, 0], [255, 0, 0, 80]]
+    log, stack = fw.execute('uniform-batches', commands)
+    colors, failed = [], []
+    starts = [fw.led_address(i) - dma for i in range(82)]
+    for label, target in zip(labels, expected, strict=True):
+        data = fw.extract(log, label, dma, 512)
+        pixels = [data[i:i + 4] for i in starts]
+        if any(item != target for item in pixels):
+            failed.append(label)
+        colors.append(pixels[0])
+    return {'name': 'uniform_batches', 'pass': not failed, 'failed': failed,
+            'samples': len(labels) * 82, 'colors': colors, **stack}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--build-dir', type=Path, required=True)
@@ -176,6 +235,7 @@ def main():
     for label, address, expected in observations:
         actual = fw.extract(log, label, address, 4)
         cases.append({'name': label, 'pass': actual == expected, 'actual': actual, 'expected': expected})
+    cases.extend((check_fade(fw), check_uniform(fw)))
     report = {'pass': all(c['pass'] for c in cases) and indicator_report['pass'], 'cases': cases,
               'indicators': indicator_report, **stack,
               'reactive_mode': mode,

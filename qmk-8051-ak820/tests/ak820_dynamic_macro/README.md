@@ -14,7 +14,7 @@ python3 tests/ak820_dynamic_macro/linked.py \
   --s51 /path/to/sdcc-4.6.0/bin/s51 --output-dir /tmp/dm-linked
 ```
 
-The linked suite leaves Auto Shift disabled through `AS_OFF` for ordinary cases.
+The linked suite leaves Auto Shift disabled at its default for ordinary cases.
 When compiled, a dedicated interaction enables it through `AS_ON` and checks
 that the stored and replayed tap retains Shift. Physical USB, real interrupt
 nesting, electrical timing and device acceptance remain untested.

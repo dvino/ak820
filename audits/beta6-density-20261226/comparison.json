@@ -38,14 +38,14 @@
     "xram_bytes": 2963
   },
   "candidate": {
-    "code_bytes": 40419,
+    "code_bytes": 40478,
     "code_low_bytes": 1882,
-    "code_main_bytes": 38537,
-    "code_max_inclusive": 50868,
+    "code_main_bytes": 38596,
+    "code_max_inclusive": 50927,
     "compiler_sha256": "3387975f6c295af8913065804c2f7f8d54a668849237ba98b119ad9b38d27891",
-    "foreground_bound": 100,
-    "ihx_sha256": "ee78b0a7cc173d2d85231ea64975a5c0830dd36b6fc5bd0d33a0af30936fcda9",
-    "ihx_size": 96942,
+    "foreground_bound": 104,
+    "ihx_sha256": "1c289ce673cd97d89cdb0bc6bf83ada4c0a96edc8c90988f5edf7174e3152f2f",
+    "ihx_size": 97084,
     "irq_bound": 60,
     "main_entry_frame_bound": 2,
     "modules": [
@@ -68,16 +68,16 @@
       "dynamic-macros"
     ],
     "pre_main_bound": 2,
-    "stack_bound": 162,
+    "stack_bound": 166,
     "stack_capacity": 171,
-    "stack_margin": 9,
-    "xram_bytes": 2926
+    "stack_margin": 5,
+    "xram_bytes": 2942
   },
   "delta_bytes": {
-    "code_bytes": 14,
-    "stack_bound": -3,
-    "stack_margin": -9,
-    "xram_bytes": -37
+    "code_bytes": 73,
+    "stack_bound": 1,
+    "stack_margin": -13,
+    "xram_bytes": -21
   },
   "hardware_validated": false,
   "physical_device_commands": 0

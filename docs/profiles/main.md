@@ -6,7 +6,7 @@ Use the six layers to group actions by task. In Vial, select a layer and assign 
 
 ## Key assignments
 
-- Use Mod-Tap, Layer-Tap and Space Cadet for separate tap and hold actions. Auto Shift starts enabled by default.
+- Use Mod-Tap, Layer-Tap and Space Cadet for separate tap and hold actions. Auto Shift is included and starts disabled. Enable it with `AS_ON` or QMK Settings.
 - Set up eight two-key Combos, eight Tap Dance entries and eight Key Overrides. Each has a separate set of slots.
 - Leader followed by a digit or A–F selects one of the 16 saved Vial macros. The shared buffer holds 8 KiB. Dynamic Macros provide two temporary recordings of up to 16 completed taps each.
 - The C indicator follows Caps Lock or Caps Word. W shows an active upper layer and pulses during GUI lock. OS normally reflects Mac/PC mode. An application can override OS for up to three seconds after its last refresh.

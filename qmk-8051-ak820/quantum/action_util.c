@@ -605,12 +605,21 @@ void send_keyboard_report(void) {
     if (gui_disabled) keyboard_report->mods &= ~(MOD_BIT(KC_LGUI) | MOD_BIT(KC_RGUI));
 #endif
 
+#if defined(AK820_BOARD) && defined(__SDCC_mcs51)
+    /* Only foreground code can enable NKRO, after clearing the previous
+     * report. Use the full union whenever enabled, even in boot protocol.
+     * A USB interrupt can change the protocol mid-copy. */
+    uint8_t report_bytes = sizeof(report_keyboard_t);
+#    ifdef NKRO_ENABLE
+    if (!keymap_config.nkro) report_bytes = KEYBOARD_REPORT_SIZE;
+#    endif
+#endif
 #ifdef AK820_COMPACT_KEY_OVERRIDE
     /* Projection owns no shared references. Macros/other physical keys may
      * hold the same usage; releasing the override cannot remove them. */
     static report_keyboard_t projected;
 #    ifdef __SDCC_mcs51
-    AK820_COPY_OBJECT(projected, keyboard_report);
+    ak820_copy_bytes(&projected, keyboard_report, report_bytes);
 #    else
     projected = *keyboard_report;
 #    endif
@@ -645,7 +654,7 @@ projected_ready: ;
 #ifdef AK820_BOARD
     _Static_assert(sizeof(report_keyboard_t) <= UINT8_MAX, "Report byte index range");
 #    if defined(__SDCC_mcs51)
-    if (ak820_copy_bytes(&last_report, AK820_REPORT_OUT, sizeof(last_report))) host_keyboard_send(AK820_REPORT_OUT);
+    if (ak820_copy_bytes(&last_report, AK820_REPORT_OUT, report_bytes)) host_keyboard_send(AK820_REPORT_OUT);
 #    else
     bool changed = false;
     uint8_t *dest = (uint8_t *)&last_report;

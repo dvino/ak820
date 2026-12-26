@@ -13,7 +13,7 @@
     "rgb-effects"
   ],
   "catalog_version": 1,
-  "compatibility_scope": "Settings sources and targets are current release exact images only. Earlier releases are unsupported; byte-identical images cannot be distinguished. Offline plans do not prove physical restore.",
+  "compatibility_scope": "Membership in curated profiles; missing pairs do not prove hardware or source incompatibility.",
   "complete_module_coverage": true,
   "cost_policy": "Exact linked measurements only; missing sizes are null.",
   "default_profile": "main",
@@ -1516,8 +1516,6 @@
     }
   ],
   "format": "ak820-firmware-matrix-1",
-  "historical_profiles": [],
-  "historical_sources": [],
   "modules": [
     {
       "feature": "nkro",
@@ -1813,15 +1811,15 @@
       },
       "id": "main",
       "identity": {
-        "build_report_sha256": "8da7e30e657820185aed13f68c9ecc6f79b846296831a5aaa6b0eb567c8fd1c0",
+        "build_report_sha256": "6c81d0d35b50e4651530520c83320ee502da7bed1aefacee2aaaab71423d6b34",
         "compiler_sha256": "3387975f6c295af8913065804c2f7f8d54a668849237ba98b119ad9b38d27891",
         "configuration_sha256": "b94417805e63aa41ff19c1797e616abc6b021e5219909ca4f27c1ebf9e46f93c",
-        "ihx_sha256": "ee78b0a7cc173d2d85231ea64975a5c0830dd36b6fc5bd0d33a0af30936fcda9",
-        "map_sha256": "0aaffd2969e9b2f6fbf20100dfb2f0ae0dcd6df928ea5fc9b064187d0fa3d82e",
-        "mem_sha256": "cf645f7ac085a8e9d5c35fc4b4d600cf4c27dc81331b975e8a1280d58807a00e",
+        "ihx_sha256": "1c289ce673cd97d89cdb0bc6bf83ada4c0a96edc8c90988f5edf7174e3152f2f",
+        "map_sha256": "bb5def215c0aff50a87edbcff476d07ffde9dd37146fc14a5eb3ad36434bad99",
+        "mem_sha256": "1b9ec41d87d8f73883796f00e61a037d99737ee8020bb6e793da58e08fce4e97",
         "nvm_schema": 532483,
         "profile": "main",
-        "source_manifest_sha256": "f9a5c97a951deb87f712946375b4e5ae6925b41b7f0aae726edab7cc4b5b9d15"
+        "source_manifest_sha256": "ce9fa750a461ba2d4728b93576938a3d3536c9cee9f4d85e4388fe4509b547b4"
       },
       "installable": false,
       "measurement_status": "linked-memory-pass",
@@ -1847,14 +1845,6 @@
       ],
       "profile": "main",
       "release_approved": false,
-      "reproducible_identity": {
-        "compiler_sha256": "3387975f6c295af8913065804c2f7f8d54a668849237ba98b119ad9b38d27891",
-        "configuration_sha256": "b94417805e63aa41ff19c1797e616abc6b021e5219909ca4f27c1ebf9e46f93c",
-        "ihx_sha256": "ee78b0a7cc173d2d85231ea64975a5c0830dd36b6fc5bd0d33a0af30936fcda9",
-        "nvm_schema": 532483,
-        "profile": "main",
-        "symbols_sha256": "c2124aab7b31239dbd52bd3e5c47ca74772a4309c0abc332a775db8bd8ef2cd5"
-      },
       "resources": {
         "absolute_xram": [
           {
@@ -1869,7 +1859,7 @@
             "symbol": "_ak820_flash_stage"
           }
         ],
-        "code_bytes": 40419,
+        "code_bytes": 40478,
         "code_windows": [
           {
             "end_exclusive": 12288,
@@ -1881,36 +1871,36 @@
           },
           {
             "end_exclusive": 50944,
-            "highest_address": 50868,
+            "highest_address": 50927,
             "name": "main",
-            "occupied_bytes": 38537,
+            "occupied_bytes": 38596,
             "start": 12327,
-            "trailing_free_bytes": 75
+            "trailing_free_bytes": 16
           }
         ],
         "internal_ram": {
           "initial_sp": 84,
-          "runtime_stack_bound": 162,
+          "runtime_stack_bound": 166,
           "stack_capacity": 171,
-          "stack_margin": 9,
+          "stack_margin": 5,
           "stack_qualified": true,
           "static_bytes": 85
         },
         "protected_windows_clear": true,
         "xram": {
-          "bytes": 2926,
+          "bytes": 2942,
           "capacity": 3008,
-          "end_inclusive": 4013,
+          "end_inclusive": 4029,
           "physical_capacity": 3072,
           "reserved_bytes": 64,
           "start": 1088,
-          "total_bytes": 2990
+          "total_bytes": 3006
         }
       },
-      "runtime_evidence_sha256": "5a64a0dd8a440043c962141e509d1af1e364c3e3ed949409614cb80d57e205e8",
+      "runtime_evidence_sha256": "31cbb563bebd54df1a26ae0c965e2b1000ca0c97d11f69cf03b05716b8d8dbba",
       "runtime_status": "exact-image-pass",
       "settings_identity": {
-        "code_sha256": "bd71e2a39db59c81e424a101d4aac43b8150df6f8c03857363e813e1dbed2859",
+        "code_sha256": "8c59611f431d0e96b740de7c54947c2299fde399e51f1894b3beb2e3f40f58bf",
         "combo_actions": [
           "caps-word-toggle"
         ],
@@ -1939,7 +1929,7 @@
           "tap-dance",
           "vialrgb-direct"
         ],
-        "ihx_sha256": "ee78b0a7cc173d2d85231ea64975a5c0830dd36b6fc5bd0d33a0af30936fcda9",
+        "ihx_sha256": "1c289ce673cd97d89cdb0bc6bf83ada4c0a96edc8c90988f5edf7174e3152f2f",
         "leader_default": {
           "format": "ak820-leader-default-1",
           "milliseconds": 300
@@ -17362,20 +17352,15 @@
       "settings_status": "exact-image-contract",
       "short_calls": {
         "algorithm": "foreground-short-transfers-v2",
-        "report": ".build/qual15b/profiles/main/short-calls.json",
-        "report_sha256": "8c443c0fe2ca2b87bfb3dabb5ad193a0a3ca9e34f92352c8c2b8322082045a00",
-        "saved_bytes": 675,
-        "selected": 675
+        "report": ".build/qual16d/profiles/main/short-calls.json",
+        "report_sha256": "74821af4357827c354a61f5b45ccb9a48736e94a899a5ab099754d01df8f4e19",
+        "saved_bytes": 708,
+        "selected": 708
       }
     }
   ],
   "release_policy": "Build and runtime checks do not grant release or installation approval.",
   "selection_policy": "Curated candidates containing all requested modules; fewest extras first.",
-  "settings_transitions": [
-    {
-      "source": "ee78b0a7cc173d2d85231ea64975a5c0830dd36b6fc5bd0d33a0af30936fcda9",
-      "target": "ee78b0a7cc173d2d85231ea64975a5c0830dd36b6fc5bd0d33a0af30936fcda9"
-    }
-  ],
+  "settings_transitions": [],
   "uncovered_modules": []
 }

@@ -97,9 +97,10 @@ done:
     ak820_td_invoking = false;
 }
 void ak820_tap_dance_task(uint16_t now) {
+    if (!td_wait) return;
     uint16_t term = td_entry.custom_tapping_term;
     if (!term) term = 200;
-    if (td_wait && (uint16_t)(now - td_time) >= term) td_finish(false);
+    if ((uint16_t)(now - td_time) >= term) td_finish(false);
 }
 ak820_predicate_t ak820_tap_dance_before(const keyevent_t AK820_STATE_MEM *event) {
     uint8_t id;

@@ -149,13 +149,11 @@ class Firmware:
         commands += self.write("_USB_EnumStatus", [1]) + self.write("_D0UsbConfig", [1])
         commands += ["fill xram 0x2201 0x2203 0x12"]
         if self.has_auto_shift:
-            # Ordinary regressions exercise immediate typing with Auto Shift
-            # explicitly switched off. Its dedicated suite keeps the actual
-            # power-on default and covers deferred events and interactions.
-            # Use the production AS_OFF key path, not a private-state write.
-            if not self.auto_shift:
+            # Observe the actual default before enabling the dedicated fixture.
+            commands += self.dump_symbol("fixture_auto_shift_default", "_as_flags", 1)
+            if self.auto_shift:
                 address = 0xC740 + 2 * (15 * 8 + 7)
-                commands += [memory("rom", address, [0x7c, 0x14])]
+                commands += [memory("rom", address, [0x7c, 0x13])]
                 for pressed in (1, 0):
                     commands += self.write("_action_exec_PARM_1", [7, 15, 0, 0, 1, pressed])
                     commands += self.call("_action_exec")
@@ -165,8 +163,8 @@ class Firmware:
 
     @staticmethod
     def dump(label: str, space: str, address: int, count: int) -> list[str]:
-        # A named SFR such as PSW defaults to a symbolic bit listing.
-        mode = '/h ' if space == 'rom' or (space == 'sfr' and address == 0xd0) else ''
+        # A named SFR such as IE or PSW defaults to a symbolic bit listing.
+        mode = '/h ' if space == 'rom' or (space == 'sfr' and address in (0xa8, 0xd0)) else ''
         return [f"echo @@{label}", f"dump {mode}{space} {address:#x} {address + count - 1:#x} 16"]
 
     def dump_symbol(self, label: str, name: str, count: int) -> list[str]:
@@ -190,7 +188,7 @@ class Firmware:
         bits = console_space == 'bits'
         if echoed:
             command = re.fullmatch(r'dump (?:(/h) )?(\w+) (0x[0-9a-f]+) (0x[0-9a-f]+) 16', lines[index])
-            if (not command or (command[1] == '/h') != (command[2] == 'rom' or (command[2] == 'sfr' and address == 0xd0)) or
+            if (not command or (command[1] == '/h') != (command[2] == 'rom' or (command[2] == 'sfr' and address in (0xa8, 0xd0))) or
                     int(command[3], 16) != address or int(command[4], 16) != address + count - 1):
                 raise ValueError(f"Invalid simulator dump command: {label}")
             bits = command[2] == 'bits'
@@ -237,10 +235,13 @@ class Firmware:
         if self.has_auto_shift:
             mode = "not-observed"
             if "@@fixture_auto_shift_enabled" in run.stdout:
+                default = self.extract(run.stdout, "fixture_auto_shift_default", self.address("_as_flags"), 1)
+                if default != [0]:
+                    raise RuntimeError(f"Auto Shift default was not disabled in {name}")
                 enabled = self.extract(run.stdout, "fixture_auto_shift_enabled", self.address("_as_flags"), 1)
                 if enabled != [int(self.auto_shift)]:
                     raise RuntimeError(f"Auto Shift fixture mode was not established in {name}")
-                mode = "enabled-default" if self.auto_shift else "disabled-with-AS_OFF"
+                mode = "enabled-with-AS_ON" if self.auto_shift else "disabled-default"
         peaks = re.findall(r"Most value of stack pointer=\s+0x([0-9a-f]+)", run.stdout)
         if not peaks:
             raise RuntimeError(f"Simulator did not complete {name}")

@@ -62,16 +62,43 @@ static void clear_reactive(void) {
     reactive_at = timer_read();
 }
 
-static void age_reactive(void) {
-    uint16_t ticks = timer_elapsed(reactive_at) >> 4;
-    uint8_t i, decay;
-    if (!ticks) return;
-    reactive_at += ticks << 4;
-    /* Every age is one byte, so larger tick counts have the same zero result. */
-    decay = ticks > 255 ? 255 : (uint8_t)ticks;
-    for (i = 0; i < RGB_MATRIX_LED_COUNT; ++i) {
+#if defined(__SDCC_mcs51)
+/* Subtract with saturation. DPTR walks all 82 ages, even across a page.
+ * With fewer than 256 slots only the end address can match this low byte.
+ * Use only A, B and DPTR so callers can keep all eight registers live. */
+static void fade_reactive(uint8_t decay) __naked {
+    _Static_assert(RGB_MATRIX_LED_COUNT > 0 && RGB_MATRIX_LED_COUNT < 256, "reactive span");
+    decay;
+    __asm
+        mov b,dpl
+        mov dptr,#_reactive_age
+00931$:
+        movx a,@dptr
+        clr c
+        subb a,b
+        jnc 00932$
+        clr a
+00932$:
+        movx @dptr,a
+        inc dptr
+        mov a,dpl
+        cjne a,#<(_reactive_age + RGB_MATRIX_LED_COUNT),00931$
+        ret
+    __endasm;
+}
+#else
+static void fade_reactive(uint8_t decay) {
+    for (uint8_t i = 0; i < RGB_MATRIX_LED_COUNT; ++i) {
         reactive_age[i] = decay >= reactive_age[i] ? 0 : reactive_age[i] - decay;
     }
+}
+#endif
+
+static void age_reactive(void) {
+    uint16_t ticks = timer_elapsed(reactive_at) >> 4;
+    if (!ticks) return;
+    reactive_at += ticks << 4;
+    fade_reactive(ticks > 255 ? 255 : (uint8_t)ticks);
 }
 
 #if defined(__SDCC_mcs51)
@@ -196,7 +223,8 @@ void rgb_matrix_task(void) {
     uint8_t end;
     HSV hsv;
     RGB rgb;
-    age_reactive();
+    /* Mode changes clear all ages and start a fresh time base. */
+    if (rgb_matrix_config.mode == RGB_MATRIX_SOLID_REACTIVE_SIMPLE) age_reactive();
     if (dirty && timer_elapsed(changed_at) >= 1000) eeconfig_update_rgb_matrix();
 #ifndef VIALRGB_NO_DIRECT
     ak820_direct_tick();
@@ -250,6 +278,11 @@ void rgb_matrix_task(void) {
         if (!frame_mode || !(LED_FLAG_KEYLIGHT & frame_flags)) {
             ak820_rgb_set_color(led_index, 0, 0, 0);
         } else {
+            /* The first LED in each eight-slot batch sets the color for
+             * all solid, breathing and cycle-all slots in this call. */
+            _Static_assert(RGB_MATRIX_SOLID_COLOR == 1 && RGB_MATRIX_BREATHING == 2 &&
+                           RGB_MATRIX_CYCLE_ALL == 3, "uniform effect IDs");
+            if (frame_mode <= RGB_MATRIX_CYCLE_ALL && (led_index & 7)) goto color_ready;
 #if defined(VIALRGB_NO_DIRECT)
             if (1) {
 #elif defined(AK820_BOARD) && defined(__SDCC_mcs51) && defined(__SDCC_MODEL_LARGE)
@@ -291,6 +324,7 @@ void rgb_matrix_task(void) {
             hsv_to_rgb_into(hsv, false, &rgb);
 #endif
 #endif
+color_ready:
             ak820_rgb_set_color(led_index, rgb.r, rgb.g, rgb.b);
         }
         ++led_index;

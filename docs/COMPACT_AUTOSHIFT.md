@@ -2,27 +2,30 @@
 
 # Compact Auto Shift
 
-Auto Shift lets you type a shifted character without holding Shift: tap A for
-`a`, or hold it for at least 175 ms for `A`, with a typical English computer
-layout. The computer's layout determines the actual character.
+Auto Shift starts disabled in `main` (QSID 3 = 0). An ordinary key such as
+A can send its press after debounce without waiting for release. Keys assigned
+to a Combo can still wait for the other key.
 
-Auto Shift is included in the `main` release profile. A profile is a set of
-firmware features, not a layer; mapping a key in Vial cannot add a missing
-firmware feature. Fresh or reset settings enable Auto Shift for all supported
-categories with a 175 ms hold interval; saved settings can differ. The source
-configuration does not establish physical validation or installation.
+With Auto Shift enabled, tap A for `a` or hold it for 175 ms for `A` on a US
+layout. The computer's layout determines the character. The hold interval is
+configurable. A reset restores 175 ms and turns Auto Shift off. To enable it
+until restart, use `AS_ON`. Before changing the saved setting, read the
+[standard Vial compatibility warning](QMK-SETTINGS.md).
 
 ## Using Vial
 
 Open your keyboard in Vial. You can assign `AS_ON`, `AS_OFF` or `AS_TOGG` to a
-physical key to turn Auto Shift on, off or switch it until restart; the selected
-categories remain unchanged. These mappings require a settings write.
+physical key to turn Auto Shift on, off or switch it until restart, while the
+selected categories remain unchanged. `AS_ON`, `AS_OFF` and `AS_TOGG` do not change the
+saved preference. These mappings require a settings write.
 
 QMK Settings entry 3 stores whether Auto Shift starts enabled and which categories
-are excluded. Its value adds the desired flags: enabled 1, exclude punctuation
-4, digits 8, letters 16. Default 1 means enabled with no exclusions; for example,
-9 enables it but excludes digits. A successful change applies immediately and
-persists after restart. Entry 4 sets the interval from 1 to 1000 ms. `AS_UP`,
+are excluded. Its value adds the desired flags, with enabled 1 and exclusions
+for punctuation 4, digits 8 or letters 16.
+Default 0 means disabled. Set 1 to enable it with no
+exclusions. For example, 9 enables it but excludes digits. A successful change
+applies immediately and persists after restart. Entry 4 sets the interval from
+1 to 1000 ms. `AS_UP`,
 `AS_DOWN` and `AS_RPT` are not supported.
 
 Settings writes require explicit authorization; compatibility alone does not

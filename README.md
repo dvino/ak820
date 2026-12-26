@@ -39,6 +39,10 @@ includes all 17 selectable modules. Tap Dance, Mouse Keys, NKRO and GUI lock
 can be used with Key Overrides, Auto Shift, Leader and VialRGB Direct in the
 same image.
 
+Auto Shift starts disabled. Use `AS_ON` to enable it until restart. The
+default hold interval is 175 ms. Before saving a preference, check the
+[Vial QMK Settings warning](docs/QMK-SETTINGS.md) about Caps Word language.
+
 - Set up six layers and assign both directions of the encoder on each layer.
 - Use eight two-key Combos, eight Tap Dance entries and eight Key Overrides.
   Mod-Tap, Layer-Tap and Space Cadet distinguish a tap from a hold.

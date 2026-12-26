@@ -43,6 +43,10 @@ VS11K28A / CH555-like 8051**, USB `320F:505B`. AK820 V2, Pro и Max устрое
 помещаются в один образ. Tap Dance, Mouse Keys, NKRO и блокировку GUI можно
 использовать вместе с Key Overrides, Auto Shift, Leader и VialRGB Direct.
 
+По умолчанию Auto Shift выключен. Клавиша `AS_ON` включает его до перезапуска.
+Порог удержания — 175 мс. Перед сохранением настроек прочитайте
+[предупреждение о языке Caps Word в Vial QMK Settings](QMK-SETTINGS.md).
+
 - На каждом из шести слоёв настраиваются клавиши и оба направления энкодера.
 - Есть восемь пар Combo, восемь записей Tap Dance и восемь замен Key Overrides.
   Mod-Tap, Layer-Tap и Space Cadet различают нажатие и удержание.

@@ -12,7 +12,9 @@ FIELDS = {1: (5, 1, 0, 15, 0), 2: (6, 2, 1, 1000, 40),
 LEGACY_FIELDS = dict(FIELDS)
 FIELDS.update({3: (16, 1, 0, 29, 1), 6: (18, 2, 0, 30000, 0), 22: (17, 1, 0, 1, 0)})
 V2_FIELDS = dict(FIELDS)
-# A fresh or reset v3 record selects Russian. Explicit saved values survive.
+# Fresh or reset v3 records disable Auto Shift and select Russian.
+# Explicit saved values survive.
+FIELDS[3] = (16, 1, 0, 29, 0)
 FIELDS[22] = (17, 1, 0, 1, 1)
 FIELDS[23] = (20, 2, 1, 1000, None)
 

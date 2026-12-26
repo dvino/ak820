@@ -26,6 +26,7 @@
 #include "debug.h"
 #include "util.h"
 #include <string.h>
+#include <stddef.h>
 #if defined(AK820_BOARD) && defined(__SDCC_mcs51)
 #    include "ak820_bytes.h"
 #    define CLEAR_REPORT_KEYS(keys) AK820_ZERO_OBJECT(keys)
@@ -310,13 +311,23 @@ void del_key_from_report(report_keyboard_t AK820_REPORT_MEM* report_arg, uint8_t
 void clear_keys_from_report(report_keyboard_t AK820_REPORT_MEM* report_arg) {
     report_keyboard_t AK820_REPORT_MEM* keyboard_report = (report_keyboard_t AK820_REPORT_MEM*)report_arg;
     // not clear mods
-#ifdef NKRO_ENABLE
+#if defined(AK820_BOARD) && defined(NKRO_ENABLE)
+    /* A protocol change can select boot reports before clear_keyboard().
+     * Clear the old bitmap too, including usages outside the six key slots. */
+    _Static_assert(offsetof(report_keyboard_t, keys) == offsetof(report_keyboard_t, nkro.bits),
+                   "AK820 report key offsets");
+    _Static_assert(sizeof(keyboard_report->nkro.bits) >= sizeof(keyboard_report->keys),
+                   "AK820 report bitmap covers boot keys");
+    CLEAR_REPORT_KEYS(keyboard_report->nkro.bits);
+#else
+#    ifdef NKRO_ENABLE
     if (keyboard_protocol && keymap_config.nkro) {
         CLEAR_REPORT_KEYS(keyboard_report->nkro.bits);
         return;
     }
-#endif
+#    endif
     CLEAR_REPORT_KEYS(keyboard_report->keys);
+#endif
 }
 
 #ifdef MOUSE_ENABLE

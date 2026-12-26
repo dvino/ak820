@@ -1,40 +1,37 @@
 # AK820 pending HID reports
 
-These tests cover a confirmed release-loss defect: a keyboard, NKRO, system or
-consumer release can time out while its IN endpoint is still busy. QMK has
-already updated its change detector, so that release is not sent again without
-a backend retry. A pending report holds the latest desired state, while USB's
-GET_REPORT snapshot continues to describe the last accepted publication.
+The backend keeps one desired state per format. The boot keyboard uses
+EP1. NKRO, system, consumer and mouse reports share EP2. A busy endpoint
+defers the first new keyboard, system or consumer state without a wait.
+GET_REPORT keeps the last accepted state. The main loop retries once per
+endpoint, with NKRO before system and consumer reports. Mouse Keys retries a
+changed button state after those reports. Relative movement does not queue.
+
+Run from the QMK source root with a qualified main build.
 
 ```sh
-python tests/ak820_transport_retry/run.py \
-  --build-dir .build/rc5-local --s51 ../toolchains/sdcc-4.4.0/bin/s51 \
-  --output-dir .build/rc5-local/transport-tests
-python tests/ak820_transport_retry/host.py \
-  --output-dir .build/rc5-local/transport-host-tests
+python3 tests/ak820_transport_retry/run.py \
+  --build-dir .build/profiles/main --s51 ../toolchains/sdcc-4.6.0/bin/s51 \
+  --output-dir .build/transport-tests
+python3 tests/ak820_transport_retry/host.py \
+  --output-dir .build/transport-host-tests
 ```
 
-The linked CPU suite covers ten cases: boot keyboard and NKRO releases,
-consumer/system releases, independent pending report IDs on the shared
-endpoint, latest-state replacement, reset, suspend/resume and configuration
-guards. It supplies endpoint completion state in simulated MMIO; it does not
-claim to emulate the physical SIE, host scheduling, USB timing or IRQ delivery.
+The 42 linked C52 cases cover ordered releases, replacement after timeout,
+shared reports, reset, suspend, resume and configuration guards. They
+exercise NK_TOGG and SET_PROTOCOL in both directions. The original format
+must receive a release and the old bitmap must clear. For each of six report
+types, a page-crossing copy runs with interrupts initially on and off.
+Checks cover the data and guards, all three IN lengths and responses, the
+GET_REPORT snapshots, Raw HID state and interrupt enable.
 
-The host ASan/UBSan test includes the production USB implementation and
-verbatim backend/host bodies, with MMIO, timer and unrelated QMK hooks replaced
-by fixtures. It checks 136 endpoint/state/length/EA combinations, independent
-pending reports, accepted-versus-desired ownership and reset/suspend cleanup.
-It also checks that a null driver blocks startup publication, while the fixed
-AK820 transport dispatches directly when the driver marker is nonnull.
-Repeated calls while busy must make zero `wait_us`/`wait_ms` calls, and the
-atomic publication wrapper must preserve both initial EA values.
+The host suite uses ASan and UBSan with simulated registers, time and QMK
+hooks. It supplies IN completion at each of 250 polls or after timeout for
+four report formats (1,004 cases). It also checks 136 combinations of state,
+endpoint, length and interrupt enable. The SDCC copy runs on the CPU model.
+The host suite uses the corresponding C loop.
 
-Candidate-3 is a negative control: eight of ten CPU cases fail. The two reset
-and suspend controls already passed. The first atomic retry experiment also
-includes the LED metadata optimization and exceeds the release CODE window by
-19 bytes; its CPU results demonstrate behavior only. `within_release_code_windows`
-records this distinction. A final bounded build must repeat the suite before
-packaging. No test opens a physical device.
-
-The active profile has no mouse reports. Relative mouse movement would require
-a separate accumulation policy and is not covered by latest-state HID retries.
+If both the FIFO and a pending slot are occupied, a new change can still
+wait for 250 polls with a nominal 40 µs delay each. After timeout only the
+latest state per format survives. Very short taps can merge. These offline
+checks do not measure USB scheduling or interrupt latency on a keyboard.

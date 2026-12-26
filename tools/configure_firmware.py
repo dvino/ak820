@@ -1007,6 +1007,8 @@ def profile_test_plan(name, build, toolchain, selected=None):
         ('emitted-linked', QMK, [sys.executable, 'tests/ak820_emitted/run.py',
                                '--build-dir', str(build), '--s51', str(toolchain / 'bin/s51'),
                                '--output-dir', str(output / 'emitted')]),
+        ('transport-host', QMK, [sys.executable, 'tests/ak820_transport_retry/host.py',
+                                 '--output-dir', str(output / 'transport-host')]),
         ('transport-linked', QMK, [sys.executable, 'tests/ak820_transport_retry/run.py',
                                  '--build-dir', str(build), '--s51', str(toolchain / 'bin/s51'),
                                  '--output-dir', str(output / 'transport')]),

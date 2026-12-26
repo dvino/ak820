@@ -186,10 +186,14 @@ void ak820_tapping_cancel(void) {
 uint8_t ak820_oneshot_mods, ak820_oneshot_consumed;
 uint8_t ak820_oneshot_target = NONE;
 uint16_t ak820_oneshot_time;
+/* Only a new OSM press can leave an unused held source. Releasing it or
+ * cancelling before the next key may leave one unnecessary scan pending. */
+static ak820_flag_t oneshot_unmarked;
 void ak820_oneshot_tick(uint16_t now) {
 #ifdef AK820_QMK_SETTINGS
+    if (!ak820_oneshot_mods) return;
     uint16_t timeout = ak820_settings_oneshot_timeout();
-    if (timeout && ak820_oneshot_mods && (uint16_t)(now - ak820_oneshot_time) >= timeout) {
+    if (timeout && (uint16_t)(now - ak820_oneshot_time) >= timeout) {
         unregister_mods(ak820_oneshot_mods);
         ak820_oneshot_mods = 0;
     }
@@ -198,6 +202,8 @@ void ak820_oneshot_tick(uint16_t now) {
 #endif
 }
 static void oneshot_use_held(void) {
+    if (!oneshot_unmarked) return;
+    oneshot_unmarked = false;
     for (uint8_t i = 0; i < SOURCES; ++i) {
         uint8_t state = source_state_get(i);
         if (state & SOURCE_ONESHOT) ak820_source_state[i] |= SOURCE_ONESHOT_USED;
@@ -222,6 +228,7 @@ ak820_predicate_t ak820_oneshot_process(uint16_t code, uint8_t id, bool pressed)
         if (pressed) {
             uint8_t state = (ak820_source_state[id] | SOURCE_ONESHOT) & ~SOURCE_ONESHOT_USED;
             if (ak820_oneshot_target != NONE) state |= SOURCE_ONESHOT_USED;
+            else oneshot_unmarked = true;
             ak820_source_state[id] = state;
             register_mods(mods);
         } else if (source_state_get(id) & SOURCE_ONESHOT) {

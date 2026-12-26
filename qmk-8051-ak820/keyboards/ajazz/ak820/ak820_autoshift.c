@@ -14,7 +14,7 @@
 static keyrecord_t as_saved;
 static uint8_t as_state; /* 0 idle, 1 pending, 2 plain down, 3 shifted down */
 /* Upstream QSID 3 bits: enabled, no special, no numeric, no alpha. */
-static uint8_t as_flags = 1;
+static uint8_t as_flags = 0;
 void ak820_autoshift_configure(uint8_t flags) { as_flags = flags; }
 
 static void as_emit(bool shifted) {

@@ -53,10 +53,11 @@ its layer and derived layer 3. For example, place configuration actions on
 layer 3 and use the two keys together to reach it. The lower and upper target
 layers are fixed to 1 and 2 in this build.
 
-Each of the encoder's clockwise and counterclockwise actions can be set
-separately on each layer. For example, layer 0 can use volume down/up while
-layer 1 uses previous/next track. Pressing the encoder's push switch is an
-ordinary key and can be assigned separately on each layer.
+Set the two turn directions and the push switch separately on each layer.
+The built-in layout raises the volume clockwise and lowers it counterclockwise
+on layer 0. On layer 1 (Fn), clockwise is fast forward and counterclockwise
+is rewind. Import keeps explicit assignments from a supported OEM Fn table.
+A missing direction takes its own built-in action.
 
 ## Key actions
 

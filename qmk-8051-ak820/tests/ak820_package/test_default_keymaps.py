@@ -4,6 +4,7 @@ import subprocess
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'util'))
 import ak820_default_keymap as defaults
@@ -37,6 +38,33 @@ class DefaultKeymapsTest(unittest.TestCase):
         for name, values in (('classes', classes), ('payload', payload), ('offsets', offsets)):
             data.update(enumerate(values, symbols['_ak820_default_' + name]))
         return data, symbols, raw
+
+    def test_encoder_defaults_preserve_cw_ccw_order_in_native_import(self):
+        data, symbols, _ = self.fixture([1] * 256)
+        # ENCODER_CCW_CW emits CW first. The compiled and persistent tables
+        # differ in endianness only. Use distinct values for both directions.
+        symbols['_encoder_map'] = 0x4300
+        data.update(enumerate(struct.pack('<4H', 0xA9, 0xAA, 0xBB, 0xBC), 0x4300))
+        live = bytearray(65536)
+        for slot in packer.PHYSICAL:
+            live[0xA100 + 3 * slot:0xA103 + 3 * slot] = bytes([0x20, 0, 4])
+            live[0xD200 + 3 * slot:0xD203 + 3 * slot] = b'\xff' * 3
+        for slot, usage in ((87, 0xe9), (111, 0xea)):
+            live[0xA100 + 3 * slot:0xA103 + 3 * slot] = bytes([0x30, usage, 0])
+        for variant, cw, ccw, expected in (
+                ('factory', 5, 6, (0xBB, 0xBC)),
+                ('patched', None, None, (0xBB, 0xBC)),
+                ('patched', 5, None, (5, 0xBC)),
+                ('patched', None, 6, (0xBB, 6)),
+                ('patched', 5, 6, (5, 6))):
+            with self.subTest(variant=variant, cw=cw, ccw=ccw):
+                for slot, code in ((87, cw), (111, ccw)):
+                    value = b'\xff' * 3 if code is None else bytes([0x20, 0, code])
+                    live[0xD200 + 3 * slot:0xD203 + 3 * slot] = value
+                with patch.object(packer, 'validate_native', return_value=variant):
+                    nvm, _ = packer.migrate(live, data, symbols)
+                self.assertEqual(struct.unpack_from('>12H', nvm, packer.ENCODER_ADDR),
+                                 (0xA9, 0xAA, *expected) + (1,) * 8)
 
     def test_exact_tables_in_distinct_bootstrap_and_final_sections(self):
         def table(name, data):

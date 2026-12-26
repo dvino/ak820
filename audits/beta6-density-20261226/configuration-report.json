@@ -85,30 +85,30 @@
   "format": "ak820-configured-build-1",
   "hardware_validated": false,
   "identity": {
-    "build_report_sha256": "8da7e30e657820185aed13f68c9ecc6f79b846296831a5aaa6b0eb567c8fd1c0",
+    "build_report_sha256": "6c81d0d35b50e4651530520c83320ee502da7bed1aefacee2aaaab71423d6b34",
     "compiler_sha256": "3387975f6c295af8913065804c2f7f8d54a668849237ba98b119ad9b38d27891",
     "configuration_sha256": "b94417805e63aa41ff19c1797e616abc6b021e5219909ca4f27c1ebf9e46f93c",
-    "ihx_sha256": "ee78b0a7cc173d2d85231ea64975a5c0830dd36b6fc5bd0d33a0af30936fcda9",
-    "map_sha256": "0aaffd2969e9b2f6fbf20100dfb2f0ae0dcd6df928ea5fc9b064187d0fa3d82e",
-    "mem_sha256": "cf645f7ac085a8e9d5c35fc4b4d600cf4c27dc81331b975e8a1280d58807a00e",
+    "ihx_sha256": "1c289ce673cd97d89cdb0bc6bf83ada4c0a96edc8c90988f5edf7174e3152f2f",
+    "map_sha256": "bb5def215c0aff50a87edbcff476d07ffde9dd37146fc14a5eb3ad36434bad99",
+    "mem_sha256": "1b9ec41d87d8f73883796f00e61a037d99737ee8020bb6e793da58e08fce4e97",
     "nvm_schema": 532483,
     "profile": "main",
-    "source_manifest_sha256": "f9a5c97a951deb87f712946375b4e5ae6925b41b7f0aae726edab7cc4b5b9d15"
+    "source_manifest_sha256": "ce9fa750a461ba2d4728b93576938a3d3536c9cee9f4d85e4388fe4509b547b4"
   },
   "offline_tests_passed": true,
   "optimization": {
     "contract": "ak820-audited-pass30-1",
     "reports": {
-      "parameter_spills": "00ff7e22756dd743e7a3a060a35c2912056d69214becd662d5abed4bc689e734",
-      "register_saves": "99f7aae421a87ece5b1190b4be73098dfb98e8eb4ea209038553dc3942ff62c8",
-      "tail_share": "451f311636ad1f8b2b0bd87d45c01ae14d294e2e973e59e064a757a08f23c028",
-      "tail_share_xmod": "3ae9b430ed415b22a2422ac2e573b026be9e52ea5ff3eafcb2b2ea5faeb6d94d"
+      "parameter_spills": "41da5f6d3adb14ff3bf6a76fd7f6a243fd9ea9cb3fb9333f4209e5bd6c43b292",
+      "register_saves": "cb668a4bc4f6b6bfe34b4823b9205049a8120350d1033a77078122a3a76b13ec",
+      "tail_share": "ac7e75dbb6bae662164523c473f61b9cfaad21096496f35fe0e0611fbf26212d",
+      "tail_share_xmod": "bad690f3bfb66b0dd94f89243b16912c8cb5b807dd2915e078c1cc1d06e0b873"
     }
   },
   "physical_device_commands": 0,
   "profile_tests": {
-    "sha256": "324bdc736577c469c150490ee37da38f660e0ee84c4fdb289af81655ff01a6b2",
-    "source_files_sha256": "536d754e4321a9a2ce2a1123a03de053e9370e1b67593d2e17dd226974da0d2a",
+    "sha256": "f4512570794b5422bfa1de39dc27ff5ba69081bd384c1493e60aa9de226abb9c",
+    "source_files_sha256": "a50b0439bd0a91db132038e0ced0981ae2e69bd08391c747c37a4c6ea9bda288",
     "suites": [
       "gates",
       "compact-controls-gates",
@@ -126,6 +126,7 @@
       "core-compact-host",
       "core-compact-linked",
       "emitted-linked",
+      "transport-host",
       "transport-linked",
       "stack-gates",
       "runtime-safety-gates",
@@ -167,10 +168,10 @@
     ]
   },
   "qualification": {
-    "sha256": "9f07ef33df26e8c6bf1fcaa4c7cb9fb3b654758f726835b676baf74884a47234",
+    "sha256": "19ca4481657ed40a50d3ba7bdb4c4e3b3b60c2c121affb6197a98993fe9e773b",
     "suites": 36,
     "unit_tests": {
-      "run": 442,
+      "run": 443,
       "skipped": 0
     }
   },
@@ -193,7 +194,7 @@
         "symbol": "_ak820_flash_stage"
       }
     ],
-    "code_bytes": 40419,
+    "code_bytes": 40478,
     "code_windows": [
       {
         "end_exclusive": 12288,
@@ -205,46 +206,46 @@
       },
       {
         "end_exclusive": 50944,
-        "highest_address": 50868,
+        "highest_address": 50927,
         "name": "main",
-        "occupied_bytes": 38537,
+        "occupied_bytes": 38596,
         "start": 12327,
-        "trailing_free_bytes": 75
+        "trailing_free_bytes": 16
       }
     ],
     "internal_ram": {
       "initial_sp": 84,
-      "runtime_stack_bound": 162,
+      "runtime_stack_bound": 166,
       "stack_capacity": 171,
-      "stack_margin": 9,
+      "stack_margin": 5,
       "stack_qualified": true,
       "static_bytes": 85
     },
     "protected_windows_clear": true,
     "xram": {
-      "bytes": 2926,
+      "bytes": 2942,
       "capacity": 3008,
-      "end_inclusive": 4013,
+      "end_inclusive": 4029,
       "physical_capacity": 3072,
       "reserved_bytes": 64,
       "start": 1088,
-      "total_bytes": 2990
+      "total_bytes": 3006
     }
   },
   "runtime_analysis": {
-    "foreground_bound": 100,
+    "foreground_bound": 104,
     "format": "ak820-runtime-safety-1",
     "hardware_validated": false,
     "identity": {
-      "build_report_sha256": "8da7e30e657820185aed13f68c9ecc6f79b846296831a5aaa6b0eb567c8fd1c0",
+      "build_report_sha256": "6c81d0d35b50e4651530520c83320ee502da7bed1aefacee2aaaab71423d6b34",
       "compiler_sha256": "3387975f6c295af8913065804c2f7f8d54a668849237ba98b119ad9b38d27891",
       "configuration_sha256": "b94417805e63aa41ff19c1797e616abc6b021e5219909ca4f27c1ebf9e46f93c",
-      "ihx_sha256": "ee78b0a7cc173d2d85231ea64975a5c0830dd36b6fc5bd0d33a0af30936fcda9",
-      "map_sha256": "0aaffd2969e9b2f6fbf20100dfb2f0ae0dcd6df928ea5fc9b064187d0fa3d82e",
-      "mem_sha256": "cf645f7ac085a8e9d5c35fc4b4d600cf4c27dc81331b975e8a1280d58807a00e",
+      "ihx_sha256": "1c289ce673cd97d89cdb0bc6bf83ada4c0a96edc8c90988f5edf7174e3152f2f",
+      "map_sha256": "bb5def215c0aff50a87edbcff476d07ffde9dd37146fc14a5eb3ad36434bad99",
+      "mem_sha256": "1b9ec41d87d8f73883796f00e61a037d99737ee8020bb6e793da58e08fce4e97",
       "nvm_schema": 532483,
       "profile": "main",
-      "source_manifest_sha256": "f9a5c97a951deb87f712946375b4e5ae6925b41b7f0aae726edab7cc4b5b9d15"
+      "source_manifest_sha256": "ce9fa750a461ba2d4728b93576938a3d3536c9cee9f4d85e4388fe4509b547b4"
     },
     "irq_bound": 60,
     "limits": [
@@ -255,7 +256,7 @@
       "No physical timing, flash, power-loss or device test; release and settings-transition approval are separate."
     ],
     "logs": {
-      "irq": "d80980b5936dd1cf48a31127d300e7661b7398a3aae3c1e1ceab470f92ecc050",
+      "irq": "962a425300c1bd21fdec138fbe19ccf6510a659e9b312d718fd966702b07d276",
       "startup": "da32b0bb95e122cc82f63c9b34771675d9edb7f01dec8d439bd9b63997a95a9f"
     },
     "main_entry_frame_bound": 2,
@@ -266,52 +267,52 @@
     "reports": {
       "foreground": {
         "path": "runtime-stack.json",
-        "sha256": "ffa38cc84071381976e8d58a2dcea3ee5b15b1d475a1b4ead06e1726cb7ec9ba"
+        "sha256": "03e6a68bab1a30d2d3136293716292f0f0c5a1acee9ede68745f240f4f4e2462"
       },
       "irq": {
         "path": "runtime-safety/irq/results.json",
-        "sha256": "d80980b5936dd1cf48a31127d300e7661b7398a3aae3c1e1ceab470f92ecc050"
+        "sha256": "962a425300c1bd21fdec138fbe19ccf6510a659e9b312d718fd966702b07d276"
       },
       "startup": {
         "path": "runtime-safety/startup.json",
-        "sha256": "f3c427646397e02fea78c06ab2610b72d664bb831d26a87ebef9f467e1d8391c"
+        "sha256": "d319920e63295180004addde721abf502ad8f2c9bd2449b7e195922e8f78dd3a"
       }
     },
     "root_bounds": {
       "_USB_DeviceInterrupt": 5,
       "_ak820_led_irq": 2,
       "_ak820_timer_irq": 2,
-      "_main": 100
+      "_main": 104
     },
     "simulator_sha256": "61b7a6a84d3f5702c7e45df5b019cf0610d13f9d74046e69820291290d1e5cdd",
     "source_files": {
-      "qmk-8051-ak820/tests/ak820_emitted/run.py": "412aa36f28b022354733210bf1b63e7b9c5c2c1106ed5abe3f5f8cf12ddfa329",
+      "qmk-8051-ak820/tests/ak820_emitted/run.py": "64d1a7b32caf57d4da2f6f20f976e396ecd66ea46826db68d7638143e3c7f4a2",
       "qmk-8051-ak820/tests/ak820_iap/run.py": "c9ae23d2176a26a1bfb36940d34777ac9e7470ff14f8c4bc016662258ccccfc3",
       "qmk-8051-ak820/tests/ak820_irq/oem-wrappers.json": "7c0cf2c9853e8ad8153a7e3abc95c246b4a485c410c7bdf3804236370933b0ab",
       "qmk-8051-ak820/tests/ak820_irq/run.py": "9423f4b07973440e682bd78b9d7f4493f5c668abed10070687a6d153e2d971e4",
       "qmk-8051-ak820/tests/ak820_stack/analyze.py": "461f9437ea47dfd62a21f34c5120f743370b3223785213d72e0abfde6e92bcc9",
       "qmk-8051-ak820/tests/ak820_startup/stack_contract.py": "5f607382c0aa7d9f1deeb309cb44243d2657f9d73db30cbe9d6df9a56b34b4ed",
       "qmk-8051-ak820/util/ak820_linked_inventory.py": "b2cd080da7dcce101105c9a3ed1e22aa35fab63b26d6d0d1628428f61dd189b1",
-      "qmk-8051-ak820/util/pack_ak820.py": "6b120441e4daffd7ee66746a042d67de3f1e11585590bcc6f91fab22c726030f",
+      "qmk-8051-ak820/util/pack_ak820.py": "2cdb17746014ae70e481794e3ee946973a83e0b3f95593672f03653062927836",
       "tools/ak820_runtime_safety.py": "09276f2659e53dfbee17e59887ef8e4d6052fb3e3c4232d617d9c6f4ccbe1503",
-      "tools/configure_firmware.py": "1d4fa8100320b4fc238efd7728b0e8c450580b943c8dcd73653df9358f36b015"
+      "tools/configure_firmware.py": "2a51b394fb28ba49315a7e1d1965466dd2a02e03db004813c1d08c1a5835f8ec"
     },
-    "stack_bound": 162,
+    "stack_bound": 166,
     "stack_capacity": 171,
-    "stack_margin": 9,
+    "stack_margin": 5,
     "unresolved_roots": [],
     "whole_program_stack_qualified": true
   },
   "settings_compatibility": "Same schema is insufficient; installer requires an exact approved image.",
   "short_calls": {
     "algorithm": "foreground-short-transfers-v2",
-    "report": ".build/qual15b/profiles/main/short-calls.json",
-    "report_sha256": "8c443c0fe2ca2b87bfb3dabb5ad193a0a3ca9e34f92352c8c2b8322082045a00",
-    "saved_bytes": 675,
-    "selected": 675
+    "report": ".build/qual16d/profiles/main/short-calls.json",
+    "report_sha256": "74821af4357827c354a61f5b45ccb9a48736e94a899a5ab099754d01df8f4e19",
+    "saved_bytes": 708,
+    "selected": 708
   },
   "source": {
-    "commit": "61fc8c5a1397cad8e6d7e396c1cf03a76ab2d3c5",
+    "commit": "d22a80aeccdf97c8f8b0887c0ec9e6f45eeb84c3",
     "dirty": true
   }
 }

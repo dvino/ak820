@@ -364,8 +364,6 @@ def migrate(live,data,symbols):
     # Pinned rgb_config_t: 2 enable bits,6 mode bits; HSV, speed, flags.
     nvm[24:32]=bytes((5,0,255,80,96,255,0,0))
     nvm[0x40:0x240]=struct.pack('>256H',*keys)
-    # Compiled ENCODER_CCW_CW is [CCW,CW]; EEPROM stores [CW,CCW].
-    nvm[ENCODER_ADDR:ENCODER_ADDR+8]=struct.pack('>4H',encoders[1],encoders[0],encoders[3],encoders[2])
     report={'physical_keys':len(PHYSICAL),'layers':LAYER_COUNT,'preserved_native_layers':1 if factory else 2,
             'native_variant':'factory OEM' if factory else 'Fn-layer OEM',
             'factory_fn':'materialized from pinned compiled defaults' if factory else 'editable OEM Fn table',
@@ -383,8 +381,8 @@ def migrate(live,data,symbols):
             struct.pack_into('>H',nvm,0x40+layer*256+slot*2,new)
         for direction,slot in enumerate((87,111)):  # CW, CCW
             old=b'\xff\xff\xff' if factory and layer else live[base+slot*3:base+slot*3+3]
-            default=int.from_bytes(nvm[ENCODER_ADDR+layer*4+direction*2:ENCODER_ADDR+2+layer*4+direction*2],'big')
-            new=action(old,default if layer else None)
+            # Both compiled and persistent pairs store CW before CCW.
+            new=action(old,encoders[layer*2+direction] if layer else None)
             struct.pack_into('>H',nvm,ENCODER_ADDR+layer*4+direction*2,new)
     # Reject unsupported actions or expansion beyond the available storage.
     raw=live[0xAD00:0xD200]

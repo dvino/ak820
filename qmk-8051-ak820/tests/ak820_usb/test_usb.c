@@ -25,7 +25,20 @@ static struct {
 } ack_events[4];
 
 void wait_ms(uint16_t value) { (void)value; }
-void wait_us(uint16_t value) { (void)value; if (suspend_during_wait) { USB_SleepStatus |= 2; D0_EP1RES = bUEP_X_AUTO_TOG | UEP_X_RES_NAK; } }
+static bool protocol_during_wait;
+static void setup(uint8_t type, uint8_t request, uint16_t value, uint16_t index, uint16_t length);
+void wait_us(uint16_t value) {
+    (void)value;
+    if (suspend_during_wait) {
+        USB_SleepStatus |= 2;
+        D0_EP1RES = bUEP_X_AUTO_TOG | UEP_X_RES_NAK;
+    }
+    if (protocol_during_wait) {
+        protocol_during_wait = false;
+        setup(0x21, HID_SET_PROTOCOL, 0, KEYBOARD_INTERFACE, 0);
+        D0_EP1RES = bUEP_X_AUTO_TOG | UEP_X_RES_NAK;
+    }
+}
 bool ak820_nvm_ok(void) { return nvm_good; }
 bool ak820_direct_request(void) {
     if (!((raw_buffer[0] == 8 && raw_buffer[1] >= ak820_direct_info && raw_buffer[1] <= ak820_direct_status) ||
@@ -162,6 +175,7 @@ static void configure(void) {
     setup(0,USB_SET_CONFIGURATION,1,0,0);
     assert(USB_EnumStatus && D0UsbConfig == 1);
     in(0);
+    assert(ak820_usb_take_keyboard_reset());
     for (uint8_t ep = 1; ep <= 3; ++ep) assert(EP_RESPONSE(ep) == (bUEP_X_AUTO_TOG | UEP_X_RES_NAK));
 }
 
@@ -325,6 +339,7 @@ static void test_hid_control(void) {
     assert((D0_EP0RES & MASK_UEP_T_RES) == UEP_T_RES_STALL);
     setup(0x21,HID_SET_PROTOCOL,0,KEYBOARD_INTERFACE,0);
     assert(keyboard_protocol == 0); in(0);
+    assert(ak820_usb_take_keyboard_reset());
     setup(0xa1,HID_GET_PROTOCOL,0,KEYBOARD_INTERFACE,1);
     assert(D0_EP0T_L == 1 && pD0_EP0_BUF[0] == 0); in(0); out(NULL,0,true);
     setup(0x21,HID_SET_IDLE,0x1200,KEYBOARD_INTERFACE,0);
@@ -338,14 +353,14 @@ static void test_hid_control(void) {
     out(shared,2,true); assert(KB_USB_SetReport == 2); in(0);
 #endif
     uint8_t keyboard[8] = {1,0,4,0,0,0,0,0};
-    assert(ak820_usb_send(1,keyboard,8)); in(1);
+    assert(ak820_usb_send(1,keyboard,8,AK820_USB_WAIT)); in(1);
     setup(0xa1,HID_GET_REPORT,0x0100,KEYBOARD_INTERFACE,64);
     assert(D0_EP0T_L == 8 && !memcmp((const void *)pD0_EP0_BUF,keyboard,8));
     in(0); out(NULL,0,true);
     uint8_t consumer[3] = {REPORT_ID_CONSUMER,0xe9,0};
     uint8_t system[3] = {REPORT_ID_SYSTEM,0x81,0};
-    assert(ak820_usb_send(2,consumer,3)); in(2);
-    assert(ak820_usb_send(2,system,3)); in(2);
+    assert(ak820_usb_send(2,consumer,3,AK820_USB_WAIT)); in(2);
+    assert(ak820_usb_send(2,system,3,AK820_USB_WAIT)); in(2);
     setup(0xa1,HID_GET_REPORT,0x0100 | REPORT_ID_CONSUMER,SHARED_INTERFACE,64);
     assert(D0_EP0T_L == 3 && !memcmp((const void *)pD0_EP0_BUF,consumer,3));
     in(0); out(NULL,0,true);
@@ -364,7 +379,7 @@ static void test_hid_control(void) {
 #endif
 #ifdef MOUSE_ENABLE
     uint8_t mouse[sizeof(report_mouse_t)] = {REPORT_ID_MOUSE,1,2,3,0,0};
-    assert(ak820_usb_send(2,mouse,sizeof(mouse))); in(2);
+    assert(ak820_usb_send(2,mouse,sizeof(mouse),AK820_USB_WAIT)); in(2);
     setup(0xa1,HID_GET_REPORT,0x0100 | REPORT_ID_MOUSE,SHARED_INTERFACE,64);
     assert(D0_EP0T_L == sizeof(mouse) && !memcmp((const void *)pD0_EP0_BUF,mouse,sizeof(mouse)));
     in(0); out(NULL,0,true);
@@ -376,7 +391,7 @@ static void test_hid_control(void) {
     assert((D0_EP0RES & MASK_UEP_T_RES) == UEP_T_RES_STALL);
     setup(0,USB_SET_CONFIGURATION,0,0,0);
     assert(!USB_EnumStatus && !D0UsbConfig); in(0);
-    assert(!ak820_usb_send(1,&led,1));
+    assert(!ak820_usb_send(1,&led,1,AK820_USB_WAIT));
 }
 
 static void test_raw_lifecycle(void) {
@@ -504,9 +519,9 @@ static void test_halt_reset_and_diagnostics(void) {
     };
     fresh(); configure();
     setup(2,USB_SET_FEATURE,0,0x81,0); in(0);
-    assert((D0_EP1RES & MASK_UEP_X_RES) == UEP_X_RES_STALL && !ak820_usb_send(1,packet,8));
+    assert((D0_EP1RES & MASK_UEP_X_RES) == UEP_X_RES_STALL && !ak820_usb_send(1,packet,8,AK820_USB_WAIT));
     setup(2,USB_CLEAR_FEATURE,0,0x81,0); in(0);
-    assert(D0_EP1RES == (bUEP_X_AUTO_TOG | UEP_X_RES_NAK) && ak820_usb_send(1,packet,8));
+    assert(D0_EP1RES == (bUEP_X_AUTO_TOG | UEP_X_RES_NAK) && ak820_usb_send(1,packet,8,AK820_USB_WAIT));
     reset(); assert(raw_state == RAW_IDLE && KB_USB_SetReport == 0 && keyboard_protocol == 1 && keyboard_idle == 0);
 
     for (uint32_t i = 0; i < 65536; ++i) test_rom[i] = i ^ (i >> 8);
@@ -677,16 +692,25 @@ int main(void) {
     {
         uint8_t report[8] = {0,0,4};
         fresh(); configure();
-        assert(ak820_usb_send(1,report,8));
+        assert(ak820_usb_send(1,report,8,AK820_USB_WAIT));
         report[2] = 5; suspend_during_wait = true;
-        assert(!ak820_usb_send(1,report,8));
+        assert(!ak820_usb_send(1,report,8,AK820_USB_WAIT));
         suspend_during_wait = false;
         assert(input_snapshot[2] == 4 && (D0_EP1RES & MASK_UEP_X_RES) == UEP_X_RES_NAK);
         USB_IF |= bUX_IF_SUSPEND | bUX_SUSPEND; service_irq();
         assert(USB_SleepStatus & 2);
         USB_IF &= ~bUX_SUSPEND; USB_IF |= bUX_IF_SUSPEND; service_irq();
         assert(!(USB_SleepStatus & 2));
-        assert(ak820_usb_send(1,report,8) && input_snapshot[2] == 5);
+        assert(!ak820_usb_send(1,report,8,AK820_USB_WAIT) && input_snapshot[2] == 4);
+        assert(ak820_usb_take_keyboard_reset());
+        assert(ak820_usb_send(1,report,8,AK820_USB_WAIT) && input_snapshot[2] == 5);
+        /* A control transfer arrives after the endpoint was selected. */
+        report[2] = 6;
+        protocol_during_wait = true;
+        assert(!ak820_usb_send(1,report,8,AK820_USB_WAIT));
+        assert(!protocol_during_wait && keyboard_protocol == 0 && EA == 1);
+        assert(input_snapshot[2] == 5 && (D0_EP1RES & MASK_UEP_X_RES) == UEP_X_RES_NAK);
+        assert(ak820_usb_take_keyboard_reset());
     }
     test_raw_lifecycle();
     test_direct_transport();

@@ -31,6 +31,26 @@ results.append(f.run_case(fw,'physical-owner-survives-consumption',setup,[
  ('all_clean','_owned_mods',1,[0],fw.transition(f.rows(),180)),
 ]))
 setup2=setup+f.assign(*other,0x52a1)
+results.append(f.run_case(fw,'two-held-osms-and-repeated-output',setup2,[
+ ('both','_owned_mods',1,[3],fw.transition(f.rows(osm,other),100)),
+ ('first','_actual_keyboard_report',8,f.report(4,3),fw.transition(f.rows(osm,other,key),120)),
+ ('between','_ak820_oneshot_mods',1,[0],fw.transition(f.rows(osm,other),140)),
+ ('second','_actual_keyboard_report',8,f.report(4,3),fw.transition(f.rows(osm,other,key),160)),
+ ('no_rearm','_actual_keyboard_report',8,f.report(4),fw.transition(f.rows(key),180)),
+ ('clean','_ak820_oneshot_mods',1,[0],fw.transition(f.rows(),200)),
+ ('new_hold','_actual_keyboard_report',8,f.report(4,1),
+  fw.transition(f.rows(other),220)+fw.transition(f.rows(other,key),240)),
+ ('new_clean','_ak820_oneshot_mods',1,[0],fw.transition(f.rows(),260)),
+]))
+results.append(f.run_case(fw,'cancel-unconsumed-osm-then-rearm',setup2,[
+ ('held','_owned_mods',1,[2],fw.transition(f.rows(osm),100)),
+ ('clear','_owned_mods',1,[0],fw.call('_clear_keyboard')+fw.transition(f.rows(),120)),
+ ('plain','_actual_keyboard_report',8,f.report(4),fw.transition(f.rows(key),140)),
+ ('rearm','_ak820_oneshot_mods',1,[1],fw.transition(f.rows(),160)+
+  fw.transition(f.rows(other),180)+fw.transition(f.rows(),200)),
+ ('next','_actual_keyboard_report',8,f.report(4,1),fw.transition(f.rows(key),220)),
+ ('release','_owned_mods',1,[0],fw.transition(f.rows(),240)),
+]))
 results.append(f.run_case(fw,'busy-osm-holds-without-rearming',setup2,[
  ('consumer','_owned_mods',1,[2],fw.transition(f.rows(osm),100)+fw.transition(f.rows(),120)+fw.transition(f.rows(key),140)),
  ('busy_hold','_owned_mods',1,[3],fw.transition(f.rows(key,other),160)),
