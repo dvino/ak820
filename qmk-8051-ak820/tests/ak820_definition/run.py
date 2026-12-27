@@ -142,7 +142,7 @@ def main():
     report = {"result": "PASS" if all(item["pass"] for item in tests) else "FAIL",
               "hardware_validated": False, "level": "linked C52 Vial reader + actual GUI reload_layout/KLE, mocked HID",
               "ihx_sha256": hashlib.sha256(fw.image.read_bytes()).hexdigest(),
-              "within_release_code_windows": all(0x28A0 <= address < 0x3000 or 0x3027 <= address < 0xC700 for address in fw.code),
+              "within_release_code_windows": all(0x28A0 <= address < 0x3000 or 0x3027 <= address < 0xD700 for address in fw.code),
               "runner_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
               "source_json_sha256": hashlib.sha256(definition_path.read_bytes()).hexdigest(),
               "definition_bytes": len(blob), "definition_sha256": hashlib.sha256(blob).hexdigest(),

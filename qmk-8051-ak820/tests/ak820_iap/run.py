@@ -119,13 +119,14 @@ class Fixture:
         self.console = Console(simulator, self.fw.image)
         self.operations, self.status_reads = [], []
         self.fault_at = self.partial_at = None
+        self.partial_program_address = None
         self.pending_post_status = None
         self.force_invalid_address_status = False
         self.byte_program_noop = False
         self.erase_noop = False
         self.replace_block = False
         self.console.command(self.fw.initialize())
-        if dense: self.console.command(emitted.memory("rom", 0xC740, [1, 4] * 32))
+        if dense: self.console.command(emitted.memory("rom", 0xD740, [1, 4] * 32))
         self.console.command(self.fw.call("_eeprom_driver_init"))
         self.console.command(["set memory sfr 0x86 0xc0", f"set memory sfr 0xa8 {ie}",
                               "break sfr w 0x86", "break sfr r 0x86", "break 0x2700"])
@@ -160,7 +161,7 @@ class Fixture:
             status = self.pending_post_status
             self.pending_post_status = None
         else:
-            valid = 0xC700 <= address < 0xEF80
+            valid = 0xD700 <= address < 0xEF80
             if mode != 0x80:
                 valid = valid and (pointer & 63) == (address & 63) and 0x400 <= pointer <= 0xFC0
             if self.force_invalid_address_status: valid = False
@@ -179,7 +180,7 @@ class Fixture:
         opcode, value, mode, ie, config = values[6], values[14], values[15], values[40], values[49]
         event = dict(address=address, opcode=opcode, value=value, mode=mode, dptr=pointer, ie=ie, config=config)
         self.operations.append(event)
-        assert 0xC700 <= address < 0xEF80, event
+        assert 0xD700 <= address < 0xEF80, event
         assert opcode in (0x9A, 0xA6) and mode in (0x80, 0x3F), event
         assert config & 8 and not ie & 0x80, event
         status = 0xC0
@@ -206,7 +207,9 @@ class Fixture:
             if "_ak820_flash_stage" in self.fw.symbols:
                 assert pointer == self.fw.address("_ak820_flash_stage") == 0x400, event
             data, old = self.read("xram", pointer, 64), self.read("rom", address, 64)
-            if self.partial_at == len(self.operations):
+            if self.partial_at == len(self.operations) or self.partial_program_address == address:
+                self.partial_program_address = None
+                event["partial_program"] = True
                 # Accepted command with bad physical readback: preserve a
                 # prefix only, while reporting success at the SFR layer.
                 data = data[:13] + [0] * 51
@@ -256,7 +259,7 @@ def remap(build, simulator, output, dense=False, byte_program_noop=False):
         packet = [5, 0, 0, 0, int(dense), 5]
         assert fixture.packet(packet)[:6] == packet and fixture.ack() and fixture.healthy()
         expected = ([1, 5] + [1, 4] * 31) if dense else None
-        page = fixture.read("rom", 0xC740, 64)
+        page = fixture.read("rom", 0xD740, 64)
         assert page[:2] == [int(dense), 5]
         if expected: assert page == expected
         assert fixture.read("rom", 0xEF40, 64) == [0] * 64
@@ -276,7 +279,7 @@ def remap(build, simulator, output, dense=False, byte_program_noop=False):
         fixture.call("_eeprom_driver_init")
         assert fixture.healthy() and len(fixture.operations) == initial_count
         assert fixture.packet([4, 0, 0, 0])[4:6] == [int(dense), 5]
-        assert fixture.packet([0xFD, 0, 0xC7, 0x40, 2])[5:7] == [int(dense), 5]
+        assert fixture.packet([0xFD, 0, 0xD7, 0x40, 2])[5:7] == [int(dense), 5]
         assert len(fixture.operations) == initial_count
         return fixture.finish(dict(iap_count=initial_count, physical_page=page,
                                    retry_adds_no_iap=True, backend_reinit_and_fd00_match=True, fd01=diagnostic,
@@ -289,7 +292,7 @@ def remap(build, simulator, output, dense=False, byte_program_noop=False):
 def fault(build, simulator, output, kind):
     fixture = Fixture(build, simulator, output, kind, dense=True, ie=0x80)
     try:
-        before = fixture.read("rom", 0xC740, 64)
+        before = fixture.read("rom", 0xD740, 64)
         if kind == "command-error": fixture.fault_at = 3
         elif kind == "partial-journal-program": fixture.partial_at = 3
         elif kind == "partial-target-program": fixture.partial_at = 12
@@ -298,13 +301,13 @@ def fault(build, simulator, output, kind):
         assert not fixture.ack() and not fixture.healthy()
         assert fixture.read("sfr", 0xA8, 1) == [0x80]
         assert fixture.read("sfr", 0xB1, 1)[0] & 8 == 0
-        if kind != "partial-target-program": assert fixture.read("rom", 0xC740, 64) == before
+        if kind != "partial-target-program": assert fixture.read("rom", 0xD740, 64) == before
         count = len(fixture.operations)
         diagnostic = None
         if fixture.has_diagnostics:
             diagnostic = fixture.packet([0xFD, 1])
             expected_stage = 5 if kind == "address-status-invalid" else 12 if kind == "partial-target-program" else 7
-            expected_address = 0xEF40 if kind == "address-status-invalid" else 0xC740 if kind == "partial-target-program" else 0xEF00
+            expected_address = 0xEF40 if kind == "address-status-invalid" else 0xD740 if kind == "partial-target-program" else 0xEF00
             before_status = 0x80 if kind == "address-status-invalid" else 0xC0
             after_status = 0xC2 if kind == "command-error" else before_status
             operation = 0xA6 if kind == "address-status-invalid" else 0x9A
@@ -314,7 +317,7 @@ def fault(build, simulator, output, kind):
             assert fixture.ack() and len(fixture.operations) == count
         getter = fixture.packet([4, 0, 0, 0])
         assert fixture.ack() and getter[4:6] == [1, 5]  # RAM cache only
-        fd00 = fixture.packet([0xFD, 0, 0xC7, 0x40, 27])
+        fd00 = fixture.packet([0xFD, 0, 0xD7, 0x40, 27])
         assert fixture.ack() and len(fixture.operations) == count
         if kind != "partial-target-program": assert fd00[5:7] == before[:2]
         if kind == "partial-target-program":
@@ -322,7 +325,7 @@ def fault(build, simulator, output, kind):
             fixture.partial_at = None
             fixture.call("_eeprom_driver_init")
             assert fixture.healthy()
-            assert fixture.read("rom", 0xC740, 64) == [1, 5] + [1, 4] * 31
+            assert fixture.read("rom", 0xD740, 64) == [1, 5] + [1, 4] * 31
             assert fixture.read("rom", 0xEF40, 64) == [0] * 64
         return fixture.finish(dict(no_setter_ack=True, cached_getter_is_not_durable_evidence=True,
                                    fd00_direct_read=True, recovery_replayed=kind == "partial-target-program", fd01=diagnostic))
@@ -340,15 +343,15 @@ def bounds(build, simulator, output):
         fixture.write("_ak820_flash_program_page_PARM_2", list(source.to_bytes(2, "little")))
         rejected = []
         for symbol, addresses in [
-            ("_ak820_flash_program_page", [0, 0x27C0, 0xC6C0, 0xC701, 0xEF80, 0xFFFF]),
-            ("_ak820_flash_erase", [0, 0x27C0, 0xC6C0, 0xC701, 0xEF80, 0xFFFF]),
-            ("_ak820_flash_program", [0, 0x27C0, 0xC6FF, 0xEF80, 0xFFFF]),
+            ("_ak820_flash_program_page", [0, 0x27C0, 0xD6C0, 0xD701, 0xEF80, 0xFFFF]),
+            ("_ak820_flash_erase", [0, 0x27C0, 0xD6C0, 0xD701, 0xEF80, 0xFFFF]),
+            ("_ak820_flash_program", [0, 0x27C0, 0xD6FF, 0xEF80, 0xFFFF]),
         ]:
             for address in addresses:
                 fixture.call(symbol, address)
                 assert fixture.read("sfr", 0x82, 1) == [0] and not fixture.operations
                 rejected.append([symbol, address])
-        for address in (0xC700, 0xEF40):
+        for address in (0xD700, 0xEF40):
             if "_ak820_flash_stage" in fixture.fw.symbols:
                 fixture.write("_ak820_flash_stage", [0xDE] * 64)
             fixture.call("_ak820_flash_erase", address)
@@ -372,18 +375,18 @@ def block_invalid_status(build, simulator, output):
         fixture.console.command(emitted.memory("xram", source, [0x5A] * 64))
         fixture.write("_ak820_flash_program_page_PARM_2", list(source.to_bytes(2, "little")))
         fixture.force_invalid_address_status = True
-        before = fixture.read("rom", 0xC700, 64)
-        fixture.call("_ak820_flash_program_page", 0xC700)
+        before = fixture.read("rom", 0xD700, 64)
+        fixture.call("_ak820_flash_program_page", 0xD700)
         assert fixture.read("sfr", 0x82, 1) == [0]
         assert not fixture.operations and fixture.pending_post_status is None
-        assert fixture.read("rom", 0xC700, 64) == before
+        assert fixture.read("rom", 0xD700, 64) == before
         assert fixture.read("sfr", 0xA8, 1) == [0x80]
         assert fixture.read("sfr", 0xB1, 1)[0] & 8 == 0
         assert len(fixture.status_reads) == 1
         read = fixture.status_reads[0]
         assert read["mode"] == 0x3F and read["dptr"] % 64 == 0 and read["status"] == 0x80
         if fixture.has_diagnostics:
-            assert fixture.symbol("_ak820_flash_diagnostic", 6) == [1, 0x9A, 0x80, 0x80, 0, 0xC7]
+            assert fixture.symbol("_ak820_flash_diagnostic", 6) == [1, 0x9A, 0x80, 0x80, 0, 0xD7]
         return fixture.finish(dict(no_opcode=True, physical_page_unchanged=True,
                                    raw_before_after_preserved=True, interrupt_and_write_protection_restored=True))
     except BaseException:
@@ -434,13 +437,13 @@ def encoder_remap(build, simulator, output):
                 assert fixture.packet(packet)[:7] == packet and fixture.ack() and fixture.healthy()
                 offset = layer * 4 + (0 if direction else 2)
                 expected_page[offset:offset+2] = [code >> 8, code & 255]
-                assert fixture.read('rom', 0xCD40, 64) == expected_page
+                assert fixture.read('rom', 0xDD40, 64) == expected_page
                 response = fixture.packet([0xFE, 3, layer, 0])
                 assert fixture.ack() and response[direction*2:direction*2+2] == [code >> 8, code & 255]
                 assert fixture.read('rom', 0xEF40, 64) == [0] * 64
                 tested.append([layer, direction, code])
         return fixture.finish(dict(cases=tested, all_six_layers_both_directions=True,
-                                   physical_encoder_page=0xCD40, commit_cleanup_each_write=True,
+                                   physical_encoder_page=0xDD40, commit_cleanup_each_write=True,
                                    byte_mode_noop=True, no_false_ack=True))
     except BaseException:
         fixture.close()
@@ -478,13 +481,13 @@ def reproduce_byte_noop(build, simulator, output):
     fixture = Fixture(build, simulator, output, 'byte-mode-noop-reproduces-stage9', dense=True, ie=0x80)
     try:
         fixture.byte_program_noop = True
-        before = fixture.read('rom', 0xC740, 64)
+        before = fixture.read('rom', 0xD740, 64)
         fixture.packet([5, 0, 0, 0, 1, 5])
         assert not fixture.ack() and not fixture.healthy()
         diagnostic = fixture.packet([0xFD, 1])
         assert fixture.ack() and diagnostic[4] == 1 and diagnostic[10] == 9
         assert fixture.read('rom', 0xEF40, 64) == [0] * 64
-        assert fixture.read('rom', 0xC740, 64) == before
+        assert fixture.read('rom', 0xD740, 64) == before
         assert any(event.get('accepted_without_effect') for event in fixture.operations)
         return fixture.finish(dict(no_false_ack=True, first_failure_stage=9, header_unchanged=True,
                                    target_unchanged=True, fd01=diagnostic,
@@ -500,9 +503,9 @@ def ineffective_erase_target(build, simulator, output, profile):
         raise ValueError(f"Unknown IAP fault profile: {profile}")
     fixture = Fixture(build, simulator, output, 'ineffective-erase-target-and-replay', ie=0x80)
     try:
-        # OEM ROM observation: the encoder CW word starts as 00A9 at CD40.
+        # Model the observed OEM encoder CW word at the v4 encoder address.
         original_target = [0x00, 0xA9] + [0] * 62
-        fixture.console.command(emitted.memory('rom', 0xCD40, original_target))
+        fixture.console.command(emitted.memory('rom', 0xDD40, original_target))
         fixture.erase_noop = True
         fixture.byte_program_noop = True
 
@@ -515,7 +518,7 @@ def ineffective_erase_target(build, simulator, output, profile):
         setter = [0xFE, 4, 0, 0, 1, desired >> 8, desired & 255]
         assert fixture.packet(setter)[:7] == setter
         assert not fixture.ack() and not fixture.healthy()
-        assert fixture.read('rom', 0xCD40, 64) == original_target
+        assert fixture.read('rom', 0xDD40, 64) == original_target
         header = fixture.read('rom', 0xEF40, 9)
         assert header[0] == 0xA5
         assert all((header[index] ^ header[index + 4]) == 0xFF for index in range(1, 5))
@@ -523,8 +526,8 @@ def ineffective_erase_target(build, simulator, output, profile):
         assert fixture.ack()
         assert diagnostic[4:11] == [1, 1, 1, 0, 0x19, 0x00, 12]
         expected_opcode = 0xA6 if profile == 'guarded-erase' else 0x9A
-        assert diagnostic[11:17] == [1, expected_opcode, 0xC0, 0xC0, 0x40, 0xCD]
-        target_ops = [event for event in fixture.operations if event['address'] == 0xCD40]
+        assert diagnostic[11:17] == [1, expected_opcode, 0xC0, 0xC0, 0x40, 0xDD]
+        target_ops = [event for event in fixture.operations if event['address'] == 0xDD40]
         if profile == 'guarded-erase':
             assert target_ops and target_ops[-1]['opcode'] == 0xA6
             assert not any(event['opcode'] == 0x9A for event in target_ops)
@@ -539,11 +542,11 @@ def ineffective_erase_target(build, simulator, output, profile):
         # erase leaves the target unchanged and reports recovery-write stage 3.
         fixture.call('_eeprom_driver_init')
         assert not fixture.healthy()
-        assert fixture.read('rom', 0xCD40, 64) == original_target
+        assert fixture.read('rom', 0xDD40, 64) == original_target
         assert fixture.read('rom', 0xEF40, 1) == [0xA5]
         recovery = fixture.packet([0xFD, 1])
         assert fixture.ack() and recovery[4] == 1 and recovery[10] == 3
-        target_ops = [event for event in fixture.operations if event['address'] == 0xCD40]
+        target_ops = [event for event in fixture.operations if event['address'] == 0xDD40]
         if profile == 'guarded-erase':
             assert not any(event['opcode'] == 0x9A for event in target_ops)
         return fixture.finish(dict(
@@ -552,7 +555,7 @@ def ineffective_erase_target(build, simulator, output, profile):
             initial_encoder_cw=[0, 0xA9], desired_encoder_cw=[desired >> 8, desired & 255],
             target_unchanged=True, journal_header_remains_committed=True,
             setter_acknowledged=False, first_failure_stage=12,
-            last_target_iap=[expected_opcode, 0xC0, 0xC0, 0xCD40],
+            last_target_iap=[expected_opcode, 0xC0, 0xC0, 0xDD40],
             target_9a_program_issued=any(event['opcode'] == 0x9A for event in target_ops),
             cached_getter_response=getter[:8], getter_not_durable_evidence=True,
             boot_replay_failure_stage=3,

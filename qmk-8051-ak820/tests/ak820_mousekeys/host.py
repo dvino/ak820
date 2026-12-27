@@ -20,3 +20,7 @@ with tempfile.TemporaryDirectory(prefix="ak820-mousekeys-") as directory:
     subprocess.run([os.environ.get("CC", "cc"), "-std=c99", "-Wall", "-Wextra", "-Werror",
                     *defines, "-I", str(HERE), str(HERE / "override.c"), "-o", str(binary)], check=True)
     subprocess.run([str(binary)], check=True)
+
+    subprocess.run([os.environ.get("CC", "cc"), "-std=c99", "-Wall", "-Wextra", "-Werror",
+                    "-I", str(HERE), str(HERE / "settings_host.c"), "-o", str(binary)], check=True)
+    subprocess.run([str(binary)], check=True)

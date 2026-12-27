@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later
  * Vial6 has no upload-begin/end command. Its GUI writes contiguous chunks
- * starting at offset0, ending after the16th macro terminator. Keep a separate
+ * starting at offset 0, ending after the 16th macro terminator. Keep a separate
  * durable busy byte until that complete stream is durable. Publish its logical
  * length and clear busy together in one journaled metadata page; old tail bytes
- * are hidden from reads and execution without rewriting 128 flash pages.
+ * are hidden from reads and execution without rewriting the full macro area.
  * Interrupted uploads disable macros; they do not roll back the previous set.
  */
 #include "ak820_predicate.h"
@@ -12,7 +12,7 @@
 #include "ak820_nvm.h"
 #include "eeprom.h"
 
-#if DYNAMIC_KEYMAP_MACRO_EEPROM_ADDR != 0x0800 || DYNAMIC_KEYMAP_MACRO_EEPROM_SIZE != 8192 || DYNAMIC_KEYMAP_MACRO_COUNT != 16
+#if DYNAMIC_KEYMAP_MACRO_EEPROM_ADDR != 0x0800 || DYNAMIC_KEYMAP_MACRO_EEPROM_SIZE != 4096 || DYNAMIC_KEYMAP_MACRO_COUNT != 16
 #    error "AK820 macro journal requires the documented EEPROM layout"
 #endif
 
@@ -95,14 +95,14 @@ ak820_predicate_t ak820_macro_ready(void) {
 
 uint16_t ak820_macro_length(void) { return ak820_macro_ready() ? used_length : 0; }
 
-ak820_predicate_t ak820_macro_write(uint16_t offset, uint16_t size, const uint8_t *packet) {
-    /* The only firmware caller passes the fixed Raw HID XDATA packet. Keep
-     * the generic public ABI while avoiding generic-memory reads per byte. */
-    const uint8_t AK820_XDATA *data = (const uint8_t AK820_XDATA *)packet;
-    uint16_t i, end;
+ak820_predicate_t ak820_macro_write(uint16_t offset, uint16_t size, const uint8_t AK820_XDATA *packet) {
+    const uint8_t AK820_XDATA *data = packet;
+    /* The packet writer runs only in the foreground and is not reentrant. */
+    static uint16_t AK820_XDATA end;
+    uint16_t i;
     bool complete;
 
-    /* Subtraction after the offset check prevents16-bit wraparound. */
+    /* Subtraction after the offset check prevents 16-bit wraparound. */
     if (!ak820_nvm_ok() || !size || offset >= DYNAMIC_KEYMAP_MACRO_EEPROM_SIZE ||
         size > DYNAMIC_KEYMAP_MACRO_EEPROM_SIZE - offset) return false;
     end = offset + size;

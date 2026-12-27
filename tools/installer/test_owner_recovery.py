@@ -270,7 +270,8 @@ class OwnerRecoveryTests(fixtures.BaseCase):
                           {'path': 'application.map', 'sha256': app.sha(mapfile)}]}).encode()
         manifest = {'files': {name: {'sha256': app.sha(data)} for name, data in files.items()}}
         snapshot = app.ReleaseSnapshot(json.dumps(manifest).encode(), files, {}, None)
-        context = app.ReleaseContext('legacy', self.context.bundle, app.APPROVAL, manifest, snapshot=snapshot)
+        context = app.ReleaseContext('main', self.context.bundle, app.APPROVAL, manifest,
+                                     nvm_schema=self.context.nvm_schema, snapshot=snapshot)
         for case in ('success', 'late_substitute', 'late_reference', 'late_release', 'typing_failed'):
             with self.subTest(case=case):
                 self.references(self.stock)

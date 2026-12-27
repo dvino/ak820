@@ -34,6 +34,11 @@
 #    include "ak820_macro.h"
 #    include "ak820_nvm.h"
 #    include "ak820_extensions.h"
+#    ifdef AK820_CLASSIC_INPUT
+#        include "ak820_tapping.h"
+#        include "action_layer.h"
+#        include "eeconfig.h"
+#    endif
 #    ifdef AK820_COMPACT_TAP_DANCE
 #        include "ak820_tap_dance.h"
 #    endif
@@ -124,11 +129,7 @@
 
 // Combos
 #ifdef AK820_COMPACT_COMBO
-/* Additive v1 extension: each 10-byte slot stays within one journal page.
- * The standard packet reserves input[2:4] for more keys; storage uses them
- * as version markers, while the wire representation keeps them zero. */
-#define AK820_COMBO_MARKER 0x0820
-#define AK820_COMBO_VERSION 1
+/* Eight native Vial rows; the fourth row ends at a journal page boundary. */
 _Static_assert((VIAL_ENCODERS_EEPROM_ADDR + VIAL_ENCODERS_SIZE) == 0x658, "combo extension base");
 _Static_assert(VIAL_COMBO_ENTRIES == 8, "combo extension slot count");
 _Static_assert(sizeof(vial_combo_entry_t) == 10, "combo extension slot size");
@@ -258,13 +259,36 @@ void dynamic_keymap_set_qmk_settings(uint16_t offset, uint8_t value) {
 }
 #endif
 
-/* TD and KO retain separate validators and fixed ten-byte wire records.
+/* Each storage kind has its own validator and wire width.
  * Select only compiled modules; no optional validator becomes a link dependency. */
-#if defined(AK820_COMPACT_TAP_DANCE) || defined(AK820_COMPACT_KEY_OVERRIDE) || defined(AK820_COMPACT_COMBO)
+#if defined(AK820_COMPACT_TAP_DANCE) || defined(AK820_COMPACT_KEY_OVERRIDE) || defined(AK820_COMPACT_COMBO) || defined(AK820_CLASSIC_INPUT)
 #define AK820_STORAGE_TAP_DANCE 0u
 #define AK820_STORAGE_KEY_OVERRIDE 1u
 #define AK820_STORAGE_COMBO 2u
+#ifdef AK820_CLASSIC_INPUT
+#    define AK820_STORAGE_ALT_REPEAT 3u
+#    define AK820_ROW_SIZE(kind) ((kind) == AK820_STORAGE_ALT_REPEAT ? AK820_ALT_REPEAT_SIZE : AK820_EXTENSION_SLOT_SIZE)
+_Static_assert(sizeof(vial_alt_repeat_key_entry_t) == AK820_ALT_REPEAT_SIZE, "Alt Repeat wire width");
+#else
+#    define AK820_ROW_SIZE(kind) AK820_EXTENSION_SLOT_SIZE
+#endif
+#ifdef AK820_CLASSIC_INPUT
+/* Accepted keycodes normalize to ordinary keyboard usages and optional mods;
+ * generated Repeat records cannot dispatch firmware administrative actions. */
+static bool alt_repeat_valid(const uint8_t AK820_STATE_MEM *p) {
+    if (p[5] & 0xf0) return false;
+    for (uint8_t i = 0; i < 4; i += 2) {
+        if (!(p[i] | p[i + 1])) continue;
+        if ((uint8_t)(p[i] - KC_A) > KC_EXSEL - KC_A) return false;
+        if (p[i + 1] >= 0x50) return false;
+    }
+    return true;
+}
+#endif
 static bool ak820_extension_valid(uint8_t kind, const void AK820_STATE_MEM *entry) {
+#ifdef AK820_CLASSIC_INPUT
+    if (kind == AK820_STORAGE_ALT_REPEAT) return alt_repeat_valid(entry);
+#endif
 #ifdef AK820_COMPACT_TAP_DANCE
     if (kind == AK820_STORAGE_TAP_DANCE) return ak820_tap_dance_valid((const vial_tap_dance_entry_t AK820_STATE_MEM *)entry);
 #endif
@@ -277,39 +301,27 @@ static bool ak820_extension_valid(uint8_t kind, const void AK820_STATE_MEM *entr
     return false;
 }
 static uint16_t ak820_extension_address(uint8_t kind, uint8_t index) {
-    /* Both callers reject indices above seven before computing an address.
-     * The final two TD/KO slots follow the four-byte page padding. */
-    uint8_t offset = index * AK820_EXTENSION_SLOT_SIZE;
+    /* Both callers check the index before computing the address. */
+#ifdef AK820_CLASSIC_INPUT
+    if (kind == AK820_STORAGE_ALT_REPEAT) return AK820_ALT_REPEAT_ADDR + index * AK820_ALT_REPEAT_SIZE;
+#endif
+    uint8_t offset = AK820_EXTENSION_OFFSET(index);
 #ifdef AK820_COMPACT_COMBO
     if (kind == AK820_STORAGE_COMBO) return VIAL_COMBO_EEPROM_ADDR + offset;
 #endif
-    if (index >= 6) offset += 4;
     return (kind == AK820_STORAGE_TAP_DANCE ? AK820_TAP_DANCE_ADDR : AK820_KEY_OVERRIDE_ADDR) + offset;
 }
 static int ak820_extension_get(uint8_t kind, uint8_t index, void AK820_STATE_MEM *entry) {
-    if (index >= AK820_EXTENSION_ENTRIES) return -1;
-    ak820_eeprom_read_block_xdata(entry, (const void *)ak820_extension_address(kind, index), AK820_EXTENSION_SLOT_SIZE);
-#ifdef AK820_COMPACT_COMBO
-    if (kind == AK820_STORAGE_COMBO) {
-        vial_combo_entry_t AK820_STATE_MEM *combo = entry;
-        if (combo->input[2] != AK820_COMBO_MARKER || combo->input[3] != AK820_COMBO_VERSION) goto empty;
-        combo->input[2] = combo->input[3] = 0;
-    }
-#endif
+    if (index >= AK820_EXTENSION_ENTRIES || !ak820_nvm_ok()) return -1;
+    uint8_t size = AK820_ROW_SIZE(kind);
+    ak820_eeprom_read_block_xdata(entry, (const void *)ak820_extension_address(kind, index), size);
     if (ak820_extension_valid(kind, entry)) return 0;
-#ifdef AK820_COMPACT_COMBO
-empty:
-#endif
-    for (uint8_t i = 0; i < AK820_EXTENSION_SLOT_SIZE; ++i) ((uint8_t AK820_STATE_MEM *)entry)[i] = 0;
+    for (uint8_t i = 0; i < size; ++i) ((uint8_t AK820_STATE_MEM *)entry)[i] = 0;
     return 0;
 }
-/* SET and reset are synchronous foreground commands. Only one ten-byte
- * record is needed to format either a Combo or a default storage row. */
+/* Factory reset shares one row while writing the default records. */
 static union {
     uint8_t bytes[AK820_EXTENSION_SLOT_SIZE];
-#    ifdef AK820_COMPACT_COMBO
-    vial_combo_entry_t combo;
-#    endif
 #    ifdef AK820_COMPACT_TAP_DANCE
     vial_tap_dance_entry_t td;
 #    endif
@@ -319,18 +331,18 @@ static int ak820_extension_set(uint8_t kind, uint8_t index, const void AK820_STA
     if (index >= AK820_EXTENSION_ENTRIES || !ak820_extension_valid(kind, entry) || !ak820_nvm_ok()) return -1;
     clear_keyboard();
     uint16_t address = ak820_extension_address(kind, index);
-#ifdef AK820_COMPACT_COMBO
-    if (kind == AK820_STORAGE_COMBO) {
-        for (uint8_t i = 0; i < AK820_EXTENSION_SLOT_SIZE; ++i)
-            extension_row.bytes[i] = ((const uint8_t AK820_STATE_MEM *)entry)[i];
-        extension_row.combo.input[2] = AK820_COMBO_MARKER;
-        extension_row.combo.input[3] = AK820_COMBO_VERSION;
-        ak820_eeprom_write_block_xdata(&extension_row, (void *)address, AK820_EXTENSION_SLOT_SIZE);
-    } else
-#endif
-    ak820_eeprom_update_block_xdata(entry, (void *)address, AK820_EXTENSION_SLOT_SIZE);
+    ak820_eeprom_update_block_xdata(entry, (void *)address, AK820_ROW_SIZE(kind));
     ak820_nvm_flush();
     return ak820_nvm_ok() ? 0 : -1;
+}
+#endif
+
+#ifdef AK820_CLASSIC_INPUT
+int dynamic_keymap_get_alt_repeat(uint8_t index, vial_alt_repeat_key_entry_t AK820_RECORD_MEM *entry) {
+    return ak820_extension_get(AK820_STORAGE_ALT_REPEAT, index, entry);
+}
+int dynamic_keymap_set_alt_repeat(uint8_t index, const vial_alt_repeat_key_entry_t AK820_RECORD_MEM *entry) {
+    return ak820_extension_set(AK820_STORAGE_ALT_REPEAT, index, entry);
 }
 #endif
 
@@ -418,23 +430,17 @@ int dynamic_keymap_set_key_override(uint8_t index, const vial_key_override_entry
 #endif
 #endif
 
-#if defined(AK820_BOARD) && (defined(VIAL_COMBO_ENABLE) || defined(AK820_COMPACT_TAP_DANCE) || defined(AK820_COMPACT_KEY_OVERRIDE))
+#if defined(AK820_BOARD) && (defined(VIAL_COMBO_ENABLE) || defined(AK820_COMPACT_TAP_DANCE) || defined(AK820_COMPACT_KEY_OVERRIDE) || defined(AK820_CLASSIC_INPUT))
 /* The surrounding reset already cleared all owners and marked the map
  * invalid. Write trusted defaults in address order, sharing each journal
  * page across rows. The normal single-row setters flush every command. */
 static void ak820_reset_rows(uint8_t kind) {
     for (uint8_t i = 0; i < sizeof(extension_row); ++i) extension_row.bytes[i] = 0;
-#    ifdef AK820_COMPACT_COMBO
-    if (kind == AK820_STORAGE_COMBO) {
-        extension_row.combo.input[2] = AK820_COMBO_MARKER;
-        extension_row.combo.input[3] = AK820_COMBO_VERSION;
-    }
-#    endif
 #    ifdef AK820_COMPACT_TAP_DANCE
     if (kind == AK820_STORAGE_TAP_DANCE) extension_row.td.custom_tapping_term = TAPPING_TERM;
 #    endif
     for (uint8_t i = 0; i < AK820_EXTENSION_ENTRIES; ++i)
-        ak820_eeprom_write_block_xdata(&extension_row, (void *)ak820_extension_address(kind, i), sizeof(extension_row));
+        ak820_eeprom_write_block_xdata(&extension_row, (void *)ak820_extension_address(kind, i), AK820_ROW_SIZE(kind));
 }
 #endif
 
@@ -518,6 +524,10 @@ void dynamic_keymap_reset(void) {
 #endif
 #endif
 
+#ifdef AK820_CLASSIC_INPUT
+    ak820_reset_rows(AK820_STORAGE_ALT_REPEAT);
+#endif
+
 #ifdef VIAL_ENABLE
     /* re-lock the keyboard */
     vial_unlocked = vial_unlocked_prev;
@@ -525,9 +535,20 @@ void dynamic_keymap_reset(void) {
 #ifdef AK820_BOARD
     ak820_nvm_flush();
     if (!ak820_nvm_ok()) return;
+#    ifdef AK820_CLASSIC_INPUT
+    /* Both preferences share the marker's page. Do not expose a valid
+     * map between restoring the saved defaults and committing that page. */
+    eeconfig_update_default_layer(1);
+    eeprom_update_byte(AK820_OS_FLAGS, eeprom_read_byte(AK820_OS_FLAGS) | 4u);
+#    endif
     eeprom_update_byte((uint8_t *)VIA_EEPROM_MAGIC_ADDR, AK820_NVM_BUILD_ID & 0xFF);
     ak820_nvm_flush();
     if (!ak820_nvm_ok()) return;
+#    ifdef AK820_CLASSIC_INPUT
+    default_layer_set(1);
+    layer_clear();
+    ak820_oneshot_init();
+#    endif
 #    ifdef VIAL_COMBO_ENABLE
     ak820_combo_reload();
 #    endif

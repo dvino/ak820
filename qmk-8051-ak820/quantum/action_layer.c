@@ -7,6 +7,81 @@
 #include "encoder.h"
 #include "util.h"
 #include "action_layer.h"
+#ifdef AK820_QMK_SETTINGS
+#    include "keycode_config.h"
+/* Cache the transformed press. Modifier pairs are applied once at output. */
+#    ifdef __SDCC_mcs51
+_Static_assert(KC_ESCAPE == 0x29 && KC_GRAVE == 0x35 && KC_BACKSPACE == 0x2a && KC_BACKSLASH == 0x31 &&
+               KC_CAPS_LOCK == 0x39 && KC_LOCKING_CAPS_LOCK == 0x82 && KC_LEFT_CTRL == 0xe0,
+               "Magic keyboard usages");
+/* No XDATA spill for the incoming key. Keep the modifier or dual-role
+ * prefix intact. The four remaps use only the low byte of Magic. */
+static uint16_t ak820_magic_key(uint16_t code) __naked {
+    code;
+    __asm
+        mov a,dph
+        cjne a,#0x50,00001$
+    00001$:
+        jnc 00009$
+        push dpl
+        push dph
+        mov dptr,#_keymap_config
+        movx a,@dptr
+        pop dph
+        pop dpl
+        anl a,#0x63
+        jz 00009$
+        mov b,a
+        anl a,#3
+        jz 00005$
+        mov a,dpl
+        cjne a,#0x39,00002$
+        sjmp 00003$
+    00002$:
+        cjne a,#0x82,00004$
+    00003$:
+        mov dpl,#0xe0
+        ret
+    00004$:
+        jnb b.0,00005$
+        cjne a,#0xe0,00005$
+        mov dpl,#0x39
+        ret
+    00005$:
+        mov a,dpl
+        jnb b.5,00007$
+        cjne a,#0x35,00006$
+        mov dpl,#0x29
+        ret
+    00006$:
+        cjne a,#0x29,00007$
+        mov dpl,#0x35
+        ret
+    00007$:
+        jnb b.6,00009$
+        cjne a,#0x31,00008$
+        mov dpl,#0x2a
+        ret
+    00008$:
+        cjne a,#0x2a,00009$
+        mov dpl,#0x31
+    00009$:
+        ret
+    __endasm;
+}
+#    else
+static uint16_t ak820_magic_key(uint16_t code) {
+    if (code >= QK_LAYER_MOD) return code;
+    uint8_t key = code;
+    uint8_t flags = keymap_config.raw;
+    if ((flags & 3) && (key == KC_CAPS_LOCK || key == KC_LOCKING_CAPS_LOCK)) key = KC_LEFT_CTRL;
+    else if ((flags & 1) && key == KC_LEFT_CTRL) key = KC_CAPS_LOCK;
+    else if ((flags & 32) && (key == KC_GRAVE || key == KC_ESCAPE)) key ^= KC_GRAVE ^ KC_ESCAPE;
+    else if ((flags & 64) && (key == KC_BACKSLASH || key == KC_BACKSPACE)) key ^= KC_BACKSLASH ^ KC_BACKSPACE;
+    return (code & 0xff00) | key;
+}
+#    endif
+#endif
 #include "keymap_common.h"
 #ifdef AK820_COMPACT_TAPPING
 #    include "ak820_tapping.h"
@@ -111,11 +186,18 @@ void default_layer_xor(layer_state_t state) {
 layer_state_t layer_state = 0;
 #ifdef AK820_COMPACT_TAPPING
 static layer_state_t persistent_layers;
+#    ifdef AK820_CLASSIC_INPUT
+uint8_t ak820_locked, ak820_tt_held, ak820_os_layer;
+#    endif
 static uint8_t layer_refs[MAX_LAYER];
 _Static_assert(MAX_LAYER <= 8, "Macro layer bit range");
 void ak820_layer_refresh(void) {
     layer_state_t state = persistent_layers;
-    for (uint8_t i = 0; i < MAX_LAYER; ++i) if (layer_refs[i]) state |= (layer_state_t)1 << i;
+#    ifdef AK820_CLASSIC_INPUT
+    state = (state ^ ak820_tt_held) | ak820_os_layer | ak820_locked;
+#    endif
+    layer_state_t mask = 1;
+    for (uint8_t i = 0; i < MAX_LAYER; ++i, mask <<= 1) if (layer_refs[i]) state |= mask;
 #    ifdef TRI_LAYER_ENABLE
     state |= ak820_tri_layer_derived(state | default_layer_state);
 #    endif
@@ -149,6 +231,9 @@ __attribute__((weak)) layer_state_t layer_state_set_kb(layer_state_t state) {
 void layer_state_set(layer_state_t state) {
 #ifdef AK820_COMPACT_TAPPING
     persistent_layers = state;
+#    ifdef AK820_CLASSIC_INPUT
+    ak820_locked &= state;
+#    endif
     ak820_layer_refresh();
     return;
 #endif
@@ -304,7 +389,15 @@ void layer_debug(void) {
  * A direct array also avoids the original 8051 bit-plane cache loop. */
 _Static_assert(MATRIX_ROWS * MATRIX_COLS <= 256, "AK820 cache index width");
 #    ifdef AK820_COMPACT_TAPPING
+#        ifdef AK820_CLASSIC_INPUT
+/* Vial retains its full 16x8 wire geometry. On this PCB only columns 0..5
+ * have physical contacts; allocate press/release storage for those and
+ * the two encoder directions. The scanner applies AK820_MATRIX_MASK. */
+_Static_assert(MATRIX_ROWS == 16 && MATRIX_COLS == 8 && NUM_ENCODERS == 1, "cache layout");
+static uint16_t source_keycodes_cache[MATRIX_ROWS * 6 + 2];
+#        else
 static uint16_t source_keycodes_cache[MATRIX_ROWS * MATRIX_COLS + 2 * NUM_ENCODERS];
+#        endif
 #    else
 static uint16_t source_keycodes_cache[MATRIX_ROWS * MATRIX_COLS];
 #    endif
@@ -329,6 +422,50 @@ static uint8_t encoder_source_layers_cache[NUM_ENCODERS];
 #    endif
 
 /* All keycode-cache operations use the same checked address calculation. */
+#    if defined(__SDCC_mcs51) && defined(AK820_CLASSIC_INPUT) && defined(ENCODER_MAP_ENABLE)
+_Static_assert(KEYLOC_ENCODER_CW == 253 && KEYLOC_ENCODER_CCW == 252, "encoder cache rows");
+/* Input row:column, result a checked XDATA pointer or NULL. Six wired
+ * columns per row plus two knob positions. No register bank changes. */
+static uint16_t SOURCE_CACHE_MEM *source_keycode_cache_slot(uint16_t position) __naked {
+    position;
+    __asm
+        mov a,dph
+        cjne a,#16,00001$
+    00001$:
+        jnc 00003$
+        mov a,dpl
+        cjne a,#6,00002$
+    00002$:
+        jnc 00006$
+        mov a,dph
+        mov b,#6
+        mul ab
+        add a,dpl
+        sjmp 00005$
+    00003$:
+        mov a,dpl
+        jnz 00006$
+        mov a,dph
+        cjne a,#253,00004$
+        mov a,#96
+        sjmp 00005$
+    00004$:
+        cjne a,#252,00006$
+        mov a,#97
+    00005$:
+        add a,acc
+        add a,#_source_keycodes_cache
+        mov dpl,a
+        clr a
+        addc a,#(_source_keycodes_cache >> 8)
+        mov dph,a
+        ret
+    00006$:
+        mov dptr,#0
+        ret
+    __endasm;
+}
+#    else
 static uint16_t SOURCE_CACHE_MEM *source_keycode_cache_slot(uint16_t position) {
 #    ifdef AK820_COMPACT_TAPPING
     uint8_t id = ak820_source_id(position);
@@ -336,6 +473,10 @@ static uint16_t SOURCE_CACHE_MEM *source_keycode_cache_slot(uint16_t position) {
     if (id >= MATRIX_ROWS * MATRIX_COLS) return 0;
 #        else
     if (id == 255) return 0;
+#        endif
+#        ifdef AK820_CLASSIC_INPUT
+    if ((uint8_t)position >= 6) return 0;
+    id -= (id >> 3) << 1;
 #        endif
     return &source_keycodes_cache[id];
 #    else
@@ -354,6 +495,8 @@ static uint16_t SOURCE_CACHE_MEM *source_keycode_cache_slot(uint16_t position) {
 
 /* Resolve a compound key's release to the basic action actually registered
  * on press. Vial's virtual position has its own synchronous state. */
+#    endif
+
 bool ak820_cache_keycode(uint16_t position, uint16_t keycode) {
     uint16_t SOURCE_CACHE_MEM *slot = source_keycode_cache_slot(position);
     if (!slot) return false;
@@ -376,7 +519,11 @@ void ak820_cache_layer(uint16_t position, uint8_t layer) {
     }
 #        endif
 #    endif
+#    ifdef AK820_QMK_SETTINGS
+    *slot = ak820_magic_key(ak820_keycode_at(layer, position));
+#    else
     *slot = ak820_keycode_at(layer, position);
+#    endif
 }
 
 #    ifdef KEY_OVERRIDE_ENABLE
@@ -520,7 +667,18 @@ uint16_t ak820_resolve_key(uint16_t position, bool cache_press) {
     if (disable_action_cache) {
         return ak820_keycode_at(ak820_layer_for_key(position), position);
     }
+#if defined(AK820_CLASSIC_INPUT) && !defined(KEY_OVERRIDE_ENABLE)
+    if (cache_press) {
+        uint16_t AK820_STATE_MEM *slot = source_keycode_cache_slot(position);
+        if (slot) {
+            uint16_t code = ak820_magic_key(ak820_keycode_at(ak820_layer_for_key(position), position));
+            *slot = code;
+            return code;
+        }
+    }
+#else
     if (cache_press) ak820_cache_layer(position, ak820_layer_for_key(position));
+#endif
     return ak820_cached_key(position);
 }
 uint16_t store_or_get_action(bool pressed, keypos_t key) {
@@ -564,9 +722,15 @@ uint8_t layer_switch_get_layer(keypos_t key) {
 #endif
 
     layer_state_t layers = layer_state | default_layer_state;
+#ifdef AK820_BOARD
+    /* Layer zero is also the fallback. Avoid probing it twice on the
+     * common path with no higher layer active. */
+    if (!(layers & 0xfe)) return 0;
+#endif
     /* check top layer first */
-    for (int8_t i = MAX_LAYER - 1; i >= 0; i--) {
-        if (layers & ((layer_state_t)1 << i)) {
+    layer_state_t mask = (layer_state_t)1 << (MAX_LAYER - 1);
+    for (int8_t i = MAX_LAYER - 1; i >= 0; i--, mask >>= 1) {
+        if (layers & mask) {
 #if defined(AK820_BOARD) && !defined(MAGIC_KEYCODE_ENABLE)
             /* In the pinned AK820 decoder only KC_TRANSPARENT produces the
              * transparent action. MT/LT remain opaque even with tap byte 1. */

@@ -81,7 +81,7 @@ def run(fw, support):
     commands += fw.clock(66500); status('timeout_wrap',6,0,17,0)
     upload('dark',19,0,palette); status('dark_done',5,82,19,1)
     check('dark_palette','_g_direct_mode_colors',clamped)
-    preserve_before('get_nvm_rom', 'rom', 0xc700, 0x2880)
+    preserve_before('get_nvm_rom', 'rom', 0xd700, 0x1880)
     preserve_before('get_stage', 'xram', fw.address('_ak820_direct_stage'), 246)
     preserve_before('get_flash_diagnostic', 'xram', fw.address('_ak820_flash_diagnostic'), fw.symbol_sizes['_ak820_flash_diagnostic'])
     request('stale_get',8,0x46,le(0,4)+[0,1], [3,0,1,2]+le(1,4))
@@ -193,7 +193,7 @@ def run(fw, support):
     # Actual production RAW routing must bypass NVM for both readers and setters,
     # with the store left in its CRT-only fixture state.
     raw_guards = [('raw_nvm_diagnostic','xram',fw.address('_raw_buffer'),7),
-                  ('raw_nvm_rom','rom',0xc700,0x2880),
+                  ('raw_nvm_rom','rom',0xd700,0x1880),
                   ('raw_flash_diagnostic','xram',fw.address('_ak820_flash_diagnostic'),fw.symbol_sizes['_ak820_flash_diagnostic'])]
     commands += fw.call('_ak820_nvm_diagnostic', fw.address('_raw_buffer'))
     for label,space,address,size in raw_guards:

@@ -125,7 +125,7 @@ class PointerBindingTest(unittest.TestCase):
             for key, define in config.profiles.MOUSE_DEFINES.items()]
         report = {'configuration': selected, 'keyboard': 'ajazz/ak820', 'keymap': 'vial',
                   'build_id': selected['nvm_schema'], 'hardware_validated': False,
-                  'code_window': [0x3027, 0xc700], 'code_windows': [list(w) for w in config.WINDOWS],
+                  'code_window': [0x3027, 0xd700], 'code_windows': [list(w) for w in config.WINDOWS],
                   'xram_window': [0x440, 0x1000], 'compiler_input_contract': config.CANONICAL_POLICY,
                   'builder_sha256': config.sha(root / 'util/build_ak820.py'),
                   'source_manifest_format': INPUT_FORMAT,
@@ -232,7 +232,7 @@ class PointerBindingTest(unittest.TestCase):
             hashes = config.profiles.HISTORICAL_COMPILER_INPUT_PAIR
             report = {'configuration': selected, 'keyboard': 'ajazz/ak820', 'keymap': 'vial',
                       'build_id': selected['nvm_schema'], 'hardware_validated': False,
-                      'code_window': [0x3027, 0xc700], 'code_windows': [list(w) for w in config.WINDOWS],
+                      'code_window': [0x3027, 0xd700], 'code_windows': [list(w) for w in config.WINDOWS],
                       'xram_window': [0x400, 0x1000], 'builder_sha256': hashes[0],
                       'sources': [{'origin': 'source', 'path': name, 'sha256': value}
                                   for name, value in zip(names, hashes)],

@@ -20,6 +20,12 @@
 #endif
 
 #include "vial.h"
+#ifdef AK820_CLASSIC_INPUT
+#    include "ak820_tapping.h"
+#endif
+#ifdef AK820_COMPACT_KEY_OVERRIDE
+#    include "ak820_nvm.h"
+#endif
 #ifdef AK820_COMPACT_COMBO
 #    include "ak820_bytes.h"
 #    include "ak820_combo.h"
@@ -335,6 +341,12 @@ void vial_handle_cmd(uint8_t *data, uint8_t length) {
 #if defined(QMK_SETTINGS) || defined(AK820_QMK_SETTINGS)
         case vial_qmk_settings_get:
         case vial_qmk_settings_set: {
+#if defined(AK820_CLASSIC_INPUT) && !defined(__SDCC_mcs51)
+            if (msg[0] == 0xfd && !msg[3] && (msg[2] & 0xfe) == 24) {
+                msg[0] = ak820_header_setting(msg);
+                break;
+            }
+#endif
 #if defined(AK820_QMK_SETTINGS) && defined(__SDCC_mcs51)
             msg[0] = ak820_settings_access_packet();
 #else
@@ -366,8 +378,14 @@ void vial_handle_cmd(uint8_t *data, uint8_t length) {
                 msg[0] = VIAL_TAP_DANCE_ENTRIES;
                 msg[1] = VIAL_COMBO_ENTRIES;
                 msg[2] = VIAL_KEY_OVERRIDE_ENTRIES;
+#ifdef AK820_CLASSIC_INPUT
+                msg[3] = 8;
+#endif
 #ifdef CAPS_WORD_ENABLE
-                msg[VIAL_RAW_EPSIZE - 1] = 1; /* Standard Vial feature bit 0. */
+                msg[VIAL_RAW_EPSIZE - 1] = 1; /* Caps Word */
+#endif
+#ifdef AK820_CLASSIC_INPUT
+                msg[VIAL_RAW_EPSIZE - 1] |= 2; /* Layer Lock */
 #endif
                 break;
             }
@@ -473,7 +491,35 @@ void vial_handle_cmd(uint8_t *data, uint8_t length) {
 #endif
                 msg[0] = dynamic_keymap_set_key_override(idx, &entry);
 #endif
+#if defined(AK820_COMPACT_KEY_OVERRIDE) && defined(__SDCC_mcs51)
+                if (!msg[0] || !ak820_nvm_ok()) reload_key_override();
+#else
                 if (!msg[0]) reload_key_override();
+#endif
+                break;
+            }
+#endif
+#ifdef AK820_CLASSIC_INPUT
+            case dynamic_vial_alt_repeat_key_get: {
+                uint8_t idx = msg[3];
+#if defined(__SDCC_mcs51)
+                ak820_zero_bytes(&msg[1], 6);
+                msg[0] = dynamic_keymap_get_alt_repeat(idx, (vial_alt_repeat_key_entry_t AK820_STATE_MEM *)&msg[1]);
+#else
+                vial_alt_repeat_key_entry_t entry = {0};
+                msg[0] = dynamic_keymap_get_alt_repeat(idx, &entry);
+                memcpy(&msg[1], &entry, 6);
+#endif
+                break;
+            }
+            case dynamic_vial_alt_repeat_key_set: {
+#if defined(__SDCC_mcs51)
+                msg[0] = dynamic_keymap_set_alt_repeat(msg[3], (const vial_alt_repeat_key_entry_t AK820_STATE_MEM *)&msg[4]);
+#else
+                vial_alt_repeat_key_entry_t entry;
+                memcpy(&entry, &msg[4], 6);
+                msg[0] = dynamic_keymap_set_alt_repeat(msg[3], &entry);
+#endif
                 break;
             }
 #endif

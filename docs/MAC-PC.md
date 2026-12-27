@@ -32,4 +32,4 @@ then Ctrl/GUI swap, then GUI lock. The lock therefore blocks GUI output after
 the selected swaps. Clearing held keys, changing rollover mode, and suspend
 cleanup retain the selected Mac/PC mode; a firmware restart returns to PC.
 
-The `main` release profile includes Mac/PC mode and the [host override of OS](INDICATORS.md). Indicator behavior is documented separately from the mode controls.
+The `main` profile includes Mac/PC mode and the [host override of OS](INDICATORS.md). Indicator behavior is documented separately from the mode controls.

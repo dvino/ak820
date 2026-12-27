@@ -1,6 +1,7 @@
 """Offline parity of path and retained-byte trial preparation."""
 import test_trial_candidate as candidate
 import prepare_ak820_trial as trial_builder
+import pack_ak820 as packer
 
 
 class TrialBytesTest(candidate.TrialCandidateTest):
@@ -8,7 +9,9 @@ class TrialBytesTest(candidate.TrialCandidateTest):
         self.completed_save()
         ihx, map_bytes = self.ihx.read_bytes(), self.mapfile.read_bytes()
         stock = self.root / 'reference/stock-full.bin'
-        current = {'current_rom': bytes(self.live), 'current_trial': self.payloads['trial']}
+        current = {'current_rom': bytes(self.live), 'current_trial': self.payloads['trial'],
+                   'source_build_id': packer.EXTENSION_BUILD_ID,
+                   'target_build_id': packer.EXTENSION_BUILD_ID}
         path_dir, bytes_dir = self.root / 'migration-path', self.root / 'migration-bytes'
         path_info = trial_builder.write_trial(self.ihx, self.mapfile, stock, self.nativepath,
                                                self.backup, path_dir, **current)

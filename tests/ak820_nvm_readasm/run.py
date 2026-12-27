@@ -7,7 +7,7 @@ root=Path(__file__).resolve().parents[2];qmk=root/'qmk-8051-ak820';out=a.output.
 source=qmk/'keyboards/ajazz/ak820/ak820_nvm.c'
 # One physical CODE fixture covers every in-range EEPROM address. Its bytes
 # differ from the cached-page pattern, detecting incorrect cache selection.
-fixture=',\n'.join(','.join(str((((0xc700+i+j)*37)^((0xc700+i+j)>>8))&255) for j in range(min(32,0x2800-i))) for i in range(0,0x2800,32))
+fixture=',\n'.join(','.join(str((((0xd700+i+j)*37)^((0xd700+i+j)>>8))&255) for j in range(min(32,0x1800-i))) for i in range(0,0x1800,32))
 wrappers=[]
 for name,target in [('probe_read','_read_offset'),('probe_eeprom','_eeprom_read_byte')]:
  asm=['push 0x%02x'%i for i in range(8)]
@@ -26,7 +26,7 @@ c='''#include <stdint.h>
 volatile __xdata __at(0x2000) uint8_t result[8];
 static __xdata uint16_t test_addr;
 static __xdata uint8_t tag,value,saved_sp,abi_failed;
-__code __at(0xc700) const uint8_t physical[0x2800]={'''+fixture+'''};
+__code __at(0xd700) const uint8_t physical[0x1800]={'''+fixture+'''};
 uint8_t ak820_flash_read(uint16_t a) { return *((const __code uint8_t *)a); }
 bool ak820_flash_erase(uint16_t a) { a; result[1]=0xee; return false; }
 bool ak820_flash_program(uint16_t a,uint8_t v) { a;v;result[1]=0xee;return false; }
@@ -36,7 +36,7 @@ void ak820_macro_init(void) {}
 static uint8_t expected(uint16_t a) {
  if(a>=AK820_NVM_SIZE) return 0;
  if(page_valid && (a/64)==cached_page) return (uint8_t)((a%64)^0xad);
- a+=0xc700; return (uint8_t)((a*37u)^(a>>8));
+ a+=0xd700; return (uint8_t)((a*37u)^(a>>8));
 }
 static bool check(void) {
  uint8_t e=expected(test_addr);
@@ -46,7 +46,7 @@ static bool check(void) {
 }
 static __xdata uint8_t xbuf[18];
 static __idata uint8_t ibuf[18];
-static const __code uint16_t starts[9]={0,31,63,64,127,8191,10239,10240,65535};
+static const __code uint16_t starts[9]={0,31,63,64,127,4095,6143,6144,65535};
 static const __code uint8_t lengths[4]={0,1,2,16};
 static bool check_blocks(void) {
  uint8_t valid,s,n,i,len;uint16_t start;uint8_t e;

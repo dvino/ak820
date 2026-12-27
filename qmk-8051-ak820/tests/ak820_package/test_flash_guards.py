@@ -29,6 +29,14 @@ def reply(command):
     return bytes(result)
 
 
+def current_nvm():
+    import ak820_extension_settings as ext
+    nvm = packer.empty_nvm()
+    nvm[37:40] = packer.EXTENSION_BUILD_ID.to_bytes(3, 'little')
+    nvm[ext.SETTINGS_ADDR:ext.SETTINGS_ADDR + 52] = ext.settings_record(version=4, default_leader=300)
+    return bytes(nvm)
+
+
 class FakeHID:
     def __init__(self):
         self.descriptors = [dict(path=b'fake-loader', interface_number=1, usage_page=12, usage=1)]
@@ -88,7 +96,7 @@ class FlashGuardsTest(unittest.TestCase):
         data.update({address: 0x22 for address in symbols.values()})
         add_startup_fixture(data, symbols)
         self.payloads = {name: packer.pack(data, symbols, self.stock,
-                         bytes(packer.empty_nvm()), trial)
+                         current_nvm(), trial)
                          for name, trial in (('trial', True), ('permanent', False))}
         self.payloads['restore'] = self.native
         self.manifest = {'backup_sha256': packer.digest(self.backup), 'images': {}}

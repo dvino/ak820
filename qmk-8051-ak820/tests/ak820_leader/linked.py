@@ -18,7 +18,7 @@ def cases(fw):
   # Shift+A normally produces B. A Leader selector must own both edges,
   # and the next press must still pass through the override.
   t=Trace(fw,'leader-shifted-override')
-  t.commands += [tap.linked.memory('rom',0xc700+0x740,[4,0,5,0,63,0,2,0,2,0x87])]
+  t.commands += [tap.linked.memory('rom',0xd700+0x718,[4,0,5,0,63,0,2,0,2,0x87])]
   t.commands += fw.call('_ak820_key_override_reload')
   t.map((0,3),0xe1)
   t.event((0,3),1,90)
@@ -47,7 +47,7 @@ def cases(fw):
  t=Trace(fw,'leader-nonempty-macro-oneshot');t.macro([1,2,29,1,3,29]);t.map((0,3),0x52a2);t.event((0,3),1,80);t.event((0,3),0,81);t.lead();t.select();t.tick(122);t.memory('retained-after-output','_ak820_oneshot_mods',[2]);t.event((0,2),1,130);t.check('next-ordinary-shifted',tap.packet(2,4));t.event((0,2),0,131);t.check('all-released',tap.packet());r=t.result();r['pass']=r['pass'] and tap.packet(2,29) in r['hid_send_trace'];yield r
  t=Trace(fw,'leader-extended-macro-tail-no-clobber');t.macro([1,6,0x58,0x7c,1,7,0x58,0x7c]);t.memory('virtual-prefix-ignored','_leader_waiting',[0]);t.lead();t.select();t.event((0,2),1,125);t.check('physical-before-dispatch',tap.packet(0,4));t.tick(126);t.memory('no-recursion','_leader_waiting',[0]);t.check('physical-after-dispatch',tap.packet(0,4));t.event((0,2),0,127);t.check('released',tap.packet());yield t.result()
  t=Trace(fw,'leader-pending-busy');t.map((0,3),0x7c58);t.map((0,4),9);t.lead();t.select();t.event((0,3),1,125);t.event((0,3),0,126);t.event((0,4),1,127);t.memory('first-retained','_leader_pending',[0]);t.memory('not-waiting','_leader_waiting',[0]);t.tick(130);t.memory('dispatched','_leader_pending',[255]);yield t.result()
- t=Trace(fw,'leader-encoder-excluded');t.commands+=[tap.linked.memory('rom',0xcd40,[0x7c,0x58])];t.event((253,0),1,100);t.event((253,0),0,101);t.memory('ignored','_leader_waiting',[0]);yield t.result()
+ t=Trace(fw,'leader-encoder-excluded');t.commands+=[tap.linked.memory('rom',0xdd40,[0x7c,0x58])];t.event((253,0),1,100);t.event((253,0),0,101);t.memory('ignored','_leader_waiting',[0]);yield t.result()
  t=Trace(fw,'leader-unknown-basic-consumed');t.map((0,1),0x29);t.lead();t.select();t.memory('cancelled','_leader_waiting',[0]);t.memory('empty','_leader_pending',[255]);t.check('no-escape',tap.packet());yield t.result()
 def main():
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--build-dir',type=Path,required=True);p.add_argument('--s51',type=Path,required=True);p.add_argument('--output-dir',type=Path,required=True);a=p.parse_args()

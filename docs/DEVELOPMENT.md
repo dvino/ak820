@@ -12,7 +12,7 @@ shared code. The linked report identifies the translation units in each build.
 | Startup, flash and settings journal | `ak820_startup.c`, `ak820_flash.c`, `ak820_nvm.c` |
 | Macros and RGB | `ak820_macro.c`, `ak820_rgb.c`; C/W outputs in [Indicators](INDICATORS.md) |
 | Tap-hold, Repeat and Alt Repeat | `ak820_tapping.c`, `ak820_tapping.h`; behavior in [Tap-hold](TAP-HOLD.md) |
-| Two-key Combos | `ak820_combo.c`, `ak820_combo.h`; behavior in [Combos](COMBOS.md) |
+| Combos of two to four keys | `ak820_combo.c`, `ak820_combo.h`; behavior in [Combos](COMBOS.md) |
 | Build and image packing | `qmk-8051-ak820/util/` |
 | Installer and installer tests | `tools/installer/` |
 | Runtime and CPU regressions | `qmk-8051-ak820/tests/ak820_*` |

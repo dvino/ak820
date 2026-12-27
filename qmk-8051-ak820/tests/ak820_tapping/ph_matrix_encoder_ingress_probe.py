@@ -212,7 +212,7 @@ for name, case, owned, unsafe, capacity in cases:
         assert all('_ak820_action_exec' in part for part in (tick_body, matrix_body, eb))
         assert 'dummy_event' in prod
     image = out / (name + '.ihx')
-    run([TOOL / 'sdcc', '-mmcs51', '--model-large', '--iram-size', '0x0100', '--xram-size', '0x0c00', '--xram-loc', '0x0400', '--code-size', '0xc700', *objects, '-o', image], out)
+    run([TOOL / 'sdcc', '-mmcs51', '--model-large', '--iram-size', '0x0100', '--xram-size', '0x0c00', '--xram-loc', '0x0400', '--code-size', '0xd700', *objects, '-o', image], out)
     m = re.search(r'\b([0-9A-Fa-f]{8})\s+_probe_done\b', (out / (name + '.map')).read_text())
     assert m
     script = f'run 0 0x{int(m.group(1), 16):x}\ndump xram 0x0e00 0x0e3f\nquit\n'

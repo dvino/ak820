@@ -16,7 +16,7 @@ The command returns success only when all required paths have known bounds and t
 
 The bound begins at C runtime entry with `IE=IE_EX=0`, as supplied by the packer, and includes the persistent call frame entering `main`. This premise is part of the proof; it does not cover pre-CRT trial erase. It assumes valid C memory accesses, the SDCC register-bank-0 ABI and MCS-51 interrupt in-service behavior. Interrupt wrappers are checked against a pinned public instruction fixture. The fixture does not establish a connected device's identity.
 
-This check produces static and CPU-model evidence. Pre-CRT trial erase, physical timing, power loss and device behavior require separate checks. Source code, linked-image CPU results and behavior of the installed or released alpha.3 image are separate facts; this check proves only the exact linked image named in its report. Runtime stack success does not approve a release or a settings transition. Results and independent review are in the [technical report](../audits/rc6/web-firmware-20261024/runtime-all/README.md).
+This check produces static and CPU-model evidence. Pre-CRT trial erase, physical timing, power loss and device behavior require separate checks. Source code, linked-image CPU results and behavior of the installed or released alpha.3 image are separate facts; this check proves only the exact linked image named in its report. Runtime stack success does not approve a release or a settings transition. See the [beta.7 stack bounds](STATUS.md).
 
 
 ## Whole-image coverage

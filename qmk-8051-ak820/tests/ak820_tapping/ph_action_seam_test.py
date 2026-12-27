@@ -144,7 +144,7 @@ for mutant in (False, True):
     body = text.split('_ak820_ph_action_continue:', 1)[1].split('_check:', 1)[0]
     assert '_action_exec_PARM_1' not in body and '_ak820_ph_action_continue_PARM_' not in text
     image = out / (name + '.ihx')
-    run([TOOL / 'sdcc', '-mmcs51', '--model-large', '--iram-size', '0x0100', '--xram-size', '0x0c00', '--xram-loc', '0x0400', '--code-size', '0xc700', out / (name + '.rel'), '-o', image], cwd=out)
+    run([TOOL / 'sdcc', '-mmcs51', '--model-large', '--iram-size', '0x0100', '--xram-size', '0x0c00', '--xram-loc', '0x0400', '--code-size', '0xd700', out / (name + '.rel'), '-o', image], cwd=out)
     addr = int(re.search(r'\b([0-9A-Fa-f]{8})\s+_probe_done\b', (out / (name + '.map')).read_text()).group(1), 16)
     sim = run([TOOL / 's51', '-t', '51', '-c', '-', image], input=f'run 0 0x{addr:x}\ndump xram 0x0f00 0x0f01\nquit\n', capture_output=True, timeout=15)
     (out / (name + '.sim.log')).write_text(sim.stdout + sim.stderr)
@@ -200,7 +200,7 @@ for name in ('pool', 'pool_mutant'):
     assert '_ak820_ph_action_run_PARM_' not in pool_asm
     assert body.index('_timer_read') < body.index('_ak820_ph_action_continue')
     image = out / (name + '.ihx')
-    run([TOOL / 'sdcc', '-mmcs51', '--model-large', '--iram-size', '0x0100', '--xram-size', '0x0c00', '--xram-loc', '0x0400', '--code-size', '0xc700', *objects, '-o', image], cwd=out, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    run([TOOL / 'sdcc', '-mmcs51', '--model-large', '--iram-size', '0x0100', '--xram-size', '0x0c00', '--xram-loc', '0x0400', '--code-size', '0xd700', *objects, '-o', image], cwd=out, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     addr = int(re.search(r'\b([0-9A-Fa-f]{8})\s+_probe_done\b', (out / (name + '.map')).read_text()).group(1), 16)
     sim = run([TOOL / 's51', '-t', '51', '-c', '-', image], input=f'run 0 0x{addr:x}\ndump xram 0x0f00 0x0f01\nquit\n', capture_output=True, timeout=15)
     (out / (name + '.sim.log')).write_text(sim.stdout + sim.stderr)

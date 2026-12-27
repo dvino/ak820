@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lossless rc1-3 migration and Entropy's 8192-byte wire contract; offline only."""
+"""Historical schema diagnosis and current storage transfer checks; offline only."""
 from pathlib import Path
 import struct
 import sys
@@ -25,68 +25,30 @@ def legacy_nvm(stream=b'hello\0' + bytes(15), *, padding=0):
 
 
 class EntropySchemaTest(unittest.TestCase):
-    def test_migration_preserves_both_keymaps_encoders_lighting_and_macro_bytes(self):
-        source = legacy_nvm(b'hello\0' + b'\x01\x05\x01\xff\0' + bytes(14))
-        original = bytes(source)
-        migrated, report = packer.migrate_vial_nvm(source, 0x082001)
-        self.assertEqual(source, original)
-        self.assertEqual(len(migrated), 10240)
-        self.assertEqual(migrated[:37], source[:37])
-        self.assertEqual(migrated[0x40:0x240], source[0x40:0x240])
-        self.assertEqual(migrated[0x640:0x648], source[0x240:0x248])
-        self.assertEqual(migrated[0x240:0x640], b'\x00\x01' * 512)
-        self.assertEqual(migrated[0x648:0x658], b'\x00\x01' * 8)
-        self.assertEqual(migrated[0x800:0x800+25], source[0x300:0x300+25])
-        self.assertEqual(migrated[37:40], bytes.fromhex('022008'))
-        self.assertEqual(migrated[0x7f0:0x7f3], b'\0\x19\0')
-        self.assertEqual(report['preserved_layers'], 2)
-        self.assertEqual(report['layers'], 6)
-        self.assertEqual(report['macro_bytes'], 8192)
-        packer.validate_nvm(migrated)
+    def test_prior_schema_rejected_without_inspecting_or_mutating_data(self):
+        for schema in (0x082000, 0x082001, 0x082002, 0x082003):
+            source = legacy_nvm()
+            with self.subTest(schema=schema), self.assertRaisesRegex(ValueError, 'earlier images is unsupported'):
+                packer.migrate_vial_nvm(source, schema, target_build_id=packer.EXTENSION_BUILD_ID)
+            self.assertEqual(source, legacy_nvm())
 
-    def test_exact_capacity_fits_and_one_more_byte_fails(self):
-        for size in (8192, 8193, 9472):
-            source = legacy_nvm(b'A' * (size - 16) + bytes(16))
-            before = bytes(source)
-            if size == 8192:
-                migrated, _ = packer.migrate_vial_nvm(source, 0x082001)
-                self.assertEqual(migrated[0x800:], source[0x300:0x300+8192])
-            else:
-                with self.assertRaisesRegex(ValueError, 'Nothing was truncated or written'):
-                    packer.migrate_vial_nvm(source, 0x082001)
-            self.assertEqual(source, before)
-
-    def test_only_zero_padding_after_sixteenth_macro_can_be_discarded(self):
-        source = legacy_nvm(b'A' + bytes(16), padding=9000)
-        migrated, report = packer.migrate_vial_nvm(source, 0x082001)
-        self.assertEqual(report['preserved_macro_stream_bytes'], 17)
-        self.assertEqual(report['discarded_zero_padding_bytes'], 9000)
-        self.assertEqual(migrated[0x7f1:0x7f3], b'\x11\0')
-        broken = bytearray(source)
-        broken[0x300 + 8193] = 1
-        with self.assertRaisesRegex(ValueError, 'Nonzero data'):
-            packer.migrate_vial_nvm(broken, 0x082001)
-
-    def test_invalid_or_unpublished_data_never_migrates(self):
-        for address, value in ((0, 0), (37, 0), (0x2f0, 1), (0x2f1, 0), (0x2f2, 255)):
-            broken = bytearray(legacy_nvm())
-            broken[address] = value
-            with self.subTest(address=address), self.assertRaises(ValueError):
-                packer.migrate_vial_nvm(broken, 0x082001)
+    def test_macro_stream_validation(self):
+        self.assertEqual(packer.macro_stream_length(b'hello\0' + bytes(15)), 21)
         for stream in (b'\x01\0' + bytes(16), b'\x01\x04\0\x01' + bytes(16),
                        b'\x80' + bytes(16), b'\x01\x08\x01' + bytes(16), b'A' + bytes(15)):
             with self.subTest(stream=stream), self.assertRaises(ValueError):
-                packer.migrate_vial_nvm(legacy_nvm(stream), 0x082001)
-        with self.assertRaisesRegex(ValueError, 'Unknown NVM schema'):
-            packer.migrate_vial_nvm(legacy_nvm(), 0x082000)
+                packer.macro_stream_length(stream)
 
     def test_current_schema_is_copied_byte_exactly(self):
-        current, _ = packer.migrate_vial_nvm(legacy_nvm(), 0x082001)
-        changed = bytearray(current)
-        changed[0x580:0x582] = b'\x52\x25'
-        changed[0x900] = 0xA5  # Inactive physical tail must stay hidden and intact.
-        result, report = packer.migrate_vial_nvm(changed, 0x082002)
-        self.assertEqual(result, changed)
+        import ak820_extension_settings as ext
+        current = packer.empty_nvm()
+        current[37:40] = packer.EXTENSION_BUILD_ID.to_bytes(3, 'little')
+        current[ext.SETTINGS_ADDR:ext.SETTINGS_ADDR+52] = ext.settings_record(version=4, default_leader=300)
+        current[0x580:0x582] = b'\x52\x25'
+        current[0x900] = 0xA5
+        result, report = packer.migrate_vial_nvm(current, packer.EXTENSION_BUILD_ID,
+                                                  target_build_id=packer.EXTENSION_BUILD_ID)
+        self.assertEqual(result, current)
         self.assertEqual(report['mode'], 'byte_exact_nvm_copy')
 
     def test_diagnostic_uses_the_dump_schema_for_layer_bounds(self):

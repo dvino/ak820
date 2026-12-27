@@ -24,8 +24,8 @@ def main():
     commands = fw.initialize()
     # Only captured settings/keymaps enter simulator ROM; no personal ROM is
     # copied into reports or application artifacts.
-    for address in range(0xC700, 0xCD80, 32):
-        commands += [emitted.memory('rom', address, snapshot[address:address+32])]
+    for address in range(0xD700, 0xDD80, 32):
+        commands += [emitted.memory('rom', address, snapshot[address-0x1000:address-0x1000+32])]
     commands += fw.write('_storage_failed', [1])
     commands += fw.write('_rgb_matrix_config', [5, 0, 255, 80, 96, 255, 0, 0])
     cases = []

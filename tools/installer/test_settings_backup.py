@@ -17,6 +17,8 @@ p = settings.pack
 def base_nvm():
     nvm = bytearray(p.empty_nvm())
     nvm[3] = 1
+    nvm[37:40] = settings.extensions.SCHEMA.to_bytes(3, 'little')
+    nvm[0x780:0x7b4] = settings.extensions.settings_record(version=4, default_leader=350)
     nvm[24:32] = bytes((5, 0, 255, 80, 96, 255, 0, 0))
     return nvm
 
@@ -29,13 +31,19 @@ def synthetic_profile():
     payload[:p.CODE_END-p.APP_START] = b'\xA3' * (p.CODE_END-p.APP_START)
     payload[p.NVM_START-p.APP_START:p.NVM_END-p.APP_START] = base_nvm()
     code_hash = p.digest(payload[:p.CODE_END-p.APP_START])
-    payload[p.MANIFEST_START-p.APP_START:] = (p.MAGIC + b'\1\0\0\0' + p.BUILD_ID.to_bytes(4, 'little') +
+    payload[p.MANIFEST_START-p.APP_START:] = (p.MAGIC + b'\1\0\0\0' + p.EXTENSION_BUILD_ID.to_bytes(4, 'little') +
         bytes.fromhex(code_hash) + bytes.fromhex(p.digest(base_nvm()))[:16])
     definition = json.loads((settings.ROOT / 'releases/rc6/reference/vial.json').read_text())
+    definition_sha = p.digest(settings.canonical(definition))
+    ihx_sha = settings.SUPPORTED_IHX
+    config = settings.ak820_profiles.configuration('main')
+    identity = settings.catalog_settings_identity(config, ihx_sha, code_hash, definition_sha,
+        leader_default={'format': 'ak820-leader-default-1', 'milliseconds': 350})
+    image = {**identity, 'build_id': p.EXTENSION_BUILD_ID, '_configuration': config}
     return {'payload': bytes(payload), 'backup': bytes(native), 'native_backup': bytes(native),
-            'definition': definition, 'code': {}, 'ihx_sha256': settings.SUPPORTED_IHX,
-            'definition_sha256': p.digest(settings.canonical(definition)), 'schema': p.BUILD_ID,
-            'code_sha256': code_hash}
+            'definition': definition, 'code': {}, 'ihx_sha256': ihx_sha,
+            'definition_sha256': definition_sha, 'schema': p.EXTENSION_BUILD_ID,
+            'code_sha256': code_hash, 'compatible_images': {ihx_sha: image}}
 
 
 def transition_profiles():
@@ -48,16 +56,20 @@ def transition_profiles():
         payload[:p.CODE_END-p.APP_START] = bytes((0xA3 + index,)) * (p.CODE_END-p.APP_START)
         code_hash = p.digest(payload[:p.CODE_END-p.APP_START])
         at = p.MANIFEST_START-p.APP_START
-        payload[at:at+48] = (p.MAGIC + b'\1\0\0\0' + p.BUILD_ID.to_bytes(4, 'little') +
+        payload[at:at+48] = (p.MAGIC + b'\1\0\0\0' + p.EXTENSION_BUILD_ID.to_bytes(4, 'little') +
                              bytes.fromhex(code_hash))
         profile['payload'] = bytes(payload)
         profile['ihx_sha256'] = ('f1c4', 'feac', 'd584', '45f2')[index-1] + '0'*60
         profile['code_sha256'] = code_hash
     old['ihx_sha256'] = 'f1c4' + '0'*60
-    images = {profile['ihx_sha256']: {'ihx_sha256': profile['ihx_sha256'],
-                                      'code_sha256': profile['code_sha256'],
-                                      'build_id': p.BUILD_ID}
-              for profile in profiles}
+    config = settings.ak820_profiles.configuration('main')
+    marker = {'format': 'ak820-leader-default-1', 'milliseconds': 350}
+    images = {}
+    for profile in profiles:
+        image = settings.catalog_settings_identity(config, profile['ihx_sha256'],
+            profile['code_sha256'], profile['definition_sha256'], leader_default=marker)
+        images[profile['ihx_sha256']] = {**image, 'build_id': p.EXTENSION_BUILD_ID,
+                                         '_configuration': config}
     for profile in profiles:
         profile['compatible_images'] = images
     return old, middle, new, candidate
@@ -138,33 +150,62 @@ class WireDevice:
         write = cmd in (3, 5, 7, 9, 15) or (cmd, sub) == (254, 4)
         if write:
             self.writes.append(packet)
-        if cmd == 254 and sub == 11:
+        if cmd == 254 and sub == 9:
+            config = settings.ak820_profiles.configuration('main')
+            cursor = int.from_bytes(packet[2:4], 'little')
+            ids = [i for i in config['runtime_qmk_settings'] if i > cursor][:16]
+            reply = bytearray(b''.join(i.to_bytes(2, 'little') for i in ids).ljust(32, b'\xff'))
+        elif cmd in (253, 254) and sub in (10, 11):
             qsid = int.from_bytes(packet[2:4], 'little')
-            values = settings.extensions.decode_settings(bytes(self.nvm[0x6a8:0x6c0]), version=2)
-            width = settings.extensions.FIELDS[qsid][1]
-            value = int.from_bytes(packet[4:4+width], 'little')
-            if values[str(qsid)] != value:
-                values[str(qsid)] = value
-                self.nvm[0x6a8:0x6c0] = settings.extensions.settings_record(values)
-            if not hasattr(self, 'runtime_controls'):
-                self.runtime_controls = {}
-            if qsid in (3,22):
-                self.runtime_controls[qsid] = value
-            self.writes.append(packet)
-            reply[0] = 0
+            key = 'ak820_' + str(qsid) if cmd == 253 else str(qsid)
+            values = settings.extensions.decode_settings(bytes(self.nvm[0x780:0x7b4]), version=4)
+            if key in settings.extensions.V4_HEADER:
+                if sub == 10:
+                    value = self.nvm[3] if key == 'ak820_24' else (self.nvm[5] >> 2) & 1
+                    return bytes((0, value)) + packet[2:]
+                value = packet[4]
+                settings.extensions.field_value(key, value, version=4)
+                if key == 'ak820_24':
+                    self.nvm[3] = value
+                else:
+                    self.nvm[5] = (self.nvm[5] & ~4) | (value << 2)
+                self.writes.append(packet)
+                return b'\0' + packet[1:]
+            if sub == 10:
+                value = settings.extensions.field_value(key, values[key], version=4)
+                reply = bytearray(b'\0' + value + bytes(31-len(value)))
+            else:
+                width = 4 if key == '21' else 1 if key in settings.extensions.V4_BITS else settings.extensions.V4_FIELDS[key][1]
+                values[key] = int.from_bytes(packet[4:4+width], 'little')
+                self.nvm[0x780:0x7b4] = settings.extensions.settings_record(values, version=4)
+                self.writes.append(packet)
+                reply[0] = 0
         elif cmd == 254 and sub == 13:
             op, index = packet[2:4]
             at = 0x658 + index*10
             if op == 0:
-                reply = bytearray(bytes((0, 8, 0)) + bytes(28) + b'\1')
+                reply = bytearray(bytes((8, 8, 8, 8)) + bytes(27) + b'\3')
+            elif op in (1, 5, 7):
+                kind = 'tap_dance' if op == 1 else 'key_overrides'
+                offset = 0x7c0 + index*6 if op == 7 else settings.extensions.slot_offset(kind, index)
+                size = 6 if op == 7 else 10
+                reply[0] = 0
+                reply[1:1+size] = self.nvm[offset:offset+size]
+            elif op in (2, 6, 8):
+                kind = 'tap_dance' if op == 2 else 'key_overrides'
+                offset = 0x7c0 + index*6 if op == 8 else settings.extensions.slot_offset(kind, index)
+                size = 6 if op == 8 else 10
+                self.writes.append(packet)
+                self.nvm[offset:offset+size] = packet[4:4+size]
+                reply[0] = 0
             elif op == 3:
                 raw = self.nvm[at:at+10]
-                data = raw[:4] + bytes(4) + raw[8:] if raw[4:8] == b'\x20\x08\1\0' else bytes(10)
+                data = raw
                 reply[0] = 0
                 reply[1:11] = data
             elif op == 4:
                 self.writes.append(packet)
-                self.nvm[at:at+10] = packet[4:8] + b'\x20\x08\1\0' + packet[12:14]
+                self.nvm[at:at+10] = packet[4:14]
                 reply[0] = 0
         elif cmd == 253 and sub == 0:
             at, count = int.from_bytes(packet[2:4], 'big'), packet[4]
@@ -206,7 +247,7 @@ class WireDevice:
         elif cmd == 12:
             reply[1] = 16
         elif cmd == 13:
-            reply[1:3] = b'\x20\0'
+            reply[1:3] = p.MACRO_SIZE.to_bytes(2, 'big')
         elif cmd == 14:
             at, count = int.from_bytes(packet[1:3], 'big'), packet[3]
             length = int.from_bytes(self.nvm[2033:2035], 'little') if not self.nvm[2032] else 0
@@ -257,6 +298,12 @@ class SettingsTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.profile = synthetic_profile()
+        # This in-memory model has no HID device. Exercise the private offline
+        # planning path; separate tests assert the production gate stays closed.
+        for patcher in (patch.object(settings, '_require_live_settings_qualified'),
+                        patch.object(settings, 'plan_restore', settings._plan_restore_offline)):
+            patcher.start()
+            self.addCleanup(patcher.stop)
         # Real boot status uses a deliberate200ms delay between heartbeat reads.
         self.sleep = patch('ak820_device_protocol.time.sleep')
         self.sleep.start()
@@ -319,11 +366,11 @@ class SettingsTests(unittest.TestCase):
         self.assertEqual(raw.nvm[24:32], source[24:32])
         rgb_sets = [packet for packet in raw.writes if packet[0] == 7]
         self.assertEqual([int.from_bytes(packet[2:4], 'little') for packet in rgb_sets], [6, 0])
-        self.assertEqual(raw.writes[-1][0], 9)
+        self.assertEqual(sum(packet[0] == 9 for packet in raw.writes), 1)
         self.assertTrue(Path(result['target_backup']).is_dir())
 
-    def test_8192_bytes_and_published_padding_keep_exact_lengths(self):
-        for stream in (b'x'*8176+bytes(16), b'y\0'*16+bytes(27)):
+    def test_4096_bytes_and_published_padding_keep_exact_lengths(self):
+        for stream in (b'x'*(p.MACRO_SIZE-16)+bytes(16), b'y\0'*16+bytes(27)):
             with self.subTest(length=len(stream)):
                 saved = self.backup(self.changed_nvm(stream), 'macro'+str(len(stream)))
                 api, raw = self.api(writes=True)
@@ -339,13 +386,13 @@ class SettingsTests(unittest.TestCase):
 
     def test_stale_macro_tail_is_evidence_only_and_never_uploaded(self):
         nvm = base_nvm()
-        nvm[2048+16:] = b'\xff'*(8192-16)
+        nvm[2048+16:] = b'\xff'*(p.MACRO_SIZE-16)
         saved = self.backup(nvm)
         self.assertEqual(saved['settings']['macros']['data_hex'], '00'*16)
         api, raw = self.api(writes=True)
         settings.restore_settings(api, saved, self.profile)
         self.assertFalse(any(packet[0] == 15 for packet in raw.writes))
-        self.assertEqual(raw.nvm[2064:], bytes(8176))
+        self.assertEqual(raw.nvm[2064:], bytes(p.MACRO_SIZE-16))
 
     def test_backup_hash_and_semantic_edits_are_rejected_before_writes(self):
         saved = self.backup()
@@ -381,7 +428,7 @@ class SettingsTests(unittest.TestCase):
 
     def test_unrestorable_fields_block_preflight(self):
         cases = {'direct': (24, 21), 'direct-off': (24, 20), 'flags': (29, 4),
-                 'padding': (30, 1), 'default-layer': (3, 2), 'unknown-keycode': (64, 0xFF)}
+                 'padding': (30, 1), 'header-neighbor': (5, 1), 'unknown-keycode': (64, 0xFF)}
         for name, (offset, value) in cases.items():
             with self.subTest(case=name):
                 nvm = base_nvm()
@@ -391,6 +438,99 @@ class SettingsTests(unittest.TestCase):
                     settings.plan_restore(saved, self.profile)
         saved = self.backup(self.changed_nvm(b'z\0'*16+bytes(28)), 'padding28')
         with self.assertRaisesRegex(ValueError, 'padding'):
+            settings.plan_restore(saved, self.profile)
+
+    def test_v4_header_setters_preserve_record_and_neighbors_and_reapply(self):
+        nvm = base_nvm()
+        nvm[5] = 0x14
+        api, raw = self.api(nvm, writes=True)
+        before = bytes(raw.nvm)
+        self.assertTrue(api.set_setting('ak820_24', 8))
+        self.assertTrue(api.set_setting('ak820_25', 0))
+        expected = bytearray(before)
+        expected[3], expected[5] = 8, 0x10
+        self.assertEqual(bytes(raw.nvm), bytes(expected))
+        for qsid, value in (('ak820_24', 8), ('ak820_25', 0)):
+            count = len(raw.writes)
+            self.assertTrue(api.set_setting(qsid, value))
+            self.assertEqual(len(raw.writes), count + 1)
+            self.assertEqual(bytes(raw.nvm), bytes(expected))
+        for qsid, value in (('ak820_24', 0), ('ak820_24', 3), ('ak820_25', 2)):
+            count = len(raw.writes)
+            with self.assertRaises(ValueError): api.set_setting(qsid, value)
+            self.assertEqual(len(raw.writes), count)
+
+    def test_v4_header_setter_stops_on_bad_ack_or_neighbor_readback(self):
+        for fault in ('ack', 'echo', 'neighbor'):
+            with self.subTest(fault=fault):
+                api, raw = self.api(base_nvm(), writes=True)
+                original = raw.raw
+                def respond(packet):
+                    reply = original(packet)
+                    if fault == 'echo':
+                        if packet[:4] == b'\xfd\x0a\x18\x00':
+                            return reply[:2] + bytes(30)
+                    elif packet[:4] == b'\xfd\x0b\x18\x00':
+                        if fault == 'ack':
+                            return b'\xff' + reply[1:]
+                        raw.nvm[5] ^= 0x10
+                    return reply
+                raw.raw = respond
+                with self.assertRaisesRegex(ValueError, 'ACK mismatch|echo mismatch|neighboring bytes differ'):
+                    api.set_setting('ak820_24', 2)
+                self.assertEqual(sum(p[:4] == b'\xfd\x0b\x18\x00' for p in raw.requests), 1)
+
+    def test_v4_restore_all_alt_repeat_rows_with_header_and_neighbor_guards(self):
+        source = base_nvm()
+        source[3], source[5] = 16, source[5] | 4
+        for i in range(8):
+            source[0x7c0+i*6:0x7c6+i*6] = bytes((4+i, 0, 25-i, 0, i, 10))
+        saved = self.backup(source)
+        target = base_nvm()
+        target[0x7c6:0x7cc] = source[0x7c6:0x7cc]
+        api, raw = self.api(target, writes=True)
+        self.assertTrue(settings.restore_settings(api, saved, self.profile)['verified'])
+        self.assertEqual(raw.nvm, source)
+        packets = [p for p in raw.writes if p[:3] == bytes((254, 13, 8))]
+        self.assertEqual([p[3] for p in packets], [0, 2, 3, 4, 5, 6, 7])
+        for packet in packets:
+            at = 0x7c0 + 6 * packet[3]
+            self.assertEqual(packet[4:], source[at:at+6] + bytes(22))
+
+    def test_v4_alt_repeat_restore_stops_after_first_failed_row(self):
+        source = base_nvm()
+        source[0x7c0:0x7cc] = bytes.fromhex('04000500000a060007000008')
+        saved = self.backup(source)
+        for fault in ('ack', 'neighbor'):
+            with self.subTest(fault=fault):
+                api, raw = self.api(writes=True)
+                original = raw.raw
+
+                def respond(packet):
+                    reply = original(packet)
+                    if packet[:4] == bytes((254, 13, 8, 0)):
+                        if fault == 'ack':
+                            return bytes((255,)) + reply[1:]
+                        raw.nvm[0x7ef] ^= 8
+                    return reply
+
+                raw.raw = respond
+                with self.assertRaisesRegex(ValueError, 'Alt Repeat .*mismatch|Alt Repeat .*differ'):
+                    settings.restore_settings(api, saved, self.profile)
+                packets = [p for p in raw.writes if p[:3] == bytes((254, 13, 8))]
+                self.assertEqual([p[3] for p in packets], [0])
+                self.assertEqual(raw.writes[-1], packets[0])
+
+    def test_v4_header_preferences_restore_preflight_and_neighbor_guard(self):
+        nvm = base_nvm()
+        nvm[3], nvm[5] = 8, 4
+        saved = self.backup(nvm, 'header-preferences')
+        plan = settings.plan_restore(saved, self.profile)
+        values = plan['extension_data']['qmk_settings']
+        self.assertEqual((values['ak820_24'], values['ak820_25']), (8, 1))
+        nvm[5] |= 0x10
+        saved = self.backup(nvm, 'header-neighbor')
+        with self.assertRaisesRegex(ValueError, 'Core NVM'):
             settings.plan_restore(saved, self.profile)
 
     def test_malformed_macro_streams_fail_before_export_publish(self):
@@ -517,10 +657,9 @@ class SettingsTests(unittest.TestCase):
         self.assertEqual(saved['manifest']['code_sha256'], old['code_sha256'])
 
         api, raw = self.api(writes=True, profile=candidate)
-        result = settings.restore_settings(api, saved, candidate)
-        self.assertTrue(result['verified'])
-        self.assertEqual(settings._rom_identity(raw.rom(), candidate)['ihx_sha256'], candidate['ihx_sha256'])
-        self.assertEqual(raw.nvm, source_nvm)
+        with self.assertRaisesRegex(ValueError, 'migration between images'):
+            settings.restore_settings(api, saved, candidate)
+        self.assertEqual(raw.writes, [])
 
     def test_four_profile_transition_matrix_all_sixteen_pairs(self):
         profiles = transition_profiles()
@@ -529,10 +668,10 @@ class SettingsTests(unittest.TestCase):
             saved = settings.export_settings(source_api, self.root/f'matrix-source-{source_rank}', source)
             for target_rank, target in enumerate(profiles):
                 with self.subTest(source=source_rank, target=target_rank):
-                    if source_rank <= target_rank:
+                    if source_rank == target_rank:
                         self.assertIsInstance(settings.plan_restore(saved, target), dict)
                     else:
-                        with self.assertRaisesRegex(ValueError, 'downgrade'):
+                        with self.assertRaisesRegex(ValueError, 'migration between images'):
                             settings.plan_restore(saved, target)
 
     def test_candidate_backup_cannot_be_restored_to_legacy_profile(self):
@@ -540,7 +679,7 @@ class SettingsTests(unittest.TestCase):
         api, _ = self.api(self.changed_nvm(), profile=candidate)
         saved = settings.export_settings(api, self.root/'candidate-source', candidate)
         self.assertEqual(saved['source_identity'], (candidate['ihx_sha256'], candidate['code_sha256']))
-        with self.assertRaisesRegex(ValueError, 'downgrade'):
+        with self.assertRaisesRegex(ValueError, 'migration between images'):
             settings.plan_restore(saved, old)
 
     def test_candidate_restore_rejects_legacy_target_snapshot_before_setters(self):
@@ -593,8 +732,6 @@ class FullFeatureTests(unittest.TestCase):
 
     def full(self):
         old, _, _, full = transition_profiles()
-        full['compatible_images'][full['ihx_sha256']]['features'] = sorted(settings.FULL_FEATURES)
-        full['compatible_images'][full['ihx_sha256']]['combos_version'] = 1
         return old, full
 
     def test_exact_optional_keycode_domain(self):
@@ -625,57 +762,31 @@ class FullFeatureTests(unittest.TestCase):
         self.assertEqual(target.get_encoder(0, 0), 0x7013)
         self.assertEqual(target.get_encoder(0, 1), 0x7C1E)
 
-    def test_alpha2_backup_can_move_to_full(self):
+    def test_earlier_image_cannot_move_to_current(self):
         old, full = self.full()
-        old['compatible_images'][old['ihx_sha256']]['combos_version'] = 1
         api, _ = self.api(profile=old)
-        saved = settings.export_settings(api, self.root/'alpha2-full', old)
-        self.assertEqual(settings.plan_restore(saved, full)['combo_entries'], [bytes(10).hex()]*8)
-        full['compatible_images'][full['ihx_sha256']]['features'] = ['future']
-        with self.assertRaisesRegex(ValueError, 'Unknown settings feature'):
+        saved = settings.export_settings(api, self.root/'old-full', old)
+        with self.assertRaisesRegex(ValueError, 'migration between images'):
             settings.plan_restore(saved, full)
 
 
 class WorkFeatureTests(FullFeatureTests):
-    def work_pair(self):
-        old, _, _, full = transition_profiles()
-        full['compatible_images'][full['ihx_sha256']]['features'] = sorted(settings.FULL_FEATURES)
-        full['compatible_images'][full['ihx_sha256']]['combos_version'] = 1
-        work = dict(old)
-        work['ihx_sha256'] = settings.WORK_IHX
-        work['code_sha256'] = settings._legacy_images()[settings.WORK_IHX]['code_sha256']
-        payload = bytearray(old['payload'])
-        payload[:p.CODE_END-p.APP_START] = b'W' * (p.CODE_END-p.APP_START)
-        work['code_sha256'] = p.digest(payload[:p.CODE_END-p.APP_START])
-        at = p.MANIFEST_START-p.APP_START
-        payload[at:at+48] = (p.MAGIC + b'\1\0\0\0' + p.BUILD_ID.to_bytes(4, 'little') +
-                             bytes.fromhex(work['code_sha256']))
-        work['payload'] = bytes(payload)
-        full['compatible_images'][work['ihx_sha256']] = {
-            'ihx_sha256': work['ihx_sha256'], 'code_sha256': work['code_sha256'],
-            'build_id': p.BUILD_ID, 'features': sorted(settings.WORK_FEATURES), 'combos_version': 1}
-        return full, work
-
-    def test_alpha3_to_work_preserves_mapping_and_both_encoder_directions(self):
-        full, work = self.work_pair()
+    def test_distinct_image_rejects_both_encoder_directions_before_writes(self):
+        full, _, _, work = transition_profiles()
         nvm = base_nvm()
         for direction, code in enumerate((0x7013, 0x7C1E)):
             at = DeviceAPI.encoder_offset(0, direction)
             nvm[at:at+2] = code.to_bytes(2, 'big')
         api, _ = self.api(nvm, profile=full)
         saved = settings.export_settings(api, self.root/'full-to-work', full)
-        plan = settings.plan_restore(saved, work)
-        self.assertEqual(plan['encoder_count'], 12)
-        target, _ = self.api(writes=True, profile=work)
-        settings.restore_settings(target, saved, work)
-        self.assertEqual(target.get_encoder(0, 0), 0x7013)
-        self.assertEqual(target.get_encoder(0, 1), 0x7C1E)
+        with self.assertRaisesRegex(ValueError, 'migration between images'):
+            settings.plan_restore(saved, work)
 
-    def test_work_to_alpha3_downgrade_is_blocked_before_writes(self):
-        full, work = self.work_pair()
+    def test_distinct_image_rejects_reverse_transition(self):
+        full, _, _, work = transition_profiles()
         api, _ = self.api(profile=work)
         saved = settings.export_settings(api, self.root/'work-source', work)
-        with self.assertRaisesRegex(ValueError, 'downgrade'):
+        with self.assertRaisesRegex(ValueError, 'migration between images'):
             settings.plan_restore(saved, full)
 
 
@@ -684,14 +795,14 @@ class ComboTests(unittest.TestCase):
     api = SettingsTests.api
     def candidate(self):
         old, middle, new, candidate = transition_profiles()
-        candidate['compatible_images'][candidate['ihx_sha256']]['combos_version'] = 1
+        candidate['compatible_images'][candidate['ihx_sha256']]['combos_version'] = 2
         return old, candidate
 
     def test_combo_nonempty_roundtrip_and_explicit_clear(self):
         _, candidate = self.candidate()
         data = bytes.fromhex('04000500000000000600')
         source = base_nvm()
-        source[0x658:0x662] = DeviceAPI.stored_combo(data)
+        source[0x658:0x662] = DeviceAPI.stored_combo(data, version=2)
         api, _ = self.api(source, profile=candidate)
         backup = settings.export_settings(api, self.root/'combo', candidate)
         target, raw = self.api(writes=True, profile=candidate)
@@ -705,14 +816,14 @@ class ComboTests(unittest.TestCase):
         empty, _ = self.api(profile=candidate)
         clear = settings.export_settings(empty, self.root/'clear', candidate)
         settings.restore_settings(target, clear, candidate)
-        self.assertEqual(raw.nvm[0x658:0x662], DeviceAPI.stored_combo(bytes(10)))
+        self.assertEqual(raw.nvm[0x658:0x662], DeviceAPI.stored_combo(bytes(10), version=2))
 
     def test_restore_wires_target_guard_through_combo_internal_read(self):
         import ak820 as host
         import settings_workflow as workflow
         _, candidate = self.candidate()
         nvm = base_nvm()
-        nvm[0x658:0x662] = DeviceAPI.stored_combo(bytes.fromhex('04000500000000000600'))
+        nvm[0x658:0x662] = DeviceAPI.stored_combo(bytes.fromhex('04000500000000000600'), version=2)
         source, _ = self.api(nvm, profile=candidate)
         saved = settings.export_settings(source, self.root/'race-source', candidate)
         target, raw = self.api(writes=True, profile=candidate)
@@ -743,7 +854,7 @@ class ComboTests(unittest.TestCase):
         for which in ('source', 'target'):
             with self.subTest(which=which):
                 nvm = base_nvm()
-                nvm[0x658:0x662] = DeviceAPI.stored_combo(bytes.fromhex('04000500000000000600'))
+                nvm[0x658:0x662] = DeviceAPI.stored_combo(bytes.fromhex('04000500000000000600'), version=2)
                 source, _ = self.api(nvm, profile=candidate)
                 saved = settings.export_settings(source, self.root/('src-'+which), candidate)
                 target, raw = self.api(writes=True, profile=candidate)
@@ -771,7 +882,7 @@ class ComboTests(unittest.TestCase):
         for case in ('success', 'error', 'nested', 'concurrent'):
             with self.subTest(case=case):
                 nvm = base_nvm()
-                nvm[0x658:0x662] = DeviceAPI.stored_combo(bytes.fromhex('04000500000000000600'))
+                nvm[0x658:0x662] = DeviceAPI.stored_combo(bytes.fromhex('04000500000000000600'), version=2)
                 source, _ = self.api(nvm, profile=candidate)
                 saved = settings.export_settings(source, self.root/('guard-src-'+case), candidate)
                 target, raw = self.api(writes=True, profile=candidate)
@@ -806,7 +917,7 @@ class ComboTests(unittest.TestCase):
             for callback_index in (1, 2, 3):
                 with self.subTest(prior=prior, callback=callback_index):
                     nvm = base_nvm()
-                    nvm[0x658:0x662] = DeviceAPI.stored_combo(bytes.fromhex('04000500000000000600'))
+                    nvm[0x658:0x662] = DeviceAPI.stored_combo(bytes.fromhex('04000500000000000600'), version=2)
                     source, _ = self.api(nvm, profile=candidate)
                     saved = settings.export_settings(source, self.root/f'pre-src-{prior}-{callback_index}', candidate)
                     target, raw = self.api(writes=True, profile=candidate)
@@ -873,7 +984,7 @@ class ComboTests(unittest.TestCase):
         import ak820 as host
         import settings_workflow as workflow
         import test_catalog_settings as fixtures
-        # The public v3 workflow remains closed. Exercise its lower-level
+        # The public v4 workflow remains closed. Exercise its lower-level
         # pre-write guard on a simulated current image and offline backup.
         candidate, row = fixtures.profile_for('main', 191)
         fixtures.bind(fixtures.catalog_for(row), candidate)
@@ -883,11 +994,11 @@ class ComboTests(unittest.TestCase):
         nvm = backup['nvm']
         self.assertEqual(candidate['schema'], p.EXTENSION_BUILD_ID)
         p.verify_payload(candidate['payload'], target_build_id=candidate['schema'])
-        self.assertEqual(nvm[settings.extensions.SETTINGS_ADDR + 2], 3)
+        self.assertEqual(nvm[settings.extensions.SETTINGS_ADDR + 2], 4)
         pinned = workflow.fingerprint(folder)
-        # Use a changed value: a v3 Save of the same Auto Shift flags now
+        # Use a changed value: a v4 Save of the same Auto Shift flags now
         # only checks readback and must not exercise a write guard.
-        values = settings.extensions.decode_settings(nvm[0x6a8:0x6c0], version=3)
+        values = settings.extensions.decode_settings(nvm[0x780:0x7b4], version=4)
         for kind, mode in ((kind, mode) for kind in ('combo', 'extension', 'setting', 'private') for mode in ('backup', 'locked')):
             with self.subTest(kind=kind, mode=mode):
                 api, raw = self.api(nvm, writes=True, profile=candidate)
@@ -903,7 +1014,7 @@ class ComboTests(unittest.TestCase):
                     if kind == 'combo': api.set_combo(0, bytes.fromhex('04000500000000000600'))
                     elif kind == 'extension': api.set_extension('tap_dance', 0, bytes(10))
                     elif kind == 'setting': api.set_setting(3, values['3'] ^ 1)
-                    else: api.set_setting(22, values['22'] ^ 1)
+                    else: api.set_setting('ak820_22', values['ak820_22'] ^ 1)
                 self.assertTrue(any(packet[:2] == b'\xfd\x01' for packet in raw.requests))
                 setter_prefix = {'combo': b'\xfe\x0d\x04', 'extension': b'\xfe\x0d\x02',
                                  'setting': b'\xfe\x0b', 'private': b'\xfd\x0b'}[kind]
@@ -911,30 +1022,40 @@ class ComboTests(unittest.TestCase):
                 self.assertEqual(raw.writes, [])
                 path.write_bytes(original)
 
-    def test_legacy_does_not_clear_candidate(self):
+    def test_different_image_does_not_clear_candidate_combos(self):
         old, candidate = self.candidate()
         api, _ = self.api(profile=old)
-        backup = settings.export_settings(api, self.root/'legacy-combo', old)
-        self.assertNotIn('combos', backup['settings'])
-        self.assertIsNone(settings.plan_restore(backup, candidate)['combo_entries'])
+        backup = settings.export_settings(api, self.root/'other-combo', old)
         nvm = base_nvm()
-        nvm[0x658:0x662] = DeviceAPI.stored_combo(bytes.fromhex('04000500000000000600'))
-        with self.assertRaisesRegex(ValueError, 'must not be cleared'):
+        nvm[0x658:0x662] = DeviceAPI.stored_combo(bytes.fromhex('04000500000000000600'), version=2)
+        with self.assertRaisesRegex(ValueError, 'migration between images'):
             settings.plan_restore(backup, candidate, nvm)
 
-    def test_invalid_marker_and_values_fail(self):
-        _, candidate = self.candidate()
-        for data in (bytes.fromhex('04000500200802000600'), bytes.fromhex('04000400200801000600')):
-            nvm = base_nvm()
-            nvm[0x658:0x662] = data
-            with self.assertRaises(ValueError):
-                settings.settings_from_nvm(nvm, settings.rgb_wire(nvm[24:32]), combos=True)
+    def test_v4_direct_records_and_historical_marker_diagnosis(self):
+        import struct
+        nvm = base_nvm()
+        record = struct.pack('<5H', 0, 4, 0, 5, 0)
+        nvm[0x658:0x662] = record
+        result = settings.combo_settings(nvm, version=2)
+        self.assertEqual(result['version'], 2)
+        self.assertEqual(result['entries_hex'][0], record.hex())
+        with self.assertRaisesRegex(ValueError, 'marker'):
+            settings.combo_settings(nvm, version=1)
+        historical = DeviceAPI.stored_combo(struct.pack('<5H', 4, 5, 0, 0, 6))
+        nvm[0x658:0x662] = historical
+        self.assertEqual(settings.combo_settings(nvm, version=1)['entries_hex'][0],
+                         struct.pack('<5H', 4, 5, 0, 0, 6).hex())
+        with self.assertRaises(ValueError):
+            settings.combo_settings(nvm, version=2)
+        nvm[0x658:0x662] = struct.pack('<5H', 4, 0, 4, 0, 6)
+        with self.assertRaises(ValueError):
+            settings.combo_settings(nvm, version=2)
 
     def test_restore_combo_failures_stop_at_first_entry(self):
         _, candidate = self.candidate()
         source = base_nvm()
         data = bytes.fromhex('04000500000000000600')
-        source[0x658:0x66C] = DeviceAPI.stored_combo(data)*2
+        source[0x658:0x66C] = DeviceAPI.stored_combo(data, version=2)*2
         source_api, _ = self.api(source, profile=candidate)
         backup = settings.export_settings(source_api, self.root/'two-combos', candidate)
         for failure in ('timeout', 'ack', 'getter', 'storage', 'neighbor'):
@@ -951,7 +1072,7 @@ class ComboTests(unittest.TestCase):
                     if failure == 'getter':
                         device.nvm[0x658] = 7
                     if failure == 'neighbor':
-                        device.nvm[0x700] ^= 1
+                        device.nvm[0x6b0] ^= 1
                 if device.writes:
                     if failure == 'storage' and packet[:2] == bytes((253, 1)):
                         reply[4] = 1
@@ -976,7 +1097,7 @@ class ComboTests(unittest.TestCase):
         api, raw = self.api(writes=True, profile=candidate)
         def fault(device, packet, reply):
             if packet[:3] == bytes((254, 13, 4)):
-                device.nvm[0x700] ^= 1
+                device.nvm[0x6b0] ^= 1
         raw.fault = fault
         with self.assertRaisesRegex(ValueError, 'neighboring bytes'):
             api.set_combo(0, bytes.fromhex('04000500000000000600'))
@@ -992,9 +1113,13 @@ class DirectBackupTests(unittest.TestCase):
                 'mapping':1,'maximum_brightness':160,'read_chunk':7,'upload_chunk':8,'timeout_ms':1000}}
 
     def capable(self):
-        self.profile['compatible_images'] = {self.profile['ihx_sha256']:{
-            'ihx_sha256':self.profile['ihx_sha256'],'code_sha256':self.profile['code_sha256'],
-            'build_id':p.BUILD_ID,'direct_protocol':1}}
+        image = self.profile['compatible_images'][self.profile['ihx_sha256']]
+        config = image['_configuration']
+        identity = settings.catalog_settings_identity(config, self.profile['ihx_sha256'],
+            self.profile['code_sha256'], self.profile['definition_sha256'], direct_protocol=1,
+            leader_default={'format': 'ak820-leader-default-1', 'milliseconds': 350})
+        self.profile['compatible_images'][self.profile['ihx_sha256']] = {
+            **identity, 'build_id': p.EXTENSION_BUILD_ID, '_configuration': config}
 
     def test_separate_palette_sidecar_preserves_settings_contract(self):
         self.capable()
@@ -1061,3 +1186,73 @@ class DirectBackupTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class V4ProductionGateTests(unittest.TestCase):
+    def test_live_paths_stop_before_device_or_backup_access(self):
+        image = {'settings_record_version': 4, 'build_id': 0x082004}
+        profile = {'ihx_sha256': 'v4'}
+        api = unittest.mock.Mock()
+        with unittest.mock.patch.object(settings, '_profile_images', return_value={'v4': image}):
+            for call in (lambda: settings.capture_settings(api, profile),
+                         lambda: settings.export_settings(api, '/unused', profile),
+                         lambda: settings.plan_restore({}, profile),
+                         lambda: settings.restore_settings(api, {}, profile),
+                         lambda: settings.restore_direct_palette(api, {}, profile, frame_id=1)):
+                with self.assertRaisesRegex(ValueError, r'v3\+ exact-image qualification'):
+                    call()
+        self.assertEqual(api.mock_calls, [])
+        # A schema04 build without the optional QMK form still needs qualification.
+        image['settings_record_version'] = 2
+        with unittest.mock.patch.object(settings, '_profile_images', return_value={'v4': image}):
+            with self.assertRaisesRegex(ValueError, 'qualification'):
+                settings.capture_settings(api, profile)
+        self.assertEqual(api.mock_calls, [])
+
+    def test_v4_settings_selectors_do_not_collide(self):
+        api = unittest.mock.Mock()
+        api.settings_query.side_effect = lambda cursor=0: [22, 23] if cursor == 0 else []
+        config = {'runtime_qmk_settings': [22, 23], 'runtime_ak820_settings': [22, 23, 24, 25],
+                  'compact_controls_version': 4}
+        self.assertEqual(settings._settings_ids(api, config), [22, 23, 'ak820_22', 'ak820_23', 'ak820_24', 'ak820_25'])
+        expected = bytearray(0x1800)
+        expected[3] = 1
+        addr = settings.extensions.SETTINGS_ADDR
+        expected[addr:addr+52] = settings.extensions.settings_record(version=4, default_leader=350)
+        values = settings.extensions.decode_settings(bytes(expected[addr:addr+52]), version=4, default_leader=350)
+        values.update({'ak820_24': 1, 'ak820_25': 0})
+        values['22'], values['ak820_22'] = 1, 0
+        api.get_setting.side_effect = lambda qsid: 0 if qsid == 22 else 1
+        writes = []
+        settings._restore_settings_fields(api, [22, 'ak820_22'], values, expected,
+            {'settings_record_version': 4, 'leader_default': 350},
+            lambda stage, operation: writes.append(stage), lambda stage: None)
+        actual = settings.extensions.decode_settings(bytes(expected[addr:addr+52]), version=4, default_leader=350)
+        self.assertEqual(actual, {k: v for k, v in values.items() if k not in settings.extensions.V4_HEADER})
+        self.assertEqual(writes, ['setting:22', 'setting:ak820_22'])
+
+    def test_v4_extension_setter_checks_neighboring_bytes_on_both_pages(self):
+        import threading
+        for kind in ('tap_dance', 'key_overrides'):
+            for index in range(8):
+                with self.subTest(kind=kind, index=index):
+                    api = object.__new__(DeviceAPI)
+                    api._operation_lock = threading.RLock()
+                    api._guard_active = False
+                    api._restore_active = False
+                    api._setter_depth = 0
+                    api._require_writes = unittest.mock.Mock()
+                    before = bytearray(0x1800)
+                    before[37:40] = settings.extensions.SCHEMA.to_bytes(3, 'little')
+                    offset = settings.extensions.slot_offset(kind, index)
+                    value = bytes.fromhex('04000000000000000000')
+                    after = bytearray(before)
+                    after[offset:offset+10] = value
+                    after[(offset // 64) * 64] ^= 0x80
+                    api.read_nvm = unittest.mock.Mock(side_effect=[bytes(before), bytes(after)])
+                    api.exchange = unittest.mock.Mock(side_effect=lambda packet: b'\0' + packet[1:])
+                    api.status = unittest.mock.Mock()
+                    api.get_extension = unittest.mock.Mock(return_value=value)
+                    with self.assertRaisesRegex(ValueError, 'neighboring bytes'):
+                        api.set_extension(kind, index, value)
+                    api.exchange.assert_called_once()

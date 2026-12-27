@@ -53,15 +53,17 @@ Do not copy identities from another image. Installer approval binds the image,
 its source commit and its measured artifacts. A catalog entry does not prove
 physical behavior or authorize writes.
 
-Settings compatibility is current-image-only. No compatibility with an earlier
-image is implied. Installer settings operations require the exact current image
-identity. A shared profile name or NVM schema does not establish compatibility.
+Live settings backup, export, restore and update with transfer are blocked for
+v3 and v4 settings, including NVM schema `0x082004`. No earlier-image
+compatibility, backward migration or cross-version transfer is supported.
+Installer settings operations require the exact current image identity. A
+shared profile name or NVM schema does not establish compatibility.
 
 ## Publication and local checks
 
 The workflow names its required jobs `Linux syntax and shared host checks`,
 `Qualify firmware (main)`, `Revalidate and assemble release profiles` and
-`Package fresh beta.6 artifacts`.
+`Package fresh beta.7 artifacts`.
 Only the separate exact-tag and `main` ancestry check allows the tagged
 publication step. Manual artifact reuse is limited to a completed successful
 qualification run with matching source ancestry and allowed changes.

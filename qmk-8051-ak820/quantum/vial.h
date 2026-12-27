@@ -65,6 +65,8 @@ enum {
     dynamic_vial_combo_set = 0x04,
     dynamic_vial_key_override_get = 0x05,
     dynamic_vial_key_override_set = 0x06,
+    dynamic_vial_alt_repeat_key_get = 0x07,
+    dynamic_vial_alt_repeat_key_set = 0x08,
 };
 
 #define VIAL_MACRO_EXT_TAP 5
@@ -189,4 +191,14 @@ enum {
 #else
 #undef VIAL_KEY_OVERRIDE_ENTRIES
 #define VIAL_KEY_OVERRIDE_ENTRIES 0
+#endif
+
+#ifdef AK820_CLASSIC_INPUT
+typedef struct {
+    uint16_t keycode, alt_keycode;
+    uint8_t allowed_mods, options;
+} vial_alt_repeat_key_entry_t;
+_Static_assert(sizeof(vial_alt_repeat_key_entry_t) == 6, "Alternate Repeat wire size");
+enum { vial_arep_default = 1, vial_arep_bidirectional = 2,
+       vial_arep_ignore_handedness = 4, vial_arep_enabled = 8 };
 #endif

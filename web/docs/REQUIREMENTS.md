@@ -8,7 +8,7 @@
 
 **Date:** 2026-10-24
 
-This document sets requirements for the AK820 browser configurator and the standalone application. It does not confirm that these features have been implemented or authorize operations on a physical keyboard. Current source files, built artifacts, and installed firmware are checked separately. The repository and branch builds provide read-only catalogs. Only the catalog in [v0.6.0-beta.6](https://github.com/dvino/ak820/releases/tag/v0.6.0-beta.6) authorizes installation of the specified `main` image. Live v3 backup, export, update transfer and restore remain blocked. OEM-only initial installation is separate. Settings sources and targets are limited to the exact current image. Beta.5 is not an allowed source.
+This document sets requirements for the AK820 browser configurator and the standalone application. It does not confirm that these features have been implemented or authorize operations on a physical keyboard. Current source files, built artifacts, and installed firmware are checked separately. The repository and branch builds provide read-only catalogs. For beta.7, require the published [v0.6.0-beta.7](https://github.com/dvino/ak820/releases/tag/v0.6.0-beta.7) catalog and explicit installation authorization for the exact `main` image. If either is missing, block installation. Live v4 backup, export, update transfer and restore remain blocked. OEM-only initial installation is separate. Settings sources and targets are limited to the exact current image. Beta.5 is not an allowed source.
 
 Requirements for the first browser version are marked **Web**. Standalone application requirements are marked **Desktop**. Each acceptance criterion is checked against the exact target image and stated keyboard model.
 
@@ -110,7 +110,7 @@ Requirements for the first browser version are marked **Web**. Standalone applic
 
 **Acceptance:** a restoration failure is shown separately from the firmware result; the original backup remains available.
 
-**AKW-043 · Web.** Initial installation from OEM firmware is separate. Live v3 settings transfer remains blocked. Before the first installation, the site must read and check the keyboard data and save a fresh local recovery copy. The user can also download a separate copy. Updates preserve the original. Before deleting it, offer a download and request separate confirmation.
+**AKW-043 · Web.** Initial installation from OEM firmware is separate. Live v4 settings transfer remains blocked. Before the first installation, the site must read and check the keyboard data and save a fresh local recovery copy. The user can also download a separate copy. Updates preserve the original. Before deleting it, offer a download and request separate confirmation.
 
 **Acceptance:** an unverified OEM file cannot be used for rollback. If the browser copy is missing, the selected file is opened and checked before use. The user is told that local browser data may be lost.
 

@@ -40,7 +40,7 @@ def check_readonly(api, report):
             require(api.get_encoder(layer, direction) == value(image, api.encoder_offset(layer, direction)), 'Encoder getter/NVM mismatch')
     report['checks'].append({'name': 'mapping_getters', 'status': 'PASS', 'keys': 498, 'encoder_slots': 12})
     require(api.macros() == api.macro_view(image), 'Macro getter/published NVM view mismatch')
-    report['checks'].append({'name': 'macro_getters', 'status': 'PASS', 'count': 16, 'bytes': 8192})
+    report['checks'].append({'name': 'macro_getters', 'status': 'PASS', 'count': 16, 'bytes': api._macro_size()})
     report['rgb'] = api.rgb()
     report['direct_ram'] = api.direct_snapshot()
     report['checks'].append({'name': 'RGB_protocol_getters', 'status': 'PASS', 'leds': 82})
@@ -109,7 +109,7 @@ def make_plan():
         checks=['approved release, diagnostic build and personal permanent image/recovery binding',
                 'boot Feature main-loop liveness; full ROM; clean stable NVM',
                 '83 keys x 6 layers; one encoder x both directions x 6 layers',
-                '16 macros / 8192 bytes; VialRGB capabilities, 82 LED descriptors, RAM settings',
+                '16 macros and image-specific buffer size; VialRGB capabilities, 82 LED descriptors, RAM settings',
                 'optional representative key per layer and all 12 encoder remaps with exact durable patch and restore'],
         limitations=['No physical input or LED behavior', 'No restart persistence',
                      'RGB durable save skipped; RAM lighting can differ from saved settings', 'Macro writes skipped: safe unused region not proven'],

@@ -20,7 +20,7 @@ def block(source, start):
     return source[pos:end]
 
 def function(source, name):
-    match = re.search(r'^(?:static )?(?:int|bool|uint16_t|void) ' + name + r'\([^\n]*\) \{', source, re.M)
+    match = re.search(r'^(?:static )?(?:int|bool|uint16_t|void|ak820_predicate_t|ak820_key_override_result_t) ' + name + r'\([^\n]*\) \{', source, re.M)
     assert match, name
     return block(source, match.group())
 
@@ -36,10 +36,13 @@ for module in modules:
                  '\n#ifdef __SDCC_mcs51\n#pragma pack(pop)\n#endif')
     source = (ROOT / f'keyboards/ajazz/ak820/ak820_{module}.c').read_text()
     validator = function(source, f'ak820_{module}_valid')
+    if module == 'tap_dance':
+        combo = (ROOT / 'keyboards/ajazz/ak820/ak820_combo.c').read_text()
+        validator = function(combo, 'ak820_output_valid') + '\n' + validator
     if module == 'key_override':
-        validator = '\n'.join(re.findall(r'^#define (?:basic\([^\n]*|ACTIVATIONS [^\n]*)', source, re.M)) + '\n' + validator
+        validator = '\n'.join(re.findall(r'^#define (?:basic_byte\([^\n]*|ACTIVATIONS [^\n]*|ENABLED [^\n]*)', source, re.M)) + '\n' + validator
     parts.append('#ifdef AK820_COMPACT_' + module.upper() + '\n' + validator + '\n#endif')
-parts.append(dynamic[dynamic.index('/* TD and KO retain'):dynamic.index('#ifdef VIAL_TAP_DANCE_ENABLE\n#ifdef AK820_COMPACT_TAP_DANCE\nint dynamic_keymap_get_tap_dance')])
+parts.append(dynamic[dynamic.index('/* Each storage kind has'):dynamic.index('#ifdef VIAL_TAP_DANCE_ENABLE\n#ifdef AK820_COMPACT_TAP_DANCE\nint dynamic_keymap_get_tap_dance')])
 for module in modules:
     parts.append('#ifdef AK820_COMPACT_' + module.upper())
     for op in ('get', 'set'):
@@ -50,8 +53,10 @@ ko = (ROOT / 'keyboards/ajazz/ak820/ak820_key_override.c').read_text()
 parts.append('''#ifdef AK820_COMPACT_KEY_OVERRIDE
 #define NONE 255
 #define VIAL_KEY_OVERRIDE_ENTRIES 8
+#ifndef __SDCC_mcs51
 static vial_key_override_entry_t entries[8];
-static uint8_t source, active, previous_mods;
+#endif
+static uint8_t ak820_override_source, active, previous_mods, triggers[8];
 static bool blocked, hidden;
 '''+function(ko, 'ak820_key_override_cancel')+'\n'+function(ko, 'ak820_key_override_reload')+'''
 static void reload_key_override(void) { trace(5,0,0,0); ak820_key_override_reload(); }
@@ -79,7 +84,7 @@ memcpy(msg+1, &entry, sizeof entry);'''
             body = f'''vial_{module}_entry_t entry;
 memcpy(&entry, msg+4, sizeof entry);
 msg[0] = dynamic_keymap_set_{module}(idx, &entry);
-'''+('reload_tap_dance();' if module == 'tap_dance' else 'if (!msg[0]) reload_key_override();')
+'''+('reload_tap_dance();' if module == 'tap_dance' else '#if defined(__SDCC_mcs51)\nif (!msg[0] || !ak820_nvm_ok()) reload_key_override();\n#else\nif (!msg[0]) reload_key_override();\n#endif')
         reference.append(f'case {name}: {{ uint8_t idx=msg[3]; {body}\nbreak; }}')
     reference.append('#endif')
     production.append('#endif')
@@ -92,6 +97,9 @@ fixture = r'''
 #include <stdio.h>
 #include <string.h>
 #define AK820_STATE_MEM
+typedef bool ak820_predicate_t;
+typedef bool ak820_key_override_result_t;
+#define ak820_zero_bytes(d,n) memset((d),0,(n))
 #define KC_A 4
 #define KC_EXSEL 164
 #define KC_LEFT_CTRL 224
@@ -124,12 +132,19 @@ cases = r'''
 static void reset(unsigned command,unsigned index,const uint8_t *row,unsigned fault,unsigned stored) {
  memset(memory,stored,sizeof memory); memset(events,0,sizeof events); count=0;
  healthy=fault!=1; fail_update=fault==2; fail_flush=fault==3;
+#ifdef AK820_COMPACT_KEY_OVERRIDE
+ memset(triggers,0x5a,sizeof triggers);
+#ifndef __SDCC_mcs51
+ memset(entries,0x5a,sizeof entries);
+#endif
+ ak820_override_source=active=previous_mods=0x5a; blocked=hidden=true;
+#endif
  for(unsigned i=0;i<32;++i) packet[i]=(uint8_t)(0xa0+i);
  packet[0]=0xfe; packet[1]=0x0d; packet[2]=command; packet[3]=index;
  memcpy(packet+4,row,10);
  if(stored==4 && index<8 && command>=1 && command<=4) {
   unsigned base=command<=2?AK820_TAP_DANCE_ADDR:AK820_KEY_OVERRIDE_ADDR;
-  unsigned offset=index<6?index*10:64+(index-6)*10;
+  unsigned offset=index*10;
   memcpy(memory+base+offset,row,10);
  }
 }
@@ -157,12 +172,27 @@ int main(void) {
       uint8_t reply[32], persisted[2048]; struct event expected[64]; unsigned expected_count;
       reset(command,index,rows[row],fault,stored==0?0:stored==1?0xa5:4);
       reference(packet); memcpy(reply,packet,32); memcpy(persisted,memory,2048);
+#ifdef AK820_COMPACT_KEY_OVERRIDE
+      uint8_t expected_triggers[8]; memcpy(expected_triggers,triggers,8);
+#ifndef __SDCC_mcs51
+      vial_key_override_entry_t expected_entries[8]; memcpy(expected_entries,entries,sizeof entries);
+#endif
+      uint8_t es=ak820_override_source,ea=active,ep=previous_mods; bool eb=blocked,eh=hidden;
+#endif
       memcpy(expected,events,sizeof events); expected_count=count; bool expected_health=healthy;
       reset(command,index,rows[row],fault,stored==0?0:stored==1?0xa5:4);
       production(packet);
       assert(!memcmp(reply,packet,32)); assert(!memcmp(persisted,memory,2048));
       assert(expected_count==count && !memcmp(expected,events,count*sizeof *events));
-      assert(expected_health==healthy); ++runs;
+      assert(expected_health==healthy);
+#ifdef AK820_COMPACT_KEY_OVERRIDE
+      assert(!memcmp(expected_triggers,triggers,8));
+#ifndef __SDCC_mcs51
+      assert(!memcmp(expected_entries,entries,sizeof entries));
+#endif
+      assert(es==ak820_override_source && ea==active && ep==previous_mods && eb==blocked && eh==hidden);
+#endif
+      ++runs;
      }
  }
  printf("PASS: %u differential cases; complete 32-byte replies, NVM bytes, read/write/clear/flush/reload/fault traces\n",runs);

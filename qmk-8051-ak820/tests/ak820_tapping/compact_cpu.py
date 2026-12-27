@@ -15,8 +15,8 @@ parser.add_argument('--simulator', type=Path, required=True)
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[2]
 tapping = (root / 'keyboards/ajazz/ak820/ak820_tapping.c').read_text()
-start = tapping.index('#ifdef __SDCC_mcs51', tapping.index('static uint16_t pending_time, pending_code;'))
-end = tapping.index('static void hold(', start)
+start = tapping.rindex('#ifdef __SDCC_mcs51', 0, tapping.index('_Static_assert(MATRIX_ROWS == 16 && MATRIX_COLS == 8 && NUM_ENCODERS == 1, "source geometry")'))
+end = tapping.index('\n#endif', tapping.index('uint8_t ak820_tapping_source(keypos_t key)', start)) + len('\n#endif')
 decoder = tapping[start:end]
 via = (root / 'quantum/via.c').read_text()
 start = via.index('                    _Static_assert(VIA_EEPROM_LAYOUT_OPTIONS_SIZE == 1', via.index('case id_set_keyboard_value:'))

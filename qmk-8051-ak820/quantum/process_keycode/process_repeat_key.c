@@ -40,7 +40,11 @@ static inline bool remember_last_key(uint16_t keycode, keyrecord_t AK820_RECORD_
     if (keycode <= KC_TRANSPARENT ||
 #ifdef AK820_BOARD
 #    if !defined(NO_ACTION_ONESHOT) || defined(AK820_COMPACT_ONESHOT)
+#        ifdef AK820_CLASSIC_INPUT
+        (keycode >= QK_LAYER_MOD && keycode <= QK_PERSISTENT_DEF_LAYER_MAX) || keycode == QK_LAYER_LOCK ||
+#        else
         (keycode >= QK_LAYER_MOD && keycode <= QK_LAYER_TAP_TOGGLE_MAX) ||
+#        endif
 #    else
         (keycode >= QK_LAYER_MOD && keycode <= QK_TOGGLE_LAYER_MAX) ||
         (keycode >= QK_LAYER_TAP_TOGGLE && keycode <= QK_LAYER_TAP_TOGGLE_MAX) ||

@@ -5,7 +5,8 @@
  * cc -std=c11 -O1 -g -Wall -Wextra -Werror -Wno-clobbered \
  *    -fsanitize=address,undefined -fno-omit-frame-pointer \
  *    -Ikeyboards/ajazz/ak820 keyboards/ajazz/ak820/tests/nvm_powercut.c \
- *    keyboards/ajazz/ak820/ak820_nvm.c -o /tmp/ak820-nvm-test
+ *    keyboards/ajazz/ak820/ak820_nvm.c keyboards/ajazz/ak820/ak820_crc.c \
+ *    -o /tmp/ak820-nvm-test
  * ASAN_OPTIONS=detect_leaks=0 /tmp/ak820-nvm-test
  */
 #include <stdio.h>
@@ -95,6 +96,9 @@ int main(void) {
     for (i = 0; i < sizeof(desired); ++i) desired[i] = (uint8_t)(i * 7 + 41);
     for (i = 0; i < sizeof(cross); ++i) cross[i] = (uint8_t)(251 - i * 2);
 
+    require(AK820_NVM_BASE == 0xD700 && AK820_NVM_SIZE == 0x1800 &&
+            AK820_JOURNAL_DATA == 0xEF00 && AK820_JOURNAL_HEADER == 0xEF40 &&
+            AK820_NVM_WRITE_END == 0xEF80, "v4 storage and journal boundaries");
     init_fixture();
     memcpy(before, flash_image + AK820_NVM_BASE + offset, 64);
     eeprom_write_block(desired, (void *)(uintptr_t)offset, sizeof(desired));
@@ -126,7 +130,36 @@ int main(void) {
         }
     }
 
+    // Exercise every interruption on the last page too, adjacent to the journal.
+    {
+        const uint16_t last = AK820_NVM_SIZE - AK820_FLASH_PAGE;
+        init_fixture();
+        memcpy(before, flash_image + AK820_NVM_BASE + last, 64);
+        eeprom_write_block(desired, (void *)(uintptr_t)last, 64);
+        max_operations = operations;
+        for (order = 0; order < 3; ++order) {
+            erase_order = order;
+            for (cut = 1; cut <= max_operations; ++cut) {
+                memcpy(flash_image, original, sizeof(original));
+                inject = false; eeprom_driver_init();
+                operations = 0; cut_at = cut; inject = true;
+                if (!setjmp(power_loss)) eeprom_write_block(desired, (void *)(uintptr_t)last, 64);
+                inject = false; eeprom_driver_init();
+                require(ak820_nvm_ok(), "last page recovery");
+                eeprom_read_block(readback, (void *)(uintptr_t)last, 64);
+                require(!memcmp(readback, before, 64) || !memcmp(readback, desired, 64), "last page old or new");
+                require(!memcmp(flash_image, original, AK820_NVM_BASE + last), "last page preserves preceding data");
+                require(!memcmp(flash_image + AK820_NVM_WRITE_END, original + AK820_NVM_WRITE_END,
+                                sizeof(flash_image) - AK820_NVM_WRITE_END), "last page preserves protected tail");
+                ++cases;
+            }
+        }
+    }
+
     // Interrupt replay itself after a valid committed record is left behind.
+    init_fixture();
+    eeprom_write_block(desired, (void *)(uintptr_t)offset, 64);
+    max_operations = operations;
     erase_order = 0;
     memcpy(flash_image, original, sizeof(original));
     eeprom_driver_init(); operations = 0; cut_at = max_operations - 800; inject = true;
@@ -161,7 +194,7 @@ int main(void) {
     operations = 0;
     eeprom_write_block(cross, (void *)(uintptr_t)(AK820_NVM_SIZE - 5), 6);
     require(!ak820_nvm_ok() && operations == 0, "out-of-bounds request rejected before mutation");
-    // Every valid page can become the cache, including page 159. Diagnostic
+    // Every valid page can become the cache, including the final page. Diagnostic
     // high bytes stay zero; a repeated unchanged byte does not write flash.
     init_fixture();
     for (i = 0; i < AK820_NVM_SIZE / AK820_FLASH_PAGE; ++i) {
@@ -177,14 +210,14 @@ int main(void) {
     eeprom_driver_erase();
     require(ak820_nvm_ok(), "complete byte-indexed erase");
     for (i = 0; i < AK820_NVM_SIZE; ++i)
-        require(!flash_image[AK820_NVM_BASE + i], "erase reaches every byte through page 159");
+        require(!flash_image[AK820_NVM_BASE + i], "erase reaches every byte through the final page");
     require(!memcmp(flash_image, original, AK820_NVM_BASE), "all-page erase preserves code and loader");
     require(!memcmp(flash_image + AK820_NVM_WRITE_END, original + AK820_NVM_WRITE_END,
                     sizeof(flash_image) - AK820_NVM_WRITE_END), "all-page erase preserves protected tail");
     // Stored journal page numbers remain 16-bit. No high byte may be dropped
     // before checking the valid range, and rejection never mutates flash.
     for (i = 0; i < 3; ++i) {
-        const uint16_t bad_pages[] = {160, 256, 65535};
+        const uint16_t bad_pages[] = {AK820_NVM_SIZE / AK820_FLASH_PAGE, 256, 65535};
         uint8_t *header;
         unsigned j;
         init_fixture();

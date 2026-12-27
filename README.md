@@ -34,22 +34,22 @@ Keep the original recovery files and read [stock firmware recovery](docs/INSTALL
 
 ## Features
 
-Beta.6 has one [main profile](docs/profiles/main.md). It
-includes all 17 selectable modules. Tap Dance, Mouse Keys, NKRO and GUI lock
-can be used with Key Overrides, Auto Shift, Leader and VialRGB Direct in the
-same image.
+The beta.7 configuration has one [main profile](docs/profiles/main.md) with
+all 17 modules. Tap Dance, Mouse Keys, NKRO and GUI lock can be used with Key
+Overrides, Auto Shift, Leader and VialRGB Direct in the same image.
 
 Auto Shift starts disabled. Use `AS_ON` to enable it until restart or save
 your preference in Vial. The default hold interval is 175 ms.
 
-Classic Vial shows eight [QMK Settings](docs/QMK-SETTINGS.md). Saving or
-resetting them preserves the Caps Word language and Leader timeout. The
-classic form cannot edit those two AK820 settings.
+Classic Vial provides 26 standard [QMK Settings](docs/QMK-SETTINGS.md)
+selectors. Four private AK820 settings control Caps Word language, Leader
+timeout, the saved default layer and One Shot enable. They are outside the
+classic QMK Settings form.
 
 - Set up six layers and assign both directions of the encoder on each layer.
-- Use eight two-key Combos, eight Tap Dance entries and eight Key Overrides.
+- Use eight Combos of two to four keys, eight Tap Dance entries and eight Key Overrides.
   Mod-Tap, Layer-Tap and Space Cadet distinguish a tap from a hold.
-- Save 16 Vial macros in an 8 KiB buffer. Use Leader to call a macro, or
+- Save 16 Vial macros in a 4 KiB buffer. Use Leader to call a macro, or
   assign a macro to a tap and a layer to a hold. Two Dynamic Macros can
   record temporary sequences without a computer.
 - Switch between 6KRO and NKRO, lock GUI, swap Ctrl and GUI, or select Mac
@@ -78,8 +78,8 @@ project. See sections 15–17 of the [LICENSE](https://github.com/dvino/ak820/bl
 Check the hardware photos above. An incompatible image can leave the keyboard
 unusable. Keep the original OEM recovery files.
 
-For the tagged release, download the Windows or Linux x86_64 package and its
-checksum from [beta.6](https://github.com/dvino/ak820/releases/tag/v0.6.0-beta.6).
+Once published, download the Windows or Linux x86_64 package and its checksum from
+[beta.7](https://github.com/dvino/ak820/releases/tag/v0.6.0-beta.7).
 For a build from a branch, use the
 [GitHub Actions instructions](docs/INSTALL.md#branch-builds-in-github-actions).
 Follow the [installation guide](docs/INSTALL.md) to verify and extract the

@@ -33,7 +33,7 @@ def main():
     observations = []
     for value in range(256):
         label = f"code_read_{value}@"
-        commands += [emitted.memory("rom", 0xC728, [value])] + capture_get(fw)
+        commands += [emitted.memory("rom", 0xD728, [value])] + capture_get(fw)
         commands += fw.dump(label, "xram", 0x200, 4)
         observations.append((label, 0x200, [value, 0, 0, 0]))
     # A valid page under an explicit batch exercises the actual EEPROM adapters

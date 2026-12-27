@@ -20,6 +20,16 @@ uint8_t ak820_source_id(uint16_t position);
 uint8_t ak820_tapping_source_ptr(const keypos_t AK820_STATE_MEM *key);
 #endif
 
+#ifdef AK820_CLASSIC_INPUT
+#    define AK820_OS_FLAGS ((uint8_t *)EECONFIG_KEYMAP + 1)
+void ak820_oneshot_init(void);
+#    ifdef __SDCC_mcs51
+int8_t ak820_header_setting(void);
+#    else
+int8_t ak820_header_setting(uint8_t AK820_STATE_MEM *packet);
+#    endif
+#endif
+
 #ifdef AK820_COMPACT_ONESHOT
 uint8_t ak820_tapping_source(keypos_t key);
 ak820_predicate_t ak820_oneshot_process(uint16_t code, uint8_t id, bool pressed);

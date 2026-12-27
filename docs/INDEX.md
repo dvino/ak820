@@ -10,7 +10,7 @@ difference.
 | --- | --- |
 | Install firmware, keep a backup, recover | [Installation](INSTALL.md) |
 | Remap keys, layers, encoder and lighting | [Configuration](CONFIGURATION.md) |
-| Set up two-key shortcuts | [Combos](COMBOS.md) |
+| Set up shortcuts with two to four keys | [Combos](COMBOS.md) |
 | Use Caps Word, Repeat, Grave Escape and Tri Layer | [Key actions](CONFIGURATION.md) |
 | Set up macros and RGB effects | [Configuration](CONFIGURATION.md) |
 | Read or update the Direct palette | [Direct palette](DIRECT.md) |

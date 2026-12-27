@@ -86,6 +86,8 @@ class Firmware:
             retained = "_g_direct_mode_colors" in self.symbols
             if retained and self.symbol_sizes.get("_g_direct_mode_colors") != 82 * 3:
                 raise ValueError("Unexpected linked Direct buffer size")
+        elif feature == "qmk-settings":
+            retained = "_ak820_settings_access_packet" in self.symbols
         elif feature == "nkro":
             width = self.symbol_sizes.get("_actual_keyboard_report")
             if width not in (8, 32):
@@ -131,8 +133,10 @@ class Firmware:
         return self.write("_timer_count", value.to_bytes(4, "little"))
 
     def initialize(self) -> list[str]:
+        if any(0xd700 <= address < 0xef80 for address in self.code):
+            raise ValueError("Simulator NVM fixture overlaps linked code")
         commands = [f"run {self.address('__sdcc_gsinit_startup'):#x} {self.address('_main'):#x}",
-                    "fill rom 0xc700 0xef7f 0",
+                    "fill rom 0xd700 0xef7f 0",
                     f"fill xram {self.address('_ak820_led_dma'):#x} {self.address('_ak820_led_dma') + 511:#x} 0"]
         # CRT runs, but main/board init does not: fake peripherals never claim
         # to implement the actual oscillator, flash, IRQ or USB controller.
@@ -140,7 +144,7 @@ class Firmware:
         nvm = bytearray(512)
         for index in range(0, 512, 2):
             nvm[index:index + 2] = keymap[index:index + 2][::-1]
-        commands += [memory("rom", 0xC740 + index, nvm[index:index + 32]) for index in range(0, 512, 32)]
+        commands += [memory("rom", 0xD740 + index, nvm[index:index + 32]) for index in range(0, 512, 32)]
         # Board init normally loads runtime timing settings. Zeroed simulated
         # ROM selects production defaults without requesting a flash write.
         if "_ak820_settings_init" in self.symbols:
@@ -152,12 +156,15 @@ class Firmware:
             # Observe the actual default before enabling the dedicated fixture.
             commands += self.dump_symbol("fixture_auto_shift_default", "_as_flags", 1)
             if self.auto_shift:
-                address = 0xC740 + 2 * (15 * 8 + 7)
+                # Column 5 is wired. The compact press cache has no entries
+                # for the two unused logical columns exposed to Vial.
+                offset = 2 * (15 * 8 + 5)
+                address = 0xD740 + offset
                 commands += [memory("rom", address, [0x7c, 0x13])]
                 for pressed in (1, 0):
-                    commands += self.write("_action_exec_PARM_1", [7, 15, 0, 0, 1, pressed])
+                    commands += self.write("_action_exec_PARM_1", [5, 15, 0, 0, 1, pressed])
                     commands += self.call("_action_exec")
-                commands += [memory("rom", address, nvm[254:256])]
+                commands += [memory("rom", address, nvm[offset:offset + 2])]
             commands += self.dump_symbol("fixture_auto_shift_enabled", "_as_flags", 1)
         return commands
 
@@ -286,8 +293,8 @@ def matrix_fn(fw: Firmware) -> dict:
 
 def macro_action(fw: Firmware) -> dict:
     macro = bytes([1, 6, 0x21, 0x52, ord("a"), 1, 7, 0x21, 0x52, 1, 5, 0x77, 0xFF, ord("b")]) + bytes(16)
-    commands = fw.initialize() + [memory("rom", 0xC740, [0x77, 0]),
-                                  memory("rom", 0xCEF0, [0, len(macro), 0]), memory("rom", 0xCF00, macro)]
+    commands = fw.initialize() + [memory("rom", 0xD740, [0x77, 0]),
+                                  memory("rom", 0xDEF0, [0, len(macro), 0]), memory("rom", 0xDF00, macro)]
     commands += fw.call("_ak820_macro_init") + fw.transition([1] + [0] * 15, 100)
     commands += fw.dump_symbol("layer", "_layer_state", 1) + fw.dump_symbol("report", "_actual_keyboard_report", 8)
     log, stack = fw.execute("macro-action", commands)

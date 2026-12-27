@@ -7,7 +7,7 @@ Temporarily suppress or restore GUI modifier output.
 It starts off and lasts until restart.
 
 
-GUI lock is included in the `main` release profile.
+GUI lock is included in the `main` profile.
 
 While GUI lock is on, W pulses through a 2000 ms brightness cycle. Turning the
 lock off stops the pulse. An active or default layer above 0 takes priority and
@@ -44,7 +44,7 @@ persistent QMK Settings.
 Swap left and right Ctrl and GUI output mappings for the session.
 
 
-The `main` release profile also includes three Ctrl/GUI mapping keycodes in Vial:
+The `main` profile also includes three Ctrl/GUI mapping keycodes in Vial:
 
 | Keycode | Action |
 | --- | --- |

@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[2]
 spec=importlib.util.spec_from_file_location('features',ROOT/'tests/ak820_features/run.py');f=importlib.util.module_from_spec(spec);spec.loader.exec_module(f)
 p=argparse.ArgumentParser(description=__doc__);p.add_argument('--build-dir',type=Path,required=True);p.add_argument('--s51',type=Path,required=True);p.add_argument('--output-dir',type=Path,required=True);a=p.parse_args()
 fw=f.emitted.Firmware(a.build_dir.resolve(),a.s51.resolve(),a.output_dir.resolve())
-if max(fw.code)>=0xc700: raise ValueError('Requires production-bounded image')
+if max(fw.code)>=0xd700: raise ValueError('Requires production-bounded image')
 osm,key,other,mod,rep=(1,2),(1,3),(6,4),(0,4),(1,5)
 results=[]
 for mask in (1,2,15,17,18,31):
@@ -73,8 +73,8 @@ results.append(f.run_case(fw,'repeat-retains-consumed-modifier',setup+f.assign(*
 macro_key=(0,0)
 macro=bytes([1,6,0x21,0x52,ord('a'),1,7,0x21,0x52])+bytes(16)
 nested=(setup+f.assign(*rep,0x7c79)+f.assign(*macro_key,0x7700)+
-        [f.emitted.memory('rom',0xcef0,[0,len(macro),0]),
-         f.emitted.memory('rom',0xcf00,macro)]+fw.call('_ak820_macro_init'))
+        [f.emitted.memory('rom',0xdef0,[0,len(macro),0]),
+         f.emitted.memory('rom',0xdf00,macro)]+fw.call('_ak820_macro_init'))
 results.append(f.run_case(fw,'osm-nested-repeat-macro',nested,[
  ('original','_layer_state',1,[0],fw.transition(f.rows(macro_key),100)+fw.transition(f.rows(),120)),
  ('armed','_owned_mods',1,[2],fw.transition(f.rows(osm),140)+fw.transition(f.rows(),160)),
@@ -90,8 +90,8 @@ results.append(f.run_case(fw,'caps-word-and-osm-owners',setup+fw.call('_caps_wor
  ('osm_consumed','_owned_mods',1,[0],fw.transition(f.rows(),160)),
  ('caps_still_on','_caps_word_active',1,[1],[]),
 ]))
-combo=[4,0,5,0,0x20,8,1,0,6,0]
-combo_setup=setup+[f.emitted.memory('rom',0xc700+0x658,combo)]+fw.call('_ak820_combo_reload')
+combo=[4,0,5,0,0,0,0,0,6,0]
+combo_setup=setup+[f.emitted.memory('rom',0xd700+0x658,combo)]+fw.call('_ak820_combo_reload')
 results.append(f.run_case(fw,'combo-output-consumes-osm',combo_setup,[
  ('armed','_owned_mods',1,[2],fw.transition(f.rows(osm),100)+fw.transition(f.rows(),120)),
  ('combo_shifted','_actual_keyboard_report',8,f.report(6,2),fw.transition(f.rows(key),140)+fw.transition(f.rows(key,other),160)),

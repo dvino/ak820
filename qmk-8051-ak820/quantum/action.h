@@ -100,6 +100,13 @@ void ak820_action_exec(const keyevent_t __xdata *event);
 #    define AK820_ACTION_EXEC(event) action_exec(event)
 #endif
 
+#ifdef AK820_CLASSIC_INPUT
+void ak820_physical_input(const keyevent_t AK820_RECORD_MEM *event);
+#    define AK820_PHYSICAL_EXEC(event) ak820_physical_input(&(event))
+#else
+#    define AK820_PHYSICAL_EXEC(event) AK820_ACTION_EXEC(event)
+#endif
+
 /* action for key */
 uint16_t action_for_key(uint8_t layer, keypos_t key);
 uint16_t action_for_keycode(uint16_t keycode);

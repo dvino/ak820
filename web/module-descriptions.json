@@ -17,8 +17,8 @@
         "ru": "../docs/ru/CONFIGURATION.md#клавиши-слои-и-энкодер"
       },
       "limits": {
-        "en": "Layer-Tap supports layers 0–5.",
-        "ru": "Для Layer-Tap доступны слои 0–5."
+        "en": "Layer-Tap and layer actions use layers 0–5.",
+        "ru": "Layer-Tap и действия слоёв используют номера 0–5."
       }
     },
     {
@@ -37,28 +37,28 @@
         "ru": "../docs/ru/CONFIGURATION.md#макросы"
       },
       "limits": {
-        "en": "Eight KiB shared macro buffer; each macro must fit the available storage.",
-        "ru": "Общий буфер макросов — 8 КиБ; каждый макрос должен помещаться в доступную память."
+        "en": "All 16 macros share a 4,096-byte stream. Each macro must fit the remaining space.",
+        "ru": "Для 16 макросов используется общий поток размером 4096 байт. Каждый макрос должен помещаться в оставшееся место."
       }
     },
     {
-      "id": "eight-two-key-combos",
+      "id": "eight-combos",
       "kind": "base",
       "title": {
-        "en": "Two-key Combos",
-        "ru": "Комбинации двух клавиш"
+        "en": "Two-to-four-key Combos",
+        "ru": "Комбинации двух–четырёх клавиш"
       },
       "summary": {
-        "en": "Configure eight two-key combinations that send one key or modified key.",
-        "ru": "Настройте восемь сочетаний двух клавиш, которые отправляют одну клавишу или клавишу с модификатором."
+        "en": "Configure eight combinations of two to four keys to send one supported output.",
+        "ru": "Настройте восемь сочетаний от двух до четырёх клавиш для отправки одного поддерживаемого действия."
       },
       "guide": {
-        "en": "../docs/COMBOS.md#two-key-combos",
-        "ru": "../docs/ru/COMBOS.md#комбинации-двух-клавиш"
+        "en": "../docs/COMBOS.md",
+        "ru": "../docs/ru/COMBOS.md"
       },
       "limits": {
-        "en": "Combo time defaults to 40 ms. Set it to 0–10,000 ms in QMK Settings. At zero, two-key Combos do not trigger.",
-        "ru": "Интервал Combo по умолчанию равен 40 мс. В QMK Settings можно задать от 0 до 10 000 мс. При нуле комбинации не срабатывают."
+        "en": "Inputs are distinct ordinary keys. The shared interval defaults to 40 ms and ranges from 0 to 10,000 ms. Combo and Tap Dance outputs include ordinary keys, modifier-prefixed keys, consumer keys, unmodified Mouse Keys codes 0xCD–0xDF, CW_TOGG, MO, LM, TO, TG or DF for layers 0–5. A Mouse Keys action stays active until its last owner releases it. KC_NO leaves the output empty. Macros and other special keycodes are rejected as outputs.",
+        "ru": "Входы — разные обычные клавиши. Общий интервал по умолчанию равен 40 мс и задаётся от 0 до 10 000 мс. Выходами Combo и Tap Dance могут быть обычные клавиши, клавиши с префиксом модификатора, мультимедийные клавиши, непрефиксные коды Mouse Keys 0xCD–0xDF, CW_TOGG, MO, LM, TO, TG или DF для слоёв 0–5. Действие Mouse Keys остаётся активным до отпускания последнего владельца. KC_NO оставляет выход пустым. Макросы и другие специальные коды клавиш не принимаются как выходы."
       }
     },
     {
@@ -69,16 +69,16 @@
         "ru": "Компактное нажатие/удержание"
       },
       "summary": {
-        "en": "A quick press sends the tap key; holding activates its modifier or layer action.",
-        "ru": "Короткое нажатие отправляет выбранную клавишу, удержание включает модификатор или слой."
+        "en": "A quick press sends the tap key. Holding the key activates its modifier or layer. TT toggles after five taps by default. The saved tap count can be changed in QMK Settings. LLCK locks the highest active layer. DF changes the default layer for the session and PDF saves it across restarts. OSM queues modifiers and OSL queues a layer. OS_ON, OS_OFF and OS_TOGG save the One Shot enabled state. Physical keys can run a macro on tap and hold a layer.",
+        "ru": "Короткое нажатие отправляет выбранную клавишу. Удержание включает модификатор или слой. TT переключает слой после пяти нажатий по умолчанию. Счётчик можно изменить в QMK Settings. LLCK фиксирует старший активный слой. DF меняет основной слой до перезапуска, а PDF сохраняет его. OSM ставит модификаторы в очередь, OSL — слой. OS_ON, OS_OFF и OS_TOGG сохраняют состояние One Shot. Физические клавиши могут запускать макрос при нажатии и удерживать слой."
       },
       "guide": {
-        "en": "../docs/TAP-HOLD.md#mod-tap-and-layer-tap",
-        "ru": "../docs/ru/TAP-HOLD.md#mod-tap-и-layer-tap"
+        "en": "../docs/TAP-HOLD.md",
+        "ru": "../docs/ru/TAP-HOLD.md"
       },
       "limits": {
-        "en": "Tapping Term defaults to 200 ms. Set it to 0–10,000 ms in QMK Settings. Pressing another key while the first is down selects hold.",
-        "ru": "По умолчанию Tapping Term равен 200 мс. В QMK Settings можно задать от 0 до 10 000 мс. Если нажать другую клавишу, пока первая зажата, сработает удержание."
+        "en": "Tapping Term defaults to 200 ms. Permissive Hold and Hold On Other Key Press are off by default, so a second key waits for the dual-role key to be released or for its timer to expire. Both policies can be enabled in QMK Settings. Quick Tap Term defaults to 200 ms and Flow Tap is off at 0 ms.",
+        "ru": "Tapping Term по умолчанию равен 200 мс. По умолчанию Permissive Hold и Hold On Other Key Press выключены, поэтому при переходе ко второй клавише клавиатура ждёт отпускания первой или истечения Tapping Term. Оба параметра можно включить в QMK Settings. Quick Tap Term по умолчанию равен 200 мс, Flow Tap выключен при значении 0 мс."
       }
     },
     {
@@ -89,7 +89,7 @@
         "ru": "Назначение энкодера"
       },
       "summary": {
-        "en": "Assign keyboard actions to the encoder’s clockwise and counter-clockwise turns.",
+        "en": "Assign keyboard actions to clockwise and counter-clockwise encoder turns.",
         "ru": "Назначьте действия клавиатуры для поворота энкодера вправо и влево."
       },
       "guide": {
@@ -97,8 +97,8 @@
         "ru": "../docs/ru/CONFIGURATION.md#клавиши-слои-и-энкодер"
       },
       "limits": {
-        "en": "Uses the existing encoder map; both directions are configurable.",
-        "ru": "Используется существующая карта энкодера; настраиваются оба направления."
+        "en": "Both directions use the existing encoder map.",
+        "ru": "Настраиваются оба направления существующей карты энкодера."
       }
     },
     {
@@ -109,16 +109,16 @@
         "ru": "Мультимедийные клавиши"
       },
       "summary": {
-        "en": "Send actions such as volume, playback and track control to the computer.",
-        "ru": "Отправляйте компьютеру команды громкости, воспроизведения и переключения дорожек."
+        "en": "Send supported volume, playback and track actions to the computer.",
+        "ru": "Отправляйте компьютеру поддерживаемые команды громкости, воспроизведения и переключения дорожек."
       },
       "guide": {
         "en": "../docs/CONFIGURATION.md#key-actions",
         "ru": "../docs/ru/CONFIGURATION.md#действия-клавиш"
       },
       "limits": {
-        "en": "Limited to consumer actions supported by the firmware and host.",
-        "ru": "Доступны только команды мультимедиа, поддерживаемые микропрограммой и компьютером."
+        "en": "Available consumer actions depend on firmware and host support.",
+        "ru": "Набор команд зависит от поддержки микропрограммы и компьютера."
       }
     },
     {
@@ -129,16 +129,16 @@
         "ru": "NKRO-отчёты"
       },
       "summary": {
-        "en": "The keyboard can report multiple simultaneous keys using NKRO.",
-        "ru": "Клавиатура может передавать несколько одновременно нажатых клавиш в режиме NKRO."
+        "en": "Report multiple simultaneous keys using NKRO.",
+        "ru": "Передавайте несколько одновременно нажатых клавиш в режиме NKRO."
       },
       "guide": {
         "en": "../docs/CONFIGURATION.md#key-actions",
         "ru": "../docs/ru/CONFIGURATION.md#действия-клавиш"
       },
       "limits": {
-        "en": "NKRO requires host support. Boot protocol uses 6KRO.",
-        "ru": "Для NKRO нужна поддержка со стороны компьютера. В загрузочном режиме USB используется 6KRO."
+        "en": "NKRO requires host support. USB boot protocol uses 6KRO.",
+        "ru": "Для NKRO нужна поддержка компьютера. В загрузочном режиме USB используется 6KRO."
       }
     },
     {
@@ -149,16 +149,16 @@
         "ru": "Caps Word"
       },
       "summary": {
-        "en": "Caps Word keeps Shift active for letters and selected word characters.",
-        "ru": "Caps Word удерживает Shift для букв и выбранных символов слова."
+        "en": "Caps Word applies Shift to letters and selected word characters. It can start with both Shift keys or a quick double press of left Shift.",
+        "ru": "Caps Word применяет Shift к буквам и выбранным символам слова. Режим включается удержанием обеих клавиш Shift или быстрым двойным нажатием левого Shift."
       },
       "guide": {
         "en": "../docs/CONFIGURATION.md#caps-word",
         "ru": "../docs/ru/CONFIGURATION.md#caps-word"
       },
       "limits": {
-        "en": "Russian rules are the default. The AK820 language keys select Russian or English rules until restart. They do not switch the host layout.",
-        "ru": "По умолчанию действуют русские правила. Клавиши AK820 выбирают русские или английские правила до перезапуска. Раскладка компьютера при этом не меняется."
+        "en": "Saved language rules select the word characters.",
+        "ru": "Сохранённые правила языка задают символы слова."
       }
     },
     {
@@ -169,16 +169,16 @@
         "ru": "Повтор клавиши"
       },
       "summary": {
-        "en": "Repeat sends the last eligible key again.",
-        "ru": "Repeat повторно отправляет последнюю подходящую клавишу."
+        "en": "Repeat sends the last eligible key again with its captured modifiers.",
+        "ru": "Repeat повторно отправляет последнюю подходящую клавишу с сохранёнными модификаторами."
       },
       "guide": {
         "en": "../docs/CONFIGURATION.md#repeat-and-alt-repeat",
         "ru": "../docs/ru/CONFIGURATION.md#repeat-и-alt-repeat"
       },
       "limits": {
-        "en": "Tracks eligible keyboard actions; some special actions are excluded.",
-        "ru": "Отслеживаются только подходящие клавиши; некоторые специальные действия исключены."
+        "en": "Layer controls, standalone modifiers, Repeat and Alt Repeat do not replace the remembered key.",
+        "ru": "Управление слоем, отдельные модификаторы, Repeat и Alt Repeat не заменяют запомненную клавишу."
       }
     },
     {
@@ -189,16 +189,16 @@
         "ru": "Обратный повтор"
       },
       "summary": {
-        "en": "Alternate Repeat sends the opposite key for supported key pairs.",
-        "ru": "Alternate Repeat отправляет противоположную клавишу для поддерживаемых пар."
+        "en": "Alt Repeat sends an opposing action for a supported key and modifier combination.",
+        "ru": "Alt Repeat отправляет противоположное действие для поддерживаемой клавиши и сочетания модификаторов."
       },
       "guide": {
         "en": "../docs/CONFIGURATION.md#repeat-and-alt-repeat",
         "ru": "../docs/ru/CONFIGURATION.md#repeat-и-alt-repeat"
       },
       "limits": {
-        "en": "Only defined opposite-key pairs are supported.",
-        "ru": "Поддерживаются только заданные пары противоположных клавиш."
+        "en": "Eight saved Vial rows define opposing keys with modifier conditions and supplement built-in pairs. An unmatched key with no built-in pair produces no output.",
+        "ru": "Восемь сохранённых строк Vial задают противоположные клавиши и условия по модификаторам, дополняя встроенные пары. Для клавиши без подходящей строки и встроенной пары ничего не отправляется."
       }
     },
     {
@@ -209,16 +209,16 @@
         "ru": "Grave Escape"
       },
       "summary": {
-        "en": "One key sends Grave or Escape according to the active modifier state.",
-        "ru": "Одна клавиша отправляет Grave или Escape в зависимости от активных модификаторов."
+        "en": "One key sends Escape or Grave according to the active modifiers.",
+        "ru": "Одна клавиша отправляет Escape или Grave в зависимости от активных модификаторов."
       },
       "guide": {
         "en": "../docs/CONFIGURATION.md#grave-escape",
         "ru": "../docs/ru/CONFIGURATION.md#grave-escape"
       },
       "limits": {
-        "en": "Shift or GUI selects Grave by default; the QMK Settings module can change the Grave Escape flags.",
-        "ru": "По умолчанию Shift или GUI выбирает Grave; модуль QMK Settings позволяет изменить флаги Grave Escape."
+        "en": "Shift or GUI selects Grave by default. QMK Settings can change the modifier flags.",
+        "ru": "По умолчанию Shift или GUI выбирает Grave. Флаги модификаторов меняются в QMK Settings."
       }
     },
     {
@@ -237,8 +237,8 @@
         "ru": "../docs/ru/CONFIGURATION.md#tri-layer"
       },
       "limits": {
-        "en": "Uses the fixed board layer arrangement: layers 1 and 2 activate layer 3.",
-        "ru": "Используется фиксированная схема платы: слои 1 и 2 включают слой 3."
+        "en": "The board uses layers 1 and 2 to activate layer 3.",
+        "ru": "Слои 1 и 2 включают слой 3."
       }
     },
     {
@@ -258,7 +258,7 @@
       },
       "limits": {
         "en": "Available effects depend on the existing RGB implementation.",
-        "ru": "Доступные эффекты зависят от существующей реализации RGB."
+        "ru": "Доступные эффекты зависят от реализации RGB."
       }
     },
     {
@@ -269,16 +269,16 @@
         "ru": "VialRGB Direct"
       },
       "summary": {
-        "en": "Stream per-LED colors from compatible PC software through VialRGB Direct.",
-        "ru": "Передавайте отдельные цвета светодиодов из совместимой программы на компьютере через VialRGB Direct."
+        "en": "Read the 82-LED HSV8 palette and stream complete frames through Direct v1.",
+        "ru": "Читайте палитру HSV8 для 82 светодиодов и передавайте полные кадры через Direct v1."
       },
       "guide": {
-        "en": "../docs/CONFIGURATION.md#lighting",
-        "ru": "../docs/ru/CONFIGURATION.md#подсветка"
+        "en": "../docs/DIRECT.md",
+        "ru": "../docs/ru/DIRECT.md"
       },
       "limits": {
-        "en": "Frames stay in RAM. Sending a frame does not change the active RGB mode.",
-        "ru": "Кадры хранятся в оперативной памяти. Передача кадра не меняет режим подсветки."
+        "en": "Frames are held in RAM. Streaming does not select or enable an RGB mode or save to EEPROM. Brightness is capped at 160.",
+        "ru": "Кадры хранятся в RAM. Передача не выбирает и не включает режим RGB и не сохраняет данные в EEPROM. Яркость ограничена значением 160."
       }
     },
     {
@@ -289,16 +289,16 @@
         "ru": "Управление NKRO"
       },
       "summary": {
-        "en": "Switch the keyboard report between 6KRO and NKRO for the current session.",
-        "ru": "Переключайте отчёт клавиатуры между 6KRO и NKRO до перезапуска."
+        "en": "Switch between 6KRO and NKRO for the current session.",
+        "ru": "Переключайте 6KRO и NKRO до перезапуска."
       },
       "guide": {
         "en": "../docs/CONFIGURATION.md#nkro-control",
         "ru": "../docs/ru/CONFIGURATION.md#управление-nkro"
       },
       "limits": {
-        "en": "Volatile; switching clears held keys and pending actions.",
-        "ru": "Действует до перезапуска; переключение сбрасывает удерживаемые клавиши и ожидающие действия."
+        "en": "Switching clears held keys and pending actions.",
+        "ru": "Переключение сбрасывает удерживаемые клавиши и ожидающие действия."
       }
     },
     {
@@ -309,16 +309,16 @@
         "ru": "Одноразовый модификатор"
       },
       "summary": {
-        "en": "Tap a modifier key once, then tap a key to apply it to that keystroke.",
-        "ru": "Нажмите модификатор один раз, затем клавишу, чтобы применить его к этому нажатию."
+        "en": "Tap a modifier or layer once, then apply it to the next eligible key or encoder turn.",
+        "ru": "Нажмите модификатор или слой один раз, чтобы применить его к следующей подходящей клавише или повороту энкодера."
       },
       "guide": {
-        "en": "../docs/CONFIGURATION.md#one-shot",
-        "ru": "../docs/ru/CONFIGURATION.md#one-shot"
+        "en": "../docs/TAP-HOLD.md#layers-and-one-shot",
+        "ru": "../docs/ru/TAP-HOLD.md#слои-и-one-shot"
       },
       "limits": {
-        "en": "A key or either encoder direction can arm One Shot. The timeout is 0–60,000 ms. Zero disables expiry by default. Macro actions cannot arm it. One Shot layers, locking and tap-toggle are unavailable.",
-        "ru": "One Shot можно назначить на клавишу или любое направление энкодера. Тайм-аут от 0 до 60 000 мс. При нуле, как по умолчанию, ограничения по времени нет. Макросы не ставят модификатор в очередь. Одноразовые слои, фиксация и переключение нажатием недоступны."
+        "en": "The saved timeout defaults to 5,000 ms and the lock tap count defaults to five. Zero disables expiry or locking. Matrix keys and both encoder directions can arm One Shot. Generated macro events cannot arm it. OS_ON, OS_OFF and OS_TOGG save the enabled state.",
+        "ru": "Сохранённый тайм-аут по умолчанию равен 5000 мс, счётчик фиксации — пяти нажатиям. Ноль отключает тайм-аут или фиксацию. One Shot включается клавишей матрицы или любым направлением энкодера. События макроса не включают One Shot. OS_ON, OS_OFF и OS_TOGG сохраняют состояние функции."
       }
     },
     {
@@ -329,16 +329,16 @@
         "ru": "Space Cadet"
       },
       "summary": {
-        "en": "Shift keys send a parenthesis or Enter when tapped and act as Shift when held.",
-        "ru": "Клавиши Shift вводят скобку или Enter при коротком нажатии и работают как Shift при удержании."
+        "en": "Seven actions send parentheses or Enter on tap and use Shift, Control or Alt on hold.",
+        "ru": "Семь действий отправляют скобку или Enter при коротком нажатии и включают Shift, Control или Alt при удержании."
       },
       "guide": {
-        "en": "../docs/CONFIGURATION.md#space-cadet",
-        "ru": "../docs/ru/CONFIGURATION.md#space-cadet"
+        "en": "../docs/TAP-HOLD.md#space-cadet",
+        "ru": "../docs/ru/TAP-HOLD.md#space-cadet"
       },
       "limits": {
-        "en": "Three Space Cadet keys use the compact tap-hold path; they cannot be Combo inputs.",
-        "ru": "Три клавиши Space Cadet используют компактную обработку нажатия/удержания; их нельзя использовать как входы Combo."
+        "en": "SC_LSPO, SC_RSPC, SC_LCPO, SC_RCPC, SC_LAPO, SC_RAPC and SC_SENT use the shared Tapping Term. Another press selects hold.",
+        "ru": "Доступны SC_LSPO, SC_RSPC, SC_LCPO, SC_RCPC, SC_LAPO, SC_RAPC и SC_SENT. Используется общий Tapping Term, а нажатие другой клавиши выбирает удержание."
       }
     },
     {
@@ -349,16 +349,16 @@
         "ru": "Компактный Leader"
       },
       "summary": {
-        "en": "Press Leader and then 1–0 or A–F to run one of the 16 Vial macros.",
-        "ru": "Нажмите Leader, затем 1–0 или A–F, чтобы запустить один из 16 макросов Vial."
+        "en": "Press Leader, then one selector within 300 ms by default to run a Vial macro.",
+        "ru": "Нажмите Leader, затем в течение 300 мс выберите клавишу, чтобы запустить макрос Vial."
       },
       "guide": {
         "en": "../docs/COMPACT-LEADER.md",
         "ru": "../docs/ru/COMPACT-LEADER.md"
       },
       "limits": {
-        "en": "One selector per sequence. The timeout defaults to 300 ms. Its 1–1,000 ms setting is specific to AK820 and hidden in classic Vial.",
-        "ru": "После Leader можно нажать одну клавишу выбора. Тайм-аут по умолчанию равен 300 мс. Это отдельная настройка AK820 от 1 до 1000 мс, скрытая в классическом Vial."
+        "en": "Physical selectors are 1–0 and A–F. Encoder, virtual and generated keys cannot select a macro.",
+        "ru": "Физические клавиши выбора — 1–0 и A–F. Энкодер, виртуальные и созданные события не выбирают макрос."
       }
     },
     {
@@ -370,15 +370,15 @@
       },
       "summary": {
         "en": "Move the pointer, scroll or hold mouse buttons with keyboard keys.",
-        "ru": "Перемещайте указатель, прокручивайте и нажимайте кнопки мыши клавишами."
+        "ru": "Перемещайте указатель, прокручивайте и удерживайте кнопки мыши клавишами."
       },
       "guide": {
         "en": "../docs/COMPACT-MOUSE-KEYS.md",
         "ru": "../docs/ru/COMPACT-MOUSE-KEYS.md"
       },
       "limits": {
-        "en": "Bounded board implementation with fixed cursor/wheel timing; see guide.",
-        "ru": "Ограниченная реализация платы с фиксированными параметрами курсора и прокрутки; см. руководство."
+        "en": "Nine cursor and wheel timing and speed settings are adjustable. Movement reports are capped at 127 units per axis. When the shared mouse endpoint is busy, movement is dropped and button state is retried until accepted. An action held by several sources stays active until its last owner releases it.",
+        "ru": "Настраиваются девять параметров времени и скорости указателя и прокрутки. Отчёт ограничен 127 единицами по каждой оси. Если общий endpoint мыши занят, движение пропускается, а состояние кнопки повторно отправляется до принятия. Если действие удерживают несколько источников, оно остаётся активным до отпускания последнего владельца."
       }
     },
     {
@@ -389,16 +389,16 @@
         "ru": "Компактный Auto Shift"
       },
       "summary": {
-        "en": "Hold a supported key to type it with Shift. Auto Shift starts disabled.",
-        "ru": "Удерживайте поддерживаемую клавишу, чтобы ввести символ с Shift. По умолчанию Auto Shift выключен."
+        "en": "Hold an eligible physical key to type it with Shift. Auto Shift starts disabled.",
+        "ru": "Удерживайте поддерживаемую физическую клавишу, чтобы ввести символ с Shift. Auto Shift изначально выключен."
       },
       "guide": {
         "en": "../docs/COMPACT_AUTOSHIFT.md",
         "ru": "../docs/ru/COMPACT_AUTOSHIFT.md"
       },
       "limits": {
-        "en": "Use AS_ON for this session or QMK Settings to save the mode. Timeout is 0–1,000 ms, with a default of 175 ms. Combo keys and Combo outputs bypass Auto Shift. Tap Code Delay affects macro taps only.",
-        "ru": "AS_ON включает режим до перезапуска. В QMK Settings его можно сохранить. Порог от 0 до 1000 мс, по умолчанию 175 мс. Auto Shift пропускает клавиши Combo и результат комбинации. Tap Code Delay действует только на нажатия в макросах."
+        "en": "QSID 3 has seven behavior flags. QSID 4 sets the 0–1,000 ms threshold, default 175 ms. Combo inputs and outputs bypass Auto Shift.",
+        "ru": "QSID 3 содержит семь флагов поведения. QSID 4 задаёт порог 0–1000 мс, по умолчанию 175 мс. Входы и выходы Combo обходят Auto Shift."
       }
     },
     {
@@ -417,8 +417,8 @@
         "ru": "../docs/ru/COMPACT-DYNAMIC-MACROS.md"
       },
       "limits": {
-        "en": "Two RAM slots, up to 16 completed taps each; erased on restart.",
-        "ru": "Два слота в RAM, до 16 завершённых нажатий в каждом; содержимое стирается при перезапуске."
+        "en": "Each RAM slot holds up to 16 completed taps and is cleared on restart. Only ordinary keyboard usages 0x04–0x7f and effective modifiers are recorded.",
+        "ru": "В каждом слоте RAM хранится до 16 завершённых нажатий. Слоты очищаются при перезапуске. Записываются обычные клавиши 0x04–0x7f и действующие модификаторы."
       }
     },
     {
@@ -429,16 +429,16 @@
         "ru": "Блокировка GUI"
       },
       "summary": {
-        "en": "Temporarily suppress or restore GUI modifier output.",
-        "ru": "Временно блокируйте или восстанавливайте передачу модификатора GUI."
+        "en": "Suppress or restore GUI modifier output for the session.",
+        "ru": "На время сеанса блокируйте или восстанавливайте передачу модификатора GUI."
       },
       "guide": {
         "en": "../docs/GUI-CONTROL.md",
         "ru": "../docs/ru/GUI-CONTROL.md"
       },
       "limits": {
-        "en": "Session-only; does not change saved mapping.",
-        "ru": "Действует только до перезапуска; сохранённое назначение не меняется."
+        "en": "Off by default. A higher layer takes priority over the lock indicator pulse.",
+        "ru": "По умолчанию выключена. Активный слой выше нулевого имеет приоритет над пульсацией индикатора блокировки."
       }
     },
     {
@@ -457,8 +457,8 @@
         "ru": "../docs/ru/GUI-CONTROL.md"
       },
       "limits": {
-        "en": "Volatile; does not enable persistent Magic settings.",
-        "ru": "Действует только до перезапуска; постоянные настройки Magic не включаются."
+        "en": "Session-only. It does not change saved Magic settings.",
+        "ru": "Действует только до перезапуска и не меняет сохранённые настройки Magic."
       }
     },
     {
@@ -469,16 +469,16 @@
         "ru": "Управление индикатором OS"
       },
       "summary": {
-        "en": "Select the OS indicator state from a compatible desktop helper.",
-        "ru": "Выбирайте состояние индикатора OS через совместимый помощник на компьютере."
+        "en": "Set the OS indicator state through a compatible desktop helper.",
+        "ru": "Задавайте состояние индикатора OS через совместимый помощник на компьютере."
       },
       "guide": {
         "en": "../docs/INDICATORS.md",
         "ru": "../docs/ru/INDICATORS.md"
       },
       "limits": {
-        "en": "Volatile lease expires after 3 s; helper is not included and firmware does not detect OS.",
-        "ru": "Временное состояние сбрасывается через 3 секунды; помощник не входит в комплект, микропрограмма не определяет ОС."
+        "en": "The volatile state expires after 3 s. The helper is separate and firmware does not detect the OS.",
+        "ru": "Временное состояние сбрасывается через 3 с. Помощник не входит в комплект, микропрограмма не определяет ОС."
       }
     },
     {
@@ -489,7 +489,7 @@
         "ru": "Режим Mac/PC"
       },
       "summary": {
-        "en": "Swap left and right Alt/GUI mappings to match a Mac layout.",
+        "en": "Swap left and right Alt/GUI mappings for a Mac layout.",
         "ru": "Меняйте местами Alt и GUI слева и справа для раскладки Mac."
       },
       "guide": {
@@ -497,8 +497,8 @@
         "ru": "../docs/ru/MAC-PC.md"
       },
       "limits": {
-        "en": "Session-only; no host detection, F-row changes or stock Mac layout.",
-        "ru": "Только до перезапуска; ОС не определяется, ряд F и штатная раскладка Mac не меняются."
+        "en": "Session-only. There is no host detection, F-row change or stock Mac layout.",
+        "ru": "Действует до перезапуска. ОС не определяется, ряд F и штатная раскладка Mac не меняются."
       }
     },
     {
@@ -509,16 +509,16 @@
         "ru": "Tap Dance"
       },
       "summary": {
-        "en": "Configure eight keys with tap, hold and repeated-tap actions.",
-        "ru": "Настройте восемь клавиш с действиями на нажатие, удержание и повторные нажатия."
+        "en": "Configure eight entries with tap, hold, double-tap and tap-hold actions.",
+        "ru": "Настройте восемь записей с действиями на нажатие, удержание, двойное нажатие и нажатие с последующим удержанием."
       },
       "guide": {
         "en": "../docs/COMPACT-TAP-DANCE.md",
         "ru": "../docs/ru/COMPACT-TAP-DANCE.md"
       },
       "limits": {
-        "en": "Eight entries; only supported keyboard actions; extension storage schema 03.",
-        "ru": "Восемь записей; только поддерживаемые клавишные действия; схема расширенного хранения 03."
+        "en": "Default term is 200 ms. Vial accepts 0–10,000 ms and the keyboard accepts 0–32,767 ms. Outputs share the supported Combo domain, including unmodified Mouse Keys codes 0xCD–0xDF.",
+        "ru": "Интервал по умолчанию — 200 мс. Vial принимает 0–10 000 мс, клавиатура — 0–32 767 мс. Выходы используют набор Combo, включая непрефиксные коды Mouse Keys 0xCD–0xDF."
       }
     },
     {
@@ -529,16 +529,16 @@
         "ru": "Подмена клавиш"
       },
       "summary": {
-        "en": "Replace a key when selected modifiers and layer conditions match.",
-        "ru": "Заменяйте клавишу при совпадении заданных модификаторов и слоя."
+        "en": "Replace a physical key when selected modifier and layer conditions match.",
+        "ru": "Заменяйте физическую клавишу при совпадении условий по модификаторам и слою."
       },
       "guide": {
         "en": "../docs/COMPACT-KEY-OVERRIDES.md",
         "ru": "../docs/ru/COMPACT-KEY-OVERRIDES.md"
       },
       "limits": {
-        "en": "Eight rows with bounded trigger/replacement keys; extension storage schema 03.",
-        "ru": "Восемь строк с ограниченным набором клавиш-триггеров и замен; схема расширенного хранения 03."
+        "en": "Eight rows accept ordinary triggers and replacements, layers 0–5 and all six Vial activation options.",
+        "ru": "Восемь строк принимают обычные клавиши-триггеры и замены, слои 0–5 и все шесть вариантов включения Vial."
       }
     },
     {
@@ -549,16 +549,16 @@
         "ru": "Настройки QMK"
       },
       "summary": {
-        "en": "Change eight standard timing and behavior settings in classic Vial.",
-        "ru": "В классическом Vial доступны восемь стандартных настроек времени и поведения."
+        "en": "Change 26 standard QMK timing, behavior, mouse and Magic selectors in classic Vial. The ten Magic controls cover key swaps and NKRO. Saved QMK Settings persist across restarts.",
+        "ru": "Меняйте 26 стандартных параметров времени, поведения, мыши и Magic в классическом Vial. Десять параметров Magic управляют перестановкой клавиш и NKRO. Сохранённые настройки QMK действуют после перезапуска."
       },
       "guide": {
         "en": "../docs/QMK-SETTINGS.md",
         "ru": "../docs/ru/QMK-SETTINGS.md"
       },
       "limits": {
-        "en": "Caps Word language and Leader timeout use separate AK820 commands. Saving or resetting QMK Settings or importing a Vial layout leaves them unchanged. Permissive Hold and Hold On Other Key Press are unavailable.",
-        "ru": "Язык Caps Word и тайм-аут Leader задаются отдельными командами AK820. Сохранение и сброс в QMK Settings и импорт раскладки Vial их не меняют. Параметры Permissive Hold и Hold On Other Key Press недоступны."
+        "en": "The classic interface supports 26 standard selectors. Four private settings use FD selectors 22–25 for Caps Word language, Leader timeout, saved default layer and One Shot enable. FE 0C resets public QMK settings and preserves these four private settings. VIA 06 separately resets the saved default layer to layer 0, clears active layers and enables One Shot after a successful save. Standard selectors 22 and 23 control Permissive Hold and Hold On Other Key Press.",
+        "ru": "Классический интерфейс поддерживает 26 стандартных селекторов. Четыре частные настройки используют селекторы FD 22–25: язык Caps Word, тайм-аут Leader, сохранённый основной слой и включение One Shot. FE 0C сбрасывает публичные настройки QMK и сохраняет эти четыре частные настройки. Отдельная команда VIA 06 сбрасывает сохранённый основной слой к слою 0, очищает активные слои и включает One Shot после успешной записи. Стандартные селекторы 22 и 23 управляют Permissive Hold и Hold On Other Key Press."
       }
     },
     {
@@ -569,16 +569,16 @@
         "ru": "NKRO-отчёты"
       },
       "summary": {
-        "en": "The keyboard can report multiple simultaneous keys using NKRO.",
-        "ru": "Клавиатура может передавать несколько одновременно нажатых клавиш в режиме NKRO."
+        "en": "Report multiple simultaneous keys using NKRO.",
+        "ru": "Передавайте несколько одновременно нажатых клавиш в режиме NKRO."
       },
       "guide": {
         "en": "../docs/CONFIGURATION.md#key-actions",
         "ru": "../docs/ru/CONFIGURATION.md#действия-клавиш"
       },
       "limits": {
-        "en": "NKRO requires host support. Boot protocol uses 6KRO.",
-        "ru": "Для NKRO нужна поддержка со стороны компьютера. В загрузочном режиме USB используется 6KRO."
+        "en": "NKRO requires host support. USB boot protocol uses 6KRO.",
+        "ru": "Для NKRO нужна поддержка компьютера. В загрузочном режиме USB используется 6KRO."
       }
     },
     {
@@ -589,16 +589,16 @@
         "ru": "VialRGB Direct"
       },
       "summary": {
-        "en": "Stream per-LED colors from compatible PC software through VialRGB Direct.",
-        "ru": "Передавайте отдельные цвета светодиодов из совместимой программы на компьютере через VialRGB Direct."
+        "en": "Read the 82-LED HSV8 palette and stream complete frames through Direct v1.",
+        "ru": "Читайте палитру HSV8 для 82 светодиодов и передавайте полные кадры через Direct v1."
       },
       "guide": {
-        "en": "../docs/CONFIGURATION.md#lighting",
-        "ru": "../docs/ru/CONFIGURATION.md#подсветка"
+        "en": "../docs/DIRECT.md",
+        "ru": "../docs/ru/DIRECT.md"
       },
       "limits": {
-        "en": "Frames stay in RAM. Sending a frame does not change the active RGB mode.",
-        "ru": "Кадры хранятся в оперативной памяти. Передача кадра не меняет режим подсветки."
+        "en": "Frames are held in RAM. Streaming does not select or enable an RGB mode or save to EEPROM. Brightness is capped at 160.",
+        "ru": "Кадры хранятся в RAM. Передача не выбирает и не включает режим RGB и не сохраняет данные в EEPROM. Яркость ограничена значением 160."
       }
     }
   ],
@@ -639,7 +639,7 @@
         "dynamic-macros"
       ],
       "configuration": {
-        "compact_controls_version": 3,
+        "compact_controls_version": 4,
         "format": "ak820-build-configuration-1",
         "profile": "main",
         "optional_features": [
@@ -664,7 +664,7 @@
         "base_features": [
           "six-layers",
           "sixteen-vial-macros",
-          "eight-two-key-combos",
+          "eight-combos",
           "compact-tap-hold",
           "encoder-map",
           "media-keys",
@@ -676,7 +676,7 @@
           "nkro-reports",
           "vialrgb-direct-ram"
         ],
-        "nvm_schema": 532483,
+        "nvm_schema": 532484,
         "make_options": {
           "AK820_NKRO": "yes",
           "AK820_GRAVE_ESCAPE": "yes",
@@ -701,14 +701,34 @@
           2,
           3,
           4,
+          5,
           6,
           7,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
           18,
-          19
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27
         ],
         "runtime_ak820_settings": [
           22,
-          23
+          23,
+          24,
+          25
         ],
         "timing_ms": {
           "combo": 40,
@@ -730,7 +750,7 @@
         "compact-tap-hold",
         "ctrl-gui-swap",
         "dynamic-macros",
-        "eight-two-key-combos",
+        "eight-combos",
         "encoder-map",
         "grave-escape",
         "gui-lock",

@@ -90,14 +90,14 @@ def function_cases(fw: Firmware, function: str):
     elif function == "ak820_flash_read":
         for offset in range(256):
             value = (offset * 29 + 7) & 255
-            yield str(offset), [memory("rom", 0xC700 + offset, [value])], 0xC700 + offset, [value], []
+            yield str(offset), [memory("rom", 0xD700 + offset, [value])], 0xD700 + offset, [value], []
     elif function == "eeprom_read_byte":
-        for offset in list(range(256)) + [0x27FF, 0x2800, 0x8000, 0xFFFF]:
+        for offset in list(range(256)) + [0x17FF, 0x1800, 0x8000, 0xFFFF]:
             value = (offset * 29 + 7) & 255
             setup = fw.write("_page_valid", [0])
-            if offset < 0x2800:
-                setup += [memory("rom", 0xC700 + offset, [value])]
-            yield str(offset), setup, offset, [value if offset < 0x2800 else 0], []
+            if offset < 0x1800:
+                setup += [memory("rom", 0xD700 + offset, [value])]
+            yield str(offset), setup, offset, [value if offset < 0x1800 else 0], []
         for offset in range(64):
             value = (offset * 19 + 3) & 255
             setup = (fw.write("_page_valid", [1]) + fw.write_scalar("_cached_page", 4) +
@@ -113,17 +113,17 @@ def function_cases(fw: Firmware, function: str):
             expected = [("xram", fw.address("_page_data") + offset, [value]),
                         (fw.symbol_space("_page_dirty"), fw.address("_page_dirty"), [int(old != value)])]
             yield f"cached-{value}", setup, offset, None, expected
-        for offset in (0, 63, 64, 0x27FF):
+        for offset in (0, 63, 64, 0x17FF):
             setup = (fw.write("_storage_failed", [0]) + fw.write("_page_valid", [0]) + fw.write("_page_dirty", [0]) +
                      fw.write("_batch_depth", [1]) + fw.write("_eeprom_update_byte_PARM_2", [0xA5]) +
-                     [memory("rom", 0xC700 + offset, [0])])
+                     [memory("rom", 0xD700 + offset, [0])])
             yield f"load-{offset}", setup, offset, None, [("xram", fw.address("_page_data") + offset % 64, [0xA5])]
         # Rejected range, previous fault, and flush failure paths. The fake
         # ROM_CTRL lacks ready bit 6, so the last case returns before IAP.
         for name, offset, failed, batch in (("range", 0xFFFF, 0, 1), ("fault", 0, 1, 1), ("flush", 0, 0, 0)):
             setup = (fw.write("_storage_failed", [failed]) + fw.write("_page_valid", [0]) + fw.write("_page_dirty", [0]) +
                      fw.write("_batch_depth", [batch]) + fw.write("_eeprom_update_byte_PARM_2", [0xA5]) +
-                     [memory("rom", 0xC700, [0]), memory("sfr", 0x86, [0])])
+                     [memory("rom", 0xD700, [0]), memory("sfr", 0x86, [0])])
             yield name, setup, offset, None, [(fw.symbol_space("_storage_failed"), fw.address("_storage_failed"), [1])]
     elif function == "mDelaymS":
         for delay in (0, 1, 2, 3, 16):
@@ -178,8 +178,8 @@ def main():
     parser.add_argument("--output-dir", required=True, type=Path)
     args = parser.parse_args()
     fw = Firmware(args.build_dir.resolve(), args.s51.resolve(), args.output_dir.resolve())
-    if max(fw.code) >= 0xC700:
-        raise ValueError("The simulator NVM fixture requires a bounded image below 0xC700")
+    if max(fw.code) >= 0xD700:
+        raise ValueError("The simulator NVM fixture requires a bounded image below 0xD700")
     listings = {}
     for name, path in FUNCTIONS.items():
         data = (fw.build / "dce" / path).read_bytes()

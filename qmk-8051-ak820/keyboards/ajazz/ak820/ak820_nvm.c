@@ -16,7 +16,7 @@
 #endif
 
 static uint8_t page_data[AK820_FLASH_PAGE];
-/* All cache callers validate offsets before selecting one of 160 pages.
+/* All cache callers validate offsets before selecting one of 96 pages.
  * Keep journal decoding 16-bit so malformed stored page numbers still fail. */
 _Static_assert(AK820_NVM_SIZE / AK820_FLASH_PAGE < 256u, "cache page index must fit in a byte");
 static uint8_t cached_page;
@@ -27,6 +27,9 @@ static uint8_t first_failure_stage;
 static void nvm_fail(uint8_t stage) {
     if (!storage_failed) first_failure_stage = stage;
     storage_failed = true;
+#ifdef AK820_COMPACT_KEY_OVERRIDE
+    ak820_key_override_storage_fault();
+#endif
 }
 
 void ak820_nvm_diagnostic(uint8_t AK820_XDATA *out) {
@@ -169,7 +172,7 @@ static ak820_predicate_t load_page(uint8_t page) {
 }
 
 #if defined(AK820_BOARD) && defined(__SDCC_mcs51) && defined(__SDCC_MODEL_LARGE)
-_Static_assert(AK820_NVM_SIZE == 0x2800u && AK820_NVM_BASE == 0xc700u && AK820_FLASH_PAGE == 64u,
+_Static_assert(AK820_NVM_SIZE == 0x1800u && AK820_NVM_BASE == 0xd700u && AK820_FLASH_PAGE == 64u,
                "scalar read assembly requires the fixed AK820 storage layout");
 /* DPTR offset -> DPL byte. Preserve every R0-R7; A/B/DPTR and arithmetic
  * flags are scratch. The cache path saves only DPTR (two private stack bytes).
@@ -180,7 +183,7 @@ static uint8_t read_offset(uint16_t offset) __naked {
     __asm
         mov a,dph
         clr c
-        subb a,#0x28
+        subb a,#0x18
         jc 00001$
         mov dpl,#0
         ret
@@ -216,7 +219,7 @@ static uint8_t read_offset(uint16_t offset) __naked {
         ret
 00002$:
         mov a,dph
-        add a,#0xc7
+        add a,#0xd7
         mov dph,a
         clr a
         movc a,@a+dptr

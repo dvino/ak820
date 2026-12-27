@@ -216,7 +216,7 @@ def cases(fw):
             blocked = [cmd for cmd in fw.transition(toggle, 120)
                        if not cmd.startswith("fill xram 0x2201")]
             setup = (init + fw.write("_keymap_config", [mode, 0]) +
-                     [emitted.memory("rom", 0xc740 + 2 * 10, [0x70, 0x13]),
+                     [emitted.memory("rom", 0xd740 + 2 * 10, [0x70, 0x13]),
                       emitted.memory("xram", other_fifo, marker)])
             yield case(fw, "mode-toggle-busy-ep" + str(endpoint), setup, [
                 ("accepted_before_toggle", old_fifo, old_down, fw.transition(row, 100)),
@@ -345,7 +345,7 @@ def main():
               "map_sha256": hashlib.sha256((fw.build / "ajazz_ak820_vial.map").read_bytes()).hexdigest(),
               "runner_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
               "emitted_helper_sha256": hashlib.sha256((ROOT / "tests/ak820_emitted/run.py").read_bytes()).hexdigest(),
-              "within_release_code_windows": all(0x28A0 <= address < 0x3000 or 0x3027 <= address < 0xC700 for address in fw.code),
+              "within_release_code_windows": all(0x28A0 <= address < 0x3000 or 0x3027 <= address < 0xD700 for address in fw.code),
               "initial_sp": fw.initial_sp, "stack_capacity": fw.stack_capacity, "tests": results}
     (fw.output / "results.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps({"result": report["result"], "tests": len(results),

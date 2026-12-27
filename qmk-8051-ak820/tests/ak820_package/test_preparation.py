@@ -28,6 +28,14 @@ def ihex(data):
     return '\n'.join(records + [':00000001FF']) + '\n'
 
 
+def current_nvm():
+    import ak820_extension_settings as ext
+    nvm = packer.empty_nvm()
+    nvm[37:40] = packer.EXTENSION_BUILD_ID.to_bytes(3, 'little')
+    nvm[ext.SETTINGS_ADDR:ext.SETTINGS_ADDR + 52] = ext.settings_record(version=4, default_leader=300)
+    return bytes(nvm)
+
+
 class PreparationTest(unittest.TestCase):
     def setUp(self):
         self.stack = contextlib.ExitStack()
@@ -54,7 +62,7 @@ class PreparationTest(unittest.TestCase):
                          'ihx_sha256': packer.digest(self.ihx.read_bytes()),
                          'map_sha256': packer.digest(self.mapfile.read_bytes())}
         self.payloads = {name: packer.pack(self.data, self.symbols, self.stock,
-                         bytes(packer.empty_nvm()), trial)
+                         current_nvm(), trial)
                          for name, trial in (('trial', True), ('permanent', False))}
         self.payloads['restore'] = self.native
         for name, payload in self.payloads.items():

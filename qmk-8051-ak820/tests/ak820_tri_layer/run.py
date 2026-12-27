@@ -144,7 +144,7 @@ def main():
     parser.add_argument('--output-dir', required=True, type=Path)
     args = parser.parse_args()
     fw = emitted.Firmware(args.build_dir.resolve(), args.s51.resolve(), args.output_dir.resolve())
-    if max(fw.code) >= 0xC700:
+    if max(fw.code) >= 0xD700:
         raise ValueError('Tri Layer runtime tests require a bounded image below the NVM fixture')
     fw.address('_process_tri_layer')
     result = {'linked_image_sha256': hashlib.sha256(fw.image.read_bytes()).hexdigest(),

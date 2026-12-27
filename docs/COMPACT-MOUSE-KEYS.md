@@ -2,53 +2,62 @@
 
 # Compact Mouse Keys
 
-Move the pointer, scroll or hold mouse buttons with keyboard keys.
+Move the pointer, scroll or hold mouse buttons with keyboard keys. Assign the
+keycodes to physical keys in Vial in a build that includes Mouse Keys.
 
-Changing assignments requires an authorized settings write. See [settings backup]
-(SETTINGS-BACKUP.md) and [write-failure limits](QMK-SETTINGS.md).
-
-The `main` release profile includes the compact AK820 implementation and
-`MOUSEKEY_ENABLE`. It uses the existing HID mouse report and shared USB endpoint.
-Map these keycodes to physical keys in Vial when using a firmware build that
-includes the option. For example, assign `KC_MS_UP` to move up and
-`KC_MS_BTN1` to click; hold both to drag upward:
-
-| Action | Keycodes in this QMK version |
+| Action | Keycodes |
 | --- | --- |
 | Move the pointer | `KC_MS_UP`, `KC_MS_DOWN`, `KC_MS_LEFT`, `KC_MS_RIGHT` |
-| Hold or release a mouse button | `KC_MS_BTN1` through `KC_MS_BTN5` |
+| Hold or release a mouse button | `KC_MS_BTN1` through `KC_MS_BTN8` |
 | Scroll vertically | `KC_MS_WH_UP`, `KC_MS_WH_DOWN` |
 | Scroll horizontally | `KC_MS_WH_LEFT`, `KC_MS_WH_RIGHT` |
+| Temporarily change acceleration | `KC_MS_ACCEL0` through `KC_MS_ACCEL2` |
 
-A direction press attempts its first movement immediately. Held cursor directions
-repeat by 8 report units per axis every 20 ms; held wheel directions repeat by
-one unit every 80 ms. Pointer scaling, acceleration and scroll distance depend
-on the operating system and application. Opposing directions cancel on their
-axis. Perpendicular directions combine without diagonal normalization.
-Hold a button while moving to drag. Button events and direction releases do
-not add movement.
-Pressing another direction restarts the interval for its cursor or wheel group.
+The first cursor or wheel movement is attempted immediately. While a direction
+is held, the configured delay and interval control repeated reports. Cursor and
+wheel speed increase over the configured acceleration time, up to their maximum
+speed. The initial movement uses the base step. A held acceleration key changes
+the speed scale temporarily. Pointer scaling and scroll distance depend on the
+operating system and application.
 
-These are the default values in the `main` release profile. The speed cannot be
-changed in Vial or AK Configurator while using the keyboard. For a source-only
-development build with Mouse Keys, the lower-level
-`tools/configure_firmware.py build` command accepts `--mouse-cursor-step`,
-`--mouse-cursor-period`, `--mouse-wheel-step` and `--mouse-wheel-period`.
-Steps are integer report units from 1 to 127; periods are integer milliseconds
-from 1 to 255. Omitted values retain the defaults. For example, add
-`--profile pointer --mouse-cursor-step 12 --mouse-wheel-period 60` to the usual
-build command. These are compile-time values, not Vial or runtime settings.
-A build using these non-default values is a distinct development image, not
-the configured release image. The profile name does not establish its
-qualification or installation. Exact-image checks are required. The canonical
-firmware matrix rejects modified builds.
+The default wheel base step is one report unit and has no separate Vial field. Zero
+delay or interval values run at the next task check. A zero step or speed
+multiplier still produces a one-unit report because the movement is clamped to
+the HID range. Zero acceleration time selects maximum speed on the first repeat.
+Reported movement is capped at 127 units per axis.
 
-Speed is fixed within a build. Acceleration keys `KC_MS_ACCEL0` through `KC_MS_ACCEL2` and
-buttons 6–8 have no effect. The standard QMK mouse acceleration settings do
-not configure this implementation. Key names and their general meanings are
-listed in the [QMK Mouse Keys documentation](https://docs.qmk.fm/features/mouse_keys).
+These are the current default values. In the current `main` configuration, all
+nine values can be changed in the Mouse keys section of
+[QMK Settings](QMK-SETTINGS.md) in classic Vial.
 
-A busy USB endpoint drops relative movement rather than queuing a later burst.
-The latest button state is retried until accepted, including a final release
-and the release caused by clearing keyboard state. A delayed task sends at most
-one report per call and restarts its repeat interval from the current time.
+| Setting | Default | Range |
+| --- | ---: | ---: |
+| Cursor movement delay | 10 ms | 0–10,000 ms |
+| Cursor repeat interval | 20 ms | 0–10,000 ms |
+| Cursor step | 8 report units | 0–1,000 |
+| Maximum cursor speed | 10 | 0–1,000 |
+| Cursor acceleration time | 30 repeat intervals | 0–1,000 |
+| Wheel movement delay | 10 ms | 0–10,000 ms |
+| Wheel repeat interval | 80 ms | 0–10,000 ms |
+| Maximum wheel speed | 8 | 0–1,000 |
+| Wheel acceleration time | 40 repeat intervals | 0–1,000 |
+
+Opposing directions cancel on their axis. Perpendicular cursor or wheel
+directions combine with their diagonal components scaled to keep the diagonal
+speed close to the single-axis speed. Hold a mouse button while moving to drag.
+Button changes and direction releases do not add movement. Pressing another
+direction restarts the delay for its cursor or wheel group.
+
+The implementation uses the existing HID mouse report and shared USB endpoint.
+When that endpoint is busy, relative movement is dropped instead of queued for
+a later burst. Button state is retried until accepted, including the final
+release and the release caused by clearing keyboard state. A delayed task sends
+at most one report per call.
+
+Each Mouse Keys code tracks its active owners. If more than one physical key,
+Combo or Tap Dance action holds the same code, releasing one owner does not
+clear the action while another owner remains down. Combo and Tap Dance accept
+the unmodified codes `0xCD`–`0xDF` (`KC_MS_UP`–`KC_MS_ACCEL2`) as outputs.
+
+The guide describes source behavior. It does not establish physical operation
+or qualification of a particular image.

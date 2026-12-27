@@ -169,7 +169,7 @@ for variant in ('nested', 'control', 'mutant'):
     for target in ('_ak820_ph_frame_get', '_ak820_ph_frame_pin', '_ak820_ph_frame_release', '_ak820_keycode_at'):
         assert re.search(r'lcall\s+' + target, driver_asm), target
     assert '_g_vial_magic_keycode_override' in (out / f'{variant}_consumer.asm').read_text().split('_ak820_keycode_at:', 1)[1]
-    cmd = [str(TOOL / 'sdcc'), '-mmcs51', '--model-large', '--iram-size', '0x0100', '--xram-size', '0x0c00', '--xram-loc', '0x0400', '--code-size', '0xc700', *map(str, objects), '-o', str(out / (variant + '.ihx'))]
+    cmd = [str(TOOL / 'sdcc'), '-mmcs51', '--model-large', '--iram-size', '0x0100', '--xram-size', '0x0c00', '--xram-loc', '0x0400', '--code-size', '0xd700', *map(str, objects), '-o', str(out / (variant + '.ihx'))]
     commands.append(cmd)
     subprocess.run(cmd, cwd=out, check=True, text=True)
     text = (out / (variant + '.map')).read_text()

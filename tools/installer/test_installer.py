@@ -96,12 +96,14 @@ class BaseCase(unittest.TestCase):
             patcher.start()
             self.addCleanup(patcher.stop)
 
+        add_leader_marker(fixture)
         files = {name: (fixture / name).read_bytes() for name in
                  ('firmware/application.ihx', 'firmware/application.map')}
         files['reports/build-report.json'] = b'{}'
         manifest = {'files': {name: {'sha256': app.sha(data)} for name, data in files.items()}}
         snapshot = app.ReleaseSnapshot(json.dumps(manifest).encode(), files, {}, None)
-        self.context = app.ReleaseContext('legacy', fixture, app.APPROVAL, manifest, snapshot=snapshot)
+        self.context = app.ReleaseContext('main', fixture, app.APPROVAL, manifest,
+                                          nvm_schema=app.packer.EXTENSION_BUILD_ID, snapshot=snapshot)
 
         # Generated factory bytes form a synthetic ORIGINAL session so checks for
         # session integrity never depend on a machine's private evidence folder.
@@ -130,9 +132,18 @@ class BaseCase(unittest.TestCase):
 
 
 class OfflineTests(BaseCase):
-    def test_schema3_selected_context_prepares_trial_and_permanent_with_exact_schema(self):
+    def test_v4_prepared_update_stops_before_device_access(self):
+        context = app.ReleaseContext('main', app.BUNDLE, app.APPROVAL, {},
+                                     nvm_schema=app.packer.EXTENSION_BUILD_ID)
+        hid = FakeHid([])
+        with patch.object(app, 'load_release') as load, \
+             self.assertRaisesRegex(ValueError, r'v3\+ update qualification'):
+            app.update_prepared(self.log, hid, self.root / 'session', context=context)
+        load.assert_not_called()
+        self.assertEqual(hid.opens, [])
+
+    def test_schema4_selected_context_prepares_trial_and_permanent_with_exact_schema(self):
         backup = (app.BUNDLE / 'reference/stock-full.bin').read_bytes()
-        add_leader_marker(app.BUNDLE)
         files = dict(self.context.snapshot.files)
         for name in ('firmware/application.ihx', 'firmware/application.map'):
             files[name] = (app.BUNDLE / name).read_bytes()
@@ -152,12 +163,12 @@ class OfflineTests(BaseCase):
             nvm = payload[app.packer.NVM_START-app.packer.APP_START:app.packer.NVM_END-app.packer.APP_START]
             app.packer.validate_nvm(nvm, app.packer.EXTENSION_BUILD_ID)
             self.assertEqual(nvm[37:40], app.packer.EXTENSION_BUILD_ID.to_bytes(3, 'little'))
-            record = nvm[0x6A8:0x6C0]
-            self.assertEqual(record[:5], b'QS\x03\x11\xff')
+            record = nvm[0x780:0x7b4]
+            self.assertEqual(record[:5], b'QS\x04\x2d\xff')
             self.assertEqual((record[17], int.from_bytes(record[20:22], 'little')), (1, 300))
             self.assertEqual(manifest['installer_release']['profile'], 'main')
             with self.assertRaises(ValueError):
-                app.packer.verify_payload(payload)
+                app.packer.verify_payload(payload, target_build_id=app.packer.BUILD_ID)
         self.assertEqual((session / 'restore-native.bin').read_bytes(),
                          backup[app.packer.APP_START:app.packer.APP_END])
 
@@ -219,7 +230,7 @@ class OfflineTests(BaseCase):
         manifest, image, actual_backup = app.transport.session_image(session, 'permanent')
         self.assertEqual(actual_backup, backup)
         self.assertEqual((session / 'restore-native.bin').read_bytes(), backup[app.packer.APP_START:app.packer.APP_END])
-        self.assertEqual(manifest['migration']['native_variant'], 'factory OEM')
+        self.assertEqual(manifest['migration']['native_migration']['native_variant'], 'factory OEM')
         data = app.packer.read_ihex(app.BUNDLE / 'firmware/application.ihx')
         symbols = app.packer.read_symbols(app.BUNDLE / 'firmware/application.map')
         keys = struct.unpack('<256H', app.packer.factory_keymaps(data, symbols))
@@ -853,6 +864,7 @@ class InstallFlowTests(BaseCase):
         plan = {'image': 'ak820-vial-trial.bin', 'sha256': app.sha(trial), 'size': len(trial)}
         manifest = {'ihx_sha256': app.sha(self.context.snapshot.files['firmware/application.ihx']),
                     'map_sha256': app.sha(self.context.snapshot.files['firmware/application.map'])}
+        manifest['installer_release'] = app.session_release_identity(self.context)
         release = {'install_modes': ['permanent', 'trial'], 'files': {
             'firmware/application.ihx': {'sha256': manifest['ihx_sha256']},
             'firmware/application.map': {'sha256': manifest['map_sha256']}}}

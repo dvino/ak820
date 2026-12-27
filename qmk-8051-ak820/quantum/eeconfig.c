@@ -64,10 +64,13 @@ void eeconfig_init_quantum(void) {
     eeprom_update_byte(EECONFIG_VELOCIKEY, 0);
     eeprom_update_byte(EECONFIG_UNICODEMODE, 0);
     eeprom_update_byte(EECONFIG_STENOMODE, 0);
-    uint64_t dummy = 0;
 #ifdef AK820_BOARD
-    ak820_eeprom_update_block_xdata(&dummy, EECONFIG_RGB_MATRIX, sizeof(uint64_t));
+    /* Both words belong to the same buffered 64-byte settings page.
+     * Reuse the scalar path without reserving eight bytes of static XRAM. */
+    eeprom_update_dword((uint32_t *)EECONFIG_RGB_MATRIX, 0);
+    eeprom_update_dword((uint32_t *)EECONFIG_RGB_MATRIX + 1, 0);
 #else
+    uint64_t dummy = 0;
     eeprom_update_block(&dummy, EECONFIG_RGB_MATRIX, sizeof(uint64_t));
 #endif
     eeprom_update_dword(EECONFIG_HAPTIC, 0);

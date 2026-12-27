@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Frozen-before/production Combo parser differential model; no device access."""
+"""Local-copy/production Combo parser differential model; no device access."""
 from pathlib import Path
 import re, subprocess, tempfile
 ROOT=Path(__file__).resolve().parents[2]
@@ -10,15 +10,13 @@ def block(s,start):
   depth+=(s[i]=='{')-(s[i]=='}'); i+=1
  return s[p:i]
 def fun(s,name):
- m=re.search(r'^(?:static )?(?:int|bool|uint16_t|void) '+name+r'\([^\n]*\) \{',s,re.M)
+ m=re.search(r'^(?:static )?(?:int|bool|uint16_t|void|ak820_combo_result_t|ak820_predicate_t) '+name+r'\([^\n]*\) \{',s,re.M)
  assert m,name
  return block(s,m.group())
-before=subprocess.check_output(['git','show','09330ab:qmk-8051-ak820/quantum/vial.c'],cwd=ROOT.parent,text=True)
 after=(ROOT/'quantum/vial.c').read_text()
 get_adapter=block(after,'case dynamic_vial_combo_get: {')
 assert '#if defined(AK820_COMPACT_COMBO) && defined(__SDCC_mcs51)' in get_adapter
 assert '_Alignof(vial_combo_entry_t) == 1' in get_adapter
-assert block(before,'case dynamic_vial_combo_set: {') == block(after,'case dynamic_vial_combo_set: {')
 dynamic=(ROOT/'quantum/dynamic_keymap.c').read_text()
 combo=(ROOT/'keyboards/ajazz/ak820/ak820_combo.c').read_text()
 header=(ROOT/'quantum/vial.h').read_text()
@@ -33,8 +31,12 @@ fixture=r'''
 #define AK820_COMPACT_COMBO
 #define VIAL_COMBO_ENTRIES 8
 #define VIAL_COMBO_EEPROM_ADDR 0x658
-#define AK820_COMBO_MARKER 0x0820
-#define AK820_COMBO_VERSION 1
+#include "ak820_extensions.h"
+typedef bool ak820_combo_result_t;
+typedef bool ak820_predicate_t;
+#define VIAL_RAW_EPSIZE 32
+#define ak820_zero_bytes(d,n) memset((d),0,(n))
+#define ak820_copy_bytes(d,s,n) memcpy((d),(s),(n))
 #define KC_A 4
 #define KC_EXSEL 164
 #define KC_LEFT_CTRL 224
@@ -42,8 +44,10 @@ fixture=r'''
 #define QK_MOD_TAP 0x2000
 #define QK_BOOT 0x7c00
 #define KC_NO 0
-#define COMBO_INPUT(c) ((c)>=KC_A&&(c)<=KC_EXSEL)
-#define COMBO_OUTPUT(c) ((c)<QK_MOD_TAP&&(COMBO_INPUT((uint8_t)(c))||((uint8_t)(c)>=KC_LEFT_CTRL&&(uint8_t)(c)<=KC_RIGHT_GUI)))
+#define COMBO_INPUT_BYTE(c) ((uint8_t)((c)-KC_A)<=KC_EXSEL-KC_A)
+#define QK_CAPS_WORD_TOGGLE 0x7c73
+#define KC_AUDIO_MUTE 0xa8
+#define KC_LAUNCHPAD 0xc2
 enum {dynamic_vial_combo_get=1,dynamic_vial_combo_set};
 static bool vial_unlocked,healthy,fail_write,fail_flush;
 static uint8_t memory[2048],packet[32],cache[80];
@@ -58,15 +62,17 @@ static void clear_keyboard(void){trace(2,0,0,0);}
 static void ak820_eeprom_read_block_xdata(void *p,const void *a,size_t n){
  unsigned at=(uintptr_t)a;assert(at+n<=sizeof memory);memcpy(p,memory+at,n);trace(3,at,n,p);
 }
-static void ak820_eeprom_write_block_xdata(const void *p,void *a,size_t n){
+static void ak820_eeprom_update_block_xdata(const void *p,void *a,size_t n){
  unsigned at=(uintptr_t)a;assert(at+n<=sizeof memory);trace(4,at,n,p);memcpy(memory+at,p,n);if(fail_write)healthy=false;
 }
 static void ak820_nvm_flush(void){trace(5,0,0,0);if(fail_flush)healthy=false;}
 '''
-parts=[typ,block(before,'static uint16_t vial_keycode_firewall'),fun(combo,'ak820_combo_valid'),fun(dynamic,'dynamic_keymap_get_combo'),fun(dynamic,'dynamic_keymap_set_combo')]
-parts.append('''static void reload_combo(void){trace(6,0,0,0);for(uint8_t i=0;i<8;i++){vial_combo_entry_t e;assert(!dynamic_keymap_get_combo(i,&e));memcpy(cache+i*10,&e,10);}}''')
-for name,src in [('reference',before),('production',after)]:
- cases='\n'.join(block(src,'case dynamic_vial_combo_'+op+': {') for op in ('get','set'))
+parts=[typ, block(after,'__attribute__((unused)) static uint16_t vial_keycode_firewall'), fun(combo,'ak820_output_valid'), fun(combo,'ak820_combo_valid'), dynamic[dynamic.index('/* Each storage kind has'):dynamic.index('#ifdef VIAL_TAP_DANCE_ENABLE\n#ifdef AK820_COMPACT_TAP_DANCE\nint dynamic_keymap_get_tap_dance')], fun(dynamic,'dynamic_keymap_get_combo'), fun(dynamic,'dynamic_keymap_set_combo')]
+parts.append("static void reload_combo(void){trace(6,0,0,0);for(uint8_t i=0;i<8;i++){vial_combo_entry_t e={0};dynamic_keymap_get_combo(i,&e);memcpy(cache+i*10,&e,10);}}")
+reference = """case dynamic_vial_combo_get: { uint8_t idx=msg[3]; vial_combo_entry_t e={{0},0}; msg[0]=dynamic_keymap_get_combo(idx,&e); memcpy(msg+1,&e,sizeof e); break; }
+case dynamic_vial_combo_set: { uint8_t idx=msg[3]; vial_combo_entry_t e; memcpy(&e,msg+4,sizeof e); e.output=vial_keycode_firewall(e.output); msg[0]=dynamic_keymap_set_combo(idx,&e); if (!msg[0]) reload_combo(); break; }"""
+production='\n'.join(block(after,'case dynamic_vial_combo_'+op+': {') for op in ('get','set'))
+for name, cases in [('reference',reference),('production',production)]:
  parts.append('static void '+name+'(uint8_t *msg){switch(msg[2]){'+cases+'}}')
 cases=r'''
 static void reset(unsigned cmd,unsigned idx,unsigned row,unsigned fault,unsigned unlocked){
@@ -75,10 +81,10 @@ static void reset(unsigned cmd,unsigned idx,unsigned row,unsigned fault,unsigned
  vial_combo_entry_t e={{4,5,0,0},4};
  if(row==1)e.output=QK_BOOT;if(row==2)e.input[1]=4;if(row==3)e.input[2]=1;
  if(row==4)memset(&e,0,sizeof e);if(row==5)e.output=0x104;
+ if(row==6){e.input[1]=0;e.input[2]=5;}
+ if(row==7)e.output=QK_CAPS_WORD_TOGGLE;
  for(unsigned i=0;i<32;i++)packet[i]=0x80+i;
  packet[2]=cmd;packet[3]=idx;memcpy(packet+4,&e,10);
- e.input[2]=AK820_COMBO_MARKER;e.input[3]=row==6?2:AK820_COMBO_VERSION;
- if(row==7)e.input[2]=0;
  for(unsigned i=0;i<8;i++)memcpy(memory+VIAL_COMBO_EEPROM_ADDR+i*10,&e,10);
 }
 int main(void){unsigned runs=0;
@@ -96,5 +102,5 @@ for target in (False,True):
   work=Path(d); (work/'test.c').write_text(fixture+'\n'.join(parts)+cases)
   cmd=['cc','-std=c11','-O1','-Wall','-Wextra','-Werror','-Wno-misleading-indentation','-Wno-int-to-pointer-cast','-fsanitize=undefined','-fno-sanitize-recover=undefined']
   if target:cmd+=['-D__SDCC_mcs51','-fpack-struct=1']
-  cmd += [str(work/'test.c'),'-o',str(work/'test')]
+  cmd += ['-I'+str(ROOT/'keyboards/ajazz/ak820'),str(work/'test.c'),'-o',str(work/'test')]
   subprocess.run(cmd,check=True);print('Mode: '+('SDCC byte-alignment model' if target else 'native fallback'),flush=True);subprocess.run([str(work/'test')],check=True)

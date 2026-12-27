@@ -26,7 +26,6 @@ for path,names in [('quantum/keymap_common.c',['action_for_key','action_for_keyc
             parts.append('#ifdef AK820_COMPACT_KEY_OVERRIDE\n' + function('quantum/quantum.c','process_ak820_override') + '\n#endif')
         parts.append(function(path,name))
 
-parts.insert(0, '#ifdef AK820_COMPACT_KEY_OVERRIDE\n' + function('quantum/bitwise.c','biton') + '\n#endif')
 parts.append(stripped('keyboards/ajazz/ak820/ak820_autoshift.c'))
 parts.append(stripped('keyboards/ajazz/ak820/ak820_dynamic_macro.c'))
 parts.append(stripped('keyboards/ajazz/ak820/ak820_leader.c'))

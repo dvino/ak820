@@ -33,15 +33,15 @@ class MatrixTests(unittest.TestCase):
             self.assertTrue(row['build_recipe']['pass30']['trim_parameter_spills'])
             self.assertEqual(row['build_recipe']['pass30']['outline_max_helpers'], 400)
 
-    def test_v3_classic_and_private_capabilities_are_separate(self):
+    def test_v4_classic_and_private_capabilities_are_separate(self):
         row = matrix.default_row('main')
-        standard = [1, 2, 3, 4, 6, 7, 18, 19]
-        private = [22, 23]
+        standard = [i for i in range(1, 28) if i != 8]
+        private = [22, 23, 24, 25]
         self.assertEqual(row['configuration']['runtime_qmk_settings'], standard)
         self.assertEqual(row['configuration']['runtime_ak820_settings'], private)
         self.assertEqual(row['capabilities']['runtime_qmk_settings_ids'], standard)
         self.assertEqual(row['capabilities']['runtime_ak820_settings_ids'], private)
-        self.assertEqual(matrix.default_row('game')['configuration']['runtime_ak820_settings'], [22])
+        self.assertEqual(matrix.default_row('game')['configuration']['runtime_ak820_settings'], [22, 24, 25])
         self.assertEqual(matrix.default_row('work')['configuration']['runtime_ak820_settings'], [])
         for field in ('runtime_qmk_settings', 'runtime_ak820_settings'):
             bad = copy.deepcopy(row['configuration'])

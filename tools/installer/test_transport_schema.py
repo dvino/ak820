@@ -6,7 +6,8 @@ import tempfile
 import unittest
 from unittest.mock import Mock, patch
 import ak820 as host
-import test_settings_backup as model
+import test_catalog_settings as fixtures
+import ak820_extension_settings as ext
 
 p = host.packer
 t = host.transport
@@ -17,10 +18,10 @@ class TransportSchemaTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.folder = Path(self.temp.name)
-        source = model.synthetic_profile()
+        source, _ = fixtures.profile_for('main', 220)
         self.backup = source['backup']
         self.payload = bytearray(source['payload'])
-        nvm, _ = p.migrate_vial_nvm(model.base_nvm(), p.BUILD_ID, target_build_id=p.EXTENSION_BUILD_ID, default_leader=300)
+        nvm = source['payload'][p.NVM_START-p.APP_START:p.NVM_END-p.APP_START]
         self.payload[p.NVM_START-p.APP_START:p.NVM_END-p.APP_START] = nvm
         self.payload[p.MANIFEST_START-p.APP_START+12:p.MANIFEST_START-p.APP_START+16] = p.EXTENSION_BUILD_ID.to_bytes(4,'little')
         self.payload[-16:] = bytes.fromhex(p.digest(nvm))[:16]
@@ -38,37 +39,38 @@ class TransportSchemaTests(unittest.TestCase):
     def save(self):
         (self.folder/'images.json').write_text(json.dumps(self.manifest))
 
-    def test_explicit_schema3_session_and_plan_and_wrong_schema_fail_closed(self):
+    def test_explicit_schema4_session_and_plan_and_wrong_schema_fail_closed(self):
         self.assertEqual(t.session_image(self.folder,'permanent',target_build_id=p.EXTENSION_BUILD_ID)[1], self.payload)
         self.assertEqual(t.plan(self.folder,'permanent',target_build_id=p.EXTENSION_BUILD_ID)['sha256'], p.digest(self.payload))
         self.manifest['nvm_schema'] = p.EXTENSION_BUILD_ID
         self.save()
-        with self.assertRaisesRegex(ValueError,'Unknown application manifest'):
-            t.session_image(self.folder,'permanent')
-        with self.assertRaisesRegex(ValueError,'Unknown application manifest'):
-            t.flash(self.folder,'permanent',False,False)
+        with self.assertRaisesRegex(ValueError,'unsupported|Unknown application manifest'):
+            t.session_image(self.folder,'permanent',target_build_id=p.BUILD_ID)
+        with self.assertRaisesRegex(ValueError,'unsupported|Unknown application manifest'):
+            t.flash(self.folder,'permanent',False,False,target_build_id=p.BUILD_ID)
 
-    def test_schema3_readback_uses_explicit_expected_schema(self):
+    def test_schema4_readback_uses_explicit_expected_schema(self):
         live = bytearray(self.backup)
         live[p.APP_START:p.APP_END] = self.payload
         with patch.object(t,'validate_native'):
             t.verify_live(bytes(live),self.payload,'permanent',self.backup,target_build_id=p.EXTENSION_BUILD_ID)
-            with self.assertRaisesRegex(ValueError,'Unknown application manifest'):
-                t.verify_live(bytes(live),self.payload,'permanent',self.backup)
+            with self.assertRaisesRegex(ValueError,'unsupported|Unknown application manifest'):
+                t.verify_live(bytes(live),self.payload,'permanent',self.backup,target_build_id=p.BUILD_ID)
 
-    def test_schema3_readback_checks_the_running_record_against_the_current_image(self):
+    def test_schema4_readback_checks_the_running_record_against_the_current_image(self):
         import ak820_extension_settings as ext
         live = bytearray(self.backup)
         live[p.APP_START:p.APP_END] = self.payload
         start = p.NVM_START + ext.SETTINGS_ADDR
         with patch.object(t, 'validate_native'):
-            for record in (bytes(24), b'\xff' * 24, ext.settings_record(version=3, default_leader=713)):
-                live[start:start+24] = record
+            for record in (bytes(52), b'\xff' * 52, ext.settings_record(version=4, default_leader=713)):
+                live[start:start+52] = record
                 t.verify_live(bytes(live), self.payload, 'permanent', self.backup,
                               target_build_id=p.EXTENSION_BUILD_ID)
-            for version in (1, 2):
-                live[start:start+24] = ext.settings_record(version=version)
-                with self.subTest(version=version), self.assertRaisesRegex(ValueError, 'v3 settings'):
+            for version in (1, 2, 3):
+                record = ext.settings_record(version=version, default_leader=713) + bytes(28)
+                live[start:start+52] = record
+                with self.subTest(version=version), self.assertRaises(ValueError):
                     t.verify_live(bytes(live), self.payload, 'permanent', self.backup,
                                   target_build_id=p.EXTENSION_BUILD_ID)
 
@@ -76,10 +78,10 @@ class TransportSchemaTests(unittest.TestCase):
         pins={'ihx_sha256':'test-ihx','map_sha256':'test-map','payload':p.digest(self.payload),'backup':p.digest(self.backup)}
         with patch.object(t,'UPDATE_PINS',pins):
             self.assertEqual(t.validate_prepared_update(self.folder,target_build_id=p.EXTENSION_BUILD_ID)[1],self.payload)
-            with self.assertRaisesRegex(ValueError,'Unknown application manifest'):
-                t.validate_prepared_update(self.folder)
+            with self.assertRaisesRegex(ValueError,'unsupported|Unknown application manifest'):
+                t.validate_prepared_update(self.folder,target_build_id=p.BUILD_ID)
 
-    def test_flash_schema3_reaches_local_guard_checks_without_hid(self):
+    def test_flash_schema4_reaches_local_guard_checks_without_hid(self):
         with patch.object(t,'validate_native'), patch.object(t,'hid_module',side_effect=AssertionError('HID forbidden')), \
              patch.object(t,'Application',side_effect=AssertionError('Device open forbidden')):
             # Missing references fail after schema admission, before any USB access.

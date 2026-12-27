@@ -30,14 +30,22 @@ NVM_FAULT_NAMES = (
 )
 
 
+def layout_for_schema(build_id):
+    if build_id in (0x082001, 0x082002, 0x082003):
+        return 0xc700, (2 if build_id == 0x082001 else 6)
+    if build_id == EXTENSION_BUILD_ID:
+        return NVM_START, 6
+    raise ValueError(f'Unknown diagnostic schema: {build_id:#08x}')
+
+
 def key_address(layer: int, row: int, column: int, *, build_id=BUILD_ID) -> int:
-    layers = nvm_layout(build_id)['layers']
+    start, layers = layout_for_schema(build_id)
     if not (0 <= layer < layers and 0 <= row < 16 and 0 <= column < 8):
         raise ValueError(f"Key coordinates require layer 0..{layers-1}, row 0..15, column 0..7")
-    return NVM_START + 0x40 + layer * 0x100 + row * 0x10 + column * 2
+    return start + 0x40 + layer * 0x100 + row * 0x10 + column * 2
 
 
-def journal_report(rom: bytes) -> dict:
+def journal_report(rom: bytes, *, nvm_start=NVM_START) -> dict:
     data = rom[NVM_END:NVM_END + 64]
     header = rom[NVM_END + 64:MANIFEST_START]
     result = {"header_hex": header.hex(), "data_hex": data.hex(),
@@ -57,12 +65,12 @@ def journal_report(rom: bytes) -> dict:
     expected_crc = int.from_bytes(header[3:5], "little")
     result.update(page=page, expected_crc16=expected_crc,
                   data_crc_valid=expected_crc == result["data_crc16"])
-    if page >= (NVM_END - NVM_START) // 64:
+    if page >= (NVM_END - nvm_start) // 64:
         result["state"] = "committed_invalid_page"
     elif not result["data_crc_valid"]:
         result["state"] = "committed_invalid_data_crc"
     else:
-        address = NVM_START + page * 64
+        address = nvm_start + page * 64
         matches = rom[address:address + 64] == data
         result.update(target_address=address, target_matches_journal=matches,
                       state="committed_target_matches" if matches else "committed_target_differs")
@@ -74,12 +82,27 @@ def analyze(rom: bytes, expected: bytes | None = None, key=None, *,
             target_build_id=BUILD_ID, allow_legacy=True) -> dict:
     if len(rom) != 65536:
         raise ValueError("A full 65536-byte CODE dump is required; partial captures are not full ROMs")
-    schema = int.from_bytes(rom[NVM_START + 37:NVM_START + 40], "little")
+    # Old images stored NVM at c700. Require both magic and a known schema
+    # before choosing a location; unknown images remain inspectable at target's seam.
+    candidates = []
+    for start, allowed in ((0xc700, (0x082001, 0x082002, 0x082003)),
+                           (NVM_START, (EXTENSION_BUILD_ID,))):
+        value = int.from_bytes(rom[start + 37:start + 40], 'little')
+        if rom[start:start + 2] == b'\xe6\xfe' and value in allowed:
+            candidates.append((start, value))
+    if len(candidates) > 1:
+        raise ValueError('Ambiguous NVM headers at old and new addresses')
+    if candidates:
+        start, schema = candidates[0]
+    else:
+        start, _ = layout_for_schema(target_build_id)
+        schema = int.from_bytes(rom[start + 37:start + 40], 'little')
     result = {"format": "ak820-code-diagnostic-1", "rom_bytes": len(rom),
               "rom_sha256": digest(rom), "eeprom_schema": schema,
               "expected_schema": target_build_id, "schema_matches": schema == target_build_id,
+              "nvm_start": start,
               "trial_marker_all_zero": not any(rom[0x27C0:APP_START]),
-              "journal": journal_report(rom), "physical_mutations_sent": 0,
+              "journal": journal_report(rom, nvm_start=start), "physical_mutations_sent": 0,
               "persistence_after_restart": "not established by this capture",
               "ram_cache": "not read; key values below come directly from CODE"}
     if key is not None:
@@ -88,6 +111,8 @@ def analyze(rom: bytes, expected: bytes | None = None, key=None, *,
                          "code_address": address, "bytes_hex": rom[address:address + 2].hex(),
                          "keycode": int.from_bytes(rom[address:address + 2], "big")}
     if expected is not None:
+        if start != NVM_START:
+            raise ValueError('Historical expected-image verification is unsupported by this packer')
         metadata = verify_payload(expected, target_build_id=target_build_id,
                                   allow_legacy=allow_legacy)
         # NVM and journal are intentionally allowed to change after installation.
@@ -230,7 +255,8 @@ def capture(output: Path, expected: bytes | None = None, code=None, key=None, ap
                                          target_build_id=target_build_id,
                                          allow_legacy=allow_legacy)
             # Detect edits or a still-running transaction during the long dump.
-            stable = read_code(NVM_START, MANIFEST_START - NVM_START) == rom[NVM_START:MANIFEST_START]
+            start = report["analysis"]["nvm_start"]
+            stable = read_code(start, MANIFEST_START - start) == rom[start:MANIFEST_START]
             report["nvm_and_journal_stable_on_second_read"] = stable
             if code is not None:
                 matches = all(rom[address] == value for address, value in code.items())

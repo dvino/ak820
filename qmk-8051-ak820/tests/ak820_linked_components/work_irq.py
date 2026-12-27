@@ -38,7 +38,7 @@ def main():
                 m=re.match(r'set memory rom (0x[0-9a-f]+) (.*)$',row)
                 if m:
                     at=int(m[1],16);raw=bytes(int(b,0) for b in m[2].split())
-                    assert at+len(raw)<=0xc700 and not set(range(at,at+len(raw))).intersection(code)
+                    assert at+len(raw)<=0xd700 and not set(range(at,at+len(raw))).intersection(code)
                     assert (0x2600<=at and at+len(raw)<=0x2700) or allowed.get(at)==raw,('Unreviewed ROM patch',row)
                 assert not row.startswith('fill rom'),'ROM fill forbidden'
             return super().command(commands)
@@ -55,7 +55,7 @@ def main():
                 sessions.append(len(code))
             finally:super().close()
     iap.Console=Console
-    result={'pass':False,'scope':'Exact linked work-profile static stack and modeled IRQ CPU checks only','image_sha256':sha(fw.image),'map_sha256':sha(build/'ajazz_ak820_vial.map'),'build_report_sha256':sha(manifest_path),'runner_sha256':sha(Path(__file__)),'s51_sha256':sha(fw.simulator),'support_sha256':{str(p.relative_to(root)):sha(p) for p in [root/'tests/ak820_irq/run.py',root/'tests/ak820_stack/analyze.py',root/'tests/ak820_iap/run.py',root/'tests/ak820_emitted/run.py']},'guard_source_manifest_checks':source_checks,'initial_sp':fw.initial_sp,'stack_capacity':fw.stack_capacity,'occupied_CODE_bytes':len(code),'occupied_CODE_ge_c700':len([p for p in code if p>=0xc700]),'wrapper_source':wrapper_source,'limits':['Generic C52 CPU; no physical IRQ routing, timing, USB transport, LED DMA or device qualification.','Pinned OEM wrapper instructions and explicit USB ACK side effect supply the interrupt model.','CRT executes to main entry only; main and board/NVM/settings initialization do not run.','Only compiled private guard sources used by the fresh bound are required and authenticated.','IRQ-only component check; no full configured regression or storage check.']}
+    result={'pass':False,'scope':'Exact linked work-profile static stack and modeled IRQ CPU checks only','image_sha256':sha(fw.image),'map_sha256':sha(build/'ajazz_ak820_vial.map'),'build_report_sha256':sha(manifest_path),'runner_sha256':sha(Path(__file__)),'s51_sha256':sha(fw.simulator),'support_sha256':{str(p.relative_to(root)):sha(p) for p in [root/'tests/ak820_irq/run.py',root/'tests/ak820_stack/analyze.py',root/'tests/ak820_iap/run.py',root/'tests/ak820_emitted/run.py']},'guard_source_manifest_checks':source_checks,'initial_sp':fw.initial_sp,'stack_capacity':fw.stack_capacity,'occupied_CODE_bytes':len(code),'occupied_CODE_ge_c700':len([p for p in code if p>=0xd700]),'wrapper_source':wrapper_source,'limits':['Generic C52 CPU; no physical IRQ routing, timing, USB transport, LED DMA or device qualification.','Pinned OEM wrapper instructions and explicit USB ACK side effect supply the interrupt model.','CRT executes to main entry only; main and board/NVM/settings initialization do not run.','Only compiled private guard sources used by the fresh bound are required and authenticated.','IRQ-only component check; no full configured regression or storage check.']}
     try:
         analyzer=stack.Analyzer(instructions,code,identity['compact_callback_spills']);analyzer.configure_guards(private_guards)
         foreground=analyzer.bound(fw.address('_main'));assert foreground['bound'] is not None and not foreground['unresolved'],foreground['unresolved']

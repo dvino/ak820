@@ -202,6 +202,9 @@ void layer_hold_on(uint8_t layer);
 void layer_hold_off(uint8_t layer);
 void layer_hold_clear(void);
 void ak820_layer_refresh(void);
+#    ifdef AK820_CLASSIC_INPUT
+extern uint8_t ak820_locked, ak820_tt_held, ak820_os_layer;
+#    endif
 #else
 #define layer_hold_on layer_on
 #define layer_hold_off layer_off

@@ -6,13 +6,17 @@ Use a compatible Vial client with this firmware. Close the OEM configurator
 before connecting. The old `AK820-Vial-v2` OEM adapter uses a different protocol
 and is not the configuration interface for this QMK/Vial firmware.
 
-The [main profile](BUILD-PROFILES.md) enables all 17 selectable modules.
-Check which image is installed before changing settings.
+The beta.7 source uses one `main` profile with all 17 modules. Its settings
+record is v4. Live backup, export, restore and update with settings transfer
+are disabled; settings from earlier AK820 versions are not migrated. Check
+which image is installed before changing settings.
 
 Select a key in Vial's keyboard picture and choose an action. Vial sends
 keymap and lighting changes to the keyboard as you make them. Keep the
-personal OEM recovery copy even if you have a Vial layout file. The beta.6
-installer blocks [version 3 settings export](SETTINGS-BACKUP.md).
+personal OEM recovery copy even if you have a Vial layout file. The v0.6.0-beta.7
+settings record is version 4. Transfers from v4 records are blocked. Settings
+from earlier AK820 versions are not migrated. See [settings backup and
+restore](SETTINGS-BACKUP.md).
 
 ## Keys, layers and encoder
 
@@ -33,15 +37,15 @@ Layer actions have different effects:
 | `TO(n)` | Make layer *n* the only toggled layer; held layers remain active. |
 | `DF(n)` | Set layer *n* as the default layer. |
 | `LM(n, mods)` | Hold for layer *n* and selected modifiers; release removes this hold. |
-| `TT(n)` | Toggle layer *n* on each press in this firmware. |
+| `TT(n)` | Hold layer *n* while pressed. Repeated taps can lock or unlock it using the saved Tapping Toggle setting. |
 
 Layer holds are independent: releasing one key or using `TO`/`TG` does not
 cancel another held key. Default layers still apply.
 
 For example, assign `MO(1)` to a thumb key on layer 0, then put navigation keys
 on layer 1 and leave the rest transparent. Hold the thumb key to use navigation;
-release it to return to layer 0. `TT(n)` is a toggle here, not the usual tap/hold
-layer action: this firmware disables QMK tap timing.
+release it to return to layer 0. `TT(n)` is a hold action with a tap-toggle threshold. See [tap-hold
+behavior](TAP-HOLD.md) for timing and related actions.
 
 ### Tri Layer
 
@@ -69,12 +73,21 @@ system actions send media controls such as volume, play/pause or next track,
 and system controls such as sleep. The host must support the corresponding HID
 control for it to have an effect.
 
-The `main` release profile supports both six-key rollover (6KRO) and NKRO reports. Assign
-`NK_ON`, `NK_OFF` or `NK_TOGG` to switch the report mode until restart; after
-restart, the saved/default mode is used. Switching clears held keys and pending
-actions. No setting is written to flash. In 6KRO mode, holding more than six
+The `main` profile supports both six-key rollover (6KRO) and NKRO reports. Assign
+`NK_ON`, `NK_OFF` or `NK_TOGG` to switch the report mode for the current session.
+Switching clears held keys and pending actions. The saved NKRO choice in QMK
+Settings controls the mode after restart. In 6KRO mode, holding more than six
 distinct ordinary keys replaces all six key slots with the HID ErrorRollOver
 signal. Two sources that produce the same keycode count as one key.
+
+### Magic keymap settings
+
+Classic Vial QMK Settings provides ten saved Magic options. They swap Caps Lock
+with Left Control, map Caps Lock to Control, swap left or right Alt with GUI,
+disable GUI keys, swap Grave with Escape or backslash with Backspace, set the
+saved NKRO mode, and swap left or right Control with GUI. Changing these
+options clears held input before applying them. See [QMK Settings](QMK-SETTINGS.md)
+for the fields.
 
 ## Caps Word
 
@@ -126,6 +139,10 @@ PageUp/PageDown, Backspace/Delete, brackets, volume and media-track keys also
 have opposing pairs. The captured modifiers are applied to the alternate key.
 If the last key has no defined alternate, Alt Repeat sends nothing.
 
+Vial provides eight Alt Repeat rules. The match with the most required
+modifiers wins. Ties use the first row. A default row can have an empty
+source. An empty result on a matching row suppresses the built-in pair.
+
 ## Grave Escape
 
 One key sends Grave or Escape according to the active modifier state.
@@ -144,20 +161,23 @@ A quick press sends the tap key; holding activates its modifier or layer action.
 
 A short tap sends the tap key; holding activates its modifier or layer. The
 window defaults to 200 ms; QSID 7 can set it from 0 to 10,000 ms. At zero,
-the hold is selected immediately.
-Pressing another key first selects hold. For example, assign Ctrl-Tap-Escape
-to a key: tap it for Escape or press it with another key to use Ctrl. See [Tap
-and hold](TAP-HOLD.md) for overlap and layer behavior.
+the hold is selected at the next check. With the default options, pressing
+another key does not immediately select hold: the keyboard waits for the
+dual-role key to be released or for its timer to expire. See [Mod-Tap and
+Layer-Tap](TAP-HOLD.md) for the other decision options and layer behavior.
 
 ## Space Cadet
 
 Shift keys send a parenthesis or Enter when tapped and act as Shift when held.
 
 Assign `SC_LSPO` for left Shift with `(` on tap, `SC_RSPC` for right Shift with
-`)` on tap, or `SC_SENT` for right Shift with Enter on tap. Parentheses use
+`)` on tap, `SC_SENT` for right Shift with Enter on tap, `SC_LCPO` or `SC_RCPC`
+for left or right Control with parentheses, and `SC_LAPO` or `SC_RAPC` for left
+or right Alt with parentheses. Parentheses use
 Shift+9 and Shift+0; the resulting characters depend on the host layout. These
-actions use the same configurable tap-hold decision as Mod-Tap (200 ms by
-default). They are not the full QMK Space Cadet engine. Space Cadet keycodes
+actions use the configurable 200 ms Tapping Term by default and select hold
+as soon as another key is pressed. They are not the full QMK Space Cadet
+engine. Space Cadet keycodes
 cannot be used as Combo inputs. See [Build profiles](BUILD-PROFILES.md) for
 tested limits.
 
@@ -179,49 +199,51 @@ queued modifier remains active through the consuming action's release. Several
 queued OSM modifier sets combine. If another OSM is pressed while a consuming
 action is still held, it acts as a held modifier only and does not queue another
 set. Matrix keys and both encoder directions can set or consume One Shot.
+`OSL(layer)` is also supported for a one-shot layer. A tap selects the layer for
+the next physical matrix key or encoder action. It can be held momentarily and
+locked using the saved One Shot tap-toggle setting. The timeout applies to an
+unused selection.
+
+`OS_ON`, `OS_OFF` and `OS_TOGG` enable, disable or toggle One Shot. The enable
+choice is saved across restart. Disabling clears queued or locked One Shot
+state, while modifiers or layers already consumed by a held action remain until
+that action is released.
+
 Virtually injected OSM events do not arm the One Shot queue. They retain the
 ordinary held-modifier fallback: macro down/up holds and releases the modifier;
-a macro tap does not leave it queued for the next key. Layer One Shot, locking
-and tap-toggle are not supported. QSID 6 sets the saved timeout from 0
+a macro tap does not leave it queued for the next key. QSID 6 sets the saved timeout from 0
 to 60,000 ms; zero means unlimited. The timer starts or refreshes when an unused
 OSM key is released.
 
-## Two-key Combos
+## Combos
 
-Configure eight two-key combinations that send one key or modified key.
+Configure up to eight combinations, each with two to four input keys.
 
 `CM_ON`, `CM_OFF` and `CM_TOGG` control Combos for the session from physical
 keys; they start enabled after restart. Changing the actual state sends a
 buffered key first, then clears held actions across the keyboard. Release held
 keys before pressing again. The saved slots do not change.
 
-The firmware has eight configurable two-key Combo slots. A configured pair
-pressed within the selected interval sends one output instead of its two input
-keys. The interval defaults to 40 ms; QSID 2 can set it from 0 to 10,000 ms.
-At zero, there is no waiting window and the first input expires at the first
-event or next check. For example, set `J` + `K` to
-`Escape`, or `F` + `D` to `Ctrl+C`. Configure the pair and output using Vial's
-Combo controls. See [Two-key Combos](COMBOS.md) for supported inputs, outputs,
-timing, and backup behavior.
-
-The first key may be delayed for up to the selected interval while the firmware
-checks for its partner. At the interval, or when another key/event arrives first,
-it is sent normally.
-Combos accept ordinary keyboard keys as inputs. Their output can be an ordinary
-key or a modifier combined with an ordinary key. Modifiers, layer actions,
-macros, encoder events and other special actions cannot be Combo inputs.
+When all distinct inputs are pressed within the selected interval, the slot
+sends its configured output instead of the input keys. The interval defaults to
+40 ms; QSID 2 sets it from 0 to 10,000 ms. The first key may be delayed while
+the firmware checks for its partners. Combo inputs are ordinary keyboard keys.
+Outputs can be ordinary or modified keys, supported consumer keys or Caps Word
+toggle. For exact limits and examples, see [Combos](COMBOS.md).
+Modifiers, layer actions, macros, encoder events and other special actions
+cannot be inputs.
 
 ## Macros
 
 Store and edit 16 keyboard macros in Vial.
 
-There are 16 macro slots with 8192 bytes of shared storage. Record or edit
+There are 16 macro slots with 4096 bytes of shared storage. Record or edit
 macros in Vial's macro editor. A macro runs on the keyboard, so the Vial client
 does not need to remain open. For each key press, include a matching release.
 Macros can include key taps, held key-down/key-up commands, delays and text.
 Text is limited to ASCII bytes; Unicode text is not supported. For example, a
 Ctrl+C macro presses Ctrl, presses C, releases C, then releases Ctrl. Include
-a release for each key-down that should not remain held. The 8192-byte limit is
+a release for each key-down that should not remain held. The 4096-byte limit is
 shared by all slots, so long scripts leave less space for the others. See [Settings backup and restore](SETTINGS-BACKUP.md)
 before replacing firmware or moving a layout.
 
@@ -236,6 +258,15 @@ The dedicated **C** indicator lights when host Caps Lock or local Caps Word is
 active. **W** lights when any layer above layer 0 is
 active, including held, toggled or default layers. These indicators work
 independently of key lighting. See [C, W and OS indicators](INDICATORS.md) and [Mac/PC mode](MAC-PC.md).
+
+## Mouse keys
+
+Assign `KC_MS_UP`, `KC_MS_DOWN`, `KC_MS_LEFT` or `KC_MS_RIGHT` to move the
+pointer. `KC_MS_WH_*` scrolls, `KC_MS_BTN1` through `KC_MS_BTN8` hold mouse
+buttons, and `KC_MS_ACCEL0` through `KC_MS_ACCEL2` change acceleration while
+held. QMK Settings controls cursor and wheel delay, interval and acceleration.
+See [Compact Mouse Keys](COMPACT-MOUSE-KEYS.md) for keycodes, defaults and
+movement limits.
 
 ## Unlocking Vial
 
@@ -273,6 +304,6 @@ The available profiles and their limits are listed in
 support. Before assigning an action, check that it is supported by the installed
 firmware.
 
-The `main` release profile includes compact [Tap Dance](COMPACT-TAP-DANCE.md),
+The `main` profile includes compact [Tap Dance](COMPACT-TAP-DANCE.md),
 [Key Overrides](COMPACT-KEY-OVERRIDES.md) and [QMK Settings](QMK-SETTINGS.md).
 The other source build configurations are documented in [Build profiles](BUILD-PROFILES.md).

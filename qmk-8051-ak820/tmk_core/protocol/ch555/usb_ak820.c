@@ -56,12 +56,10 @@ volatile UINT8 KB_USB_SetReport;
 volatile __xdata uint8_t ak820_boot_stage;
 volatile __xdata uint8_t ak820_main_heartbeat;
 
-enum { RAW_IDLE, RAW_RX, RAW_READY, RAW_WORK, RAW_TX_ACTIVE, RAW_TX_WAIT,
-       RAW_DRAINED, RAW_CANCELLED };
 enum { CTRL_IDLE, CTRL_DATA_IN, CTRL_STATUS_OUT, CTRL_STATUS_IN, CTRL_DATA_OUT };
 enum { OUTPUT_NONE, OUTPUT_RAW, OUTPUT_LED, OUTPUT_SHARED_LED };
 
-static volatile __data uint8_t raw_state;
+volatile __data uint8_t raw_state;
 __xdata uint8_t raw_buffer[RAW_EPSIZE];
 static __bit raw_reply_without_nvm; /* main only; classified before handler edits */
 static volatile ak820_flag_t keyboard_reset;

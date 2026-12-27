@@ -37,7 +37,7 @@ from test_keyboard import unittest_counts
 from ak820_runtime_safety import combine as combine_runtime_safety
 
 FORMAT = 'ak820-configured-build-1'
-WINDOWS = ((0x28a0, 0x3000), (0x3027, 0xc700))
+WINDOWS = ((0x28a0, 0x3000), (0x3027, 0xd700))
 SYMBOLS = {'grave-escape': '_process_grave_esc', 'tap-dance': '_ak820_tap_dance_process', 'key-overrides': '_ak820_key_override_process', 'qmk-settings': '_ak820_settings_set', 'os-indicators': '_ak820_os_indicator_value', 'leader': '_ak820_leader_process', 'nkro-control': '_process_ak820_nkro', 'one-shot': '_ak820_oneshot_process',
            'mouse-keys': '_mousekey_task', 'auto-shift': '_ak820_autoshift_process',
            'dynamic-macros': '_ak820_dynamic_macro_process'}
@@ -218,12 +218,12 @@ def retained_static_symbols(report, build, code):
 
 def check_feature_symbols(symbols, selected, code):
     for feature, symbol in SYMBOLS.items():
-        if feature == 'qmk-settings' and selected.get('compact_controls_version') in (2, 3):
+        if feature == 'qmk-settings' and selected.get('compact_controls_version') in (2, 3, 4):
             symbol = COMPACT_SETTINGS_SYMBOL
         require((symbol in symbols and symbols[symbol] in code) ==
                 (feature in selected['optional_features']), 'Compiled feature differs from profile: ' + feature)
     if 'qmk-settings' in selected['optional_features']:
-        unexpected = (SYMBOLS['qmk-settings'] if selected.get('compact_controls_version') in (2, 3)
+        unexpected = (SYMBOLS['qmk-settings'] if selected.get('compact_controls_version') in (2, 3, 4)
                       else COMPACT_SETTINGS_SYMBOL)
         require(unexpected not in symbols, 'Compiled feature differs from profile: qmk-settings')
     for feature, symbol in STATIC_BITS.items():
@@ -779,7 +779,7 @@ def inspect(build, toolchain):
     require(report.get('keyboard') == 'ajazz/ak820' and report.get('keymap') == 'vial' and
             report.get('build_id') == selected['nvm_schema'] and report.get('hardware_validated') is False,
             'Wrong target, saved schema or hardware claim')
-    require(report.get('code_window') == [0x3027, 0xc700] and
+    require(report.get('code_window') == [0x3027, 0xd700] and
             {tuple(window) for window in report.get('code_windows', [])} == set(WINDOWS) and
             report.get('xram_window') in ([0x400, 0x1000], [0x440, 0x1000]), 'Experimental linker windows cannot qualify')
     validate_inputs(report, QMK, toolchain)
@@ -1048,6 +1048,38 @@ def profile_test_plan(name, build, toolchain, selected=None):
         plan.append((feature + '-linked', QMK,
                      [sys.executable, 'tests/' + folder + '/linked.py', '--build-dir', str(build),
                       '--s51', str(toolchain / 'bin/s51'), '--output-dir', str(output / folder)]))
+    features = set(selected['optional_features'])
+    if {'qmk-settings', 'one-shot'} <= features:
+        for case, script in (('classic-input', 'ak820_classic_input/run.py'),
+                             ('source-cache', 'ak820_classic_input/cache.py'),
+                             ('magic-masks', 'ak820_core_compact/magic_asm.py'),
+                             ('classic-storage', 'ak820_classic_input/storage.py'),
+                             ('combo', 'ak820_combo/emitted.py'),
+                             ('alt-repeat', 'ak820_repeat/alt_linked.py')):
+            plan.append((case + '-linked', QMK,
+                         [sys.executable, '-B', 'tests/' + script, '--build-dir', str(build),
+                          '--s51', str(toolchain / 'bin/s51'), '--output-dir', str(output / case)]))
+        plan.append(('layers-cpu', QMK,
+                     [sys.executable, '-B', 'tests/ak820_classic_input/layers_cpu.py',
+                      '--sdcc', str(toolchain / 'bin/sdcc'), '--s51', str(toolchain / 'bin/s51'),
+                      '--output-dir', str(output / 'layers-cpu')]))
+        plan.append(('storage-v4', QMK, [sys.executable, '-B', '-m', 'unittest', 'discover',
+                                         '-s', 'tests/ak820_package', '-p', 'test_v4_storage_contract.py']))
+        for case, script in (('alt-repeat', 'ak820_repeat/alt_lookup.py'),
+                             ('combo', 'ak820_combo/run.py'),
+                             ('keymap', 'ak820_keymap/run.py'),
+                             ('extension-storage', 'ak820_extensions/storage.py'),
+                             ('vial-adapters', 'vial_packet_adapters/run.py'),
+                             ('combo-adapter', 'vial_packet_adapters/combo.py')):
+            plan.append((case + '-host', QMK, [sys.executable, '-B', 'tests/' + script]))
+        for case, script in (('alt-repeat', 'ak820_repeat/alt_cpu.py'),
+                             ('generated-actions', 'ak820_combo/actions_cpu.py'),
+                             ('mouse-unit', 'ak820_mousekeys/unit_cpu.py')):
+            if case == 'mouse-unit' and 'mouse-keys' not in features:
+                continue
+            plan.append((case + '-cpu', QMK,
+                         [sys.executable, '-B', 'tests/' + script, '--sdcc', str(toolchain / 'bin/sdcc'),
+                          '--simulator', str(toolchain / 'bin/s51')]))
     if {'auto-shift', 'tap-dance'}.issubset(selected['optional_features']):
         plan.append(('tapping-continuations', QMK,
                      [sys.executable, '-B', 'tests/ak820_tapping/continuations.py']))
@@ -1074,6 +1106,9 @@ def profile_test_plan(name, build, toolchain, selected=None):
     for feature, folder in (('tap-dance', 'ak820_tap_dance'), ('key-overrides', 'ak820_key_overrides'), ('qmk-settings', 'ak820_settings')):
         if feature not in selected['optional_features']:
             continue
+        if feature == 'tap-dance':
+            plan.append(('tap-dance-cpu', QMK, [sys.executable, '-B', 'tests/ak820_tap_dance/cpu.py',
+                         '--sdcc', str(toolchain / 'bin/sdcc'), '--simulator', str(toolchain / 'bin/s51')]))
         plan.append((feature + '-host', QMK, [sys.executable, 'tests/' + folder + '/host.py']))
         plan.append((feature + '-linked', QMK, [sys.executable, 'tests/' + folder + '/linked.py',
                     '--build-dir', str(build), '--s51', str(toolchain / 'bin/s51'),

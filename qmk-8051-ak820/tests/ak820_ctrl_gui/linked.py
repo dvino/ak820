@@ -13,7 +13,7 @@ def rows(*keys):
     result=[0]*16
     for r,c in keys: result[r] |= 1<<c
     return result
-def assign(r,c,k): return [e.memory('rom',0xC740+2*(8*r+c),k.to_bytes(2,'big'))]
+def assign(r,c,k): return [e.memory('rom',0xD740+2*(8*r+c),k.to_bytes(2,'big'))]
 def report(key=0,mods=0): return [mods,0,key,0,0,0,0,0]
 
 def main():
@@ -87,7 +87,7 @@ def main():
         cases.append(u.run_case(fw,'nkro-modifier-bitmap-follows-swap',setup,[
             ('physical','_actual_keyboard_report',8,report(4,1),fw.transition(rows(ctrl,letter),100)),
             ('swapped-6kro','_actual_keyboard_report',8,report(4,8),fw.transition(rows(ctrl,cg,letter),120)),
-            ('nkro-on','_keymap_config',2,[0x80,0],fw.transition(rows(ctrl,cg,nkro,letter),140)+fw.transition(rows(cg),160)),
+            ('nkro-on','_keymap_config',2,[0x80,3] if '_ak820_physical_input' in fw.symbols else [0x80,0],fw.transition(rows(ctrl,cg,nkro,letter),140)+fw.transition(rows(cg),160)),
             ('swapped-nkro','_actual_keyboard_report',4,[6,8,0x10,0],fw.transition(rows(ctrl,cg,letter),180)),
             ('control-up','_actual_keyboard_report',4,[6,0,0x10,0],fw.transition(rows(cg,letter),200)),
             ('letter-up','_actual_keyboard_report',4,[6,0,0,0],fw.transition(rows(),220)),

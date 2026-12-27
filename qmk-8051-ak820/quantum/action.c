@@ -117,7 +117,6 @@ void action_exec(keyevent_t event) {
 #ifdef AK820_COMPACT_TAPPING
     if (!ak820_tapping_before(&event)) return;
 #    ifdef AK820_COMPACT_TAP_DANCE
-    ak820_tap_dance_task(event.time);
     if (!ak820_tap_dance_before(&event)) return;
 #    endif
 #    ifdef AK820_COMPACT_AUTOSHIFT
@@ -239,7 +238,6 @@ void ak820_ph_action_continue(ak820_ph_action_context_t AK820_RECORD_MEM *contex
 #ifdef AK820_COMPACT_TAPPING
     if (!ak820_tapping_before(&context->event)) return;
 #    ifdef AK820_COMPACT_TAP_DANCE
-    ak820_tap_dance_task(context->event.time);
     if (!ak820_tap_dance_before(&context->event)) return;
 #    endif
 #    ifdef AK820_COMPACT_AUTOSHIFT

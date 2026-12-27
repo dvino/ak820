@@ -108,7 +108,10 @@ class PreparedUpdateTests(unittest.TestCase):
                                                    'reports/build-report.json': b'report'}, {}, b'')))
             except (app.Cancelled, TimeoutError, ValueError) as caught:
                 error = caught
-            self.assertTrue((root / 'before-update-readback' / 'rom.bin').is_file())
+            if target_build_id == app.packer.BUILD_ID:
+                self.assertTrue((root / 'before-update-readback' / 'rom.bin').is_file())
+            else:
+                self.assertFalse((root / 'before-update-readback').exists())
             mocks['keyboard_smoke'].assert_not_called()
             return events, flash.call_count, error
 
@@ -124,10 +127,10 @@ class PreparedUpdateTests(unittest.TestCase):
         self.assertEqual(events, ['capture', 'lock', 'unlock-start', 'bootloader', 'loader', 'flash', 'application', 'capture'])
         self.assertEqual(count, 1)
 
-    def test_schema3_post_update_capture_uses_selected_strict_schema(self):
+    def test_schema4_update_stops_before_capture(self):
         _, count, error = self.run_update(target_build_id=app.packer.EXTENSION_BUILD_ID)
-        self.assertIsNone(error)
-        self.assertEqual(count, 1)
+        self.assertRegex(str(error), 'v3\\+ update qualification')
+        self.assertEqual(count, 0)
 
     def test_declined_consent_or_missing_loader_never_flashes(self):
         for failure in ('decline', 'loader', 'cancel', 'stale-unlocked', 'malformed',

@@ -55,17 +55,27 @@ class OwnerSettingsTests(fixtures.BaseCase):
         (bundle / 'installer-release.json').write_bytes(raw)
         approval = self.root / 'approval'; approval.write_bytes(b'approval')
         snapshot = app.ReleaseSnapshot(raw, files, {}, b'approval')
-        context = app.ReleaseContext('legacy', bundle, approval, manifest, snapshot=snapshot)
+        context = app.ReleaseContext('main', bundle, approval, manifest,
+                                     nvm_schema=self.context.nvm_schema, snapshot=snapshot)
         payload = app.expected_install_payload(context, backup, 'permanent', backup)
         ihx_sha = app.sha(files['firmware/application.ihx'])
         code_sha = app.sha(payload[:app.packer.CODE_END-app.packer.APP_START])
-        images = {ihx_sha: {'ihx_sha256': ihx_sha, 'code_sha256': code_sha, 'build_id': app.packer.BUILD_ID}}
+        config = workflow.settings.ak820_profiles.configuration('main')
+        definition = json.loads(files['reference/vial.json'])
+        identity = workflow.settings.catalog_settings_identity(
+            config, ihx_sha, code_sha, app.sha(workflow.settings.canonical(definition)),
+            leader_default={'format': 'ak820-leader-default-1', 'milliseconds': 300})
+        images = {ihx_sha: {**identity, 'build_id': context.nvm_schema, '_configuration': config}}
         return context, images
 
     def prepare(self, backup, suffix, reference_dir=None):
         source = self.session(self.root / ('source-'+suffix), backup)
         output = self.root / ('output-'+suffix); output.mkdir()
         context, images = self.make_context(backup)
+        # Exercise the transport guards using the offline reconstruction
+        # model. The real v4 settings workflow must refuse this same image.
+        model = patch.object(workflow.settings, 'load_profile', workflow.settings._load_profile_offline)
+        model.start(); self.addCleanup(model.stop)
         patcher = patch.object(workflow, 'trusted_catalog', return_value=self.trusted_test_catalog())
         patcher.start(); self.addCleanup(patcher.stop)
         with patch.object(app, 'load_release', return_value=context.manifest), \
@@ -73,6 +83,18 @@ class OwnerSettingsTests(fixtures.BaseCase):
             result = workflow.prepare(app, fixtures.Log(output), source,
                                       release_context=context, reference_dir=reference_dir)
         return result, context, images
+
+    def test_unqualified_schema_stops_before_target_preparation(self):
+        context, images = self.make_context(self.stock)
+        source = self.session(self.root / 'source-locked', self.stock)
+        output = self.root / 'locked'; output.mkdir()
+        with patch.object(app, 'load_release', return_value=context.manifest), \
+             patch.object(workflow, 'trusted_catalog', return_value=self.trusted_test_catalog()), \
+             patch.object(workflow.settings, '_catalog_images', return_value=images), \
+             patch.object(app, 'prepare_trial') as target:
+            with self.assertRaisesRegex(ValueError, 'qualification'):
+                workflow.prepare(app, fixtures.Log(output), source, release_context=context)
+            target.assert_not_called()
 
     def test_prepare_supported_variants_and_exact_explicit_refs(self):
         patched = bytearray(self.stock)

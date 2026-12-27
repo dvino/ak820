@@ -35,5 +35,5 @@ ifeq ($(strip $(AK820_BOARD)),yes)
   F_CPU = 32000000
   XRAM_LOC = 0x0400
   XRAM_SIZE = 0x0c00
-  CODE_SIZE = 0xc700
+  CODE_SIZE = 0xd700
 endif

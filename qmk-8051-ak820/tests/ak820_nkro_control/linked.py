@@ -8,7 +8,7 @@ f=importlib.util.module_from_spec(spec);spec.loader.exec_module(f)
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('--build-dir',type=Path,required=True);p.add_argument('--s51',type=Path,required=True);p.add_argument('--output-dir',type=Path,required=True)
 a=p.parse_args();fw=f.emitted.Firmware(a.build_dir.resolve(),a.s51.resolve(),a.output_dir.resolve())
-if max(fw.code)>=0xc700: raise ValueError('Requires production-bounded image')
+if max(fw.code)>=0xd700: raise ValueError('Requires production-bounded image')
 key,control,second,mod=(1,3),(1,2),(6,4),(0,4)
 setup=fw.initialize()+f.assign(*control,0x7011)
 checks=[
@@ -35,7 +35,7 @@ results.append(f.run_case(fw,'mode-switch-cancels-tap-and-physical-modifier',set
 ]))
 features=set(json.loads((fw.build/'build-report.json').read_text())['configuration']['optional_features'])
 if 'tap-dance' in features:
-    setup=fw.initialize()+f.assign(*control,0x7011)+f.assign(*key,0x5700)+[f.emitted.memory('rom',0xcdc0,[4,0,0xe0,0,6,0,7,0,200,0])]
+    setup=fw.initialize()+f.assign(*control,0x7011)+f.assign(*key,0x5700)+[f.emitted.memory('rom',0xddc4,[4,0,0xe0,0,6,0,7,0,200,0])]
     results.append(f.run_case(fw,'mode-switch-cancels-tap-dance-hold',setup,[
         ('held_ctrl','_owned_mods',1,[1],fw.transition(f.rows(key),100)+fw.transition(f.rows(key),310)),
         ('cancelled','_owned_mods',1,[0],fw.transition(f.rows(key,control),330)),

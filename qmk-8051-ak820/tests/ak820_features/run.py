@@ -35,7 +35,7 @@ def rows(*keys):
 
 
 def assign(row, col, keycode, layer=0):
-    return [emitted.memory("rom", 0xC740 + 256 * layer + 2 * (8 * row + col),
+    return [emitted.memory("rom", 0xD740 + 256 * layer + 2 * (8 * row + col),
                            keycode.to_bytes(2, "big"))]
 
 
@@ -151,8 +151,8 @@ def cases(fw):
                    1, 5, 0x79, 0x7C]) + bytes(16)
     macro_key = (0, 0)
     macro_setup = (setup + assign(*macro_key, 0x7700) +
-                   [emitted.memory("rom", 0xCEF0, [0, len(macro), 0]),
-                    emitted.memory("rom", 0xCF00, macro)] + fw.call("_ak820_macro_init"))
+                   [emitted.memory("rom", 0xDEF0, [0, len(macro), 0]),
+                    emitted.memory("rom", 0xDF00, macro)] + fw.call("_ak820_macro_init"))
     yield run_case(fw, "repeat-macro-recursion-and-following-event", macro_setup, [
         ("first_macro_report", "_actual_keyboard_report", 8, report(), fw.transition(rows(macro_key), 100)),
         ("first_macro_layer", "_layer_state", 1, [0], []),
@@ -164,8 +164,8 @@ def cases(fw):
     # The Repeat down path must not mistake that nested up for its own release.
     macro = bytes([1, 7, 0x21, 0x52, 1, 2, 4]) + bytes(16)
     macro_setup = (setup + assign(*macro_key, 0x7700) +
-                   [emitted.memory("rom", 0xCEF0, [0, len(macro), 0]),
-                    emitted.memory("rom", 0xCF00, macro)] + fw.call("_ak820_macro_init"))
+                   [emitted.memory("rom", 0xDEF0, [0, len(macro), 0]),
+                    emitted.memory("rom", 0xDF00, macro)] + fw.call("_ak820_macro_init"))
     yield run_case(fw, "repeat-recursive-macro-preserves-down-state", macro_setup, [
         ("original_ctrl_a", "_actual_keyboard_report", 8, report(4, 1),
          fw.transition(rows(ctrl), 100) + fw.transition(rows(ctrl, macro_key), 120)),
@@ -296,7 +296,7 @@ def main():
     parser.add_argument("--output-dir", required=True, type=Path)
     args = parser.parse_args()
     fw = emitted.Firmware(args.build_dir.resolve(), args.s51.resolve(), args.output_dir.resolve())
-    if max(fw.code) >= 0xC700:
+    if max(fw.code) >= 0xD700:
         raise ValueError("Feature tests require a bounded image below the NVM fixture")
     result = {"linked_image_sha256": hashlib.sha256(fw.image.read_bytes()).hexdigest(),
               "level": "uCsim C52 linked code; no physical peripheral/USB/IRQ validation",

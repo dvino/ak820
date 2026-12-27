@@ -80,7 +80,7 @@ static void probe(void) __naked {
 }
 void invoke(void) {ak820_eeprom_update_block_xdata(buf+1,tagged(),len);}
 void done(void) __naked {__asm 00001$: sjmp 00001$ __endasm;}
-static const __code uint16_t starts[]={0,31,63,64,127,10238,10239,10240,10241,0xfffe,0xffff};
+static const __code uint16_t starts[]={0,31,63,64,127,6142,6143,6144,6145,0xfffe,0xffff};
 static const __code uint16_t lengths[]={0,1,2,16,64,257};
 void main(void) {
  uint8_t s,n,t,m,f,u;uint16_t i,cases=0;

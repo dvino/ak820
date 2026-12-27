@@ -199,7 +199,7 @@ for variant in ('nested', 'control', 'overflow'):
     assert len(re.findall(r'lcall\s+_ak820_keycode_at', driver_asm)) >= 2
     assert (bool(re.search(r'lcall\s+_vial_keycode_down', driver_asm))) == (variant != 'control')
     assert (bool(re.search(r'lcall\s+_vial_keycode_up', driver_asm))) == (variant != 'control')
-    cmd = [str(TOOL / 'sdcc'), '-mmcs51', '--model-large', '--iram-size', '0x0100', '--xram-size', '0x0c00', '--xram-loc', '0x0400', '--code-size', '0xc700', *map(str, objects), '-o', str(out / (variant + '.ihx'))]
+    cmd = [str(TOOL / 'sdcc'), '-mmcs51', '--model-large', '--iram-size', '0x0100', '--xram-size', '0x0c00', '--xram-loc', '0x0400', '--code-size', '0xd700', *map(str, objects), '-o', str(out / (variant + '.ihx'))]
     commands.append(cmd)
     subprocess.run(cmd, cwd=out, check=True, text=True)
     text = (out / (variant + '.map')).read_text()

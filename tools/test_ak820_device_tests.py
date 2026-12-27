@@ -33,7 +33,7 @@ class RawFixture:
         if cmd == 253 and packet[1] == 0:
             address = int.from_bytes(packet[2:4], 'big')
             rom = bytearray(65536)
-            rom[0xC700:0xEF00] = self.nvm
+            rom[protocol.pack.NVM_START:protocol.pack.NVM_END] = self.nvm
             reply[5:5+packet[4]] = rom[address:address+packet[4]]
         elif cmd == 253:
             reply = bytearray(bytes((253, 1, 1, 168))+bytes(28))
@@ -63,11 +63,11 @@ class RawFixture:
             reply = bytearray(self.compressed[start:start+32].ljust(32,b'\0'))
         elif cmd == 17: reply[1] = 6
         elif cmd == 12: reply[1] = 16
-        elif cmd == 13: reply[1:3] = b'\x20\0'
+        elif cmd == 13: reply[1:3] = protocol.pack.MACRO_SIZE.to_bytes(2, 'big')
         elif cmd == 14:
             offset = int.from_bytes(packet[1:3], 'big')
             length = int.from_bytes(self.nvm[2033:2035], 'little')
-            ready = self.nvm[2032] == 0 and 16 <= length <= 8192
+            ready = self.nvm[2032] == 0 and 16 <= length <= protocol.pack.MACRO_SIZE
             for index in range(packet[3]):
                 at = offset+index
                 reply[4+index] = self.nvm[2048+at] if ready and at < length else 0
@@ -104,7 +104,7 @@ class DeviceTests(unittest.TestCase):
             return_value=(types.SimpleNamespace(validate_rom=lambda *args: None), profile))
         approved.start()
         self.addCleanup(approved.stop)
-        api = protocol.DeviceAPI({'definition': raw.definition}, self.output, lambda: raw,
+        api = protocol.DeviceAPI({'definition': raw.definition, 'settings_record_version': 2, 'nvm_schema': protocol.pack.BUILD_ID}, self.output, lambda: raw,
                                  allow_writes=True, verification=('mock', 'mock', 'mock'))
         self.addCleanup(api.close)
         return api, raw
@@ -123,7 +123,7 @@ class DeviceTests(unittest.TestCase):
         for layer in range(6):
             for key in matrix:
                 self.assertEqual(api.get_key(layer, key), int.from_bytes(raw.nvm[64+layer*256+key[0]*16+key[1]*2:66+layer*256+key[0]*16+key[1]*2], 'big'))
-        self.assertEqual(api.macros(), bytes(raw.nvm[2048:10240]))
+        self.assertEqual(api.macros(), bytes(raw.nvm[2048:6144]))
 
     def test_locked_normal_remaps_and_all_encoder_slots_restore(self):
         api, raw = self.api()
@@ -180,14 +180,15 @@ class DeviceTests(unittest.TestCase):
 
     def test_readonly_main_checks_macros_and_rejects_an_old_record_before_setters(self):
         api, raw = self.api()
-        api.binding.update(nvm_schema=protocol.pack.EXTENSION_BUILD_ID, settings_record_version=3)
+        api.binding.update(nvm_schema=protocol.pack.EXTENSION_BUILD_ID, settings_record_version=4,
+                           leader_default={'format': 'ak820-leader-default-1', 'milliseconds': 517})
         api.initialize = lambda: None
-        raw.nvm[:] = protocol.pack.migrate_vial_nvm(
-            raw.nvm, protocol.pack.BUILD_ID, target_build_id=protocol.pack.EXTENSION_BUILD_ID,
-            default_leader=517)[0]
+        raw.nvm[3] = 1
+        raw.nvm[37:40] = protocol.pack.EXTENSION_BUILD_ID.to_bytes(3, 'little')
+        raw.nvm[0x780:0x7b4] = protocol.extensions.settings_record(version=4, default_leader=517)
         self.assertEqual(len(runner.check_readonly(api, self.report())), 83)
-        raw.nvm[0x6A8:0x6C0] = protocol.extensions.settings_record(version=2)
-        with self.assertRaisesRegex(ValueError, 'v3 settings'):
+        raw.nvm[0x780:0x7b4] = protocol.extensions.settings_record(version=2) + bytes(28)
+        with self.assertRaises(ValueError):
             api.read_nvm()
         raw.nvm[:] = protocol.pack.empty_nvm()
         with self.assertRaisesRegex(ValueError, 'schema'):
@@ -198,25 +199,25 @@ class DeviceTests(unittest.TestCase):
         api, raw = self.api()
         raw.nvm[2048:2066] = b'A\0B'+bytes(15)
         raw.nvm[2033:2035] = (18).to_bytes(2,'little')
-        raw.nvm[2066:10240] = b'\x7f'*(10240-2066)
-        expected = b'A\0B'+bytes(15)+bytes(8192-18)
+        raw.nvm[2066:6144] = b'\x7f'*(6144-2066)
+        expected = b'A\0B'+bytes(15)+bytes(4096-18)
         self.assertEqual(api.macros(), expected)
         self.assertEqual(api.macro_view(bytes(raw.nvm)), expected)
-        self.assertNotEqual(expected,bytes(raw.nvm[2048:10240]))
+        self.assertNotEqual(expected,bytes(raw.nvm[2048:6144]))
         api.initialize = lambda:None
         runner.check_readonly(api,self.report())
 
     def test_macro_busy_and_invalid_length_fail_closed(self):
         api, raw = self.api()
-        for busy, length in ((1,16),(0,15),(0,8193)):
+        for busy, length in ((1,16),(0,15),(0,4097)):
             image = bytearray(raw.nvm)
             image[2032] = busy
             image[2033:2035] = length.to_bytes(2,'little')
             with self.subTest(busy=busy,length=length), self.assertRaises(ValueError):
                 api.macro_view(bytes(image))
         raw.nvm[2032] = 1
-        raw.nvm[2048:10240] = b'\x7f'*8192
-        self.assertEqual(api.macros(), bytes(8192))
+        raw.nvm[2048:6144] = b'\x7f'*4096
+        self.assertEqual(api.macros(), bytes(4096))
 
     def test_build_or_approval_failure_precedes_device_open(self):
         for message in ('bad approval', 'IHX/MAP mismatch', 'wrong recovery backup'):
@@ -311,7 +312,14 @@ class DeviceTests(unittest.TestCase):
         manifest['files']['reviews/independent-review.md'] = {
             'size': review_path.stat().st_size, 'sha256': protocol.pack.digest(review_path.read_bytes())}
         manifest_path.write_text(json.dumps(manifest))
-        with mock.patch.object(protocol.transport,'session_image') as session, mock.patch.object(protocol.transport,'select_application') as opened:
+        # Validate this historical build against its own CODE window, without
+        # presenting its metadata as evidence for the current firmware layout.
+        report = json.loads((release / 'reports/build-report.json').read_text())
+        start, end = report['code_window']
+        with mock.patch.object(protocol.diag, 'CODE_START', start), \
+             mock.patch.object(protocol.diag, 'CODE_END', end), \
+             mock.patch.object(protocol.transport, 'session_image') as session, \
+             mock.patch.object(protocol.transport, 'select_application') as opened:
             with self.assertRaisesRegex(ValueError, 'approval is missing'):
                 protocol.bind(release,self.output/'missing',self.output/'no-approval.json')
         session.assert_not_called(); opened.assert_not_called()

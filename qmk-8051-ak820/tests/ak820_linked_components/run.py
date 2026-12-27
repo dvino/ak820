@@ -32,7 +32,7 @@ def main():
     immutable_before={str(p):digest(p) for p in immutable_paths}
     mem=emitted.memory
     fw.initialize=lambda:[f"run {fw.address('__sdcc_gsinit_startup'):#x} {fw.address('_main'):#x}",mem('sfr',0xa8,[0]),mem('sfr',0xe8,[0])]
-    high=sorted(p for p in fw.code if p>=0xc700)
+    high=sorted(p for p in fw.code if p>=0xd700)
     groups=[]
     for p in high:
         if not groups or p!=groups[-1][-1]+1: groups.append([])
@@ -130,25 +130,22 @@ def main():
             results['sections']['rgb']=session('rgb',rgb); assert digest(config)==before
         if 'combo' in a.sections.split(','):
             def combo(c):
-                count=0; whole=0; crosses=0
+                count=0; whole=0
                 for unlocked in (0,1):
                     write(c,'_vial_unlocked',[unlocked])
-                    for kind in ('valid','marker','version','duplicate','empty'):
+                    for kind in ('valid','invalid-third','invalid-fourth','duplicate','empty'):
                         for index in (range(256) if kind=='valid' else range(8)):
                             if count%64==0:(out/'progress.json').write_text(json.dumps({'section':'combo','completed':count,'total':576}))
                             offset=0x658+index*10; page=offset//64; start=offset%64
                             data=[0]*64
-                            row=[4,0,5,0,0x20,8,1,0,6,0]
-                            if kind=='marker':row[4]=0
-                            if kind=='version':row[6]=2
+                            row=[4,0,5,0,6,0,7,0,8,0]
+                            if kind=='invalid-third':row[4]=1
+                            if kind=='invalid-fourth':row[7]=1
                             if kind=='duplicate':row[2]=4
-                            if kind=='empty':row=[0,0,0,0,0x20,8,1,0,0,0]
-                            fits=start+10<=64
-                            if fits:data[start:start+10]=row
-                            else:
-                                # A split record cannot be fully supplied by one cache page.
-                                # Prime the page holding marker and invalidate both marker bytes.
-                                marker=offset+4; page=marker//64; data[(marker%64)]=0
+                            if kind=='empty':row=[0]*10
+                            if index<8:
+                                assert start+10<=64, ('cross-page Combo row',index)
+                                data[start:start+10]=row
                             commands=[]
                             for name,value in [('_page_valid',1),('_page_dirty',0),('_storage_failed',0),('_cached_page',page&255),('_batch_depth',1)]:commands+=fw.write(name,[value])
                             commands+=fw.write('_page_data',data)
@@ -158,13 +155,14 @@ def main():
                             obs += [(name,fw.symbol_space(name),fw.address(name),1) for name in ('_cached_page','_page_valid','_page_dirty','_storage_failed')]
                             actual=batch(c,commands,obs)
                             expected=packet.copy(); expected[0]=0 if index<8 else 255;expected[1:11]=[0]*10
-                            if index<8 and fits and kind=='valid':expected[1:11]=[4,0,5,0,0,0,0,0,6,0]
+                            if index<8 and kind=='valid':expected[1:11]=row
                             assert actual['packet']==[0xb9]+expected+[0x6d],('combo',unlocked,kind,index)
                             assert actual['cache']==data
                             assert actual['_cached_page']==[page&255]
                             assert actual['_page_valid']==[1] and actual['_page_dirty']==[0] and actual['_storage_failed']==[0]
-                            count+=1;whole+=int(index<8 and fits);crosses+=int(index<8 and not fits)
-                return {'pass':True,'cases':count,'all_indices':256,'lock_states':2,'row_forms':5,'wholly_cached_valid_index_cases':whole,'split_record_corrupt_marker_cases':crosses,'limitation':'Split records are forced invalid at a cached marker byte; valid cross-page records and physical flash reads are not qualified.'}
+                            count+=1;whole+=int(index<8)
+                return {'pass':True,'cases':count,'all_indices':256,'lock_states':2,'row_forms':5,
+                        'wholly_cached_valid_index_cases':whole,'limitation':'Cached rows only. Physical storage reads are not tested.'}
             results['sections']['combo']=session('combo',combo)
         if 'update' in a.sections.split(','):
             def update(c):
@@ -176,14 +174,14 @@ def main():
                 entry=fw.address('_ak820_eeprom_update_block_xdata')
                 stack_kernel=bytes(fw.code.get(entry+i,0) for i in range(4))==bytes.fromhex('c082c083')
                 for failed,dirty in itertools.product((0,1),repeat=2):
-                    paths=[(64,0,'zero'),(64,16,'equal'),(64,16,'first'),(64,16,'last'),(127,1,'equal'),(127,1,'first'),(120,8,'last'),(128,0,'zero'),(0x2800,4,'outside-equal'),(0xffff,1,'outside-equal'),(127,2,'cross-equal'),(0xffff,2,'wrap-equal')]
+                    paths=[(64,0,'zero'),(64,16,'equal'),(64,16,'first'),(64,16,'last'),(127,1,'equal'),(127,1,'first'),(120,8,'last'),(128,0,'zero'),(0x1800,4,'outside-equal'),(0xffff,1,'outside-equal'),(127,2,'cross-equal'),(0xffff,2,'wrap-equal')]
                     for offset,length,kind in paths:
                         data=[(i*13+7)&255 for i in range(64)]
                         page=0 if kind=='wrap-equal' else 1
                         source=[]
                         for j in range(length):
                             at=(offset+j)&65535
-                            source.append(0 if at>=0x2800 else data[at%64] if at//64==page else fw.code.get(0xc700+at,255))
+                            source.append(0 if at>=0x1800 else data[at%64] if at//64==page else fw.code.get(0xd700+at,255))
                         if kind=='first':source[0]^=0x5a
                         if kind=='last':source[-1]^=0x5a
                         cache(c,page,data,dirty,failed)

@@ -77,6 +77,16 @@ def canonical(value):
     return (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2) + '\n').encode('utf-8')
 
 
+def _comparison_bytes(value):
+    """Compare JSON types and values without rendering a human-readable file.
+
+    Recheck the live inputs on each call. The canonical representation for
+    manifests, digests and exported files stays unchanged.
+    """
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, allow_nan=False,
+                      separators=(',', ':')).encode('utf-8')
+
+
 def _json(raw):
     def pairs(items):
         result = {}
@@ -94,8 +104,7 @@ def load_profile(bundle, native_backup, *, trusted_catalog=None, release_files=N
             and not trusted_catalog.get('historical_sources', []),
             'A current-only settings catalog is required')
     profile = _load_profile_offline(bundle, native_backup, trusted_catalog=trusted_catalog, release_files=release_files)
-    if profile['compatible_images'][profile['ihx_sha256']].get('settings_record_version') == 3:
-        raise ValueError('Settings v3 exact-image qualification and identity gates are pending')
+    _require_live_settings_qualified(profile)
     return profile
 
 
@@ -113,6 +122,9 @@ def _load_profile_offline(bundle, native_backup, *, trusted_catalog=None, releas
     images = _catalog_images(trusted_catalog) if trusted_catalog is not None else _legacy_images()
     require(ihx_sha256 in images,
             'Unsupported firmware build for settings preservation')
+    require(images[ihx_sha256]['build_id'] == extensions.SCHEMA and
+            images[ihx_sha256].get('settings_record_version') == 4,
+            'Historical package reconstruction is unsupported')
     native_backup = bytes(native_backup)
     pack.validate_native(native_backup)
     if release_files is None:
@@ -125,8 +137,9 @@ def _load_profile_offline(bundle, native_backup, *, trusted_catalog=None, releas
     nvm, _ = pack.migrate(native_backup, code, symbols)
     schema = images[ihx_sha256]['build_id']
     map_bytes = mapfile.read_bytes() if release_files is None else release_files['firmware/application.map']
-    nvm, _ = pack.nvm_for_target(nvm, pack.BUILD_ID, target_build_id=schema,
-                                 code=code, map_bytes=map_bytes)
+    if schema != pack.BUILD_ID:
+        nvm, _ = pack.initial_nvm_for_target(nvm, target_build_id=schema,
+                                             code=code, map_bytes=map_bytes)
     payload = pack.pack(code, symbols, native_backup, nvm, False, target_build_id=schema)
     definition = _json((bundle / 'reference/vial.json').read_bytes() if release_files is None
                        else release_files['reference/vial.json'])
@@ -136,7 +149,7 @@ def _load_profile_offline(bundle, native_backup, *, trusted_catalog=None, releas
     require(images[ihx_sha256].get('definition_sha256', pack.digest(canonical(definition))) ==
             pack.digest(canonical(definition)), 'Settings definition differs from the exact catalog image')
     image = images[ihx_sha256]
-    if image.get('settings_record_version') == 3:
+    if image.get('settings_record_version') in (3, 4):
         map_text = map_bytes.decode('ascii')
         require(ak820_leader_marker.extract(map_text, code, payload[:pack.CODE_END-pack.APP_START]) == image['leader_default'],
                 'Leader default differs from the exact packed image')
@@ -167,7 +180,7 @@ def _supported_keycodes(features, macro_layer_tap, compact_controls_version=1):
                  and (macro_layer_tap or not macro_layer_tap_keycode(code)))
 
 
-def catalog_settings_identity(configuration, ihx_sha256, code_sha256, definition_sha256, *, combo_actions=('caps-word-toggle',), macro_layer_tap=True, direct_protocol=None, leader_default=None):
+def catalog_settings_identity(configuration, ihx_sha256, code_sha256, definition_sha256, *, combo_actions=None, macro_layer_tap=True, direct_protocol=None, leader_default=None):
     """Describe a measured packed image; this grants no release/write approval.
 
     CODE is SHA256 of permanent packed bytes [APP_START:CODE_END], including
@@ -175,6 +188,10 @@ def catalog_settings_identity(configuration, ihx_sha256, code_sha256, definition
     The caller must obtain the catalog from a separately trusted source.
     """
     config = ak820_profiles.validate_configuration(configuration)
+    if combo_actions is None:
+        combo_actions = ['caps-word-toggle']
+        if config['nvm_schema'] == extensions.SCHEMA and 'mouse-keys' in config['optional_features']:
+            combo_actions.append('mouse-keys')
     return _settings_identity(config, ihx_sha256, code_sha256, definition_sha256,
                               combo_actions=combo_actions, macro_layer_tap=macro_layer_tap, direct_protocol=direct_protocol, leader_default=leader_default)
 
@@ -182,13 +199,16 @@ def catalog_settings_identity(configuration, ihx_sha256, code_sha256, definition
 def _settings_identity(config, ihx_sha256, code_sha256, definition_sha256, *, combo_actions, macro_layer_tap, direct_protocol=None, leader_default=None):
     require(all(_sha(v) for v in (ihx_sha256, code_sha256, definition_sha256)),
             'Invalid settings image digest')
-    require(type(combo_actions) in (list, tuple) and list(combo_actions) in ([], ['caps-word-toggle']),
+    require(type(combo_actions) in (list, tuple) and (
+            list(combo_actions) in ([], ['caps-word-toggle']) or
+            (list(combo_actions) == ['caps-word-toggle', 'mouse-keys'] and
+             config['nvm_schema'] == extensions.SCHEMA and 'mouse-keys' in config['optional_features'])),
             'Unknown Combo action capability')
     require(type(macro_layer_tap) is bool, 'Invalid macro layer tap capability')
     features = config['optional_features']
     version = config.get('compact_controls_version', 1)
     settings_version = version if 'qmk-settings' in features else min(version, 2)
-    if settings_version == 3:
+    if settings_version in (3, 4):
         require(type(leader_default) is dict and set(leader_default) == {'format', 'milliseconds'} and
                 leader_default['format'] == 'ak820-leader-default-1', 'Invalid exact-image Leader default')
         extensions.leader_default(leader_default['milliseconds'])
@@ -201,9 +221,9 @@ def _settings_identity(config, ihx_sha256, code_sha256, definition_sha256, *, co
             'supported_keycodes': list(_supported_keycodes(tuple(sorted(features)), macro_layer_tap, config.get('compact_controls_version', 1))),
             'macro_layer_tap': macro_layer_tap,
             **({'compact_controls_version': version, 'settings_record_version': settings_version, 'combo_media': True} if version >= 2 else {}),
-            **({'leader_default': leader_default} if settings_version == 3 else {}),
+            **({'leader_default': leader_default} if settings_version in (3, 4) else {}),
             **({'direct_protocol': 1} if direct_protocol == 1 else {}),
-            'combo_actions': list(combo_actions), 'combos_version': 1, 'extensions_version': 1 if config['nvm_schema'] == extensions.SCHEMA else None}
+            'combo_actions': list(combo_actions), 'combos_version': 2 if config['nvm_schema'] == extensions.SCHEMA else 1, 'extensions_version': 1 if config['nvm_schema'] in (0x082003, extensions.SCHEMA) else None}
 
 
 def _catalog_images(catalog):
@@ -233,7 +253,7 @@ def _catalog_images(catalog):
                                              value.get('code_sha256'), value.get('definition_sha256'),
                                              combo_actions=value.get('combo_actions', []), macro_layer_tap=value.get('macro_layer_tap', False), direct_protocol=value.get('direct_protocol'), leader_default=value.get('leader_default'))
         compared = {'combo_actions': [], 'macro_layer_tap': False, **value}
-        require(canonical(compared) == canonical(expected), 'Settings identity fields/features/keycodes differ from configuration')
+        require(_comparison_bytes(compared) == _comparison_bytes(expected), 'Settings identity fields/features/keycodes differ from configuration')
         require(row.get('profile') == config['profile'] and row.get('identity', {}).get('ihx_sha256') == value['ihx_sha256']
                 and row['identity'].get('nvm_schema') == value['nvm_schema'],
                 'Settings identity differs from measured image')
@@ -284,21 +304,25 @@ def _profile_images(profile):
                                                  image.get('definition_sha256'), combo_actions=image.get('combo_actions', []), macro_layer_tap=image.get('macro_layer_tap', False), direct_protocol=image.get('direct_protocol'), leader_default=image.get('leader_default'))
             compared = {'combo_actions': [], 'macro_layer_tap': False,
                         **{k: v for k, v in image.items() if k != '_configuration'}}
-            require(canonical(compared) == canonical({**expected, 'build_id': expected['nvm_schema']}),
+            require(_comparison_bytes(compared) == _comparison_bytes({**expected, 'build_id': expected['nvm_schema']}),
                     'Settings image metadata differs from exact capability contract')
         if image.get('build_id') == extensions.SCHEMA:
             config = _image_configuration(image)
-            require(image.get('extensions_version') == 1 and image.get('combos_version') == 1
+            require(image.get('extensions_version') == 1 and image.get('combos_version') == 2
                     and config['nvm_schema'] == extensions.SCHEMA
                     and set(image.get('features', ())) == set(config['optional_features'])
                     and len(image.get('features', ())) == len(config['optional_features']),
-                    'Schema03 requires reviewed typed module metadata matching configuration')
+                    'Schema04 requires reviewed typed module metadata matching configuration')
     return images
 
 
 def _rom_identity(rom, profile):
+    return _match_rom(rom, _profile_images(profile))
+
+
+def _match_rom(rom, images):
     code_sha256 = pack.digest(rom[pack.APP_START:pack.CODE_END])
-    matches = [image for image in _profile_images(profile).values()
+    matches = [image for image in images.values()
                if image['code_sha256'] == code_sha256]
     require(len(matches) == 1, 'Running CODE is not an exact reviewed settings image')
     image = matches[0]
@@ -310,12 +334,16 @@ def _rom_identity(rom, profile):
 
 
 def validate_rom(rom, profile, expected_identity=None):
+    return _validate_rom(rom, profile, _profile_images(profile), expected_identity)
+
+
+def _validate_rom(rom, profile, images, expected_identity):
     require(len(rom) == 65536, 'Incomplete full ROM')
     native, payload = profile['backup'], profile['payload']
     require(rom[:0x27C0] == native[:0x27C0] and rom[pack.APP_END:] == native[pack.APP_END:],
             'Protected loader/tail differs from the OEM recovery session')
     require(rom[0x27C0:0x27C4] == bytes.fromhex('aa5533cc'), 'Permanent boot marker is missing')
-    image = _rom_identity(rom, profile)
+    image = _match_rom(rom, images)
     if expected_identity is not None:
         require((image['ihx_sha256'], image['code_sha256']) == tuple(expected_identity),
                 'ROM CODE differs from the recorded source image')
@@ -326,8 +354,8 @@ def validate_rom(rom, profile, expected_identity=None):
     # which may differ from a fresh migration of the OEM recovery snapshot.
     require(not any(rom[pack.NVM_END+64:pack.MANIFEST_START]), 'Journal header is not empty')
     nvm = rom[pack.NVM_START:pack.NVM_END]
-    if image.get('settings_record_version') == 3:
-        require(image['build_id'] == extensions.SCHEMA, 'Settings v3 requires schema03')
+    if image.get('settings_record_version') == 4:
+        require(image['build_id'] == extensions.SCHEMA, 'Settings v4 requires schema04')
         return pack.validate_image_nvm(nvm, image['build_id'], allow_blank=True)
     return pack.validate_nvm(nvm, image['build_id'])
 
@@ -387,49 +415,56 @@ def translated_rgb_config(raw, source_image, target_image):
     return bytes(target)
 
 
-def combo_settings(nvm):
+def combo_settings(nvm, version=1):
+    require(version in (1, 2), 'Unknown Combo profile version')
     entries = []
     for index in range(8):
         offset = DeviceAPI.COMBO_OFFSET + index*10
-        raw = nvm[offset:offset+10]
+        raw = bytes(nvm[offset:offset+10])
         # Freshly migrated images have an unused all-zero extension.
-        if raw == bytes(10):
+        if version == 2 or raw == bytes(10):
             data = raw
         else:
             require(raw[4:8] == DeviceAPI.COMBO_MARKER, 'Unknown Combo marker/version')
             data = raw[:4] + bytes(4) + raw[8:]
-        entries.append(DeviceAPI.validate_combo(data).hex())
-    return {'version': 1, 'entries_hex': entries}
+        entries.append(DeviceAPI.validate_combo(data, version=version).hex())
+    return {'version': version, 'entries_hex': entries}
 
 
 def _validate_combo_actions(combos, image):
     for entry in combos['entries_hex']:
         output = int.from_bytes(bytes.fromhex(entry)[8:10], 'little')
         require(not 0xA8 <= output <= 0xC2 or image.get('combo_media') is True, 'Media Combo is unsupported by the exact image')
+        require(not 0xCD <= output <= 0xDF or 'mouse-keys' in image.get('combo_actions', []),
+                'Mouse Keys Combo is unsupported by the exact image')
         require(output != 0x7C73 or 'caps-word-toggle' in image.get('combo_actions', []),
                 'Caps Word Combo is unsupported by the exact image')
 
 
 def _combo_capable(profile, identity=None):
-    image = _profile_images(profile)[identity or profile['ihx_sha256']]
+    return _has_combos(_profile_images(profile)[identity or profile['ihx_sha256']])
+
+
+def _has_combos(image):
     version = image.get('combos_version')
-    require(version in (None, 1), 'Unknown Combo profile version')
-    return version == 1
+    require(version in (None, 1, 2), 'Unknown Combo profile version')
+    return version in (1, 2)
 
 
 def _extensions_from_explicit_record(nvm, *, version, default_leader=None):
-    record = bytes(nvm[extensions.SETTINGS_ADDR:extensions.SETTINGS_ADDR + 24])
-    if version in (None, 2, 3):
-        require(record not in (bytes(24), b'\xff' * 24),
-                'Settings record is erased (all zero or 0xff). '
-                'Cannot recover the saved Caps Word language.')
-    if version == 3:
-        require(record[2] == 3, 'Settings record version differs from exact v3 image')
+    require(version == 4 and len(nvm) == 0x1800 and
+            nvm[37:40] == extensions.SCHEMA.to_bytes(3, 'little'),
+            'Only explicit schema04 v4 extension records are supported')
+    record = bytes(nvm[extensions.SETTINGS_ADDR:extensions.SETTINGS_ADDR + 52])
+    require(record not in (bytes(52), b'\xff' * 52), 'Settings record is erased')
+    require(record[:5] == b'QS\x04\x2d\xff', 'Settings record version differs from exact v4 image')
     return extensions.from_nvm(nvm, version=version, default_leader=default_leader)
 
 
 def settings_from_nvm(nvm, rgb_mode, *, combos=False, direct_capable=False, settings_version=None, default_leader=None):
     schema = int.from_bytes(nvm[37:40], 'little')
+    require(schema == extensions.SCHEMA and settings_version == 4,
+            'Only explicit schema04 v4 settings are supported')
     metadata = pack.validate_nvm(nvm, schema)
     length = metadata['published_macro_length']
     stream = nvm[pack.MACRO_ADDR:pack.MACRO_ADDR+length]
@@ -442,7 +477,7 @@ def settings_from_nvm(nvm, rgb_mode, *, combos=False, direct_capable=False, sett
                                                DeviceAPI.encoder_offset(layer, direction)+2], 'big')}
                 for layer in range(6) for direction in (0, 1)]
     result = {'keys': keys, 'encoders': encoders, 'layout_options': nvm[40],
-            'macros': {'count': 16, 'capacity': 8192, 'published_length': length,
+            'macros': {'count': 16, 'capacity': pack.MACRO_SIZE, 'published_length': length,
                        'logical_length': metadata['logical_macro_length'],
                        'data_hex': stream.hex(), 'commands': macro_commands(stream)},
             'rgb': {'saved_config_hex': nvm[24:32].hex(), 'current_mode_hex': rgb_mode.hex(),
@@ -455,15 +490,25 @@ def settings_from_nvm(nvm, rgb_mode, *, combos=False, direct_capable=False, sett
         result['extensions'] = _extensions_from_explicit_record(
             nvm, version=settings_version, default_leader=default_leader)
     if combos:
-        result['combos'] = combo_settings(nvm)
+        result['combos'] = combo_settings(nvm, version=2 if settings_version == 4 else 1)
     return result
 
 
 def _settings_ids(api, config):
     """Match the public form before adding the exact image's private selectors."""
-    public = api.settings_query()
+    public, cursor = [], 0
+    while True:
+        page = api.settings_query(cursor)
+        if not page:
+            break
+        require(page[0] > cursor, 'Settings capability pagination did not advance')
+        public.extend(page)
+        cursor = page[-1]
     require(public == config['runtime_qmk_settings'], 'Settings capabilities differ')
-    return public + config.get('runtime_ak820_settings', [])
+    private = config.get('runtime_ak820_settings', [])
+    if config.get('compact_controls_version') == 4:
+        private = ['ak820_' + str(qsid) for qsid in private]
+    return public + private
 
 
 def _check_getters(api, settings, image=None):
@@ -475,12 +520,18 @@ def _check_getters(api, settings, image=None):
         for qsid in _settings_ids(api, config):
             require(api.get_setting(qsid) == data['qmk_settings'][str(qsid)], 'Settings getter differs')
         counts = api.dynamic_entry_counts()
-        require(counts == (8 if 'tap-dance' in features else 0, 8,
-                           8 if 'key-overrides' in features else 0), 'Dynamic capabilities differ')
+        expected_counts = (8 if 'tap-dance' in features else 0, 8,
+                           8 if 'key-overrides' in features else 0)
+        if image.get('settings_record_version') == 4:
+            expected_counts += (8,)
+        require(counts == expected_counts, 'Dynamic capabilities differ')
         for kind, feature in (('tap_dance','tap-dance'), ('key_overrides','key-overrides')):
             if feature in features:
                 for index, raw in enumerate(data[kind]):
                     require(api.get_extension(kind, index).hex() == raw, 'Extension getter differs')
+        if image.get('settings_record_version') == 4:
+            for index, raw in enumerate(data['alt_repeat_keys']):
+                require(api.get_alt_repeat(index).hex() == raw, 'Alt Repeat getter differs')
     if 'combos' in settings:
         require(api.combo_count() == 8, 'Combo count differs')
         for index, data in enumerate(settings['combos']['entries_hex']):
@@ -493,11 +544,19 @@ def _check_getters(api, settings, image=None):
                 'Encoder getter differs from saved NVM: ' + str(item))
     require(api.get_layout_options() == settings['layout_options'], 'Layout getter differs from saved NVM')
     stream = bytes.fromhex(settings['macros']['data_hex'])
-    require(api.macros() == stream + bytes(8192-len(stream)), 'Macro getter differs from published NVM')
+    require(api.macros() == stream + bytes(pack.MACRO_SIZE-len(stream)), 'Macro getter differs from published NVM')
     require(api.rgb_mode().hex() == settings['rgb']['current_mode_hex'], 'RGB RAM differs from saved settings')
 
 
+def _require_live_settings_qualified(profile):
+    image = _profile_images(profile)[profile['ihx_sha256']]
+    require(image.get('settings_record_version', 1) < 3 and
+            image.get('build_id', 0) < 0x082003,
+            'Settings v3+ exact-image qualification and identity gates are pending')
+
+
 def capture_settings(api, profile):
+    _require_live_settings_qualified(profile)
     api.status()
     require(set(api.definition()) == set(PHYSICAL), 'Physical definition coordinates differ')
     rom = api.read_code(0, 65536)
@@ -527,6 +586,7 @@ def _record(data):
 
 def export_settings(api, output, profile):
     """Publish a new local backup only after rereading and validating all files."""
+    _require_live_settings_qualified(profile)
     output = Path(output).absolute()
     require(not output.exists() and not output.is_symlink(), 'Backup output already exists; choose a new directory')
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -557,7 +617,7 @@ def export_settings(api, output, profile):
                     'source_ihx_sha256': source_image['ihx_sha256'],
                     'code_sha256': source_image['code_sha256'],
                     'counts': {'layers': 6, 'physical_keys': 83, 'assignments': 498,
-                               'encoder_assignments': 12, 'macros': 16, 'macro_capacity': 8192},
+                               'encoder_assignments': 12, 'macros': 16, 'macro_capacity': pack.MACRO_SIZE},
                     'scope': 'saved supported settings and exposed RGB values; not all current RAM',
                     'files': {name: _record(data) for name, data in files.items()}}
         for name, data in {**files, 'manifest.json': canonical(manifest)}.items():
@@ -602,10 +662,13 @@ def validate_backup(path, profile, expected_identity=None, *, retain_files=False
     require(set(manifest) <= {'format', 'created_utc', 'device', 'definition_sha256', 'nvm_schema',
                             'source_build_id', 'source_ihx_sha256', 'code_sha256', 'counts', 'scope', 'files'},
             'Unknown backup manifest field')
-    require(canonical(manifest.get('device')) == canonical(DEVICE), 'Backup device identity differs')
+    require(_comparison_bytes(manifest.get('device')) == _comparison_bytes(DEVICE), 'Backup device identity differs')
     source_ihx = manifest.get('source_ihx_sha256')
     source_code = manifest.get('code_sha256')
-    image = _profile_images(profile).get(source_ihx)
+    # Validate the capabilities once per read, including the complete list
+    # of allowed keycodes. Derive ROM and Combo checks from that same set.
+    images = _profile_images(profile)
+    image = images.get(source_ihx)
     require(image is not None and image['code_sha256'] == source_code and
             manifest.get('definition_sha256') == profile['definition_sha256'] and
             type(manifest.get('nvm_schema')) is int and manifest['nvm_schema'] == image['build_id'] and
@@ -613,7 +676,7 @@ def validate_backup(path, profile, expected_identity=None, *, retain_files=False
             'Unsupported backup firmware/definition/schema')
     require(manifest['format'] == (FORMAT_V2 if image['build_id'] == extensions.SCHEMA else FORMAT), 'Backup format/schema mismatch')
     require(manifest.get('counts') == {'layers': 6, 'physical_keys': 83, 'assignments': 498,
-                                     'encoder_assignments': 12, 'macros': 16, 'macro_capacity': 8192},
+                                     'encoder_assignments': 12, 'macros': 16, 'macro_capacity': pack.MACRO_SIZE},
             'Backup dimensions differ')
     require(isinstance(manifest.get('files'), dict) and set(manifest['files']) in (set(FILES), set(FILES) | {'direct-ram.json'}),
             'Unexpected backup files')
@@ -627,10 +690,10 @@ def validate_backup(path, profile, expected_identity=None, *, retain_files=False
     require(_read_file(path, 'manifest.json', 65536) == raw, 'Backup manifest changed during read')
     require(files['.gitignore'] == b'*\n', 'Backup Git exclusion is missing')
     rom, nvm = files['before-full-rom.bin'], files['saved-nvm.bin']
-    validate_rom(rom, profile, (source_ihx, source_code))
+    _validate_rom(rom, profile, images, (source_ihx, source_code))
     require(nvm == rom[pack.NVM_START:pack.NVM_END], 'Saved NVM differs from the full ROM')
     settings = _json(files['settings.json'])
-    expected = settings_from_nvm(nvm, rgb_wire(nvm[24:32], image=image), combos=_combo_capable(profile, source_ihx), direct_capable=image.get('direct_protocol') == 1, settings_version=image.get('settings_record_version', 1), default_leader=image.get('leader_default', {}).get('milliseconds'))
+    expected = settings_from_nvm(nvm, rgb_wire(nvm[24:32], image=image), combos=_has_combos(image), direct_capable=image.get('direct_protocol') == 1, settings_version=image.get('settings_record_version', 1), default_leader=image.get('leader_default', {}).get('milliseconds'))
     for item in expected['keys'] + expected['encoders']:
         if macro_layer_tap_keycode(item['keycode']):
             require(image_keycode_supported(item['keycode'], image,
@@ -644,7 +707,7 @@ def validate_backup(path, profile, expected_identity=None, *, retain_files=False
                         'Unsupported macro layer tap keycode in backup source macro')
     if 'combos' in expected:
         _validate_combo_actions(expected['combos'], image)
-    require(canonical(settings) == canonical(expected), 'Settings JSON differs from validated NVM or RGB contract')
+    require(_comparison_bytes(settings) == _comparison_bytes(expected), 'Settings JSON differs from validated NVM or RGB contract')
     result = {'path': path, 'identity': identity, 'manifest': manifest, 'settings': expected,
               'rom': rom, 'nvm': nvm, 'source_identity': (source_ihx, source_code),
               **({'direct_ram': validate_direct_palette(_json(files['direct-ram.json']))}
@@ -665,11 +728,18 @@ def keycode_supported(code, *, features=(), compact_controls_version=2):
     if type(code) is not int or not 0 <= code <= 65535:
         return False
     require(set(features) <= MODULE_FEATURES and len(features) == len(set(features)), 'Unknown settings feature profile')
+    if compact_controls_version >= 4 and 0x7000 <= code <= 0x701D and not 0x7011 <= code <= 0x7013:
+        if {'qmk-settings', 'one-shot', 'gui-lock', 'mac-pc', 'ctrl-gui-swap'} <= set(features):
+            return True
+    if compact_controls_version >= 4 and (code == 0x7C7B or 0x52E0 <= code <= 0x52E5 or
+                                          ('one-shot' in features and (0x5280 <= code <= 0x5285 or
+                                                                       0x7C5A <= code <= 0x7C5C))):
+        return True
     if compact_controls_version >= 2 and (0x7C50 <= code <= 0x7C52 or 0x7E00 <= code <= 0x7E02):
         return True
     optional = {
         'nkro-control': (0x7011, 0x7012, 0x7013),
-        'space-cadet': (0x7C1A, 0x7C1B, 0x7C1E),
+        'space-cadet': range(0x7C18, 0x7C1F) if compact_controls_version >= 4 else (0x7C1A, 0x7C1B, 0x7C1E),
         'gui-lock': (0x7009, 0x700A, 0x700B),
         'ctrl-gui-swap': (0x701B, 0x701C, 0x701D),
         'mac-pc': (0x7014, 0x7015, 0x7016),
@@ -680,14 +750,17 @@ def keycode_supported(code, *, features=(), compact_controls_version=2):
     }
     if any(feature in features and code in values for feature, values in optional.items()):
         return True
-    if 'mouse-keys' in features and (0xCD <= code <= 0xD5 or 0xD9 <= code <= 0xDC):
+    mouse_key = lambda value: ('mouse-keys' in features and
+        (0xCD <= value <= 0xDF if compact_controls_version >= 4 else
+         (0xCD <= value <= 0xD5 or 0xD9 <= value <= 0xDC)))
+    if mouse_key(code):
         return True
     if 'tap-dance' in features and 0x5700 <= code <= 0x5707:
         return True
     if 'key-overrides' in features and code in (0x7C5D, 0x7C5E, 0x7C5F):
         return True
     basic = lambda value: (value in (0, 1) or 4 <= value <= 0xC2 or 0xE0 <= value <= 0xE7 or
-                           ('mouse-keys' in features and (0xCD <= value <= 0xD5 or 0xD9 <= value <= 0xDC)))
+                           mouse_key(value))
     if code < 256:
         return basic(code)
     if code < 0x4000:  # modifiers; mod-tap retains its existing tap-only fallback
@@ -713,21 +786,28 @@ def image_keycode_supported(code, image, *, context='matrix'):
         return False
     if 'supported_keycodes' in image and code not in image['supported_keycodes']:
         return False
+    # v4 layer controls are admitted only from physical matrix and encoder sources.
+    if image.get('compact_controls_version', 1) >= 4 and context.startswith('macro') and (
+            code == 0x7C7B or 0x7C5A <= code <= 0x7C5C or 0x5280 <= code <= 0x5285 or
+            0x52C0 <= code <= 0x52C5 or 0x52E0 <= code <= 0x52E5):
+        return False
+    if 0x5700 <= code <= 0x5707:
+        return context == 'matrix' or (context == 'encoder' and image.get('compact_controls_version') == 4)
     # These compact processors admit physical matrix positions only.
-    if context != 'matrix' and (0x5700 <= code <= 0x5707 or 0x7C53 <= code <= 0x7C58 or
+    if context != 'matrix' and (0x7C53 <= code <= 0x7C58 or
                                 0x7C13 <= code <= 0x7C15 or 0x7C50 <= code <= 0x7C52 or
                                 0x7E00 <= code <= 0x7E02):
         return False
     if context.startswith('macro') and 0x7C5D <= code <= 0x7C5F and context != 'macro-tap':
         return False
-    if context.startswith('macro') and code in (0x7C1A, 0x7C1B, 0x7C1E):
+    if context.startswith('macro') and 0x7C18 <= code <= 0x7C1E:
         return False
     return True
 
 
 def macro_chunks(stream):
     logical = pack.macro_stream_length(stream)
-    require(16 <= len(stream) <= 8192, 'Macro stream size is unsupported')
+    require(16 <= len(stream) <= pack.MACRO_SIZE, 'Macro stream size is unsupported')
     # Publish at exactly the saved length. Earlier chunks must not contain the
     # sixteenth terminator, otherwise firmware publishes early and ignores tail.
     final_start = max(0, len(stream)-28)
@@ -742,10 +822,9 @@ def macro_chunks(stream):
 
 
 def plan_restore(backup, profile, target_nvm=None):
-    """Plan a production-facing restore; v3 remains blocked."""
+    """Plan a production-facing restore; v3 and later remain blocked."""
+    _require_live_settings_qualified(profile)
     prepared = _prepare_restore(backup, profile, target_nvm)
-    if prepared[5].get('settings_record_version', 1) == 3:
-        raise ValueError('Settings v3 exact-image qualification and identity gates are pending')
     return _plan_restore_prepared(*prepared)
 
 
@@ -760,7 +839,7 @@ def _prepare_restore(backup, profile, target_nvm):
                        profile['payload'][pack.NVM_START-pack.APP_START:pack.NVM_END-pack.APP_START])
     target_schema = int.from_bytes(target_nvm[37:40], 'little')
     pack.validate_nvm(target_nvm, target_schema)
-    require(not ('extensions' in backup['settings'] and target_schema != extensions.SCHEMA), 'Schema03 backup downgrade is forbidden')
+    require(not ('extensions' in backup['settings'] and target_schema != extensions.SCHEMA), 'Extension schema downgrade is forbidden')
     require(target_schema == _profile_images(profile)[profile['ihx_sha256']]['build_id'],
             'Target NVM schema differs from exact image')
     images = list(_profile_images(profile).values())
@@ -772,6 +851,8 @@ def _prepare_restore(backup, profile, target_nvm):
 def _plan_restore_prepared(backup, profile, target_nvm, target_schema, images, target_image, source_image):
     settings, nvm = backup['settings'], backup['nvm']
     target_identity = (profile['ihx_sha256'], profile['code_sha256'])
+    require(backup['source_identity'] == target_identity,
+            'Settings migration between images is unsupported')
     target_features = target_image.get('features', ())
     target_version = target_image.get('settings_record_version', 1)
     target_default = target_image.get('leader_default', {}).get('milliseconds')
@@ -788,9 +869,10 @@ def _plan_restore_prepared(backup, profile, target_nvm, target_schema, images, t
         require(source_rank <= target_rank,
                 'Settings restore would downgrade firmware; only same-image or approved forward transitions are allowed')
     extension_data = backup['settings'].get('extensions')
-    if target_version == 3:
-        require(source_image.get('settings_record_version', 1) == 3 and extension_data is not None,
-                'Earlier settings records are ineligible for a v3 image')
+    if target_version >= 3:
+        require(source_image.get('settings_record_version', 1) == target_version and extension_data is not None
+                and source_image['build_id'] == target_schema,
+                'Settings migration between schemas or record versions is forbidden')
     if target_schema == extensions.SCHEMA and extension_data is None:
         extension_data = _extensions_from_explicit_record(target_nvm, version=target_version, default_leader=target_default)
         require(extension_data['qmk_settings'] == extensions.decode_settings(extensions.settings_record(version=target_version, default_leader=target_default)) and
@@ -803,14 +885,16 @@ def _plan_restore_prepared(backup, profile, target_nvm, target_schema, images, t
             require(feature in target_features or extension_data[kind] == target_extensions[kind],
                     'Inactive module data differs: ' + kind)
         config = _image_configuration(target_image)
-        writable_ids = config['runtime_qmk_settings'] + config.get('runtime_ak820_settings', [])
-        for qsid in map(int, extension_data['qmk_settings']):
-            require(qsid in writable_ids or extension_data['qmk_settings'][str(qsid)] ==
-                    target_extensions['qmk_settings'][str(qsid)], 'Inactive QMK setting differs')
+        writable_ids = {str(i) for i in config['runtime_qmk_settings']}
+        writable_ids.update(('ak820_' + str(i) if target_version == 4 else str(i))
+                            for i in config.get('runtime_ak820_settings', []))
+        for qsid in extension_data['qmk_settings']:
+            require(qsid in writable_ids or extension_data['qmk_settings'][qsid] ==
+                    target_extensions['qmk_settings'][qsid], 'Inactive QMK setting differs')
     blockers = []
     combo_entries = None
     if _combo_capable(profile):
-        target_combos = combo_settings(target_nvm)
+        target_combos = combo_settings(target_nvm, version=target_image.get('combos_version', 1))
         if 'combos' in settings:
             _validate_combo_actions(settings['combos'], target_image)
             combo_entries = settings['combos']['entries_hex']
@@ -831,10 +915,14 @@ def _plan_restore_prepared(backup, profile, target_nvm, target_schema, images, t
         blockers.append('Direct Control palette has no getter; selected Direct mode cannot be preserved')
     if raw[5:8] != target_nvm[29:32] or raw[6:8] != bytes(2):
         blockers.append('Saved RGB flags/padding have no setter or differ from the target')
-    # Core configuration outside RGB is not writable through the selected API.
-    # Do not silently discard e.g. a saved default layer or NKRO setting.
+    # Only the two v4 header fields have setters. All other differences
+    # in the saved core settings must remain blockers.
     for start, end in ((2, 24), (32, 37)):
-        if nvm[start:end] != target_nvm[start:end]:
+        source_core, target_core = bytearray(nvm[start:end]), bytearray(target_nvm[start:end])
+        if target_version == 4 and start == 2:
+            source_core[1] = target_core[1]
+            source_core[3] = (source_core[3] & ~4) | (target_core[3] & 4)
+        if source_core != target_core:
             blockers.append(f'Core NVM configuration {start}..{end-1} has no restore setter')
     stream = bytes.fromhex(settings['macros']['data_hex'])
     try:
@@ -909,7 +997,7 @@ def verify_restore(api, backup, profile):
     if 'extensions' in actual and 'extensions' not in expected_settings:
         expected_settings['extensions'] = actual['extensions']
         require(actual['extensions']['qmk_settings'] == extensions.decode_settings(extensions.settings_record(version=images[profile['ihx_sha256']].get('settings_record_version', 1), default_leader=images[profile['ihx_sha256']].get('leader_default', {}).get('milliseconds'))) and all(v == bytes(10).hex() for kind in ('tap_dance','key_overrides') for v in actual['extensions'][kind]), 'Legacy restore target extensions differ')
-    require(canonical(actual) == canonical(expected_settings), 'Final restored settings differ from the backup')
+    require(_comparison_bytes(actual) == _comparison_bytes(expected_settings), 'Final restored settings differ from the backup')
     # User values are compared, not journal data, unused slots, stale macro tail
     # or the new firmware's initial-config manifest digest.
     return {'verified': True, 'rom_sha256': pack.digest(rom), 'nvm_sha256': pack.digest(nvm),
@@ -919,6 +1007,7 @@ def verify_restore(api, backup, profile):
 
 def restore_settings(api, backup, profile, before_write=None, *, target_backup=None):
     """Restore with exclusive API ownership; concurrent or nested restores fail."""
+    _require_live_settings_qualified(profile)
     require(api._operation_lock.acquire(blocking=False), 'DeviceAPI is owned by another operation')
     try:
         require(not api._restore_active and not api._guard_active, 'Reentrant settings restore is forbidden')
@@ -935,18 +1024,22 @@ def restore_settings(api, backup, profile, before_write=None, *, target_backup=N
 
 def _restore_settings_fields(api, ids, values, expected, plan, write, durable):
     version = plan['settings_record_version']
-    record = slice(extensions.SETTINGS_ADDR, extensions.SETTINGS_ADDR + 24)
+    record = extensions.settings_slice(version)
     current = extensions.decode_settings(bytes(expected[record]), version=version,
                                          default_leader=plan['leader_default'])
+    if version == 4:
+        current.update(extensions.header_settings(expected))
     for qsid in ids:
         value = values[str(qsid)]
-        # Reapply a session language explicitly. Only v2 reapplies an
-        # unchanged Auto Shift setting when the entire form is saved.
-        if api.get_setting(qsid) != value or qsid == 22 or (qsid == 3 and version == 2):
+        if api.get_setting(qsid) != value or extensions.reapply_setting(qsid, version):
             write('setting:' + str(qsid), lambda: api.set_setting(qsid, value))
             if current[str(qsid)] != value:
                 current[str(qsid)] = value
-                expected[record] = extensions.settings_record(current, version=version)
+                if version == 4 and qsid in extensions.V4_HEADER:
+                    extensions.update_header(expected, qsid, value)
+                else:
+                    record_values = {k: v for k, v in current.items() if k not in extensions.V4_HEADER}
+                    expected[record] = extensions.settings_record(record_values, version=version, default_leader=plan['leader_default'])
             durable('setting')
     require(current == values, 'Unexposed settings differ')
 
@@ -1048,7 +1141,7 @@ def _restore_settings(api, backup, profile, before_write=None, *, target_backup=
                     'Macro chunk durable readback differs')
         expected[pack.MACRO_ADDR:pack.MACRO_ADDR+len(stream)] = stream
         expected[meta:meta+3] = b'\0' + len(stream).to_bytes(2, 'little')
-        require(api.macros() == stream + bytes(8192-len(stream)), 'Published macro readback differs')
+        require(api.macros() == stream + bytes(pack.MACRO_SIZE-len(stream)), 'Published macro readback differs')
         durable('macros')
     rgb = plan['rgb_saved_config']
     if expected[24:32] != rgb:
@@ -1065,7 +1158,7 @@ def _restore_settings(api, backup, profile, before_write=None, *, target_backup=
         for index, value in enumerate(plan['combo_entries']):
             data = bytes.fromhex(value)
             offset = DeviceAPI.COMBO_OFFSET + index*10
-            stored = DeviceAPI.stored_combo(data)
+            stored = DeviceAPI.stored_combo(data, version=_profile_images(profile)[profile['ihx_sha256']].get('combos_version', 1))
             if expected[offset:offset+10] != stored:
                 write('combo:' + str(index), lambda: api.set_combo(index, data))
                 expected[offset:offset+10] = stored
@@ -1084,6 +1177,14 @@ def _restore_settings(api, backup, profile, before_write=None, *, target_backup=
                     write(kind + ':' + str(index), lambda: api.set_extension(kind, index, data))
                     expected[offset:offset+10] = data
                     durable(kind)
+        if plan['settings_record_version'] == 4:
+            for index, raw in enumerate(values['alt_repeat_keys']):
+                slot = extensions.alt_repeat_slice(index)
+                data = bytes.fromhex(raw)
+                if expected[slot] != data:
+                    write('alt_repeat_keys:' + str(index), lambda: api.set_alt_repeat(index, data))
+                    expected[slot] = data
+                    durable('Alt Repeat ' + str(index))
     durable('final settings')
     result = verify_restore(api, backup, profile)
     result.update(writes=writes, target_backup=str(target_backup['path']))
@@ -1098,7 +1199,7 @@ def validate_direct_palette(value):
     expected = {'version': 1, 'capabilities': 3, 'count': 82, 'encoding': 'HSV8',
                 'mapping': 1, 'maximum_brightness': 160, 'read_chunk': 7,
                 'upload_chunk': 8, 'timeout_ms': 1000}
-    require(canonical(value['capability']) == canonical(expected), 'Direct RAM capability mismatch')
+    require(_comparison_bytes(value['capability']) == _comparison_bytes(expected), 'Direct RAM capability mismatch')
     require(type(value['generation']) is int and 0 <= value['generation'] <= 0xffffffff,
             'Invalid Direct RAM generation')
     require(type(value['hsv_hex']) is str and len(value['hsv_hex']) == 492,
@@ -1110,6 +1211,7 @@ def validate_direct_palette(value):
 
 def restore_direct_palette(api, backup, profile, *, frame_id):
     """Explicit separate RAM restore; no mode selection, EEPROM save or retry."""
+    _require_live_settings_qualified(profile)
     require(api.allow_writes, 'Writes are disabled for this DeviceAPI instance')
     backup = validate_backup(backup['path'], profile, backup['identity'])
     palette = validate_direct_palette(backup.get('direct_ram'))

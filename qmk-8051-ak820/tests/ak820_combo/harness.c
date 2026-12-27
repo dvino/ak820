@@ -19,7 +19,7 @@ static void reset(void) {traces++;ak820_combo_cancel();n=0;memset(entries,0,size
 static void expect(unsigned i,uint16_t code,bool down) {assert(i<n);assert(logbuf[i].keycode==code);assert(logbuf[i].event.pressed==down);}
 int main(void) {
     reset();event(0,4,true,0);assert(!n);event(1,5,true,39);assert(n==1);expect(0,6,true);
-    event(0,4,false,40);expect(1,6,false);event(1,5,false,41);assert(n==2);
+    event(0,4,false,40);assert(n==1);event(1,5,false,41);assert(n==2);expect(1,6,false);
     reset();event(1,5,true,0);event(0,4,true,1);event(1,5,false,2);event(0,4,false,3);assert(n==2);expect(0,6,true);expect(1,6,false);
     reset();event(0,4,true,0);ak820_combo_tick(39);assert(!n);ak820_combo_tick(40);expect(0,4,true);event(0,4,false,41);expect(1,4,false);
     reset();event(0,4,true,65520);ak820_combo_tick(23);assert(!n);ak820_combo_tick(24);expect(0,4,true);
@@ -34,18 +34,20 @@ int main(void) {
     reset();event(0,4,true,0);ak820_combo_cancel();ak820_combo_tick(100);assert(!n);
     reset();event(0,4,true,0);event(1,5,true,1);ak820_combo_cancel();ak820_combo_tick(100);assert(n==1); /* external clear owns output cancellation */
     vial_combo_entry_t e={{0},0};assert(ak820_combo_valid(&e));e=(vial_combo_entry_t){{4,5,0,0},224};assert(ak820_combo_valid(&e));
-    e.input[2]=7;assert(!ak820_combo_valid(&e));e.input[2]=0;e.input[1]=4;assert(!ak820_combo_valid(&e));e.input[1]=5;e.output=0x104;assert(ak820_combo_valid(&e));e.output=0x2004;assert(!ak820_combo_valid(&e));e.output=0x7c73;assert(ak820_combo_valid(&e));e.output=0x7c72;assert(!ak820_combo_valid(&e));e.output=0x7c00;assert(!ak820_combo_valid(&e));e.output=6;e.input[0]=0x2004;assert(!ak820_combo_valid(&e));
-    /* Exhaust the byte input fields and 16-bit output against the original
+    e.input[2]=7;assert(ak820_combo_valid(&e));e.input[2]=0;e.input[1]=4;assert(!ak820_combo_valid(&e));e.input[1]=5;e.output=0x104;assert(ak820_combo_valid(&e));e.output=0x2004;assert(!ak820_combo_valid(&e));e.output=0x7c73;assert(ak820_combo_valid(&e));e.output=0x7c72;assert(!ak820_combo_valid(&e));e.output=0x7c00;assert(!ak820_combo_valid(&e));e.output=6;e.input[0]=0x2004;assert(!ak820_combo_valid(&e));
+    /* Exhaust the byte input fields and 16-bit output against the documented
        inclusive-range validator, with other fields held valid. */
     e=(vial_combo_entry_t){{4,5,0,0},6};
     for(unsigned v=0;v<256;++v) {
-        e.input[0]=v;assert(ak820_combo_valid(&e)==(v>=KC_A && v<=KC_EXSEL && v!=5));
-        e.input[0]=4;e.input[1]=v;assert(ak820_combo_valid(&e)==(v>=KC_A && v<=KC_EXSEL && v!=4));
+        e.input[0]=v;assert(ak820_combo_valid(&e)==(!v || (v>=KC_A && v<=KC_EXSEL && v!=5)));
+        e.input[0]=4;e.input[1]=v;assert(ak820_combo_valid(&e)==(!v || (v>=KC_A && v<=KC_EXSEL && v!=4)));
         e.input[1]=5;
     }
     for(unsigned v=0;v<=0xffff;++v) {
         unsigned lo=v&255,hi=v>>8;
-        bool expected=v==QK_CAPS_WORD_TOGGLE || (!hi && lo>=KC_AUDIO_MUTE && lo<=KC_LAUNCHPAD) ||
+        bool expected=!v || v==QK_CAPS_WORD_TOGGLE || (!hi && lo>=KC_AUDIO_MUTE && lo<=KC_LAUNCHPAD) ||
+            (v>=0xcd && v<=0xdf) ||
+            (v>=0x5000 && v<0x50c0) || (v>=0x5200 && v<0x5280 && (lo&31)<6) ||
             (hi<(QK_MOD_TAP>>8) && ((lo>=KC_A && lo<=KC_EXSEL) || (lo>=KC_LEFT_CTRL && lo<=KC_RIGHT_GUI)));
         e.output=v;assert(ak820_combo_valid(&e)==expected);
     }

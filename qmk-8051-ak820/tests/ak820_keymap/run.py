@@ -25,9 +25,9 @@ def main():
     vial = (ROOT / 'quantum/vial.h').read_text()
     commands = re.search(r'enum \{\s*vial_get_keyboard_id\s*=.*?\n\};', vial, re.S).group(0)
     types = [re.search(r'typedef struct \{[^}]*\} vial_' + kind + '_entry_t;', vial).group()
-             for kind in ('combo', 'key_override', 'tap_dance')]
+             for kind in ('combo', 'key_override', 'tap_dance', 'alt_repeat_key')]
     dynamic = (ROOT / 'quantum/dynamic_keymap.c').read_text()
-    storage = dynamic[dynamic.index('/* TD and KO retain'):dynamic.index(
+    storage = dynamic[dynamic.index('/* Each storage kind has'):dynamic.index(
         '#ifdef VIAL_TAP_DANCE_ENABLE\n#ifdef AK820_COMPACT_TAP_DANCE\nint dynamic_keymap_get_tap_dance')]
     functions = [storage]
     for kind in ('combo', 'key_override', 'tap_dance'):

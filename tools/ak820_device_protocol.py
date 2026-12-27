@@ -68,7 +68,7 @@ def bind(release: Path, session: Path, approval: Path):
                 if pack.APP_START <= a < pack.CODE_END), 'Personal payload CODE differs from release')
     version = selected.get('compact_controls_version', 1)
     marker = ak820_leader_marker.extract(snapshot.files['firmware/application.map'].decode('ascii'),
-                                         code, payload[:pack.CODE_END-pack.APP_START]) if version == 3 else None
+                                         code, payload[:pack.CODE_END-pack.APP_START]) if version >= 3 else None
     return {'combo_media': version >= 2, 'settings_record_version': version,
             'leader_default': marker, 'nvm_schema': schema, 'release': manifest['release'], 'release_dir': str(release.resolve()),
             'session': str(session.resolve()), 'approval': str(approval.resolve()), 'payload_sha256': pack.digest(payload),
@@ -268,24 +268,25 @@ class DeviceAPI:
             require(zero_tail(1), 'Malformed macro metadata getter')
         elif command == 14:
             offset, count = int.from_bytes(packet[1:3], 'big'), packet[3]
-            require(1 <= count <= 28 and offset <= 8192-count and zero_tail(4), 'Malformed macro getter')
+            require(1 <= count <= 28 and offset <= self._macro_size()-count and zero_tail(4), 'Malformed macro getter')
         elif command == 15:
             write = True
             offset, count = int.from_bytes(packet[1:3], 'big'), packet[3]
-            require(1 <= count <= 28 and offset <= 8192-count and zero_tail(4+count), 'Malformed macro upload chunk')
+            require(1 <= count <= 28 and offset <= self._macro_size()-count and zero_tail(4+count), 'Malformed macro upload chunk')
         elif command == 17:
             require(zero_tail(1), 'Malformed layer-count getter')
         elif command in (0xfd, 0xfe) and sub in (10, 11):
             self._require_extension_schema()
             version = self._settings_record_version()
             qsid = int.from_bytes(packet[2:4], 'little')
-            require(command == extensions.setting_prefix(qsid, version), 'Wrong settings command prefix')
+            key = f'ak820_{qsid}' if version == 4 and command == 0xfd else qsid
+            require(command == extensions.setting_prefix(key, version), 'Wrong settings command prefix')
             if sub == 10:
                 require(zero_tail(4), 'Malformed settings getter')
             else:
                 write = True
-                width = extensions.fields_for(version)[qsid][1]
-                extensions.field_value(qsid, int.from_bytes(packet[4:4+width], 'little'), version=version)
+                width = self._setting_width(key, version)
+                extensions.field_value(key, int.from_bytes(packet[4:4+width], 'little'), version=version)
                 require(zero_tail(4+width), 'Malformed settings setter')
         elif command == 253:
             require(sub in (0, 1), 'Unknown FD diagnostic command')
@@ -306,22 +307,24 @@ class DeviceAPI:
                     write = True
                     require(zero_tail(2), 'Malformed settings reset')
             elif sub == 13:
-                require(packet[2] in (0, 1, 2, 3, 4, 5, 6), 'Unknown dynamic operation')
-                if packet[2] in (1, 2, 5, 6):
+                require(packet[2] in ((0, 1, 2, 3, 4, 5, 6, 7, 8) if self._settings_record_version() == 4 else (0, 1, 2, 3, 4, 5, 6)), 'Unknown dynamic operation')
+                if packet[2] in (1, 2, 5, 6, 7, 8):
                     self._require_extension_schema()
                 if packet[2] == 0:
                     require(zero_tail(3), 'Malformed Combo count request')
                 else:
                     require(packet[3] < 8, 'Invalid Combo index')
-                    if packet[2] in (1, 3, 5):
+                    if packet[2] in (1, 3, 5, 7):
                         require(zero_tail(4), 'Malformed Combo getter')
                     else:
                         write = True
                         if packet[2] == 4:
-                            self.validate_combo(packet[4:14])
+                            self.validate_combo(packet[4:14], version=2 if self._settings_record_version() == 4 else 1)
+                        elif packet[2] == 8:
+                            extensions.validate_alt_repeat(packet[4:10])
                         else:
                             extensions.validate_entry('tap_dance' if packet[2] == 2 else 'key_overrides', packet[4:14])
-                        require(zero_tail(14), 'Malformed Combo setter')
+                        require(zero_tail(10 if packet[2] == 8 else 14), 'Malformed Combo setter')
             else:
                 write = True
                 require(packet[2] < 6 and packet[3] == 0 and packet[4] in (0, 1) and zero_tail(7), 'Malformed encoder setter')
@@ -335,7 +338,7 @@ class DeviceAPI:
         payload = self.binding.get('payload', b'')
         offset = pack.NVM_START - pack.APP_START + 37
         require(int.from_bytes(payload[offset:offset+3], 'little') == extensions.SCHEMA,
-                'Typed extensions require a schema03 bound image')
+                'Typed extensions require the bound extension schema')
 
     def _invalidate_write_identity(self):
         self._verified_handle = None
@@ -361,7 +364,7 @@ class DeviceAPI:
         rom = self.read_code(0, 65536)
         settings.validate_rom(rom, profile, (profile['ihx_sha256'], profile['code_sha256']))
         self.binding = profile
-        require(self._settings_record_version() != 3, 'Settings v3 exact-image qualification and identity gates are pending')
+        require(self._settings_record_version() < 3, 'Settings v3+ exact-image qualification and identity gates are pending')
         self._verified_binding = copy.deepcopy(profile)
         self._verified_handle = self.app
 
@@ -428,8 +431,8 @@ class DeviceAPI:
 
     def _validate_nvm(self, nvm):
         schema = self.binding.get('nvm_schema', self.binding.get('schema'))
-        if self._settings_record_version() == 3:
-            require(schema == extensions.SCHEMA, 'Settings v3 requires schema03')
+        if self._settings_record_version() >= 3:
+            require(schema == extensions.SCHEMA, 'Settings v3+ requires the bound extension schema')
             return pack.validate_image_nvm(nvm, schema, allow_blank=True)
         return pack.validate_nvm(nvm, schema if schema is not None else int.from_bytes(nvm[37:40], 'little'))
 
@@ -509,9 +512,15 @@ class DeviceAPI:
     COMBO_MARKER = b'\x20\x08\x01\x00'
 
     @staticmethod
-    def validate_combo(data):
+    def validate_combo(data, version=1):
         require(isinstance(data, bytes) and len(data) == 10, 'Combo requires ten bytes')
         a, b, c, d, output = (int.from_bytes(data[i:i+2], 'little') for i in range(0, 10, 2))
+        require(version in (1, 2), 'Unsupported Combo format/version')
+        if version == 2:
+            keys = [key for key in (a, b, c, d) if key]
+            require(all(4 <= key <= 0xA4 for key in keys) and len(keys) == len(set(keys)), 'Unsupported Combo keys/output')
+            require(extensions.generated_output_valid(output), 'Unsupported Combo keys/output')
+            return data
         require(c == d == 0, 'Unsupported Combo format/version')
         valid = (a == b == output == 0) or (4 <= a <= 0xA4 and 4 <= b <= 0xA4 and a != b
                 and (0xA8 <= output <= 0xC2 or output == 0x7C73 or (output < 0x2000 and
@@ -520,12 +529,16 @@ class DeviceAPI:
         return data
 
     @classmethod
-    def stored_combo(cls, data):
-        data = cls.validate_combo(data)
-        return data[:4] + cls.COMBO_MARKER + data[8:]
+    def stored_combo(cls, data, version=1):
+        data = cls.validate_combo(data, version=version)
+        return data if version == 2 else data[:4] + cls.COMBO_MARKER + data[8:]
 
     def dynamic_entry_counts(self):
         reply = self.exchange(self.packet(254, 13, 0))
+        if self._settings_record_version() == 4:
+            require(reply[:4] == bytes((8, 8, 8, 8)) and reply[4:] == bytes(27) + b'\x03',
+                    'Dynamic capabilities differ')
+            return tuple(reply[:4])
         require(reply[0] in (0,8) and reply[1] == 8 and reply[2] in (0,8)
                 and reply[3:] == bytes(28) + b'\x01', 'Dynamic capabilities differ')
         return tuple(reply[:3])
@@ -538,16 +551,18 @@ class DeviceAPI:
         packet = self.packet(254, 13, 3, index)
         reply = self.exchange(packet)
         require(reply[0] == 0 and reply[11:] == packet[11:], 'Combo getter ACK mismatch')
-        return self.validate_combo(reply[1:11])
+        return self.validate_combo(reply[1:11], version=2 if self._settings_record_version() == 4 else 1)
 
     @owned_setter
     def set_combo(self, index, data):
         self._require_writes()
         require(type(index) is int and 0 <= index < 8, 'Invalid Combo index')
-        data = self.validate_combo(data)
+        data = self.validate_combo(data, version=2 if self._settings_record_version() == 4 else 1)
         image = self.binding.get('compatible_images', {}).get(self.binding.get('ihx_sha256'))
         output = int.from_bytes(data[8:10], 'little')
         capability = image if image is not None else self.binding
+        require(not 0xCD <= output <= 0xDF or 'mouse-keys' in capability.get('combo_actions', []),
+                'Mouse Keys Combo unsupported by exact image')
         require(not 0xA8 <= output <= 0xC2 or (capability.get('combo_media') is True and self._settings_record_version() >= 2), 'Media Combo unsupported by exact image')
         before = self.read_nvm(require_unlocked=True)
         packet = self.packet(254, 13, 4, index, *data)
@@ -556,7 +571,7 @@ class DeviceAPI:
         require(self.get_combo(index) == data, 'Combo getter readback differs')
         expected = bytearray(before)
         offset = self.COMBO_OFFSET + 10*index
-        expected[offset:offset+10] = self.stored_combo(data)
+        expected[offset:offset+10] = self.stored_combo(data, version=2 if self._settings_record_version() == 4 else 1)
         require(self.read_nvm() == bytes(expected), 'Combo durable settings or neighboring bytes differ')
         return True
 
@@ -584,6 +599,30 @@ class DeviceAPI:
         require(self.read_nvm() == bytes(expected), 'Extension durable readback or neighboring bytes differ')
         return True
 
+    def get_alt_repeat(self, index):
+        require(self._settings_record_version() == 4 and type(index) is int and 0 <= index < 8,
+                'Alt Repeat unsupported or invalid index')
+        packet = self.packet(254, 13, 7, index)
+        reply = self.exchange(packet)
+        require(reply[0] == 0 and reply[7:] == packet[7:], 'Alt Repeat getter ACK mismatch')
+        return extensions.validate_alt_repeat(reply[1:7])
+
+    @owned_setter
+    def set_alt_repeat(self, index, data):
+        self._require_writes()
+        require(self._settings_record_version() == 4 and type(index) is int and 0 <= index < 8,
+                'Alt Repeat unsupported or invalid index')
+        extensions.validate_alt_repeat(data)
+        before = self.read_nvm(require_unlocked=True)
+        packet = self.packet(254, 13, 8, index, *data)
+        require(self.exchange(packet) == b'\0' + packet[1:], 'Alt Repeat setter ACK mismatch')
+        self.status()
+        require(self.get_alt_repeat(index) == data, 'Alt Repeat getter readback differs')
+        expected = bytearray(before)
+        expected[extensions.alt_repeat_slice(index)] = data
+        require(self.read_nvm() == bytes(expected), 'Alt Repeat durable readback or neighboring bytes differ')
+        return True
+
     def settings_query(self, greater_than=0):
         require(type(greater_than) is int and 0 <= greater_than <= 65535, 'Invalid settings query ID')
         reply = self.exchange(self.packet(254, 9, greater_than & 255, greater_than >> 8))
@@ -596,14 +635,35 @@ class DeviceAPI:
 
     def _setting_route(self, qsid):
         version = self._settings_record_version()
-        require(type(qsid) is int and qsid in extensions.fields_for(version), 'Setting unsupported by exact image')
+        if version == 4:
+            require((type(qsid) is int and qsid >= 0) or (type(qsid) is str and qsid in ('ak820_22', 'ak820_23', 'ak820_24', 'ak820_25')), 'Setting unsupported by exact image')
+        else:
+            require(type(qsid) is int and qsid in extensions.fields_for(version), 'Setting unsupported by exact image')
         return version, extensions.setting_prefix(qsid, version)
+
+    @staticmethod
+    def _setting_width(qsid, version):
+        if version != 4:
+            return extensions.fields_for(version)[qsid][1]
+        key = str(qsid)
+        if key in extensions.V4_BITS or key in extensions.V4_HEADER:
+            return 1
+        require(key in extensions.V4_FIELDS, 'Setting unsupported by exact image')
+        return 4 if key == '21' else extensions.V4_FIELDS[key][1]
+
+    @staticmethod
+    def _wire_setting_id(qsid):
+        return int(qsid.removeprefix('ak820_')) if type(qsid) is str else qsid
 
     def get_setting(self, qsid):
         version, command = self._setting_route(qsid)
-        reply = self.exchange(self.packet(command, 10, qsid & 255, qsid >> 8))
+        wire_id = self._wire_setting_id(qsid)
+        packet = self.packet(command, 10, wire_id & 255, wire_id >> 8)
+        reply = self.exchange(packet)
         require(reply[0] == 0, 'Settings getter failed')
-        width = extensions.fields_for(version)[qsid][1]
+        if version == 4 and qsid in extensions.V4_HEADER:
+            require(reply[2:] == packet[2:], 'Header getter echo mismatch')
+        width = self._setting_width(qsid, version)
         value = int.from_bytes(reply[1:1+width], 'little')
         extensions.field_value(qsid, value, version=version)
         return value
@@ -615,7 +675,7 @@ class DeviceAPI:
         return self.binding.get('settings_record_version', 2)
 
     def _leader_default(self):
-        if self._settings_record_version() != 3:
+        if self._settings_record_version() < 3:
             return None
         image = self.binding.get('compatible_images', {}).get(self.binding.get('ihx_sha256'), self.binding)
         marker = image.get('leader_default')
@@ -629,23 +689,27 @@ class DeviceAPI:
         version, command = self._setting_route(qsid)
         data = extensions.field_value(qsid, value, version=version)
         before = self.read_nvm(require_unlocked=True)
-        values = extensions.decode_settings(before[0x6A8:0x6C0], version=version, default_leader=self._leader_default())
+        record = extensions.settings_slice(version)
+        values = extensions.decode_settings(before[record], version=version, default_leader=self._leader_default())
+        if version == 4 and qsid in extensions.V4_HEADER:
+            values.update(extensions.header_settings(before))
         unchanged = values[str(qsid)] == value
-        # A v3 form save must preserve AS_ON/OFF. An explicit language Set
-        # still reapplies the stored choice after a volatile language switch.
-        reapply = qsid == 22 or (version == 2 and qsid == 3)
-        if unchanged and not reapply:
+        if unchanged and not extensions.reapply_setting(qsid, version):
             require(self.get_setting(qsid) == value, 'Settings no-op getter differs')
             require(self.read_nvm() == before, 'Settings no-op durable readback differs')
             return True
         values[str(qsid)] = value
-        packet = self.packet(command, 11, qsid & 255, qsid >> 8, *data)
+        wire_id = self._wire_setting_id(qsid)
+        packet = self.packet(command, 11, wire_id & 255, wire_id >> 8, *data)
         require(self.exchange(packet) == b'\0' + packet[1:], 'Settings setter ACK mismatch')
         self.status()
         require(self.get_setting(qsid) == value, 'Settings getter readback differs')
         expected = bytearray(before)
         if not unchanged:
-            expected[0x6A8:0x6C0] = extensions.settings_record(values, version=version)
+            if version == 4 and qsid in extensions.V4_HEADER:
+                extensions.update_header(expected, qsid, value)
+            else:
+                expected[record] = extensions.settings_record(values, version=version)
         require(self.read_nvm() == bytes(expected), 'Settings durable readback or neighboring bytes differ')
         return True
 
@@ -655,33 +719,44 @@ class DeviceAPI:
         version = self._settings_record_version()
         before = self.read_nvm(require_unlocked=True)
         default = self._leader_default()
-        values = extensions.from_nvm(before, version=version, default_leader=default)['qmk_settings']
+        record = extensions.settings_slice(version)
+        values = extensions.decode_settings(before[record], version=version, default_leader=default)
         defaults = extensions.settings_record(version=version, default_leader=default)
-        default_values = extensions.decode_settings(defaults)
-        if version == 3:
+        default_values = extensions.decode_settings(defaults, version=version)
+        if version >= 3:
             for qsid in extensions.PRIVATE_SETTINGS:
-                default_values[str(qsid)] = values[str(qsid)]
-            defaults = extensions.settings_record(default_values, version=3)
+                key = f'ak820_{qsid}' if version == 4 else str(qsid)
+                default_values[key] = values[key]
+            defaults = extensions.settings_record(default_values, version=version)
         unchanged = values == default_values
         # Reset also reapplies volatile controls. Firmware leaves durable bytes
         # untouched when the effective saved record already contains defaults.
         packet = self.packet(254, 12)
         require(self.exchange(packet) == b'\0' + packet[1:], 'Settings reset ACK mismatch')
         self.status()
-        for qsid in self.settings_query():
-            require(self.get_setting(qsid) == default_values[str(qsid)], 'Settings reset getter differs')
+        cursor = 0
+        while True:
+            page = self.settings_query(cursor)
+            if not page:
+                break
+            for qsid in page:
+                require(self.get_setting(qsid) == default_values[str(qsid)], 'Settings reset getter differs')
+            cursor = page[-1]
         expected = bytearray(before)
         if not unchanged:
-            expected[0x6A8:0x6C0] = defaults
+            expected[record] = defaults
         require(self.read_nvm() == bytes(expected), 'Settings reset durable readback differs')
         return True
 
+    def _macro_size(self):
+        return pack.MACRO_SIZE
+
     def macros(self):
         require(self.exchange(self.packet(12))[1] == 16, 'Macro count mismatch')
-        require(int.from_bytes(self.exchange(self.packet(13))[1:3], 'big') == 8192, 'Macro size mismatch')
+        require(int.from_bytes(self.exchange(self.packet(13))[1:3], 'big') == self._macro_size(), 'Macro size mismatch')
         data = bytearray()
-        for offset in range(0, 8192, 28):
-            count = min(28, 8192-offset)
+        for offset in range(0, self._macro_size(), 28):
+            count = min(28, self._macro_size()-offset)
             packet = self.packet(14, offset >> 8, offset & 255, count)
             reply = self.exchange(packet)
             require(reply[:4] == packet[:4], 'Macro getter header mismatch')
@@ -695,7 +770,7 @@ class DeviceAPI:
         getter. During an upload, verify physical bytes with read_code() at
         pack.NVM_START + pack.MACRO_ADDR + offset instead.
         """
-        require(0 <= offset <= 8192 and 0 <= count <= 28 and offset <= 8192-count,
+        require(0 <= offset <= self._macro_size() and 0 <= count <= 28 and offset <= self._macro_size()-count,
                 'Invalid macro read range')
         if count == 0:
             return b''
@@ -745,7 +820,7 @@ class DeviceAPI:
         """Upload one existing VIA macro chunk; caller must satisfy Vial unlock."""
         self._require_writes()
         require(isinstance(data, (bytes, bytearray)) and 1 <= len(data) <= 28
-                and 0 <= offset <= 8192-len(data), 'Invalid macro upload chunk')
+                and 0 <= offset <= self._macro_size()-len(data), 'Invalid macro upload chunk')
         packet = self.packet(15, offset >> 8, offset & 255, len(data), *data)
         return self.exchange(packet) == packet
 

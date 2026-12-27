@@ -58,7 +58,7 @@ void dynamic_keymap_reset(void) { ++writes; }
 void dynamic_keymap_get_buffer(uint16_t o, uint16_t n, uint8_t *p) { (void)o; memset(p, 0, n); }
 void dynamic_keymap_set_buffer(uint16_t o, uint16_t n, uint8_t *p) { (void)o; (void)n; (void)p; ++writes; }
 uint8_t dynamic_keymap_macro_get_count(void) { return 16; }
-uint16_t dynamic_keymap_macro_get_buffer_size(void) { return 8192; }
+uint16_t dynamic_keymap_macro_get_buffer_size(void) { return DYNAMIC_KEYMAP_MACRO_EEPROM_SIZE; }
 void dynamic_keymap_macro_get_buffer(uint16_t o, uint16_t n, uint8_t *p) { (void)o; memset(p, 0, n); }
 bool dynamic_keymap_macro_set_buffer(uint16_t o, uint16_t n, uint8_t *p) { (void)o; (void)n; (void)p; ++writes; return nvm_good; }
 void dynamic_keymap_macro_reset(void) { ++writes; }
@@ -165,7 +165,7 @@ int main(void) {
     assert(request(id_dynamic_keymap_get_layer_count, 0, 0, response));
     assert(response[1] == 6);
     assert(request(id_dynamic_keymap_macro_get_buffer_size, 0, 0, response));
-    assert(response[1] == 0x20 && response[2] == 0);
+    assert(response[1] == 0x10 && response[2] == 0);
     assert(request(id_vial_prefix, vial_dynamic_entry_op, dynamic_vial_get_number_of_entries, response));
     assert(!response[0] && !response[1] && !response[2] && response[31] == 1);
     assert(request(id_vial_prefix, vial_get_size, 0, response));

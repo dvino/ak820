@@ -19,27 +19,29 @@ emitted=tapping.linked
 BUFFER=0x2400
 
 def record(grave=0,combo=40,tapping_term=200,tap_delay=0,caps_delay=80,autoshift=175,
-           autoshift_flags=0,caps_word_language=0,oneshot_timeout=0,leader=300,version=3):
-    if version==1:
-        header=b'QS\x01\x0b\x3f';tail=bytes(6)
-    elif version==2:
-        header=b'QS\x02\x0f\x7f';tail=(bytes([autoshift_flags,caps_word_language])+
-                                        oneshot_timeout.to_bytes(2,'little')+bytes(2))
-    else:
-        header=b'QS\x03\x11\xff';tail=(bytes([autoshift_flags,caps_word_language])+
-                                        oneshot_timeout.to_bytes(2,'little')+leader.to_bytes(2,'little'))
-    result=bytearray(header+bytes([grave]))
-    for value in (combo,tapping_term,tap_delay,caps_delay,autoshift):result+=value.to_bytes(2,'little')
-    result+=tail
-    result+=binascii.crc_hqx(result,0xffff).to_bytes(2,'little')
-    assert len(result)==24
-    return list(result)
+           autoshift_flags=0,caps_word_language=0,oneshot_timeout=5000,leader=300,version=4):
+    if version != 4:
+        # Preserve the old 24-byte form, followed by untouched page bytes.
+        header={1:b'QS\x01\x0b\x3f',2:b'QS\x02\x0f\x7f',3:b'QS\x03\x11\xff'}[version]
+        tail = bytes(6) if version == 1 else (bytes([autoshift_flags,caps_word_language]) +
+                    oneshot_timeout.to_bytes(2,'little') + (leader.to_bytes(2,'little') if version == 3 else bytes(2)))
+        raw=bytearray(header+bytes([grave]))
+        for value in (combo,tapping_term,tap_delay,caps_delay,autoshift):raw+=value.to_bytes(2,'little')
+        raw+=tail
+        raw+=binascii.crc_hqx(raw,0xffff).to_bytes(2,'little')
+        return list(raw+bytes(28))
+    import ak820_extension_settings as codec
+    values=codec.decode_settings(codec.settings_record(version=4,default_leader=leader),version=4)
+    values.update(dict(zip(('1','2','7','18','19','4','3','ak820_22','6','ak820_23'),
+                           (grave,combo,tapping_term,tap_delay,caps_delay,autoshift,
+                            autoshift_flags,caps_word_language,oneshot_timeout,leader))))
+    return list(codec.settings_record(values,version=4))
 
 def setup(fw,name,**values):
     t=tapping.Trace(fw,name)
     t.settings_record=record(**values)
-    if values.get('version',3)!=3:t.settings_record=record(caps_word_language=1)
-    t.commands += [emitted.memory('rom',0xc700+0x6a8,record(**values))]+fw.call('_ak820_settings_init')
+    if values.get('version',4)!=4:t.settings_record=record(caps_word_language=1)
+    t.commands += [emitted.memory('rom',0xd700+0x780,record(**values))]+fw.call('_ak820_settings_init')
     return t
 
 def observe(t,label,address,expected,space='xram'):
@@ -58,20 +60,23 @@ def api(t,operation,qsid=0,data=None,expected=0,label='api',prefix=None):
     t.commands+=fw.write('_raw_hid_receive_PARM_2',[32])
     t.commands+=fw.call('_raw_hid_receive',fw.address('_raw_buffer'))
     if operation!='query':
-        # The transport changes only status plus the width bytes of a Get.
         reply=packet[:];reply[0]=expected&255
+        key = ('ak820_'+str(qsid)) if prefix == 0xfd else str(qsid)
+        import ak820_extension_settings as codec
         if operation=='get' and expected==0:
-            positions={1:5,2:6,3:16,4:14,6:18,7:8,18:10,19:12,22:17,23:20}
-            pos=positions[qsid];width=1 if qsid in (1,3,22) else 2
-            reply[1:1+width]=t.settings_record[pos:pos+width]
+            values=codec.decode_settings(bytes(t.settings_record),version=4)
+            wire=codec.field_value(key,values[key],version=4)
+            reply[1:1+len(wire)]=wire
         if operation=='reset' and expected==0:
             old=t.settings_record
             t.settings_record=record(caps_word_language=old[17],leader=old[20] | old[21]<<8)
         if operation=='set' and expected==0:
-            positions={1:5,2:6,3:16,4:14,6:18,7:8,18:10,19:12,22:17,23:20}
-            pos=positions[qsid];width=1 if qsid in (1,3,22) else 2
-            t.settings_record[pos:pos+width]=data[:width]
+            values=codec.decode_settings(bytes(t.settings_record),version=4)
+            width=len(codec.field_value(key,values[key],version=4))
+            values[key]=int.from_bytes(bytes(data[:width]),'little')
+            t.settings_record=list(codec.settings_record(values,version=4))
         observe(t,label+'-full-packet',fw.address('_raw_buffer'),reply)
+
 
 
 def compiled_grave_escape(fw):
@@ -96,7 +101,7 @@ def cases(fw):
     t=setup(fw,'settings-packet-width-range-query')
     has_autoshift='_ak820_autoshift_process' in fw.symbols
     has_oneshot='_ak820_oneshot_process' in fw.symbols
-    ids=[1,2]+([3,4] if has_autoshift else [])+([6] if has_oneshot else [])+[7,18,19]
+    ids=[1,2]+([3,4] if has_autoshift else [])+([5,6] if has_oneshot else [])+[7]+(list(range(9,18)) if '_mousekey_task' in fw.symbols else [])+list(range(18,28))
     has_leader='_ak820_leader_process' in fw.symbols
     # Exercise the public OEM conversion against the exact linked image, then
     # initialize the actual C implementation with the generated record.
@@ -104,51 +109,90 @@ def cases(fw):
     ihx_path=fw.build/'ajazz_ak820_vial.ihx'
     map_path=fw.build/'ajazz_ak820_vial.map'
     code=packer.read_ihex(ihx_path)
-    nvm,_migration=packer.nvm_for_target(
-        packer.empty_nvm(),packer.BUILD_ID,target_build_id=packer.EXTENSION_BUILD_ID,
+    nvm,_migration=packer.initial_nvm_for_target(
+        packer.empty_nvm(),target_build_id=packer.EXTENSION_BUILD_ID,
         code=code,map_bytes=map_path.read_bytes())
     marker_address=fw.address('_ak820_leader_default_marker')
     marker=bytes(fw.code[marker_address+i] for i in range(6))
     if marker[:4]!=b'AKL\x01':raise ValueError('Invalid linked Leader default marker')
     leader=int.from_bytes(marker[4:6],'little')
-    generated=list(nvm[0x6a8:0x6c0])
+    generated=list(nvm[0x780:0x7b4])
     if generated!=record(caps_word_language=1,leader=leader):
         raise ValueError('OEM conversion settings differ from linked defaults')
     converted=tapping.Trace(fw,'settings-oem-conversion-linked-init')
     converted.settings_record=generated
-    converted.commands += [emitted.memory('rom',0xc700+0x6a8,generated)]+fw.call('_ak820_settings_init')
+    converted.commands += [emitted.memory('rom',0xd700+0x780,generated)]+fw.call('_ak820_settings_init')
     observe(converted,'no-schema-fault',fw.address('_storage_failed'),[0],fw.symbol_space('_storage_failed'))
-    for qsid,value,width in [(1,0,1),(2,40,2),(7,200,2),(18,0,2),(19,80,2),(22,1,1)]+([(3,0,1),(4,175,2)] if has_autoshift else [])+([(6,0,2)] if has_oneshot else [])+([(23,leader,2)] if has_leader else []):
+    for qsid,value,width in [(1,0,1),(2,40,2),(7,200,2),(18,0,2),(19,80,2),(22,1,1)]+([(3,0,1),(4,175,2)] if has_autoshift else [])+([(6,5000,2)] if has_oneshot else [])+([(23,leader,2)] if has_leader else []):
         api(converted,'get',qsid,label=f'converted-get-{qsid}')
         observe(converted,f'converted-value-{qsid}',BUFFER,list(value.to_bytes(width,'little')))
     results.append(converted.run())
     api(t,'query',0,label='query')
-    expected=sum(([v,0] for v in ids),[])+[255]*(32-len(ids)*2)
+    expected=sum(([v,0] for v in ids),[])[:32]; expected += [255]*(32-len(expected))
     observe(t,'query-values',fw.address('_raw_buffer'),expected)
     fields=[(1,0,1),(2,40,2),(7,200,2),(18,0,2),(19,80,2),(22,0,1)]
     if has_autoshift:fields += [(3,0,1),(4,175,2)]
-    if has_oneshot:fields += [(6,0,2)]
+    if has_oneshot:fields += [(6,5000,2)]
     for qsid,value,width in fields:
         api(t,'get',qsid,label=f'get-{qsid}')
         observe(t,f'value-{qsid}',BUFFER,list(value.to_bytes(width,'little')))
-    unsupported=(0,5,8,21,0x101,0xffff)+(23,)if not has_leader else(0,5,8,21,0x101,0xffff)
+    unsupported=(0,8,0x101,0xffff)
     if has_leader:
         api(t,'get',23,label='get-23');observe(t,'value-23',BUFFER,[300&255,300>>8])
+    # Every advertised selector returns its entire wire-width value and an
+    # unchanged form save succeeds without dirtying the settings page.
+    import ak820_extension_settings as codec
+    defaults=codec.decode_settings(bytes(t.settings_record),version=4)
+    for qsid in ids:
+        wire=codec.field_value(str(qsid),defaults[str(qsid)],version=4)
+        api(t,'get',qsid,label=f'public-full-width-{qsid}',prefix=0xfe)
+        api(t,'set',qsid,list(wire),label=f'public-unchanged-{qsid}',prefix=0xfe)
+    for qsid in (22,23):
+        if qsid == 23 and not has_leader: continue
+        wire=codec.field_value('ak820_'+str(qsid),defaults['ak820_'+str(qsid)],version=4)
+        api(t,'get',qsid,label=f'private-full-width-{qsid}',prefix=0xfd)
+        api(t,'set',qsid,list(wire),label=f'private-unchanged-{qsid}',prefix=0xfd)
     for qsid in unsupported:
         api(t,'get',qsid,expected=-1,label=f'get-unsupported-{qsid}')
         api(t,'set',qsid,[40,0],expected=-1,label=f'set-unsupported-{qsid}')
+    if not has_leader:
+        api(t,'get',23,expected=-1,label='private-leader-unsupported',prefix=0xfd)
+        api(t,'set',23,[1,0],expected=-1,label='private-leader-set-unsupported',prefix=0xfd)
+    for qsid in (3,4,5,6,*range(9,18)):
+        if qsid not in ids:
+            api(t,'get',qsid,expected=-1,label=f'feature-get-unsupported-{qsid}',prefix=0xfe)
+            api(t,'set',qsid,[1,0],expected=-1,label=f'feature-set-unsupported-{qsid}',prefix=0xfe)
     # Direct imports and high-byte aliases must not cross the namespaces.
-    for prefix,qsid in ((0xfe,22),(0xfe,23),(0xfd,1),(0xfd,2),
+    for prefix,qsid in ((0xfd,1),(0xfd,2),
                         (0xfd,0x116),(0xfe,0x101),(0xfd,0xffff)):
         api(t,'get',qsid,expected=-1,label=f'namespace-get-{prefix}-{qsid}',prefix=prefix)
         api(t,'set',qsid,[1,0],expected=-1,label=f'namespace-set-{prefix}-{qsid}',prefix=prefix)
-    for qsid in (1,2,21,22,0x100,0xffff):
+    for qsid in (*range(28),0x100,0xffff):
         api(t,'query',qsid,label=f'query-after-{qsid}')
-        wanted=sum(([v,0] for v in ids if v>qsid),[])
+        wanted=sum(([v,0] for v in ids if v>qsid),[])[:32]
         observe(t,f'query-after-{qsid}-full-packet',fw.address('_raw_buffer'),wanted+[255]*(32-len(wanted)))
     for qsid,data in [(1,[16]),(2,[17,39]),(3,[128]),(4,[233,3]),(6,[97,234]),(7,[17,39]),(18,[233,3]),(19,[233,3]),(22,[2])]:
         api(t,'set',qsid,data,expected=-1,label=f'invalid-{qsid}')
+    for qsid,data in ((5,[51]),(20,[101]),(21,[0,4,0,0]),(21,[0,0,1,0]),
+                      (22,[2]),(23,[2]),(24,[2]),(25,[17,39]),(26,[2]),(27,[17,39])):
+        if qsid not in ids: continue
+        api(t,'set',qsid,data,expected=-1,label=f'public-invalid-{qsid}-{bytes(data).hex()}',prefix=0xfe)
     observe(t,'no-dirty-page',fw.address('_page_dirty'),[0],fw.symbol_space('_page_dirty'));results.append(t.run())
+    # Seed one successful page containing distinct public and private values.
+    t=setup(fw,'settings-namespace-independent',caps_word_language=1,leader=551)
+    values=codec.decode_settings(bytes(t.settings_record),version=4)
+    for qsid in (22,23):
+        values[str(qsid)]=1
+        page=list(codec.settings_record(values,version=4))+[0x5a]*12
+        t.commands += [emitted.memory('rom',0xd700+0x780,page)]
+        t.commands += fw.write('_page_data',page)+fw.write_scalar('_cached_page',0x780//64)+fw.write('_page_valid',[1])
+        api(t,'set',qsid,[1],label=f'set-public-{qsid}',prefix=0xfe)
+    for prefix in (0xfe,0xfd):
+        for qsid in (22,23):
+            if prefix==0xfd and qsid==23 and not has_leader: continue
+            api(t,'get',qsid,label=f'independent-{prefix}-{qsid}',prefix=prefix)
+    t.check_memory('namespace-page','_page_data',0,page)
+    results.append(t.run())
     t=setup(fw,'settings-private-commands-no-query-or-reset',combo=60,leader=551)
     for operation in (9,12):
         packet=[0xfd,operation,0,0]+[0xa5]*28
@@ -188,19 +232,19 @@ def cases(fw):
     t.expected.append(('foreign-packet@',alias,packet))
     # Exercise cancellation and publication without assuming a successful
     # flash operation. The cache and simulated ROM already have the target.
-    page=[0x5a]*40+record(caps_word_language=0)
-    t.commands += [emitted.memory('rom',0xc700+0x680,page)]
-    t.commands+=fw.write('_page_data',page)+fw.write_scalar('_cached_page',0x6a8//64)+fw.write('_page_valid',[1])+fw.write('_batch_depth',[1])
+    page=record(caps_word_language=0)+[0x5a]*12
+    t.commands += [emitted.memory('rom',0xd700+0x780,page)]
+    t.commands+=fw.write('_page_data',page)+fw.write_scalar('_cached_page',0x780//64)+fw.write('_page_valid',[1])+fw.write('_batch_depth',[1])
     api(t,'reset',label='reset-packet')
-    t.check_memory('reset-cached-record','_page_data',0,[0x5a]*40+record(caps_word_language=0))
+    t.check_memory('reset-cached-record','_page_data',0,record(caps_word_language=0)+[0x5a]*12)
     api(t,'get',2,label='reset-value');observe(t,'reset-combo',BUFFER,[40,0])
     results.append(t.run())
     t=setup(fw,'settings-classic-reset-retains-private-session',combo=60,leader=517)
     t.map((0,0),0x7e01);t.map((0,1),0x7c73);t.map((0,2),0x2f)
     t.event((0,0),1,100);t.event((0,0),0,110)  # RU session, EN stored
-    page=[0x5a]*40+record(leader=517)
-    t.commands += [emitted.memory('rom',0xc700+0x680,page)]
-    t.commands+=fw.write('_page_data',page)+fw.write_scalar('_cached_page',0x6a8//64)+fw.write('_page_valid',[1])
+    page=record(leader=517)+[0x5a]*12
+    t.commands += [emitted.memory('rom',0xd700+0x780,page)]
+    t.commands+=fw.write('_page_data',page)+fw.write_scalar('_cached_page',0x780//64)+fw.write('_page_valid',[1])
     api(t,'reset',label='classic-only')
     api(t,'get',22,label='saved-english')
     if has_leader:api(t,'get',23,label='saved-leader')
@@ -208,12 +252,12 @@ def cases(fw):
     t.event((0,1),1,120);t.event((0,1),0,130);t.event((0,2),1,140)
     t.check('session-still-russian',tapping.packet(2,0x2f));t.event((0,2),0,150)
     results.append(t.run())
-    for version in (1,2):
+    for version in (1,2,3):
         t=setup(fw,f'settings-reject-v{version}',version=version,combo=60)
         observe(t,'older-schema-fault',fw.address('_storage_failed'),[1],fw.symbol_space('_storage_failed'))
         api(t,'get',2,label='default-value');observe(t,'default-combo',BUFFER,[40,0])
         api(t,'set',2,[60,0],expected=-1,label='refuse-migration')
-        observe(t,'unchanged-record',0xc700+0x6a8,record(version=version,combo=60),'rom')
+        observe(t,'unchanged-record',0xd700+0x780,record(version=version,combo=60),'rom')
         observe(t,'no-dirty-page',fw.address('_page_dirty'),[0],fw.symbol_space('_page_dirty'))
         results.append(t.run())
     t=setup(fw,'settings-outer-batch-flush-failure')
@@ -224,18 +268,18 @@ def cases(fw):
     t.check('input-cancelled-before-failed-write',tapping.packet())
     observe(t,'outer-batch-retained',fw.address('_batch_depth'),[1],fw.symbol_space('_batch_depth'))
     api(t,'get',2,label='old-runtime');observe(t,'unchanged-value',BUFFER,[40,0])
-    observe(t,'unchanged-ROM',0xc700+0x6a8,record(),'rom')
+    observe(t,'unchanged-ROM',0xd700+0x780,record(),'rom')
     results.append(t.run())
     t=setup(fw,'settings-noop-and-batched-transaction')
     t.map((0,0),4);t.event((0,0),1,100)
     api(t,'set',2,[40,0],label='unchanged')
     t.check('noop-retains-owner',tapping.packet(0,4))
-    page=[0x5a]*40+record(combo=60)
-    t.commands += [emitted.memory('rom',0xc700+0x680,page)]
-    t.commands+=fw.write('_page_data',page)+fw.write_scalar('_cached_page',0x6a8//64)+fw.write('_page_valid',[1])+fw.write('_batch_depth',[1])
+    page=record(combo=60)+[0x5a]*12
+    t.commands += [emitted.memory('rom',0xd700+0x780,page)]
+    t.commands+=fw.write('_page_data',page)+fw.write_scalar('_cached_page',0x780//64)+fw.write('_page_valid',[1])+fw.write('_batch_depth',[1])
     api(t,'set',2,[60,0],label='batch-set')
     t.check('changed-cancels-owner',tapping.packet())
-    t.check_memory('cached-record','_page_data',0,[0x5a]*40+record(combo=60))
+    t.check_memory('cached-record','_page_data',0,record(combo=60)+[0x5a]*12)
     observe(t,'clean-cache',fw.address('_page_dirty'),[0],fw.symbol_space('_page_dirty'))
     api(t,'get',2,label='get-changed');observe(t,'changed-value',BUFFER,[60,0])
     t.event((0,0),1,110);t.check('held-source-blocked',tapping.packet())
@@ -244,10 +288,21 @@ def cases(fw):
     t=setup(fw,'settings-malformed-reboot')
     bad=record(combo=60);bad[6]^=1
     t.settings_record=record(caps_word_language=1)
-    t.commands += [emitted.memory('rom',0xc700+0x6a8,bad)]+fw.call('_ak820_settings_init')
+    t.commands += [emitted.memory('rom',0xd700+0x780,bad)]+fw.call('_ak820_settings_init')
     observe(t,'schema-fault',fw.address('_storage_failed'),[1],fw.symbol_space('_storage_failed'))
     api(t,'get',2,label='fault-default-get');observe(t,'fault-default-value',BUFFER,[40,0])
     api(t,'set',2,[60,0],expected=-1,label='fault-refuses-write');results.append(t.run())
+    for name,offset,value,reseal in (('crc',50,1,False),('reserved',31,1,True),
+                                     ('flags',24,16,True),('magic',30,4,True)):
+        t=setup(fw,'settings-invalid-v4-'+name)
+        bad=record();bad[offset]=value
+        if reseal: bad[50:52]=binascii.crc_hqx(bytes(bad[:50]),0xffff).to_bytes(2,'little')
+        t.settings_record=record(caps_word_language=1)
+        t.commands += [emitted.memory('rom',0xd700+0x780,bad)]+fw.call('_ak820_settings_init')
+        observe(t,'schema-fault',fw.address('_storage_failed'),[1],fw.symbol_space('_storage_failed'))
+        api(t,'get',2,label='fault-default');api(t,'set',2,[60,0],expected=-1,label='fault-refuses-write')
+        observe(t,'unchanged-invalid-record',0xd700+0x780,bad,'rom')
+        results.append(t.run())
     t=setup(fw,'settings-real-flash-not-ready')
     # Generic C52 provides no ready flash controller. Production NVM must
     # reject, latch a fault and keep the old runtime value, never claim success.
@@ -306,7 +361,7 @@ def cases(fw):
         start=65500
         t=setup(fw,f'settings-{name}-consumer-{term}',**{field:term},**values)
         if field=='combo':
-            t.commands += [emitted.memory('rom',0xc700+0x658,[4,0,5,0,0x20,8,1,0,6,0])]+fw.call('_ak820_combo_reload')
+            t.commands += [emitted.memory('rom',0xd700+0x658,[4,0,5,0,0,0,0,0,6,0])]+fw.call('_ak820_combo_reload')
         t.map((0,0),code);t.event((0,0),1,start)
         if term:t.tick((start+term-1)&65535);t.check('before-term',tapping.packet())
         t.tick((start+term)&65535);t.check('at-term',held)
@@ -324,9 +379,9 @@ def cases(fw):
         # C52 cannot emulate a successful physical flash transaction.
         t=setup(fw,'settings-autoshift-qsid-selection-and-reset')
         t.map((0,0),4);t.event((0,0),1,100);t.check('default-immediate',tapping.packet(0,4));t.event((0,0),0,110)
-        page=[0x5a]*40+record(autoshift_flags=33)
-        t.commands += [emitted.memory('rom',0xc700+0x680,page)]
-        t.commands += fw.write('_page_data',page)+fw.write_scalar('_cached_page',0x6a8//64)+fw.write('_page_valid',[1])+fw.write('_batch_depth',[1])
+        page=record(autoshift_flags=33)+[0x5a]*12
+        t.commands += [emitted.memory('rom',0xd700+0x780,page)]
+        t.commands += fw.write('_page_data',page)+fw.write_scalar('_cached_page',0x780//64)+fw.write('_page_valid',[1])+fw.write('_batch_depth',[1])
         api(t,'set',3,[33],label='enable-qsid')
         observe(t,'enabled-applied',fw.address('_as_flags'),[33],fw.symbol_space('_as_flags'))
         t.commands += fw.call('_ak820_settings_init')
@@ -339,9 +394,9 @@ def cases(fw):
         api(t,'set',3,[128],expected=-1,label='invalid-qsid')
         observe(t,'invalid-keeps-selection',fw.address('_as_flags'),[33],fw.symbol_space('_as_flags'))
         t.event((0,0),1,200);t.check('enabled-defers',tapping.packet());t.tick(375);t.check('enabled-shifts',tapping.packet(2,4));t.event((0,0),0,380)
-        page=[0x5a]*40+record(caps_word_language=0)
-        t.commands += [emitted.memory('rom',0xc700+0x680,page)]
-        t.commands += fw.write('_page_data',page)+fw.write_scalar('_cached_page',0x6a8//64)+fw.write('_page_valid',[1])
+        page=record(caps_word_language=0)+[0x5a]*12
+        t.commands += [emitted.memory('rom',0xd700+0x780,page)]
+        t.commands += fw.write('_page_data',page)+fw.write_scalar('_cached_page',0x780//64)+fw.write('_page_valid',[1])
         api(t,'reset',label='reset-selection')
         observe(t,'reset-disabled',fw.address('_as_flags'),[0],fw.symbol_space('_as_flags'))
         t.commands += fw.call('_ak820_settings_init')

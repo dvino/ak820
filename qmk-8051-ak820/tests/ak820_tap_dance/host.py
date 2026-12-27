@@ -7,6 +7,9 @@ args=parser.parse_args()
 ROOT=pathlib.Path(__file__).resolve().parents[2]
 source=(ROOT/'keyboards/ajazz/ak820/ak820_tap_dance.c').read_text()
 source=re.sub(r'^#include[^\n]*\n','',source,flags=re.M)
+combo=(ROOT/'keyboards/ajazz/ak820/ak820_combo.c').read_text()
+portable=re.search(r'^ak820_predicate_t ak820_output_valid\(uint16_t code\) \{.*?^\}',combo,re.M|re.S).group()
+source=portable+'\n'+source
 source=(ROOT/'keyboards/ajazz/ak820/ak820_predicate.h').read_text().replace('#pragma once','')+source
 fixture=r'''
 #include <assert.h>
@@ -30,6 +33,9 @@ static uint8_t ak820_source_state[130];
 #define QK_TAP_DANCE 0x5700
 #define QK_TAP_DANCE_MAX 0x57ff
 #define KEY_EVENT 1
+#define KEYLOC_ENCODER_CW 253
+#define ENCODER_CW_EVENT 2
+#define ENCODER_CCW_EVENT 3
 #define IS_NOEVENT(e) ((e).type==0)
 typedef struct {uint8_t row,col;} keypos_t;
 typedef struct {keypos_t key;bool pressed;uint16_t time;uint8_t type;} keyevent_t;
@@ -49,7 +55,7 @@ static void reenter(void) {
     /* Model a nested callback with a new pending gesture. The outer dispatch
      * must keep its work slot and the new gesture must finish later. */
     td_slots[1].source=1;td_slots[1].state=TD_DOWN+1;
-    td_entry=fixture[1];td_wait=&td_slots[1];td_map_set(1,1);
+    td_entry=fixture[1];td_wait=&td_slots[1];++td_count;td_map_set(1,1);
     td_finish(false);
 }
 static uint16_t clock_now;
@@ -61,7 +67,7 @@ if (ak820_source_state[id] & AK820_SOURCE_BLOCKED) {
     clock_now+=5;
     return;
 }
-keyrecord_t r={.event={.key={id/8,id%8},.pressed=down,.time=clock_now,.type=KEY_EVENT},.keycode=code};ak820_tap_dance_task(clock_now);if(ak820_tap_dance_before(&r.event)&&ak820_tap_dance_process(&r))process_record(&r);clock_now+=5;}
+keyrecord_t r={.event={.key={id/8,id%8},.pressed=down,.time=clock_now,.type=KEY_EVENT},.keycode=code};if(ak820_tap_dance_before(&r.event)&&ak820_tap_dance_process(&r))process_record(&r);clock_now+=5;}
 static void fresh(void){ak820_tap_dance_cancel();memset(ak820_source_state,0,sizeof(ak820_source_state));memset(refs,0,sizeof refs);memset(downs,0,sizeof downs);memset(fixture,0,sizeof fixture);clock_now=100;cancel_on_down=false;reenter_on_down=false;fixture[0]=(vial_tap_dance_entry_t){4,5,6,7,200};fixture[1]=fixture[0];}
 static void expire(void){clock_now+=201;ak820_tap_dance_task(clock_now);}
 int main(void){
@@ -102,8 +108,24 @@ fresh();event(0,1,0x5700);event(0,0,0x5700);event(0,1,8);assert(downs[4]==1&&ref
 fresh();event(0,1,0x5700);event(0,0,0x5700);event(0,1,0x5701);expire();assert(downs[4]==1&&refs[5]==1);event(0,0,0x5701);assert(!refs[5]);
 fresh();fixture[0].on_double_tap=0;event(0,1,0x5700);event(0,0,0x5700);event(0,1,0x5700);event(0,0,0x5700);cancel_on_down=true;expire();assert(downs[4]==1&&!refs[4]);
 fresh();event(0,1,0x5700);cancel_on_down=true;expire();assert(downs[5]==1&&!refs[5]);event(0,0,0x5700);assert(!refs[5]);
-fresh();fixture[1].on_hold=9;event(0,1,0x5700);reenter_on_down=true;expire();assert(refs[5]==1&&!downs[9]);expire();assert(refs[9]==1);event(0,0,0x5700);event(1,0,0x5701);assert(!refs[5]&&!refs[9]);
+fresh();fixture[1].on_hold=9;event(0,1,0x5700);reenter_on_down=true;expire();assert(refs[5]==1&&!downs[9]);expire();assert(refs[9]==1);event(0,0,0x5700);event(1,0,0x5701);assert(!refs[5]&&!refs[9]&&!td_count);
 fresh();event(0,1,0x5700);cancel_on_down=true;expire();event(0,0,0x5700);event(0,1,0x5700);event(0,0,0x5700);expire();assert(downs[4]==1&&!refs[4]);
+fresh();
+for(unsigned i=0;i<320;i++){
+    event(0,1,0x5700);
+    assert(downs[4]==(i<2?0:i+1)&&!refs[4]);
+    event(0,0,0x5700);
+}
+expire();assert(!downs[5]&&!downs[6]&&!downs[7]);
+fresh();clock_now=65520;event(0,1,0x5700);
+ak820_tap_dance_task(184);assert(!refs[5]);ak820_tap_dance_task(185);assert(refs[5]);
+fresh();
+for(unsigned i=0;i<2;i++){event(0,1,0x5700);event(0,0,0x5700);}
+cancel_on_down=true;event(0,1,0x5700);event(0,0,0x5700);expire();
+assert(downs[4]==1&&!refs[4]&&!td_wait);
+fresh();
+for(unsigned i=0;i<3;i++){event(0,1,0x5700);event(0,0,0x5700);}
+event(1,1,8);event(1,0,8);expire();assert(downs[4]==3&&!refs[4]&&downs[8]==1&&!refs[8]);
 puts("compact Tap Dance host cases passed");return 0;}
 '''
 with tempfile.TemporaryDirectory(prefix='ak820-td-host-') as temp:

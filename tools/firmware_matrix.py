@@ -53,7 +53,7 @@ def default_row(name):
                 'make_options': configuration['make_options'],
                 'memory_windows': {
                     'low_code': [0x28a0, 0x3000],
-                    'main_code': [0x3027, 0xc700],
+                    'main_code': [0x3027, 0xd700],
                     'xram': [0x440, 0x1000],
                 },
                 'short_calls': True,
@@ -101,7 +101,7 @@ def settings_identity(build, inspected, native_reference):
     code = pack.read_ihex(build / 'ajazz_ak820_vial.ihx')
     map_bytes = (build / 'ajazz_ak820_vial.map').read_bytes()
     symbols = pack.parse_symbols_bytes(map_bytes)
-    nvm, _ = pack.nvm_for_target(pack.empty_nvm(), pack.BUILD_ID, target_build_id=schema,
+    nvm, _ = pack.initial_nvm_for_target(pack.empty_nvm(), target_build_id=schema,
                                  code=code, map_bytes=map_bytes)
     payload = pack.pack(code, symbols, native, nvm, False, target_build_id=schema)
     pack.verify_payload(payload, target_build_id=schema)

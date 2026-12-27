@@ -6,6 +6,21 @@ The last recorded physical installation was `v0.6.0-alpha.3`. It does not
 verify beta hardware behavior. See [Status](STATUS.md) for the exact images,
 checks and limits.
 
+## Beta.7 review
+
+| Finding | Correction and check |
+| --- | --- |
+| A failed lighting save could leave a replacement key pressed. | A storage fault cancels the override. The foreground refreshes the keyboard report. The model includes an independent owner of the same key. |
+| Releasing either of two keys assigned to the same mouse action stopped the action. | Each of the 19 actions has an owner count. Tests cover release, cancellation and a fresh press. |
+| The initial storage fix exceeded the CODE limit. | The revised 8051 Key Override implementation leaves 374 bytes before settings in the [linked image](RESOURCE-BUDGET.md). |
+
+Independent inspection of linked code covered parameter passing and saved
+registers in the mouse, encoder, Key Override and Alt Repeat paths. The review
+covered all 15 orders of distinct interrupt sources. In this image `magic()`
+calls the eight-byte lighting reset during startup. Both four-byte updates
+share one page transaction. A caller outside the batch could persist only
+one half.
+
 ## Beta.6 source review
 
 Independent reviews covered keyboard events, storage, USB, RGB, compiler

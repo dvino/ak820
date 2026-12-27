@@ -14,7 +14,27 @@ import ak820_device_protocol as protocol
 from ak820_device_protocol import DeviceAPI
 
 
+def transaction_fixture():
+    # Exercise the historical transaction checks separately from the
+    # fail-closed catalog gate for the current settings schema.
+    p = model.p
+    profile = model.synthetic_profile()
+    profile.pop('compatible_images')
+    nvm = p.empty_nvm()
+    payload = bytearray(profile['payload'])
+    payload[p.NVM_START-p.APP_START:p.NVM_END-p.APP_START] = nvm
+    start = p.MANIFEST_START - p.APP_START + len(p.MAGIC) + 4
+    payload[start:start+4] = p.BUILD_ID.to_bytes(4, 'little')
+    payload[-16:] = bytes.fromhex(p.digest(nvm))[:16]
+    profile.update(schema=p.BUILD_ID, settings_record_version=2, payload=bytes(payload))
+    return profile
+
+
 class Wire(model.WireDevice):
+    def __init__(self, profile):
+        p = model.p
+        super().__init__(profile, profile['payload'][p.NVM_START-p.APP_START:p.NVM_END-p.APP_START])
+
     def raw(self, packet):
         if packet[:2] in (b'\x07\x43', b'\x07\x44', b'\x07\x45', b'\x07\x46'):
             self.requests.append(packet)
@@ -53,8 +73,7 @@ class WriteIdentity(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        self.profile = model.synthetic_profile()
-        self.profile['settings_record_version'] = 2
+        self.profile = transaction_fixture()
         self.wire = Wire(self.profile)
         self.api = DeviceAPI({}, Path(self.temp.name), lambda: self.wire, allow_writes=True,
                              verification=('release', 'recovery', 'approval'))
@@ -85,6 +104,15 @@ class WriteIdentity(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'stale approval'):
             self.api.exchange(self.api.packet(9))
         self.get_profile.side_effect = lambda paths: (model.settings, dict(self.profile, settings_record_version=3))
+        with self.assertRaisesRegex(ValueError, 'qualification and identity gates are pending'):
+            self.api.exchange(self.api.packet(9))
+        self.assertEqual(self.wire.writes, [])
+
+    def test_catalog_v4_wins_over_stale_top_level_version(self):
+        self.profile = model.synthetic_profile()
+        self.profile['settings_record_version'] = 2
+        self.wire = Wire(self.profile)
+        self.api.app = self.wire
         with self.assertRaisesRegex(ValueError, 'qualification and identity gates are pending'):
             self.api.exchange(self.api.packet(9))
         self.assertEqual(self.wire.writes, [])

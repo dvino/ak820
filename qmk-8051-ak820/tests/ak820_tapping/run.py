@@ -50,7 +50,7 @@ with tempfile.TemporaryDirectory(prefix='ak820-tapping-') as temp:
     if args.oneshot: cmd[1:1]=['-DAK820_COMPACT_ONESHOT','-DAK820_QMK_SETTINGS']
     if args.space_cadet: cmd.insert(1,'-DAK820_COMPACT_SPACE_CADET')
     subprocess.run(cmd,check=True);subprocess.run([str(work/'test')],check=True)
-    comparison=differential.check(work/'test',work)
+    comparison=differential.check(work/'test',work,classic=args.oneshot)
     controls=[]
     if args.negative_controls:
         negative_control_specs=[
@@ -66,9 +66,10 @@ with tempfile.TemporaryDirectory(prefix='ak820-tapping-') as temp:
             ('lost-release','if (event->pressed == ((source_state_get(id) & SOURCE_ACTIVE) != 0)) return false;','if (!event->pressed || event->pressed == ((source_state_get(id) & SOURCE_ACTIVE) != 0)) return false;'),
             ('premature-lookup','if (!ak820_tapping_before(&event)) return;','if (IS_EVENT(event) && event.pressed) update_source_layers_cache(event.key,layer_switch_get_layer(event.key));\n    if (!ak820_tapping_before(&event)) return;')]
         if args.oneshot:
+            negative_control_specs = [(name, 'return (uint16_t)(now - pending_time) < AK820_TAPPING_TERM;', 'return (uint16_t)(now - pending_time) < (AK820_TAPPING_TERM - 1);') if name == 'early-hold' else (name, old, new) for name, old, new in negative_control_specs]
             negative_control_specs.append((
-                'oneshot-truncated-clock', 'timer_elapsed32(ak820_oneshot_time)',
-                '(uint16_t)timer_elapsed32(ak820_oneshot_time)'))
+                'oneshot-truncated-clock', 'timer_elapsed32(start)',
+                '(uint16_t)timer_elapsed32(start)'))
         if args.space_cadet:
             negative_control_specs += [
                 ('space-cadet-final-modifier-release-report','del_owned_mods(sc_mods);\n            send_keyboard_report();','del_owned_mods(sc_mods);'),
@@ -86,6 +87,6 @@ with tempfile.TemporaryDirectory(prefix='ak820-tapping-') as temp:
             controls.append({'name':name,'rejected':True})
     assert {str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in inputs} == source_snapshot, "Source changed during the host run; rerun against a stable snapshot"
 
-    report={'pass':True,'fixture_config':{'NO_RESET':True,'ee_clear_limit':'Host clear branch only; production EEPROM-disable/reset path is not executed'},'level':'Host C/UBSan, production function bodies with hardware/user hooks stubbed','hardware_validated':False,'coverage':{'mt_masks':32,'lt_layers':6,'accepted_tap_bytes':201,'extra_same_namespace_pairs':738,'utility_extra_mask_release_cases':1920,'report_modes':['6KRO','NKRO'],'tri_layer_mutable_target_sources':['matrix','encoder_cw','encoder_ccw','macro_role'],'caps_word':['raw_cleanup_preserves_encoded_repeat_macro_weak_owners','idle_cleanup','MT_shift_hold_keeps_mode','MT_ctrl_next_key_ends_mode','LT_hold_and_resolved_layer_tap','MT_LT_capitalized_taps'],'macro_interpreter':{'stream_bytes':8192,'max_duplicate_basic_downs_per_stream':2725,'max_duplicate_extended_downs_per_stream':2044,'repeated_stream_execution':True,'unmatched_up':True,'tap_ascii_transient_owners':True,'all_encoded_modifier_masks':True,'generated_mt_lt_low_byte':True,'cancel_aborts_before_later_output':True}},'combos':{'configured':True,'report_modes':['6KRO','NKRO'],'cases':['both_release_orders','shared_output_owner','repeat_learning_replay','modified_output_physical_ctrl','caps_word','cancel_pending_active','mt_interruption','lt_lookup_ordering']},'negative_controls':controls,'qmk_comparison':comparison,'source_sha256':source_snapshot,'limits':'No linked 8051 ABI or physical timing/USB/NVM proof. QMK comparisons use eligible short traces and a boundary output adapter; ownership and immediate release intentionally differ.'}
+    report={'pass':True,'fixture_config':{'NO_RESET':True,'ee_clear_limit':'Host clear branch only; production EEPROM-disable/reset path is not executed'},'level':'Host C/UBSan, production function bodies with hardware/user hooks stubbed','hardware_validated':False,'coverage':{'mt_masks':32,'lt_layers':6,'accepted_tap_bytes':201,'extra_same_namespace_pairs':738,'utility_extra_mask_release_cases':1920,'report_modes':['6KRO','NKRO'],'tri_layer_mutable_target_sources':['matrix','encoder_cw','encoder_ccw','macro_role'],'caps_word':['raw_cleanup_preserves_encoded_repeat_macro_weak_owners','idle_cleanup','MT_shift_hold_keeps_mode','MT_ctrl_next_key_ends_mode','LT_hold_and_resolved_layer_tap','MT_LT_capitalized_taps'],'macro_interpreter':{'stream_bytes':4096,'max_duplicate_basic_downs_per_stream':1360,'max_duplicate_extended_downs_per_stream':1020,'repeated_stream_execution':True,'unmatched_up':True,'tap_ascii_transient_owners':True,'all_encoded_modifier_masks':True,'generated_mt_lt_low_byte':True,'cancel_aborts_before_later_output':True}},'combos':{'configured':True,'report_modes':['6KRO','NKRO'],'cases':['both_release_orders','shared_output_owner','repeat_learning_replay','modified_output_physical_ctrl','caps_word','cancel_pending_active','mt_interruption','lt_lookup_ordering']},'negative_controls':controls,'qmk_comparison':comparison,'source_sha256':source_snapshot,'limits':'No linked 8051 ABI or physical timing/USB/NVM proof. QMK comparisons use eligible short traces and a boundary output adapter; ownership and immediate release intentionally differ.'}
     if args.output:
         args.output.parent.mkdir(parents=True,exist_ok=True);args.output.write_text(json.dumps(report,indent=2)+'\n')

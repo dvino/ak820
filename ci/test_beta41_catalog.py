@@ -11,8 +11,9 @@ import beta41_catalog
 from beta41_catalog import ARCHIVE, PROFILES, TARGET_TAG, canonical, file_records, promote, sha
 
 
-class Beta6CatalogTests(unittest.TestCase):
-    def fixture(self, directory: Path, source_tag: str = TARGET_TAG, profiles=PROFILES) -> None:
+class Beta7CatalogTests(unittest.TestCase):
+    def fixture(self, directory: Path, source_tag: str = TARGET_TAG, profiles=PROFILES, schema=0x082004,
+                update_policy={'update_protocol': 'ak820-wired-1'}) -> None:
         payload = {}
         rows = []
         images = []
@@ -20,8 +21,9 @@ class Beta6CatalogTests(unittest.TestCase):
             ihx = ('image:' + profile).encode()
             code = ('code:' + profile).encode()
             payload[f'profiles/{profile}/firmware/application.ihx'] = ihx
-            rows.append({'profile': profile, 'settings_identity': {
-                'ihx_sha256': sha(ihx), 'code_sha256': sha(code)}})
+            rows.append({'profile': profile, 'configuration': {'nvm_schema': schema},
+                         'settings_identity': {'nvm_schema': schema,
+                                               'ihx_sha256': sha(ihx), 'code_sha256': sha(code)}})
             images.append({'profile': profile, 'flashing_authorized': False,
                            'release_approved': False, 'hardware_validated': False,
                            'settings_writes_authorized': False})
@@ -36,6 +38,7 @@ class Beta6CatalogTests(unittest.TestCase):
         payload['INSTALL-ru.md'] = 'инструкция\n'.encode()
         descriptor = {'format': 'ak820-beta-release-catalog-1', 'tag': source_tag,
                       'status': 'beta', 'default_profile': 'main',
+                      'update_policy': update_policy,
                       'installable_profiles': list(profiles),
                       'catalog_profiles': list(profiles),
                       'hardware_validated': False, 'flashing_authorized': False,
@@ -52,7 +55,7 @@ class Beta6CatalogTests(unittest.TestCase):
             for name, data in sorted(payload.items()):
                 archive.writestr(name, data)
 
-    def test_beta6_is_exactly_bound_and_write_gates_remain_closed(self):
+    def test_beta7_is_exactly_bound_and_write_gates_remain_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)
             self.fixture(directory)
@@ -64,6 +67,7 @@ class Beta6CatalogTests(unittest.TestCase):
             capabilities = json.loads(payload['capability-catalog.json'])
             manifest = json.loads(payload['release-manifest.json'])
             self.assertEqual(descriptor['tag'], TARGET_TAG)
+            self.assertEqual(descriptor['update_policy'], {'update_protocol': 'ak820-wired-1'})
             self.assertTrue(descriptor['release_approved'])
             self.assertTrue(descriptor['flashing_authorized'])
             self.assertFalse(descriptor['hardware_validated'])
@@ -119,18 +123,34 @@ class Beta6CatalogTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'exact ordered release profile set'):
                     promote(directory)
 
-    def test_source_tag_must_match_beta6(self):
+    def test_wrong_update_protocol_is_rejected(self):
+        for policy in (None, {}, {'update_protocol': 'other'},
+                       {'update_protocol': 'ak820-wired-1', 'extra': True}):
+            with self.subTest(policy=policy), tempfile.TemporaryDirectory() as tmp:
+                directory = Path(tmp)
+                self.fixture(directory, update_policy=policy)
+                with self.assertRaisesRegex(ValueError, 'update protocol differs'):
+                    promote(directory)
+
+    def test_source_tag_must_match_beta7(self):
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)
             self.fixture(directory, 'v0.6.0-beta.5')
             with self.assertRaisesRegex(ValueError, 'Source catalog tag'):
                 promote(directory)
 
+    def test_schema03_is_not_authorized(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            self.fixture(directory, schema=0x082003)
+            with self.assertRaisesRegex(ValueError, 'requires schema 04'):
+                promote(directory)
+
     def test_wrong_tag_and_writable_source_catalog_fail_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)
             self.fixture(directory)
-            with self.assertRaisesRegex(ValueError, 'Only the exact beta.6'):
+            with self.assertRaisesRegex(ValueError, 'Only the exact beta.7'):
                 promote(directory, 'v0.6.0-beta.5')
 
         with tempfile.TemporaryDirectory() as tmp:

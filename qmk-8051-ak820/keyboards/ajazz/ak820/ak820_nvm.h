@@ -4,8 +4,8 @@
 #include <stdint.h>
 #include <stddef.h>
 
-#define AK820_NVM_BASE 0xC700u
-#define AK820_NVM_SIZE 0x2800u
+#define AK820_NVM_BASE 0xD700u
+#define AK820_NVM_SIZE 0x1800u
 #define AK820_NVM_END (AK820_NVM_BASE + AK820_NVM_SIZE)
 #define AK820_JOURNAL_DATA 0xEF00u
 #define AK820_JOURNAL_HEADER 0xEF40u
@@ -47,6 +47,13 @@ extern uint8_t AK820_XDATA ak820_flash_diagnostic[6];
 void ak820_nvm_diagnostic(uint8_t AK820_XDATA *out);
 
 bool ak820_nvm_ok(void);
+#ifdef AK820_COMPACT_KEY_OVERRIDE
+/* Synchronous fault hook. It must not access the page cache or flash. */
+void ak820_key_override_storage_fault(void);
+#    ifdef __SDCC_mcs51
+extern __bit ak820_override_report_due;
+#    endif
+#endif
 /* Block further writes when VIA sees an incompatible schema. Preserve NVM
  * for explicit offline migration; never silently regenerate keymaps/macros. */
 void ak820_nvm_schema_fault(void);

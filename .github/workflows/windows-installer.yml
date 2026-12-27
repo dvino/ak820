@@ -262,7 +262,7 @@ jobs:
                   return True
               if path == "ci/beta4-release-notes.md":
                   return True
-              if path in ("ci/beta4.1-release-notes.md", "ci/beta5-release-notes.md", "ci/beta6-release-notes.md"):
+              if path in ("ci/beta4.1-release-notes.md", "ci/beta5-release-notes.md", "ci/beta6-release-notes.md", "ci/beta7-release-notes.md"):
                   return True
               if path in ("ci/beta41_catalog.py", "ci/test_beta41_catalog.py"):
                   return True
@@ -384,7 +384,7 @@ jobs:
           retention-days: 30
 
   package:
-    name: Package fresh beta.6 artifacts
+    name: Package fresh beta.7 artifacts
     needs: [linux-assembly]
     if: always() && !cancelled() && needs.linux-assembly.result == 'success' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-24.04
@@ -415,7 +415,7 @@ jobs:
               if attestation.get('source_commit') != os.environ['SOURCE_COMMIT']:
                   raise SystemExit('firmware bundle source commit mismatch: ' + profile['id'])
               bundles[profile['id']] = bundle
-          shutil.copytree('dist/firmware/profiles', 'releases/beta6')
+          shutil.copytree('dist/firmware/profiles', 'releases/beta7')
           PY
       - name: Use catalogs measured from the approved CI images
         run: |
@@ -425,11 +425,11 @@ jobs:
         run: python tools/install_lufa_dependency.py --fetch
       - name: Prepare companion catalogs and installation guides
         env:
-          RELEASE_TAG: v0.6.0-beta.6
+          RELEASE_TAG: v0.6.0-beta.7
         run: |
-          test "$RELEASE_TAG" = v0.6.0-beta.6
+          test "$RELEASE_TAG" = v0.6.0-beta.7
           python tools/build_beta_release_assets.py \
-            --bundles-root releases/beta6 \
+            --bundles-root releases/beta7 \
             --output dist/catalog \
             --tag "$RELEASE_TAG"
       - name: Verify Python package and catalog checksums
@@ -437,19 +437,19 @@ jobs:
           cd dist/catalog
           sha256sum --check AK820-Windows.zip.sha256
           sha256sum --check AK820-Linux-x86_64.tar.gz.sha256
-          sha256sum --check AK820-Beta6-Catalog.zip.sha256
+          sha256sum --check AK820-Beta7-Catalog.zip.sha256
           sha256sum --check SHA256SUMS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ak820-beta6-version-assets
+          name: ak820-beta7-version-assets
           path: dist/catalog/**
           if-no-files-found: error
           retention-days: 30
 
   release:
-    name: Publish the verified beta.6 tag
+    name: Publish the verified beta.7 tag
     needs: package
-    if: github.event_name == 'push' && github.ref == 'refs/tags/v0.6.0-beta.6'
+    if: github.event_name == 'push' && github.ref == 'refs/tags/v0.6.0-beta.7'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -464,7 +464,7 @@ jobs:
           path: dist/firmware
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: ak820-beta6-version-assets
+          name: ak820-beta7-version-assets
           path: dist/catalog
       - name: Verify release tag and main ancestry
         id: release
@@ -472,7 +472,7 @@ jobs:
           SOURCE_COMMIT: ${{ github.sha }}
           TAG_NAME: ${{ github.ref_name }}
         run: |
-          test "$TAG_NAME" = v0.6.0-beta.6
+          test "$TAG_NAME" = v0.6.0-beta.7
           python tools/release_version.py "$TAG_NAME" >> "$GITHUB_OUTPUT"
           git fetch origin main:refs/remotes/origin/main
           git fetch origin "refs/tags/$TAG_NAME:refs/tags/$TAG_NAME"
@@ -484,10 +484,10 @@ jobs:
           (cd dist/catalog && sha256sum --check SHA256SUMS)
       - name: Authorize the beta catalog archive
         env:
-          RELEASE_TAG: v0.6.0-beta.6
+          RELEASE_TAG: v0.6.0-beta.7
         run: |
           python ci/beta41_catalog.py --catalog-dir dist/catalog --tag "$RELEASE_TAG"
-          CATALOG_ARCHIVE=AK820-Beta6-Catalog.zip
+          CATALOG_ARCHIVE=AK820-Beta7-Catalog.zip
           echo "CATALOG_ARCHIVE=$CATALOG_ARCHIVE" >> "$GITHUB_ENV"
           cd dist/catalog
           sha256sum "$CATALOG_ARCHIVE" > "$CATALOG_ARCHIVE.sha256"
@@ -514,8 +514,8 @@ jobs:
           RELEASE_TAG: ${{ steps.release.outputs.tag }}
           RELEASE_PRERELEASE: ${{ steps.release.outputs.prerelease }}
         run: |
-          test "$RELEASE_TAG" = v0.6.0-beta.6
-          notes_file=ci/beta6-release-notes.md
+          test "$RELEASE_TAG" = v0.6.0-beta.7
+          notes_file=ci/beta7-release-notes.md
           args=(
             "$RELEASE_TAG"
             dist/published/*

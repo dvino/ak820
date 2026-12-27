@@ -10,7 +10,7 @@ void body_process_record(keyrecord_t *record);
 bool process_record_via(uint16_t keycode, keyrecord_t *record);
 /* CALLBACK TESTS */
 static unsigned action_depth, record_depth, max_action, max_record;
-static unsigned rejected, cancelled;
+static unsigned rejected, fixture_cancelled;
 static unsigned reject_at;
 static bool cancel_nested;
 /* Instrumentation bounds are test watchdogs, NOT production capacity claims. */
@@ -30,7 +30,7 @@ void process_record(keyrecord_t *record) {
     ++record_depth;
     if (record_depth > max_record) max_record = record_depth;
     if (cancel_nested && record_depth > 1) {
-        cancel_nested = false; ++cancelled; clear_keyboard();
+        cancel_nested = false; ++fixture_cancelled; clear_keyboard();
     } else body_process_record(record);
     /* These traces use no processor intentionally rewriting event identity. */
     assert(memcmp(&sentinel, &record->event, sizeof(sentinel)) == 0);
@@ -38,7 +38,7 @@ void process_record(keyrecord_t *record) {
 }
 static void fresh(void) {
     reset(); ak820_autoshift_configure(0);
-    max_action = max_record = rejected = cancelled = 0;
+    max_action = max_record = rejected = fixture_cancelled = 0;
     reject_at = 0; cancel_nested = false;
     fixture_td = (vial_tap_dance_entry_t){0};
 }
@@ -67,13 +67,14 @@ int main(void) {
     /* Actual Combo pending record is flushed by a generated action. */
     fresh(); fixture_combos[0] = (vial_combo_entry_t){{KC_A, KC_B, 0, 0}, KC_C};
     ak820_combo_reload(); assign(0, KC_A); event(0, true, 10);
-    assert(first != NONE && !key_refs[KC_A]); now = 60;
+    assert(held != 0 && !key_refs[KC_A]); now = 60;
     vial_keycode_down(QK_TRI_LAYER_LOWER);
-    assert(first == NONE && key_refs[KC_A] == 1);
+    assert(held == 0 && key_refs[KC_A] == 1);
     vial_keycode_up(QK_TRI_LAYER_LOWER); event(0, false, 61);
 
     /* Actual TD pending snapshot is interrupted by generated input. */
     fresh(); fixture_td.on_tap = KC_D; fixture_td.on_hold = KC_E;
+    fixture_td.custom_tapping_term = 200;
     assign(0, QK_TAP_DANCE); event(0, true, 10); assert(td_wait);
     now = 20; vial_keycode_down(QK_TRI_LAYER_LOWER);
     assert(!td_wait && key_refs[KC_D] == 1);
@@ -109,7 +110,7 @@ int main(void) {
     fresh(); macro_repeat(); set_last_keycode(KC_A); assign(0, QK_MACRO);
     reject_at = 1; event(0, true, 10); assert(rejected && !key_refs[KC_A]);
     fresh(); set_last_keycode(KC_A); assign(0, QK_REPEAT_KEY);
-    cancel_nested = true; event(0, true, 10); assert(cancelled && !key_refs[KC_A]);
+    cancel_nested = true; event(0, true, 10); assert(fixture_cancelled && !key_refs[KC_A]);
     /* Explicitly expose why cleanup alone is not transaction quarantine. */
     clear_keyboard(); add_owned_key(KC_B); assert(key_refs[KC_B] == 1);
     clear_keyboard();

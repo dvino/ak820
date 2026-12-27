@@ -41,10 +41,20 @@ typedef struct {uint8_t terminated,arguments;} macro_parse_t;
 static macro_parse_t pending_parse;
 bool vial_unlock_in_progress;
 uint16_t g_vial_magic_keycode_override;
-static uint8_t macro_bytes[8192];
+static uint8_t macro_bytes[4096];
 static uint16_t macro_length;
 static bool macro_available;
-uint8_t eeprom_read_byte(const uint8_t *p) {uintptr_t addr=(uintptr_t)p;assert(addr>=0x800&&addr<0x800+sizeof(macro_bytes));return macro_bytes[addr-0x800];}
+static uint8_t os_flags = 0x14;
+void eeprom_update_byte(uint8_t *p, uint8_t value) {
+    assert((uintptr_t)p == 5);
+    os_flags = value;
+}
+uint8_t eeprom_read_byte(const uint8_t *p) {
+    uintptr_t addr = (uintptr_t)p;
+    if (addr == 5) return os_flags;
+    assert(addr >= 0x800 && addr < 0x800 + sizeof(macro_bytes));
+    return macro_bytes[addr - 0x800];
+}
 bool ak820_macro_ready(void) {return macro_available;}
 uint16_t ak820_macro_length(void) {return macro_length;}
 void vial_keycode_down(uint16_t);
@@ -56,6 +66,19 @@ static uint32_t now;
 static uint16_t fixture_oneshot_timeout;
 uint16_t ak820_settings_oneshot_timeout(void) {return fixture_oneshot_timeout;}
 uint16_t ak820_settings_tapping_term(void) {return 200;}
+uint8_t ak820_settings_tapping_flags(void) {return 0;}
+uint8_t ak820_settings_oneshot_toggle(void) {return 5;}
+uint8_t ak820_settings_tapping_toggle(void) {return 5;}
+uint16_t ak820_settings_quick_tap_term(void) {return 200;}
+uint16_t ak820_settings_flow_tap_term(void) {return 0;}
+bool ak820_nvm_ok(void) {return true;}
+void ak820_nvm_flush(void) {}
+void eeconfig_update_default_layer(uint8_t value) {(void)value;}
+uint8_t bitpop(uint8_t x) {return __builtin_popcount(x);}
+uint8_t biton(uint8_t x) {return x ? 31 - __builtin_clz((unsigned)x) : 0;}
+#ifdef AK820_CLASSIC_INPUT
+int dynamic_keymap_get_alt_repeat(uint8_t i, vial_alt_repeat_key_entry_t *entry) {(void)i; memset(entry,0,sizeof(*entry));return 0;}
+#endif
 uint16_t ak820_settings_combo_term(void) {return 40;}
 uint8_t ak820_settings_grave_esc(void) {return 0;}
 uint16_t ak820_settings_tap_code_delay(void) {return 0;}
@@ -102,8 +125,9 @@ uint16_t get_event_keycode(keyevent_t,bool);
 bool pre_process_record_quantum(keyrecord_t *);
 bool process_record_quantum_helper(uint16_t,keyrecord_t *);
 /* PRODUCTION */
+static const keypos_t fixture_positions[] = {{.row=0,.col=0},{.row=0,.col=1},{.row=0,.col=2},{.row=0,.col=3},{.row=0,.col=4},{.row=0,.col=5},{.row=1,.col=0},{.row=1,.col=1},{.row=1,.col=2},{.row=1,.col=3},{.row=1,.col=5},{.row=2,.col=0},{.row=2,.col=1},{.row=2,.col=2},{.row=2,.col=3},{.row=2,.col=4},{.row=2,.col=5},{.row=3,.col=0},{.row=3,.col=1},{.row=3,.col=2},{.row=3,.col=3},{.row=3,.col=4},{.row=4,.col=0},{.row=4,.col=1},{.row=4,.col=2},{.row=4,.col=3},{.row=4,.col=4},{.row=5,.col=0},{.row=5,.col=1},{.row=5,.col=2},{.row=5,.col=3},{.row=5,.col=4},{.row=5,.col=5},{.row=6,.col=0},{.row=6,.col=1},{.row=6,.col=2},{.row=6,.col=3},{.row=6,.col=4},{.row=7,.col=0},{.row=7,.col=1},{.row=7,.col=2},{.row=7,.col=3},{.row=7,.col=4},{.row=8,.col=0},{.row=8,.col=1},{.row=8,.col=2},{.row=8,.col=3},{.row=8,.col=4},{.row=9,.col=0},{.row=9,.col=1},{.row=9,.col=2},{.row=9,.col=3},{.row=9,.col=4},{.row=9,.col=5},{.row=10,.col=0},{.row=10,.col=1},{.row=10,.col=2},{.row=10,.col=3},{.row=10,.col=4},{.row=10,.col=5},{.row=11,.col=0},{.row=11,.col=1},{.row=11,.col=2},{.row=11,.col=3},{.row=11,.col=4},{.row=11,.col=5},{.row=12,.col=0},{.row=12,.col=1},{.row=12,.col=2},{.row=13,.col=0},{.row=13,.col=1},{.row=13,.col=2},{.row=13,.col=3},{.row=13,.col=4},{.row=13,.col=5},{.row=14,.col=2},{.row=14,.col=3},{.row=14,.col=4},{.row=14,.col=5},{.row=15,.col=1},{.row=15,.col=2},{.row=15,.col=3},{.row=15,.col=5}};
 static void event(uint8_t id,bool down,uint32_t time) {
- keyevent_t e={0};e.key.row=id/MATRIX_COLS;e.key.col=id%MATRIX_COLS;e.type=KEY_EVENT;e.time=now=time;e.pressed=down;action_exec(e);
+ keyevent_t e={0};assert(id < sizeof(fixture_positions)/sizeof(*fixture_positions));e.key=fixture_positions[id];e.type=KEY_EVENT;e.time=now=time;e.pressed=down;action_exec(e);
 }
 static void tick(uint32_t time) { keyevent_t e={0};e.type=TICK_EVENT;e.time=now=time;action_exec(e); }
 static void reset(void) {
@@ -111,7 +135,7 @@ static void reset(void) {
  memset(fixture_combos,0,sizeof(fixture_combos));ak820_combo_reload();
  ak820_macro_primitive=false;repeat_key_cancel();set_tri_layer_layers(1,2,3);layer_clear();default_layer_set(0);memset(map,0,sizeof(map));memset(enc,0,sizeof(enc));log_count=extra_count=0;
 }
-static void assign(uint8_t id,uint16_t code) {for(unsigned l=0;l<6;l++)map[l][id/MATRIX_COLS][id%MATRIX_COLS]=code;}
+static void assign(uint8_t id,uint16_t code) {for(unsigned l=0;l<6;l++)map[l][fixture_positions[id].row][fixture_positions[id].col]=code;}
 static void encoder(bool ccw,bool down,uint32_t time) {
  keyevent_t e={0};e.key.row=ccw?KEYLOC_ENCODER_CCW:KEYLOC_ENCODER_CW;e.type=ccw?ENCODER_CCW_EVENT:ENCODER_CW_EVENT;e.time=now=time;e.pressed=down;action_exec(e);
 }
@@ -169,6 +193,14 @@ int main(int argc,char **argv) {
  }
 
 #ifdef AK820_COMPACT_ONESHOT
+#ifdef AK820_CLASSIC_INPUT
+ reset();assign(0,OSM(MOD_LSFT));assign(1,OS_OFF);assign(2,OS_TOGG);
+ event(0,1,1);event(0,0,2);assert(get_mods()==2);
+ event(1,1,3);event(1,0,4);assert(!get_mods()&&os_flags==0x10);
+ ak820_oneshot_init();
+ event(0,1,5);assert(get_mods()==2);event(0,0,6);assert(!get_mods());
+ event(2,1,7);event(2,0,8);assert(os_flags==0x14);clean();
+#endif
  /* Caps Word language controls preserve queued and held OSM owners. */
  for(uint16_t selector=AK820_CW_LANG_EN;selector<=AK820_CW_LANG_TOGGLE;selector++) {
   for(unsigned held=0;held<2;held++) {
@@ -258,7 +290,13 @@ int main(int argc,char **argv) {
   if(byte>=4&&byte<=0xa4)assert(log_count==2&&log_reports[0][2]==byte&&!log_reports[1][2]);
   if(byte>=0xe0&&byte<=0xe7)assert(log_count==2&&log_reports[0][0]==(1u<<(byte-0xe0))&&!log_reports[1][0]);
  }
- reset();assign(0,0x2204);event(0,1,10);event(0,0,20);event(0,1,30);tick(230);assert(get_mods()==2);event(0,0,240);clean();
+ reset();assign(0,0x2204);event(0,1,10);event(0,0,20);event(0,1,30);tick(230);
+#ifdef AK820_CLASSIC_INPUT
+ assert(get_mods()==0 && key_refs[KC_A]);
+#else
+ assert(get_mods()==2);
+#endif
+ event(0,0,240);clean();
  for(unsigned dir=0;dir<2;dir++) {
   reset();enc[0][dir]=0x2204;encoder(dir,1,10);encoder(dir,0,11);assert(log_count==2&&log_reports[0][2]==4);clean();
  }
@@ -338,7 +376,7 @@ int main(int argc,char **argv) {
  }
  for(unsigned kind=0;kind<4;kind++) {
   reset();uint8_t key=kind==0?KC_A:kind==1?KC_LSFT:kind==2?KC_AUDIO_VOL_UP:KC_SYSTEM_POWER;assign(0,key);event(0,1,10);
-  uint8_t body[8176];for(unsigned i=0;i<8175;i+=3){body[i]=1;body[i+1]=SS_DOWN_CODE;body[i+2]=key;}body[8175]='A';macro_load(body,sizeof(body));assert(macro_length==8192);
+  uint8_t body[sizeof(macro_bytes)-16];for(unsigned i=0;i<sizeof(body);i+=3){body[i]=1;body[i+1]=SS_DOWN_CODE;body[i+2]=key;}macro_load(body,sizeof(body));assert(macro_length==sizeof(macro_bytes));
   for(unsigned repeat=0;repeat<4;repeat++)dynamic_keymap_macro_send(0);
   if(kind==0)assert(key_refs[key]==2&&is_key_pressed(keyboard_report,key));
   else if(kind==1)assert(owned_mod_refs[1]==2&&get_mods()==2);
@@ -348,7 +386,7 @@ int main(int argc,char **argv) {
  reset();assign(0,KC_A);assign(1,KC_LSFT);assign(2,KC_AUDIO_VOL_UP);assign(3,0x5221);event(0,1,10);event(1,1,20);event(2,1,30);event(3,1,40);
  for(unsigned i=0;i<300;i++){macro_one(SS_UP_CODE,KC_A);macro_one(SS_UP_CODE,KC_LSFT);macro_one(SS_UP_CODE,KC_AUDIO_VOL_UP);macro_one(VIAL_MACRO_EXT_UP,0x5221);}assert(is_key_pressed(keyboard_report,KC_A)&&get_mods()==2&&last_consumer==usage(KC_AUDIO_VOL_UP)&&layer_state==2);for(unsigned i=0;i<4;i++)event(i,0,50+i);clean();
  for(unsigned code=0x100;code<=0x1f00;code+=0x100) {
-  reset();assign(0,KC_AUDIO_MUTE);event(0,1,10);uint8_t body[8176];for(unsigned i=0;i<sizeof(body);i+=4){body[i]=1;body[i+1]=VIAL_MACRO_EXT_DOWN;body[i+2]=KC_AUDIO_MUTE;body[i+3]=code>>8;}macro_load(body,sizeof(body));dynamic_keymap_macro_send(0);dynamic_keymap_macro_send(0);assert(usage_refs[KC_AUDIO_MUTE-KC_SYSTEM_POWER]==2);assert(get_weak_mods()==extract_mod_bits(code));macro_one(VIAL_MACRO_EXT_TAP,code|KC_AUDIO_MUTE);assert(get_weak_mods()==extract_mod_bits(code));macro_one(VIAL_MACRO_EXT_UP,code|KC_AUDIO_MUTE);assert(!get_weak_mods()&&last_consumer==usage(KC_AUDIO_MUTE));event(0,0,20);clean();
+  reset();assign(0,KC_AUDIO_MUTE);event(0,1,10);uint8_t body[sizeof(macro_bytes)-16];for(unsigned i=0;i<sizeof(body);i+=4){body[i]=1;body[i+1]=VIAL_MACRO_EXT_DOWN;body[i+2]=KC_AUDIO_MUTE;body[i+3]=code>>8;}macro_load(body,sizeof(body));dynamic_keymap_macro_send(0);dynamic_keymap_macro_send(0);assert(usage_refs[KC_AUDIO_MUTE-KC_SYSTEM_POWER]==2);assert(get_weak_mods()==extract_mod_bits(code));macro_one(VIAL_MACRO_EXT_TAP,code|KC_AUDIO_MUTE);assert(get_weak_mods()==extract_mod_bits(code));macro_one(VIAL_MACRO_EXT_UP,code|KC_AUDIO_MUTE);assert(!get_weak_mods()&&last_consumer==usage(KC_AUDIO_MUTE));event(0,0,20);clean();
  }
  reset();macro_one(SS_DOWN_CODE,KC_A);macro_one(SS_DOWN_CODE,KC_LSFT);macro_one(SS_DOWN_CODE,KC_AUDIO_MUTE);macro_one(SS_DOWN_CODE,KC_SYSTEM_POWER);assert(is_key_pressed(keyboard_report,KC_A)&&get_mods()==2&&last_consumer&&last_system);macro_one(SS_TAP_CODE,KC_A);macro_one(SS_TAP_CODE,KC_LSFT);macro_one(SS_TAP_CODE,KC_AUDIO_MUTE);macro_one(SS_TAP_CODE,KC_SYSTEM_POWER);assert(is_key_pressed(keyboard_report,KC_A)&&get_mods()==2&&last_consumer&&last_system);for(unsigned key=0;key<4;key++)macro_one(SS_UP_CODE,key==0?KC_A:key==1?KC_LSFT:key==2?KC_AUDIO_MUTE:KC_SYSTEM_POWER);clean();
  for(unsigned code=0x2000;code<=0x4fff;code+=0x100) {
@@ -417,9 +455,9 @@ int main(int argc,char **argv) {
  /* Configured Combos through real admission/cache/action/Repeat/owners. */
  for(unsigned mode=0;mode<2;mode++)for(unsigned reverse=0;reverse<2;reverse++) {
   reset();keymap_config.nkro=mode;fixture_combos[0]=(vial_combo_entry_t){{KC_A,KC_B,0,0},KC_C};ak820_combo_reload();assign(0,KC_A);assign(1,KC_B);assign(2,KC_C);assign(3,QK_REPEAT_KEY);
-  event(2,1,1);event(0,1,10);assert(key_refs[KC_A]==0);event(1,1,20);assert(key_refs[KC_C]==2&&get_last_keycode()==KC_C);event(reverse?0:1,0,30);assert(key_refs[KC_C]==1);event(reverse?1:0,0,40);event(2,0,50);event(3,1,60);assert(key_refs[KC_C]==1);event(3,0,70);clean();
+  event(2,1,1);event(0,1,10);assert(key_refs[KC_A]==0);event(1,1,20);assert(key_refs[KC_C]==2&&get_last_keycode()==KC_C);event(reverse?0:1,0,30);assert(key_refs[KC_C]==2);event(reverse?1:0,0,40);assert(key_refs[KC_C]==1);event(2,0,50);event(3,1,60);assert(key_refs[KC_C]==1);event(3,0,70);clean();
  }
- reset();keymap_config.nkro=0;fixture_combos[0]=(vial_combo_entry_t){{KC_A,KC_B,0,0},0x0106};ak820_combo_reload();assign(0,KC_A);assign(1,KC_B);assign(2,KC_LCTL);event(2,1,1);event(0,1,10);event(1,1,20);assert(get_mods()==1&&get_weak_mods()==1&&key_refs[KC_C]==1);event(0,0,30);assert(get_mods()==1&&!get_weak_mods()&&!key_refs[KC_C]);event(1,0,40);event(2,0,50);clean();
+ reset();keymap_config.nkro=0;fixture_combos[0]=(vial_combo_entry_t){{KC_A,KC_B,0,0},0x0106};ak820_combo_reload();assign(0,KC_A);assign(1,KC_B);assign(2,KC_LCTL);event(2,1,1);event(0,1,10);event(1,1,20);assert(get_mods()==1&&get_weak_mods()==1&&key_refs[KC_C]==1);event(0,0,30);assert(get_mods()==1&&get_weak_mods()==1&&key_refs[KC_C]==1);event(1,0,40);assert(get_mods()==1&&!get_weak_mods()&&!key_refs[KC_C]);event(2,0,50);clean();
  reset();fixture_combos[0]=(vial_combo_entry_t){{KC_A,KC_B,0,0},KC_C};ak820_combo_reload();assign(0,KC_A);assign(1,KC_B);caps_word_on();event(0,1,10);event(1,1,20);assert(is_caps_word_on()&&get_weak_mods()==2&&get_last_keycode()==KC_C);event(0,0,30);event(1,0,40);caps_word_off();clean();
  reset();fixture_combos[0]=(vial_combo_entry_t){{KC_A,KC_B,0,0},KC_C};ak820_combo_reload();assign(0,KC_A);assign(1,KC_B);event(0,1,10);clear_keyboard();tick(100);event(0,0,110);assert(!key_refs[KC_A]&&!key_refs[KC_C]);event(0,1,120);event(1,1,130);assert(key_refs[KC_C]==1);clear_keyboard();event(0,0,140);event(1,0,150);clean();
  reset();fixture_combos[0]=(vial_combo_entry_t){{KC_A,KC_B,0,0},KC_C};ak820_combo_reload();assign(0,KC_A);assign(1,0x2205);event(0,1,10);event(1,1,20);assert(key_refs[KC_A]==1&&!get_mods());tick(220);assert(get_mods()==2);event(0,0,230);event(1,0,240);clean();

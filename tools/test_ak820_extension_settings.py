@@ -1,4 +1,4 @@
-"""Offline schema03 codec and migration regression tests."""
+"""Offline settings codec and protocol regression tests."""
 import json
 import struct
 import sys
@@ -11,7 +11,52 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'qmk-8051-ak820/uti
 import ak820_extension_settings as e
 import pack_ak820 as p
 
+def fixture(version=4, leader=517):
+    nvm = p.empty_nvm()
+    if version == 4:
+        nvm[3], nvm[5] = 1, 0x14
+    nvm[37:40] = e.SCHEMA.to_bytes(3, 'little')
+    start = e.SETTINGS_ADDR if version == 4 else 0x6a8
+    record = e.settings_record(version=version, default_leader=leader)
+    nvm[start:start+len(record)] = record
+    return nvm
+
 class Extensions(unittest.TestCase):
+    def test_v4_fields_widths_limits_and_reserved_bytes(self):
+        keys = set(e.V4_FIELDS) | set(e.V4_BITS)
+        self.assertEqual(keys, {str(i) for i in range(1, 28) if i != 8} | {'ak820_22', 'ak820_23'})
+        record = e.settings_record(version=4, default_leader=517)
+        self.assertEqual(record[:5], b'QS\x04\x2d\xff')
+        values = e.decode_settings(record, version=4)
+        self.assertEqual((values['6'], values['3'], values['ak820_23']), (5000, 0, 517))
+        for key in keys:
+            if key in e.V4_BITS:
+                low, high, width = 0, 1, 1
+            else:
+                _, width, low, high, _ = e.V4_FIELDS[key]
+                if key == '21': width = 4
+            for value in (low, high):
+                updated = dict(values); updated[key] = value
+                self.assertEqual(len(e.field_value(key, value, version=4)), width)
+                self.assertEqual(e.decode_settings(e.settings_record(updated, version=4), version=4), updated)
+            for value in (low - 1, high + 1, True):
+                with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                    e.field_value(key, value, version=4)
+        for offset, mask in ((24, 0x10), (31, 1)):
+            bad = bytearray(record); bad[offset] |= mask
+            import binascii
+            bad[50:52] = binascii.crc_hqx(bad[:50], 0xffff).to_bytes(2, 'little')
+            with self.assertRaises(ValueError): e.decode_settings(bytes(bad), version=4)
+        for version in (1, 2, 3):
+            with self.assertRaises(ValueError): e.decode_settings(e.settings_record(version=version, default_leader=517), version=4)
+
+    def test_alt_repeat_validator_boundaries(self):
+        for code in (0, 4, 0x4fa4):
+            e.validate_alt_repeat(struct.pack('<HHBB', code, code, 255, 15))
+        for code in (1, 0xa5, 0x5004, 0x7c73):
+            with self.assertRaises(ValueError): e.validate_alt_repeat(struct.pack('<HHBB', code, 0, 0, 0))
+        with self.assertRaises(ValueError): e.validate_alt_repeat(struct.pack('<HHBB', 4, 0, 0, 16))
+
     def test_v3_default_and_blank(self):
         raw = e.settings_record(version=3, default_leader=517)
         self.assertEqual(raw[16], 0)
@@ -43,7 +88,7 @@ class Extensions(unittest.TestCase):
                 e.field_value(qsid, value, version=2)
 
     def test_v3_wire_routes_and_rejects_cross_namespace(self):
-        nvm, _ = p.migrate_vial_nvm(p.empty_nvm(), p.BUILD_ID, target_build_id=e.SCHEMA, default_leader=517)
+        nvm, _ = (bytes(fixture(3)), None)
         payload = bytearray(p.APP_END-p.APP_START)
         payload[p.NVM_START-p.APP_START:p.NVM_END-p.APP_START] = nvm
         with tempfile.TemporaryDirectory() as directory:
@@ -67,7 +112,7 @@ class Extensions(unittest.TestCase):
                 api.close()
 
     def test_v3_unchanged_control_setter_routes_only_language(self):
-        nvm, _ = p.migrate_vial_nvm(p.empty_nvm(), p.BUILD_ID, target_build_id=e.SCHEMA, default_leader=517)
+        nvm, _ = (bytes(fixture(3)), None)
         payload = bytearray(p.APP_END-p.APP_START)
         payload[p.NVM_START-p.APP_START:p.NVM_END-p.APP_START] = nvm
         binding = {'payload': bytes(payload), 'settings_record_version': 3,
@@ -105,40 +150,19 @@ class Extensions(unittest.TestCase):
                 self.assertEqual(e.decode_settings(e.settings_record(saved, version=3)), saved)
         self.assertEqual(e.decode_settings(e.settings_record(version=2))['22'], 0)
 
-    def test_current_extension_initialization_requires_the_linked_marker(self):
+    def test_current_extension_rejects_migration(self):
         nvm = p.empty_nvm()
-        marker = b'AKL\x01' + (713).to_bytes(2, 'little')
-        code = {0x3100 + i: v for i, v in enumerate(marker)}
-        line = b'C: 00003100 _ak820_leader_default_marker settings\n'
-        with self.assertRaisesRegex(ValueError, 'Leader default'):
-            p.migrate_vial_nvm(nvm, p.BUILD_ID, target_build_id=e.SCHEMA)
-        for text in (b'', line + line, line.replace(b'3100', b'3101')):
-            with self.subTest(map_bytes=text), self.assertRaises(ValueError):
-                p.nvm_for_target(nvm, p.BUILD_ID, target_build_id=e.SCHEMA, code=code, map_bytes=text)
-        data, _ = p.nvm_for_target(nvm, p.BUILD_ID, target_build_id=e.SCHEMA, code=code, map_bytes=line)
-        self.assertEqual(data[0x6A8:0x6C0], e.settings_record(version=3, default_leader=713))
-        self.assertEqual(data[0x6A8+17], 1)
-        self.assertEqual(int.from_bytes(data[0x6A8+20:0x6A8+22], 'little'), 713)
+        with self.assertRaisesRegex(ValueError, 'unsupported'):
+            p.migrate_vial_nvm(nvm, p.BUILD_ID, target_build_id=e.SCHEMA, default_leader=713)
 
-    def test_current_image_rejects_erased_and_old_records_and_preserves_saved_v3(self):
-        marker = b'AKL\x01' + (517).to_bytes(2, 'little')
-        kwargs = dict(target_build_id=e.SCHEMA, code={0x3100+i: v for i, v in enumerate(marker)},
-                      map_bytes=b'C: 00003100 _ak820_leader_default_marker settings\n')
-        nvm = bytearray(p.nvm_for_target(p.empty_nvm(), p.BUILD_ID, **kwargs)[0])
-        for record in (bytes(24), b'\xff'*24, e.settings_record(version=1), e.settings_record(version=2)):
-            nvm[0x6A8:0x6C0] = record
-            with self.subTest(version=record[2]):
-                with self.assertRaisesRegex(ValueError, 'v3 settings'):
-                    p.nvm_for_target(bytes(nvm), e.SCHEMA, **kwargs)
-                if record[2] in (0, 255):
-                    self.assertEqual(p.validate_image_nvm(nvm, e.SCHEMA, allow_blank=True)['build_id'], e.SCHEMA)
-                else:
-                    with self.assertRaisesRegex(ValueError, 'v3 settings'):
-                        p.validate_image_nvm(nvm, e.SCHEMA, allow_blank=True)
-        values = e.decode_settings(e.settings_record(version=3, default_leader=713))
-        values['22'] = 0
-        nvm[0x6A8:0x6C0] = e.settings_record(values, version=3)
-        self.assertEqual(p.nvm_for_target(bytes(nvm), e.SCHEMA, **kwargs)[0], bytes(nvm))
+    def test_current_image_rejects_old_records(self):
+        for version in (1, 2, 3):
+            nvm = fixture(4)
+            nvm[e.SETTINGS_ADDR:e.SETTINGS_ADDR+52] = e.settings_record(version=version, default_leader=517) + bytes(28)
+            with self.subTest(version=version), self.assertRaises(ValueError):
+                p.validate_image_nvm(nvm, e.SCHEMA)
+        nvm = fixture(4)
+        self.assertEqual(p.validate_image_nvm(nvm, e.SCHEMA)['build_id'], e.SCHEMA)
 
     def test_offline_codec_defaults_follow_target_version(self):
         for record in (bytes(24), b'\xff'*24, e.settings_record(version=1)):
@@ -151,54 +175,63 @@ class Extensions(unittest.TestCase):
             self.assertEqual((decoded['22'], decoded['23']), (mode, 713))
 
     def test_current_payload_rejects_rehashed_old_settings_records(self):
-        # A valid manifest and CRC do not make a v1/v2 record usable by main.
         image = bytearray(p.APP_END - p.APP_START)
         offset = p.MANIFEST_START - p.APP_START
         image[offset:offset+16] = p.MAGIC + bytes((1, 0, 0, 0)) + e.SCHEMA.to_bytes(4, 'little')
         image[offset+16:offset+48] = bytes.fromhex(p.digest(image[:p.CODE_END-p.APP_START]))
-        nvm = p.empty_nvm()
-        nvm[37:40] = e.SCHEMA.to_bytes(3, 'little')
         for version in (1, 2, 3):
-            values = e.decode_settings(e.settings_record(version=version, default_leader=713))
-            if version == 3:
-                values.update({'22': 0, '23': 547})  # A valid user record is not a factory reset.
-            nvm[0x6A8:0x6C0] = e.settings_record(values, version=version)
+            nvm = fixture(4)
+            nvm[e.SETTINGS_ADDR:e.SETTINGS_ADDR+52] = e.settings_record(version=version, default_leader=713) + bytes(28)
             image[p.NVM_START-p.APP_START:p.NVM_END-p.APP_START] = nvm
             image[-16:] = bytes.fromhex(p.digest(nvm))[:16]
-            with self.subTest(version=version):
-                if version == 3:
-                    self.assertFalse(p.verify_payload(bytes(image), target_build_id=e.SCHEMA)['trial'])
-                else:
-                    with self.assertRaisesRegex(ValueError, 'v3 settings'):
-                        p.verify_payload(bytes(image), target_build_id=e.SCHEMA)
+            with self.subTest(version=version), self.assertRaises(ValueError):
+                p.verify_payload(bytes(image), target_build_id=e.SCHEMA)
 
     def test_entries(self):
         for kind in ('tap_dance','key_overrides'):
-            self.assertEqual(e.slot_offset(kind, 6) % 64, 0)
+
+            for i in range(8):
+                start = e.slot_offset(kind, i)
+                self.assertEqual(start // 64, (start + 9) // 64)
         e.validate_entry('tap_dance', struct.pack('<5H', 4, 0x104, 0, 0, 32767))
         for raw in (struct.pack('<5H', 1,0,0,0,0), struct.pack('<5H',4,0,0,0,32768)):
             with self.assertRaises(ValueError): e.validate_entry('tap_dance', raw)
         e.validate_entry('key_overrides', struct.pack('<HHHBBBB',4,5,63,1,0,0,1))
         with self.assertRaises(ValueError): e.validate_entry('key_overrides', struct.pack('<HHHBBBB',4,5,63,1,0,0,65))
 
-    def test_migration_preserves_combos_and_legacy(self):
-        nvm = p.empty_nvm()
-        nvm[0x658:0x662] = bytes.fromhex('04000500200801000600')
-        migrated,_ = p.migrate_vial_nvm(nvm,p.BUILD_ID,target_build_id=e.SCHEMA, default_leader=300)
-        self.assertEqual(migrated[:37],nvm[:37])
-        self.assertEqual(migrated[40:0x6A8],nvm[40:0x6A8])
-        self.assertEqual(migrated[0x7F0:],nvm[0x7F0:])
-        self.assertEqual(p.migrate_vial_nvm(nvm,p.BUILD_ID)[0],nvm)
-        with self.assertRaises(ValueError): p.migrate_vial_nvm(migrated,e.SCHEMA)
-        value=e.from_nvm(migrated)
-        self.assertEqual(e.loads(json.dumps(value)),value)
+    def test_v4_header_preferences_validation_and_record_separation(self):
+        nvm = fixture(4)
+        record = bytes(nvm[e.SETTINGS_ADDR:e.SETTINGS_ADDR+52])
+        for mask in (1, 2, 4, 8, 16, 32):
+            for enabled in (0, 1):
+                nvm[3] = mask
+                nvm[5] = 0x10 | (enabled << 2)
+                values = e.from_nvm(nvm, version=4)['qmk_settings']
+                self.assertEqual((values['ak820_24'], values['ak820_25']), (mask, enabled))
+                self.assertEqual(bytes(nvm[e.SETTINGS_ADDR:e.SETTINGS_ADDR+52]), record)
+        for mask in (0, 3, 64, 255):
+            nvm[3] = mask
+            with self.assertRaises(ValueError):
+                e.from_nvm(nvm, version=4)
+        for key, value in (('ak820_24', True), ('ak820_25', 2)):
+            with self.assertRaises(ValueError): e.field_value(key, value, version=4)
+
+    def test_v4_json_and_legacy_separation(self):
+        nvm = fixture(4, 300)
+        value = e.from_nvm(nvm, version=4)
+        self.assertEqual(e.loads(json.dumps(value)), value)
+        with self.assertRaises(ValueError): e.from_nvm(nvm, version=3)
         with self.assertRaises(ValueError): e.loads('{"version":1,"version":1}')
+        for keys in (e.V4_HEADER, e.V4_HEADER[:1], e.V4_HEADER[1:]):
+            incomplete = {k: v for k, v in value['qmk_settings'].items() if k not in keys}
+            with self.assertRaisesRegex(ValueError, 'Missing header setting'):
+                e.validate_json({**value, 'qmk_settings': incomplete})
         del value['qmk_settings']['1']
         with self.assertRaises(ValueError): e.validate_json(value)
 
 class ProtocolFailure(unittest.TestCase):
     def test_extension_readback_failure_stops_without_retry(self):
-        nvm,_ = p.migrate_vial_nvm(p.empty_nvm(),p.BUILD_ID,target_build_id=e.SCHEMA,default_leader=300)
+        nvm,_ = (fixture(4, 300), None)
         payload = bytearray(p.APP_END-p.APP_START)
         payload[p.NVM_START-p.APP_START:p.NVM_END-p.APP_START] = nvm
         raw = Mock()
@@ -217,8 +250,7 @@ class ProtocolFailure(unittest.TestCase):
                 api.close()
 
     def test_modeled_classic_reset_preserves_private_language_and_leader(self):
-        expected, _ = p.migrate_vial_nvm(p.empty_nvm(), p.BUILD_ID, target_build_id=e.SCHEMA,
-                                         default_leader=517)
+        expected, _ = (bytes(fixture(3)), None)
         before = bytearray(expected)
         saved = e.decode_settings(expected[0x6A8:0x6C0])
         saved.update({'3': 7, '22': 0, '23': 713})
@@ -237,7 +269,7 @@ class ProtocolFailure(unittest.TestCase):
             try:
                 api.read_nvm = Mock(side_effect=[bytes(before), bytes(after)])
                 api.status = Mock()
-                api.settings_query = Mock(return_value=[3])
+                api.settings_query = Mock(side_effect=[[3], []])
                 api.get_setting = Mock(return_value=0)
                 self.assertTrue(api.reset_settings())
                 raw.raw.assert_called_once_with(api.packet(254, 12))
@@ -245,8 +277,36 @@ class ProtocolFailure(unittest.TestCase):
             finally:
                 api.close()
 
+    def test_v4_reset_preserves_private_fields_and_paginates(self):
+        expected = bytes(fixture(4))
+        before = bytearray(expected)
+        saved = e.decode_settings(expected[0x780:0x7b4], version=4)
+        saved.update({'3': 7, '22': 1, 'ak820_22': 0, 'ak820_23': 713})
+        before[0x780:0x7b4] = e.settings_record(saved, version=4)
+        saved.update({'3': 0, '22': 0})
+        after = bytearray(expected)
+        after[0x780:0x7b4] = e.settings_record(saved, version=4)
+        payload = bytearray(p.APP_END - p.APP_START)
+        payload[p.NVM_START-p.APP_START:p.NVM_END-p.APP_START] = expected
+        binding = {'payload': bytes(payload), 'settings_record_version': 4,
+                   'leader_default': {'format': 'ak820-leader-default-1', 'milliseconds': 517}}
+        ids = [i for i in range(1, 28) if i != 8]
+        with tempfile.TemporaryDirectory() as directory:
+            raw = Mock(); raw.raw.side_effect = lambda packet: b'\0' + packet[1:]
+            api = protocol.DeviceAPI(binding, Path(directory), lambda: raw, allow_writes=True, verification=())
+            try:
+                api.read_nvm = Mock(side_effect=[bytes(before), bytes(after)])
+                api.status = Mock()
+                api.settings_query = Mock(side_effect=[ids[:16], ids[16:], []])
+                api.get_setting = Mock(side_effect=lambda qsid: saved[str(qsid)])
+                self.assertTrue(api.reset_settings())
+                self.assertEqual(api.get_setting.call_count, 26)
+                raw.raw.assert_called_once_with(api.packet(254, 12))
+            finally:
+                api.close()
+
     def test_blank_settings_noop_preserves_raw_record(self):
-        nvm,_=p.migrate_vial_nvm(p.empty_nvm(),p.BUILD_ID,target_build_id=e.SCHEMA,default_leader=300)
+        nvm,_=(fixture(4, 300), None)
         for blank in (bytes(24),b'\xff'*24):
             before=bytearray(nvm);before[0x6A8:0x6C0]=blank;before=bytes(before)
             payload=bytearray(p.APP_END-p.APP_START)
@@ -259,7 +319,7 @@ class ProtocolFailure(unittest.TestCase):
                     api.read_nvm=Mock(return_value=before)
                     api.status=Mock()
                     api.get_setting=Mock(side_effect=lambda qsid:e.FIELDS[qsid][4])
-                    api.settings_query=Mock(return_value=[1,2,7,18,19])
+                    api.settings_query=Mock(side_effect=[[1,2,7,18,19], []])
                     self.assertTrue(api.set_setting(2,40))
                     self.assertTrue(api.reset_settings())
                     raw.raw.assert_called_once_with(api.packet(254,12))

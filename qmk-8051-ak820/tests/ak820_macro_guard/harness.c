@@ -16,7 +16,7 @@
 #define DYNAMIC_KEYMAP_MACRO_EEPROM_ADDR 0x800u
 #define DYNAMIC_KEYMAP_MACRO_DELAY 0
 
-static uint8_t stream[8192];
+static uint8_t stream[4096];
 static uint16_t stream_length;
 static bool ready = true;
 static unsigned events, texts, waits;
@@ -170,8 +170,8 @@ int main(void) {
         assert(texts == 1 && text_bytes[0] == 'X');
     }
     /* Skip a long first macro and fourteen empty slots, then execute slot15
-     * with the final terminator at logical0x27ff. Reads stay in the actual
-     * EEPROM interval [0x0800,0x2800), including multibyte operands. */
+     * with the final terminator at logical0x17ff. Reads stay in the actual
+     * EEPROM interval [0x0800,0x1800), including multibyte operands. */
     const uint8_t final_slot[] = {1, 5, 0x21, 0x52, 1, 1, 4, 1, 4, 255, 255, 0};
     memset(stream, 'A', sizeof(stream));
     memset(stream + sizeof(stream) - sizeof(final_slot) - 15, 0, 15);
@@ -189,6 +189,6 @@ int main(void) {
     events = texts = waits = 0;
     dynamic_keymap_macro_send(15);
     assert(!events && !texts && !waits);
-    puts("PASS: real macro/string playback, recursive-action guard, mixed extended/basic termination, high-byte operands, legacy non-ASCII rejection, delay65024, and full8192-byte EEPROM bounds.");
+    puts("PASS: real macro/string playback, recursive-action guard, mixed extended/basic termination, high-byte operands, legacy non-ASCII rejection, delay65024, and full4096-byte EEPROM bounds.");
     return 0;
 }

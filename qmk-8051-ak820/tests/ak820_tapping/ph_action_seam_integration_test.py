@@ -85,7 +85,7 @@ for name, case, mutant in [('control', 0, None), ('nested_tapping', 1, None), ('
     else:
         assert not re.search(r'_ak820_tapping_before_event_\d+_\d+', before)
     image = out / (name + '.ihx')
-    link = run([TOOL / 'sdcc', '-mmcs51', '--model-large', '--iram-size', '0x0100', '--xram-size', '0x0c00', '--xram-loc', '0x0400', '--code-size', '0xc700', *objects, '-o', image], cwd=out, capture_output=True)
+    link = run([TOOL / 'sdcc', '-mmcs51', '--model-large', '--iram-size', '0x0100', '--xram-size', '0x0c00', '--xram-loc', '0x0400', '--code-size', '0xd700', *objects, '-o', image], cwd=out, capture_output=True)
     (out / (name + '.link.log')).write_text(link.stdout + link.stderr)
     addr = int(re.search(r'\b([0-9A-Fa-f]{8})\s+_probe_done\b', (out / (name + '.map')).read_text()).group(1), 16)
     sim = run([TOOL / 's51', '-t', '51', '-c', '-', image], input=f'run 0 0x{addr:x}\ndump xram 0x0e00 0x0e3f\nquit\n', capture_output=True, timeout=15)

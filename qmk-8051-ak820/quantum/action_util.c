@@ -30,6 +30,11 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 extern keymap_config_t keymap_config;
 
+#ifdef AK820_QMK_SETTINGS
+/* A saved pair can select just one side. The existing session toggles
+ * operate on both sides and take precedence until a changed Magic record. */
+static uint8_t alt_gui_mask, ctrl_gui_mask;
+#endif
 static uint8_t real_mods = 0;
 static uint8_t weak_mods = 0;
 #ifdef AK820_MAC_PC
@@ -57,7 +62,124 @@ static __bit ctrl_gui_swapped;
 static bool ctrl_gui_swapped;
 #        endif
 #    endif
-bool ak820_gui_process(uint16_t code, bool pressed) {
+#    if defined(AK820_CLASSIC_INPUT) && defined(AK820_COMPACT_GUI_LOCK) && defined(AK820_MAC_PC) && defined(AK820_COMPACT_CTRL_GUI_SWAP)
+#        define AK820_MAGIC_COMMANDS
+void ak820_magic_configure(uint16_t flags);
+/* Each QK_MAGIC command selects one byte of the session flags. The two
+ * low bits encode clear, set or toggle. On paired toggles QMK derives
+ * both sides from the previous left value. NKRO owns its own report switch. */
+enum { MAGIC_OFF = 0, MAGIC_ON = 1, MAGIC_FLIP = 2, MAGIC_HIGH_BYTE = 4 };
+#        ifdef __SDCC_mcs51
+static const __code uint8_t magic_commands[][2] = {
+#        else
+static const uint8_t magic_commands[][2] = {
+#        endif
+    {1, MAGIC_ON}, {1, MAGIC_OFF}, {1, MAGIC_FLIP}, {2, MAGIC_OFF}, {2, MAGIC_ON},
+    {4, MAGIC_ON}, {4, MAGIC_OFF}, {8, MAGIC_ON}, {8, MAGIC_OFF},
+    {16, MAGIC_OFF}, {16, MAGIC_ON}, {16, MAGIC_FLIP}, {32, MAGIC_ON}, {32, MAGIC_OFF},
+    {64, MAGIC_ON}, {64, MAGIC_OFF}, {64, MAGIC_FLIP},
+    {0, 0}, {0, 0}, {0, 0},
+    {12, MAGIC_ON}, {12, MAGIC_OFF}, {12, MAGIC_FLIP},
+    {1, MAGIC_HIGH_BYTE | MAGIC_ON}, {1, MAGIC_HIGH_BYTE | MAGIC_OFF}, {2, MAGIC_HIGH_BYTE | MAGIC_ON}, {2, MAGIC_HIGH_BYTE | MAGIC_OFF},
+    {3, MAGIC_HIGH_BYTE | MAGIC_ON}, {3, MAGIC_HIGH_BYTE | MAGIC_OFF}, {3, MAGIC_HIGH_BYTE | MAGIC_FLIP},
+};
+_Static_assert(QK_MAGIC_SWAP_CONTROL_CAPS_LOCK == 0x7000 && QK_MAGIC_TOGGLE_CTL_GUI == 0x701d &&
+               QK_MAGIC_NKRO_ON == 0x7011 && sizeof(magic_commands) == 60, "Magic command table");
+#    endif
+bool ak820_gui_process(uint16_t code, bool pressed)
+#    if defined(AK820_MAGIC_COMMANDS) && defined(__SDCC_mcs51)
+    __naked
+#    endif
+{
+#    if defined(AK820_MAGIC_COMMANDS) && defined(__SDCC_mcs51)
+    code; pressed;
+    __asm
+        ; Ordinary keycodes leave without a single XRAM access.
+        mov a,dph
+        cjne a,#0x70,00001$
+        mov a,dpl
+        clr c
+        subb a,#30
+        jc 00002$
+    00001$:
+        mov dpl,#1
+        ret
+    00002$:
+        mov a,dpl
+        rl a
+        mov dptr,#_magic_commands
+        push acc
+        movc a,@a+dptr
+        mov b,a
+        pop acc
+        inc a
+        movc a,@a+dptr
+        push ar7
+        mov r7,a
+        mov a,b
+        jnz 00003$
+        pop ar7
+        sjmp 00001$
+    00003$:
+        mov dptr,#_ak820_gui_process_PARM_2
+        movx a,@dptr
+        jz 00009$
+        mov dptr,#_keymap_config
+        mov a,r7
+        jnb acc.2,00004$
+        inc dptr
+    00004$:
+        jb acc.0,00006$
+        jnb acc.1,00005$
+        ; Isolate the left (lowest) bit of the selected mask.
+        mov a,b
+        cpl a
+        inc a
+        anl a,b
+        mov r7,a
+        movx a,@dptr
+        anl a,r7
+        jz 00006$
+    00005$:
+        mov a,b
+        cpl a
+        mov b,a
+        movx a,@dptr
+        anl a,b
+        sjmp 00007$
+    00006$:
+        movx a,@dptr
+        orl a,b
+    00007$:
+        movx @dptr,a
+        mov dptr,#_keymap_config
+        movx a,@dptr
+        mov b,a
+        inc dptr
+        movx a,@dptr
+        mov dph,a
+        mov dpl,b
+        lcall _ak820_magic_configure
+        lcall _send_keyboard_report
+    00009$:
+        pop ar7
+        mov dpl,#0
+        ret
+    __endasm;
+#    elif defined(AK820_MAGIC_COMMANDS)
+    if (code < 0x7000 || code > QK_MAGIC_TOGGLE_CTL_GUI) return true;
+    const uint8_t *command = magic_commands[(uint8_t)code];
+    if (!command[0]) return true;
+    if (pressed) {
+        uint16_t mask = (uint16_t)command[0] << (command[1] & MAGIC_HIGH_BYTE ? 8 : 0);
+        uint16_t flags = keymap_config.raw;
+        if ((command[1] & MAGIC_ON) || ((command[1] & MAGIC_FLIP) && !(flags & (mask & -mask)))) flags |= mask;
+        else flags &= ~mask;
+        ak820_magic_configure(flags);
+        send_keyboard_report();
+    }
+    return false;
+#    else
     if ((code >> 8) != 0x70) return true;
     uint8_t command = (uint8_t)code;
 #    if defined(AK820_MAC_PC)
@@ -65,6 +187,9 @@ bool ak820_gui_process(uint16_t code, bool pressed) {
     if ((uint8_t)(command - (uint8_t)QK_MAGIC_SWAP_ALT_GUI) < 3) {
         if (!pressed) return false;
         ak820_mac_mode = command == (uint8_t)QK_MAGIC_TOGGLE_ALT_GUI ? !ak820_mac_mode : command == (uint8_t)QK_MAGIC_SWAP_ALT_GUI;
+#        ifdef AK820_QMK_SETTINGS
+        alt_gui_mask = ak820_mac_mode ? 0x44 : 0;
+#        endif
         goto changed;
     }
 #    endif
@@ -73,6 +198,9 @@ bool ak820_gui_process(uint16_t code, bool pressed) {
     if ((uint8_t)(command - (uint8_t)QK_MAGIC_SWAP_CTL_GUI) < 3) {
         if (!pressed) return false;
         ctrl_gui_swapped = command == (uint8_t)QK_MAGIC_TOGGLE_CTL_GUI ? !ctrl_gui_swapped : command == (uint8_t)QK_MAGIC_SWAP_CTL_GUI;
+#        ifdef AK820_QMK_SETTINGS
+        ctrl_gui_mask = ctrl_gui_swapped ? 0x11 : 0;
+#        endif
         goto changed;
     }
 #    endif
@@ -89,9 +217,84 @@ changed:
 #    endif
     send_keyboard_report();
     return false;
+#    endif
 }
 #    ifdef AK820_COMPACT_GUI_LOCK
 bool ak820_gui_lock_is_active(void) { return gui_disabled; }
+#    endif
+#endif
+#ifdef AK820_QMK_SETTINGS
+#    if defined(__SDCC_mcs51)
+/* SDCC passes flags in DPTR. Build the two projection masks directly from
+ * those bits; B is scratch. Preserve R7 across the call. */
+void ak820_magic_configure(uint16_t flags) __naked {
+    flags;
+    __asm
+        push ar7
+        mov b,dpl
+        mov r7,dph
+        mov dptr,#_keymap_config
+        mov a,b
+        movx @dptr,a
+        inc dptr
+        mov a,r7
+        movx @dptr,a
+        mov a,b
+        mov c,acc.3
+        anl a,#4
+        mov acc.6,c
+        mov dptr,#_alt_gui_mask
+        movx @dptr,a
+        mov a,r7
+        mov c,acc.1
+        anl a,#1
+        mov acc.4,c
+        mov dptr,#_ctrl_gui_mask
+        movx @dptr,a
+    __endasm;
+#        ifdef AK820_MAC_PC
+    __asm
+        mov a,b
+        mov c,acc.2
+        anl c,acc.3
+        mov _ak820_mac_mode,c
+    __endasm;
+#        endif
+#        ifdef AK820_COMPACT_CTRL_GUI_SWAP
+    __asm
+        mov a,r7
+        mov c,acc.0
+        anl c,acc.1
+        mov _ctrl_gui_swapped,c
+    __endasm;
+#        endif
+#        ifdef AK820_COMPACT_GUI_LOCK
+    __asm
+        mov a,b
+        mov c,acc.4
+        mov _gui_disabled,c
+    __endasm;
+#        endif
+    __asm
+        pop ar7
+        ret
+    __endasm;
+}
+#    else
+void ak820_magic_configure(uint16_t flags) {
+    keymap_config.raw = flags;
+    alt_gui_mask = (flags & 4 ? 4 : 0) | (flags & 8 ? 0x40 : 0);
+    ctrl_gui_mask = (flags & 256 ? 1 : 0) | (flags & 512 ? 0x10 : 0);
+#    ifdef AK820_MAC_PC
+    ak820_mac_mode = alt_gui_mask == 0x44;
+#    endif
+#    ifdef AK820_COMPACT_CTRL_GUI_SWAP
+    ctrl_gui_swapped = ctrl_gui_mask == 0x11;
+#    endif
+#    ifdef AK820_COMPACT_GUI_LOCK
+    gui_disabled = (flags & 16) != 0;
+#    endif
+}
 #    endif
 #endif
 #ifdef AK820_COMPACT_TAPPING
@@ -310,6 +513,7 @@ ak820_owner_result_t del_owned_key(uint8_t code) {
 static uint8_t usage_refs[USAGE_COUNT], usage_next[USAGE_COUNT + 2];
 _Static_assert(AK820_EXTRA_BIT + USAGE_COUNT <= AK820_LAYER_BIT, "Macro usage bit range");
 _Static_assert(USAGE_COUNT == 30 && SYSTEM_COUNT == 3, "owned extra usage domain");
+_Static_assert(SYSTEM_SLEEP == SYSTEM_POWER_DOWN + 1 && SYSTEM_WAKE_UP == SYSTEM_POWER_DOWN + 2, "system usage order");
 void clear_owned_usages(void) {
     for (uint8_t i = 0; i < USAGE_COUNT; ++i) usage_refs[i] = 0;
     usage_next[0] = usage_next[1] = 0;
@@ -319,7 +523,8 @@ void owned_usage_key(uint8_t code, bool pressed) {
     uint8_t which = code >= KC_AUDIO_MUTE;
     uint8_t index = code - KC_SYSTEM_POWER;
     uint8_t node = index + 2;
-    if (!ak820_macro_change((pressed ? AK820_MACRO_ADD : 0) + AK820_EXTRA_BIT + index)) return;
+    uint8_t owner_bit = AK820_EXTRA_BIT + index;
+    if (!ak820_macro_change((pressed ? AK820_MACRO_ADD : 0) | owner_bit)) return;
     if (pressed) {
         if (usage_refs[index]++) return;
         usage_next[node] = usage_next[which];
@@ -331,10 +536,10 @@ void owned_usage_key(uint8_t code, bool pressed) {
         usage_next[previous] = usage_next[node];
         if (previous != which) return;
     }
-    /* The empty sentinel is below both conversion domains, yielding zero. */
-    code = usage_next[which] + (KC_SYSTEM_POWER - 2);
-    if (which) host_consumer_send(KEYCODE2CONSUMER(code));
-    else host_system_send(KEYCODE2SYSTEM(code));
+    /* Node zero is empty; system nodes 2..4 map to the consecutive usages. */
+    node = usage_next[which];
+    if (which) host_consumer_send(KEYCODE2CONSUMER(node + (KC_SYSTEM_POWER - 2)));
+    else host_system_send(node ? (SYSTEM_POWER_DOWN - 2) + node : 0);
 }
 
 #endif
@@ -585,9 +790,29 @@ void send_keyboard_report(void) {
 #endif
 
 #ifdef AK820_COMPACT_KEY_OVERRIDE
-    ak820_key_override_sync(keyboard_report->mods, get_highest_layer(layer_state | default_layer_state));
-    keyboard_report->mods = ak820_key_override_mods(keyboard_report->mods);
+#    ifdef __SDCC_mcs51
+    /* The trigger press samples modifiers before capture. Without a
+     * captured position no modifier edge can activate a replacement. */
+    if (ak820_override_source != 255)
+#    endif
+    {
+        ak820_key_override_sync(keyboard_report->mods, get_highest_layer(layer_state | default_layer_state));
+        keyboard_report->mods = ak820_key_override_mods(keyboard_report->mods);
+    }
 #endif
+#ifdef AK820_QMK_SETTINGS
+    /* Swap only the selected bit pairs in the final report. */
+    uint8_t mods = keyboard_report->mods;
+    if (mods) {
+        uint8_t diff = (mods ^ (mods >> 1)) & alt_gui_mask;
+        mods ^= diff | (diff << 1);
+        diff = (mods ^ (mods >> 3)) & ctrl_gui_mask;
+        keyboard_report->mods = mods ^ (diff | (diff << 3));
+    }
+#    ifndef AK820_COMPACT_GUI_LOCK
+    if (keymap_config.no_gui) keyboard_report->mods &= ~0x88;
+#    endif
+#else
 #ifdef AK820_MAC_PC
     /* Transform only the final aggregate; every owner keeps physical bits. */
     if (ak820_mac_mode) {
@@ -600,6 +825,7 @@ void send_keyboard_report(void) {
         uint8_t mods = keyboard_report->mods;
         keyboard_report->mods = (mods & 0x66) | ((mods & 0x11) << 3) | ((mods & 0x88) >> 3);
     }
+#endif
 #endif
 #ifdef AK820_COMPACT_GUI_LOCK
     if (gui_disabled) keyboard_report->mods &= ~(MOD_BIT(KC_LGUI) | MOD_BIT(KC_RGUI));

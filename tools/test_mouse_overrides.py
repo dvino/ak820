@@ -214,21 +214,26 @@ class MouseOverrideTests(unittest.TestCase):
             def write(self, *args): return []
             def dump_symbol(self, *args): return []
             def extract(self, segment, label, address, size):
-                return [0xa5] * 6 if label in ('before@', 'no_catchup@') else [2, 0, 8, 0, 0, 0]
+                if label in ('before@', 'minimum_interval@', 'no_catchup@'):
+                    return [0xa5] * 6
+                return [2, 0, {'first@': 8, 'repeat@': 2, 'long_gap@': 5}[label], 0, 0, 0]
             def execute(self, name, commands):
-                counts = [1, 0, 1, 2 if self.duplicate else 1, 0]
-                labels = ('first', 'before', 'repeat', 'long_gap', 'no_catchup')
+                counts = [1, 0, 1, 0, 2 if self.duplicate else 1, 0]
+                labels = ('first', 'before', 'repeat', 'minimum_interval', 'long_gap', 'no_catchup')
                 log = ''.join('@@BEGIN_' + label + '\n' + '@@MOUSE_SEND\n' * count +
                               '@@END_' + label + '\n' for label, count in zip(labels, counts))
                 return log, {}
         for period in (1, 255):
             for duplicate in (False, True):
                 fixture = Fixture(duplicate)
-                result = namespace['cadence_case'](fixture, [], 'fixture', 0xd0, period,
-                                                    [2, 0, 8, 0, 0, 0], 65530)
+                interval = 256 - period
+                result = namespace['cadence_case'](fixture, [], 'fixture', 0xd0, period, interval,
+                                                    [2, 0, 8, 0, 0, 0], [2, 0, 2, 0, 0, 0],
+                                                    [2, 0, 5, 0, 0, 0], 65530)
                 self.assertEqual(result['pass'], not duplicate)
                 self.assertEqual(fixture.clocks, [65530, (65530 + period - 1) & 65535,
-                    (65530 + period) & 65535, (65530 + period + 1000) & 65535,
+                    (65530 + period) & 65535, (65530 + period + interval - 1) & 65535,
+                    (65530 + period + 1000) & 65535,
                     (65530 + period + 1000) & 65535])
 
     def test_release_rejects_unverified_compiler_inputs(self):

@@ -69,7 +69,7 @@ for fn in ('enqueue', 'claim', 'record', 'finish', 'unclaim'):
 assert re.search(r'lcall\s+_ak820_ph_frame_get', assembly)
 assert re.search(r'lcall\s+_ak820_ph_slots_enqueue', assembly)
 assert re.search(r'lcall\s+_ak820_ph_slots_claim', assembly)
-cmd = [str(TOOL / 'sdcc'), '-mmcs51', '--model-large', '--iram-size', '0x0100', '--xram-size', '0x0c00', '--xram-loc', '0x0400', '--code-size', '0xc700', *map(str, objects), '-o', str(out / 'probe.ihx')]
+cmd = [str(TOOL / 'sdcc'), '-mmcs51', '--model-large', '--iram-size', '0x0100', '--xram-size', '0x0c00', '--xram-loc', '0x0400', '--code-size', '0xd700', *map(str, objects), '-o', str(out / 'probe.ihx')]
 commands.append(cmd)
 subprocess.run(cmd, cwd=out, check=True, text=True)
 text = (out / 'probe.map').read_text()

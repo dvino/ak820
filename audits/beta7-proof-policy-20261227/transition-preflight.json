@@ -1,0 +1,68 @@
+{
+  "caps_word_combo_cases": [
+    {
+      "combo_hex": "0400160000000000737c",
+      "passed": true,
+      "source_code_sha256": "4e023a36d3497eef22a4be20c8324516212b5cd4ca625c29adad6341fe9e31dc",
+      "source_ihx_sha256": "f3e8c497a798fae2c953a73a880b589edf70401cd07cb5a23fcffa872cd32786",
+      "source_profile": "main",
+      "target_code_sha256": "4e023a36d3497eef22a4be20c8324516212b5cd4ca625c29adad6341fe9e31dc",
+      "target_ihx_sha256": "f3e8c497a798fae2c953a73a880b589edf70401cd07cb5a23fcffa872cd32786",
+      "target_profile": "main"
+    }
+  ],
+  "cases": [
+    {
+      "backup_manifest_sha256": "1d4203176c63750e558b058e037ffebe7bd8d9511a4185f0bff421d5576e1600",
+      "combo_count": 8,
+      "encoder_count": 12,
+      "key_count": 498,
+      "offline_only": true,
+      "outcome": "accepted",
+      "passed": true,
+      "physical_device_commands": 0,
+      "source": "f3e8c497a798fae2c953a73a880b589edf70401cd07cb5a23fcffa872cd32786",
+      "source_case": "fresh-main",
+      "source_code_sha256": "4e023a36d3497eef22a4be20c8324516212b5cd4ca625c29adad6341fe9e31dc",
+      "source_scope": "Offline-derived full-ROM fixture; no device capture or getter validation",
+      "target": "f3e8c497a798fae2c953a73a880b589edf70401cd07cb5a23fcffa872cd32786",
+      "target_code_sha256": "4e023a36d3497eef22a4be20c8324516212b5cd4ca625c29adad6341fe9e31dc",
+      "target_profile": "main"
+    }
+  ],
+  "format": "ak820-settings-transition-matrix-2",
+  "hardware_validated": false,
+  "limitations": [
+    "Default packed fixtures and supplied offline backups; no physical restore proof.",
+    "No transition to historical images is authorized."
+  ],
+  "macro_layer_tap_cases": [
+    {
+      "macro_data_sha256": "55790ee0cdb2a005b794e7a9252087adc432b05f539ac3f46d35647774246cdf",
+      "matrix_keycode": "0x43f0",
+      "passed": true,
+      "source_code_sha256": "4e023a36d3497eef22a4be20c8324516212b5cd4ca625c29adad6341fe9e31dc",
+      "source_ihx_sha256": "f3e8c497a798fae2c953a73a880b589edf70401cd07cb5a23fcffa872cd32786",
+      "source_profile": "main",
+      "target_code_sha256": "4e023a36d3497eef22a4be20c8324516212b5cd4ca625c29adad6341fe9e31dc",
+      "target_ihx_sha256": "f3e8c497a798fae2c953a73a880b589edf70401cd07cb5a23fcffa872cd32786",
+      "target_profile": "main"
+    }
+  ],
+  "offline_only": true,
+  "physical_device_commands": 0,
+  "sources_per_target": 1,
+  "tap_dance_keycode_cases": [
+    {
+      "matrix_keycode": "0x5700",
+      "outcome": "accepted",
+      "passed": true,
+      "source_code_sha256": "4e023a36d3497eef22a4be20c8324516212b5cd4ca625c29adad6341fe9e31dc",
+      "source_ihx_sha256": "f3e8c497a798fae2c953a73a880b589edf70401cd07cb5a23fcffa872cd32786",
+      "source_profile": "main",
+      "target_code_sha256": "4e023a36d3497eef22a4be20c8324516212b5cd4ca625c29adad6341fe9e31dc",
+      "target_ihx_sha256": "f3e8c497a798fae2c953a73a880b589edf70401cd07cb5a23fcffa872cd32786",
+      "target_profile": "main"
+    }
+  ]
+}

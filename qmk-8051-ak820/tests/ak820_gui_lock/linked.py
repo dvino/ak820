@@ -14,7 +14,7 @@ p.add_argument('--s51',type=Path,required=True)
 p.add_argument('--output-dir',type=Path,required=True)
 a=p.parse_args()
 fw=f.emitted.Firmware(a.build_dir.resolve(),a.s51.resolve(),a.output_dir.resolve())
-if max(fw.code)>=0xc700: raise ValueError('Requires production-bounded image')
+if max(fw.code)>=0xd700: raise ValueError('Requires production-bounded image')
 control,gui,key,mod=(1,2),(1,3),(6,4),(0,4)
 results=[]
 for usage,mask in ((0xe3,8),(0xe7,128)):
@@ -94,7 +94,7 @@ if 'nkro-control' in features:
     setup=fw.initialize()+f.assign(*control,0x700a)+f.assign(*gui,0xe7)+f.assign(*key,4)+f.assign(*mod,0x7011)
     results.append(f.run_case(fw,'mask-survives-nkro-switch',setup,[
         ('off','_actual_keyboard_report',8,f.report(),fw.transition(f.rows(control),100)+fw.transition(f.rows(),120)),
-        ('nkro','_keymap_config',2,[0x80,0],fw.transition(f.rows(mod),140)+fw.transition(f.rows(),160)),
+        ('nkro','_keymap_config',2,[0x90,0] if '_ak820_physical_input' in fw.symbols else [0x80,0],fw.transition(f.rows(mod),140)+fw.transition(f.rows(),160)),
         ('nkro-masked','_actual_keyboard_report',4,[6,0,0x10,0],fw.transition(f.rows(gui,key),180)),
         ('nkro-on','_actual_keyboard_report',4,[6,0x80,0x10,0],f.assign(*control,0x7009)+fw.transition(f.rows(gui,key,control),200)),
         ('clean','_actual_keyboard_report',4,[6,0,0,0],fw.transition(f.rows(),220)),

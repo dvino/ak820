@@ -14,6 +14,7 @@ void ak820_key_override_cancel(void);
  * the event. mods is the unsuppressed effective modifier state. */
 ak820_key_override_result_t ak820_key_override_process(keyrecord_t AK820_STATE_MEM *record, uint8_t mods, uint8_t layer);
 /* Before report projection, including reports caused by modifier changes. */
+extern uint8_t ak820_override_source;
 void ak820_key_override_sync(uint8_t mods, uint8_t layer);
 /* Project this owner's key into the outgoing copy, without changing key refs.
  * Apply mods() to the aggregate before Mac/PC conversion. */

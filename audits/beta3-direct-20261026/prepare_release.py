@@ -298,7 +298,7 @@ def main():
             write(dest / 'packing-validation.json', receipt)
             required = set(host_manifest(ROOT)) | set(sources) | set(guide_files()) | {
                 '.github/workflows/windows-installer.yml', '.github/workflows/firmware-catalog.yml',
-                'ci/beta41_catalog.py', 'ci/test_beta41_catalog.py', 'ci/beta6-release-notes.md',
+                'ci/beta41_catalog.py', 'ci/test_beta41_catalog.py', 'ci/beta7-release-notes.md',
                 'tools/ci_checks.py', 'tools/test_keyboard.py', 'tools/build_ci_release.py', 'tools/build_ci_profiles.py',
                 'qmk-8051-ak820/dependencies/lufa.json', relative(policy_dest / 'release-safety.json')}
             required |= {relative(evidence / (name + '.json')) for name in ('stack', 'startup', 'irq', 'transition')}
@@ -368,7 +368,7 @@ def make_backup(folder, rom, profile):
         'source_build_id': image['build_id'], 'source_ihx_sha256': image['ihx_sha256'],
         'code_sha256': image['code_sha256'],
         'counts': {'layers': 6, 'physical_keys': 83, 'assignments': 498, 'encoder_assignments': 12,
-                   'macros': 16, 'macro_capacity': 8192},
+                   'macros': 16, 'macro_capacity': p.MACRO_SIZE},
         'scope': 'Offline-derived full-ROM fixture; no device capture or getter validation',
         'files': {name: s._record(data) for name, data in files.items()}}
     for name, data in {**files, 'manifest.json': s.canonical(manifest)}.items():
@@ -541,7 +541,7 @@ def prepare(args):
         code, symbols = p.read_ihex(build / 'ajazz_ak820_vial.ihx'), p.read_symbols(build / 'ajazz_ak820_vial.map')
         nvm, _ = p.migrate(stock, code, symbols)
         if report['build_id'] != p.BUILD_ID:
-            nvm, _ = p.nvm_for_target(nvm, p.BUILD_ID, target_build_id=report['build_id'],
+            nvm, _ = p.initial_nvm_for_target(nvm, target_build_id=report['build_id'],
                                       code=code, map_bytes=(build / 'ajazz_ak820_vial.map').read_bytes())
         folder = private / 'packed' / name
         folder.mkdir(parents=True)
@@ -551,11 +551,11 @@ def prepare(args):
             (folder / leaf).write_bytes(payload)
             packed['trial' if trial else 'permanent'] = p.verify_payload(payload, target_build_id=report['build_id'])
             identity = row['settings_identity']
-            if identity.get('settings_record_version') == 3:
+            if identity.get('settings_record_version') == 4:
                 start = p.NVM_START - p.APP_START + s.extensions.SETTINGS_ADDR
-                record = payload[start:start+24]
+                record = payload[start:start+52]
                 default = identity['leader_default']['milliseconds']
-                require(record == s.extensions.settings_record(version=3, default_leader=default)
+                require(record == s.extensions.settings_record(version=4, default_leader=default)
                         and record[17] == 1 and int.from_bytes(record[20:22], 'little') == default,
                         'Fresh packed settings differ from the current image defaults')
         recovery = stock[p.APP_START:p.APP_END]
@@ -638,7 +638,7 @@ def prepare(args):
         rom[p.APP_START:p.APP_END] = profile['payload']
         at = p.NVM_START + s.DeviceAPI.COMBO_OFFSET
         action = bytes.fromhex('0400160000000000737c')
-        rom[at:at+10] = s.DeviceAPI.stored_combo(action)
+        rom[at:at+10] = s.DeviceAPI.stored_combo(action, version=s._profile_images(profile)[profile['ihx_sha256']].get('combos_version', 1))
         backup = make_backup(private / 'backups' / ('caps-word-' + name), bytes(rom), profile)
         for target_name, target in profiles.items():
             plan = s._plan_restore_offline(backup, target)

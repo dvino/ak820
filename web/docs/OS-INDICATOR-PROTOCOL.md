@@ -9,7 +9,7 @@ Optional `AK820_MAC_PC` supplies normal OS state. Without it, normal is off.
 The desktop helper and platform layout detectors are separate planned work.
 Before sending FD02, the client must identify the exact image. VID/PID or an
 arbitrary reply cannot establish support. Listing an image for installation
-in the beta.6 release catalog does not authorize settings writes.
+in the beta.7 release catalog does not authorize settings writes.
 
 ## Transport and request
 

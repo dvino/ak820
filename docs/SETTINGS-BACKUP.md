@@ -2,10 +2,11 @@
 
 # Settings backup and restore
 
-Beta.6 has one profile, `main`. The installer blocks backup, export, restore
-and update with transfer for version 3 settings. Its `backup`, `restore`
-and `update` commands stop before contacting a device for this image.
-Earlier versions are unsupported as settings sources.
+The beta.7 source has one profile, `main`, and targets NVM schema `0x082004`
+with a QS v4 record. Live backup, export, restore and update with settings
+transfer are disabled. The beta.7 target does not migrate settings from
+earlier AK820 versions, including beta.6. There is no backward migration or
+cross-version transfer.
 
 If a later version allows transfer, updating will require a fresh settings
 backup and exact source and target image checks. After selecting Update,
@@ -29,9 +30,10 @@ application has failed.
 
 ## Exact image identity
 
-The offline settings check accepts only the exact beta.6 image as a source.
-Earlier images are unsupported. Live v3 backup, export, restore and update
-with settings transfer remain blocked even for a matching image.
+Offline settings tools require the exact source and target image identities
+and schema04/v4 records. Earlier images are unsupported. This offline check
+does not enable live backup, export, restore or update with settings transfer,
+even for a matching image.
 
 The catalog in the tagged release lists the image for installation. It does
 not authorize settings writes or establish that a restore works on hardware.

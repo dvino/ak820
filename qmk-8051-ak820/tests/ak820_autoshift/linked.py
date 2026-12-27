@@ -174,8 +174,8 @@ class ComboReportAlternatives(list):
 
 def combo_trace_result(result):
     oracles={
-        'plain': ([report(4),report(),report(6),report()], {'combo_report':report(6),'combo_held_report':report(6)}),
-        'shifted': ([report(4),report(),report(6,2),report(0,2),report()], {'combo_report':report(),'combo_held_report':report(6,2)}),
+        'plain': ([report(4),report(),report(6),report()], {'combo_report':report(6),'combo_held_report':report(6),'combo_first_up_report':report(6)}),
+        'shifted': ([report(4),report(),report(6,2),report(0,2),report()], {'combo_report':report(),'combo_held_report':report(6,2),'combo_first_up_report':report(6,2)}),
     }
     matches=[mode for mode,(trace,_) in oracles.items() if result['hid_send_trace']==trace]
     mode=matches[0] if len(matches)==1 else None
@@ -212,7 +212,7 @@ def direct_cases(fw):
         t.check('repeat-or-pending',report(4,2) if repeated else report());t.check_memory('state','_as_state',0,[3 if repeated else 1])
         t.event((0,0),0,610+delay);t.check('up',report());result=t.run();result['pass']=result.pop('pass_');yield result
     t=trace(fw,'as-combo-invalidates-timeout-history');t.commands += fw.write('_as_flags',[97]);t.map((0,0),4);t.map((0,1),5);t.map((0,2),6)
-    t.commands += [emitted.memory('rom',0xc700+0x658,[5,0,6,0,0x20,8,1,0,7,0])]+fw.call('_ak820_combo_reload')
+    t.commands += [emitted.memory('rom',0xd700+0x658,[5,0,6,0,0,0,0,0,7,0])]+fw.call('_ak820_combo_reload')
     t.event((0,0),1,100);t.tick(275);t.event((0,1),1,280);t.event((0,2),1,290);t.event((0,1),0,300);t.event((0,2),0,310);t.event((0,0),0,600);t.event((0,0),1,610)
     t.check('new-press-pending',report());t.check_memory('state','_as_state',0,[1]);t.event((0,0),0,620);result=t.run();result['pass']=result.pop('pass_');yield result
     t=trace(fw,'as-repeat-same-code-other-position');t.map((0,0),4);t.map((0,1),4)
@@ -227,12 +227,12 @@ def direct_cases(fw):
         result=t.run();expected=[report(4),report()] if duration==174 else [report(4,2),report(0,2),report()]
         result['expected_hid_send_trace']=expected;result['pass']=result.pop('pass_') and result['hid_send_trace']==expected;yield result
     t=trace(fw,'as-combo-fallback-and-output');t.map((0,0),4);t.map((0,1),5)
-    combo=[4,0,5,0,0x20,8,1,0,6,0]
-    t.commands+=[emitted.memory('rom',0xc700+0x658,combo)]+fw.call('_ak820_combo_reload')
+    combo=[4,0,5,0,0,0,0,0,6,0]
+    t.commands+=[emitted.memory('rom',0xd700+0x658,combo)]+fw.call('_ak820_combo_reload')
     t.event((0,0),1,100);t.tick(139);t.check('before_combo_deadline',report());t.tick(140);t.check('fallback_plain',report(4));t.tick(275);t.check('fallback_still_plain',report(4));t.event((0,0),0,280);t.check('fallback_up',report());t.tick(300);t.check('fallback_no_revival',report())
-    t.event((0,0),1,400);t.event((0,1),1,420);t.check('combo',ComboReportAlternatives(report(6),report()));t.tick(700);t.check('combo_held',ComboReportAlternatives(report(6),report(6,2)));t.event((0,0),0,710);t.check('combo_first_up',report());t.event((0,1),0,720);t.check('up',report());t.tick(900);t.check('combo_no_revival',report())
+    t.event((0,0),1,400);t.event((0,1),1,420);t.check('combo',ComboReportAlternatives(report(6),report()));t.tick(700);t.check('combo_held',ComboReportAlternatives(report(6),report(6,2)));t.event((0,0),0,710);t.check('combo_first_up',ComboReportAlternatives(report(6),report(6,2)));t.event((0,1),0,720);t.check('up',report());t.tick(900);t.check('combo_no_revival',report())
     yield combo_trace_result(t.run())
-    t=trace(fw,'as-encoder-macro-dual-role-bypass');t.commands+=[emitted.memory('rom',0xcd40,[0,4])]
+    t=trace(fw,'as-encoder-macro-dual-role-bypass');t.commands+=[emitted.memory('rom',0xdd40,[0,4])]
     t.event((253,0),1,100);t.check('encoder_immediate',report(4));t.event((253,0),0,110);t.check('encoder_up',report())
     t.map((0,0),0x2104);t.event((0,0),1,200);t.event((0,0),0,220);t.check('mt_up',report());t.macro([1,2,4]);t.check('macro_down',report(4));t.macro([1,3,4]);t.check('macro_up',report())
     r=t.run();r['pass']=r.pop('pass_');yield r
@@ -289,7 +289,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--build-dir',required=True,type=Path);parser.add_argument('--s51',required=True,type=Path);parser.add_argument('--output-dir',required=True,type=Path)
     args=parser.parse_args();require_fresh_output(args.output_dir.resolve());fw=emitted.Firmware(args.build_dir.resolve(),args.s51.resolve(),args.output_dir.resolve(),auto_shift=True)
-    if max(fw.code)>=0xc700:raise ValueError('Requires a bounded image below fake NVM')
+    if max(fw.code)>=0xd700:raise ValueError('Requires a bounded image below fake NVM')
     result={'linked_image_sha256':hashlib.sha256(fw.image.read_bytes()).hexdigest(),'level':'uCsim generic C52, exact linked pipeline; no hardware/USB/IRQ timing proof','hardware_validated':False,'tests':list(cases(fw))+list(direct_cases(fw))+list(mouse_cases(fw))}
     result['pass']=all(t['pass'] and t['fixture_auto_shift']=='enabled-with-AS_ON' for t in result['tests']);(fw.output/'results.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result,indent=2));raise SystemExit(not result['pass'])
 if __name__=='__main__':main()

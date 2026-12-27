@@ -7,14 +7,14 @@ Each entry needs the image's foreground, startup and interrupt proof, base logs
 and profile tests. Source presence and passing unit tests do not supply that
 qualification or authorize installation, settings writes or publication.
 
-The [matrix](../web/firmware-matrix.json) and the
-[capability catalog](../web/capability-catalog.json) describe one beta.6
-image, `main`, with all 17 selectable modules. The repository and branch
-artifacts keep a read-only catalog. A branch package can already list `main`
-in `installable_profiles` and mark the matrix row as `installable`. These
-flags do not authorize a device write.
+The checked-in [matrix](../web/firmware-matrix.json) and
+[capability catalog](../web/capability-catalog.json) contain beta.7 image
+data for `main` and its 17 modules. The checked-in capability catalog has
+`flashing_authorized=false`, `hardware_validated=false` and
+`release_approved=false`. A branch package may list `main` as installable, but
+that flag does not authorize a device write.
 
-The [release step](https://github.com/dvino/ak820/releases/tag/v0.6.0-beta.6)
+The [release step](https://github.com/dvino/ak820/releases/tag/v0.6.0-beta.7)
 sets `flashing_authorized` in the release descriptor, capability catalog and
 image entry. Check all three and match the profile and both IHX and CODE
 hashes in `flashing_authorized_images`. Installation still requires fresh
@@ -25,7 +25,7 @@ The linked-window `code_identity` does not replace the permanent packed CODE
 identity used for settings restoration. Packing includes entry, callbacks and
 the native erase helper absent from the sparse linked windows.
 
-`module_storage` uses `ak820-module-storage-contract-1`. Schema03 reserves eight
+`module_storage` uses `ak820-module-storage-contract-1`. Schema04 reserves eight
 Tap Dance rows and eight Key Override rows. Use `enabled_entries` for available
 rows. Schema02 has no extension storage. See the [module matrix](MODULE-MATRIX.md)
 for current composition.
@@ -39,18 +39,19 @@ and `wire_commands`. Each field lists its width, encoding, range, NVM offset
 and consumers. See the [record format](MODULE-STORAGE.md).
 
 AK820 selector 22 defaults to Russian Caps Word rules (1). Selector 23 requires
-the marker in the exact linked image. In `main` it sets a 300 ms Leader timeout.
-A zero Tap Dance term selects 200 ms independently of QSID 7.
+the marker in the exact linked image. In the beta.7 `main` image it sets a
+300 ms Leader timeout. A zero Tap Dance term expires once at least 1 ms
+has elapsed.
 
-Current builds require the audited pass30 chain and a fresh source/IRQ context;
-see [Build profiles](BUILD-PROFILES.md). Qualification checks exact sources,
-pinned tools, transform proofs and image before full regressions. Catalog
-export preserves these distinctions and does not promote a successful host
+`FE 0C` resets public QMK settings and preserves the four private AK820
+settings. `VIA 06` separately resets the saved default layer to layer 0, clears
+active layers and enables One Shot after a successful save. See
+[Build profiles](BUILD-PROFILES.md). Catalog export does not promote a host
 model to physical behavior or power-loss persistence.
 
-For `main`, `accepted_record_versions` contains only 3. The only entry in
-`accepted_source_schemas` is `0x082003`. Offline planning also requires the
-exact current image hashes. A matching schema alone cannot identify a supported
-backup. Beta.5 backups are unsupported. Live v3 backup, export, restore and
-update with settings transfer remain blocked. See
+In the checked-in beta.7 catalog, `accepted_record_versions` contains only 4
+and `accepted_source_schemas` contains only `0x082004`. Offline
+planning also requires exact image hashes; a matching schema alone cannot
+identify a supported backup. Backup, export, restore and update with settings
+transfer remain blocked for earlier-image settings. See
 [module storage](MODULE-STORAGE.md) for initial OEM installation.

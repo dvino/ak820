@@ -54,6 +54,10 @@ int dynamic_keymap_set_combo(uint8_t index, const vial_combo_entry_t *entry);
 int dynamic_keymap_get_key_override(uint8_t index, vial_key_override_entry_t *entry);
 int dynamic_keymap_set_key_override(uint8_t index, const vial_key_override_entry_t *entry);
 #endif
+#ifdef AK820_CLASSIC_INPUT
+int dynamic_keymap_get_alt_repeat(uint8_t index, vial_alt_repeat_key_entry_t AK820_RECORD_MEM *entry);
+int dynamic_keymap_set_alt_repeat(uint8_t index, const vial_alt_repeat_key_entry_t AK820_RECORD_MEM *entry);
+#endif
 void     dynamic_keymap_reset(void);
 // These get/set the keycodes as stored in the EEPROM buffer
 // Data is big-endian 16-bit values (the keycodes)

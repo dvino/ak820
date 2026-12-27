@@ -102,10 +102,43 @@ static void direct_get(void) {
             args[0] = status; args[1] = first; args[2] = count; args[3] = direct_flags();
             if (!status) ak820_copy_bytes(args + 8, &g_direct_mode_colors[first], (uint8_t)(count * 3));
         }
-        const uint8_t VIALRGB_BUFFER *generation = (const uint8_t VIALRGB_BUFFER *)&direct_generation;
-        for (uint8_t i = 0; i < 4; ++i) args[4 + i] = generation[i];
+        ak820_copy_bytes(args + 4, &direct_generation, sizeof(direct_generation));
     }
 }
+
+/* Clamp the V byte of each validated chunk in place. The packet and the
+ * staging palette are XDATA; only the fixed packet addresses are touched. */
+#if defined(__SDCC_mcs51) && defined(__SDCC_MODEL_LARGE)
+static void direct_clamp_values(uint8_t count) __naked {
+    count;
+    __asm
+        push ar7
+        mov r7,dpl
+        mov dptr,#(_raw_buffer + 8)
+    00951$:
+        movx a,@dptr
+        add a,#(0xff - RGB_MATRIX_MAXIMUM_BRIGHTNESS)
+        jnc 00952$
+        mov a,#RGB_MATRIX_MAXIMUM_BRIGHTNESS
+        movx @dptr,a
+    00952$:
+        inc dptr
+        inc dptr
+        inc dptr
+        djnz r7,00951$
+        pop ar7
+        ret
+    __endasm;
+}
+#else
+static void direct_clamp_values(uint8_t count) {
+    uint8_t VIALRGB_BUFFER *value = raw_buffer + 8;
+    while (count--) {
+        if (*value > RGB_MATRIX_MAXIMUM_BRIGHTNESS) *value = RGB_MATRIX_MAXIMUM_BRIGHTNESS;
+        value += 3;
+    }
+}
+#endif
 
 static uint8_t direct_set(void) {
     uint8_t VIALRGB_BUFFER *args = DIRECT_ARGS;
@@ -157,9 +190,7 @@ static uint8_t direct_set(void) {
     bytes = count * 3;
     /* Sequential chunks; exact duplicates are harmless. Compare the clamped
      * representation, matching legacy fastset's brightness semantics. */
-    for (i = 2; i < bytes; i += 3) {
-        if (args[i] > RGB_MATRIX_MAXIMUM_BRIGHTNESS) args[i] = RGB_MATRIX_MAXIMUM_BRIGHTNESS;
-    }
+    direct_clamp_values(count);
     if (first < direct_coverage) {
         for (i = 0; i < bytes; ++i) {
             if (target[i] != args[i]) {

@@ -7,6 +7,7 @@
 #include "host_driver.h"
 #include "keyboard.h"
 #include "action.h"
+#include "action_util.h"
 #include "usb_device.h"
 #include "usb_ak820.h"
 #include "usb_device_state.h"
@@ -184,7 +185,17 @@ void protocol_pre_task(void) {
 void protocol_post_task(void) {
     ak820_boot_stage = 3;
     ++ak820_main_heartbeat;
-    ak820_usb_raw_task();
+    /* A packet arriving after this hint waits for the next pass. The
+     * handler rechecks state and configuration with interrupts masked. */
+    if (raw_state == RAW_READY) ak820_usb_raw_task();
+#ifdef AK820_COMPACT_KEY_OVERRIDE
+    /* A failed save can revoke a held override without a key event.
+     * Refresh the projection outside the NVM call chain before retries. */
+    if (ak820_override_report_due) {
+        ak820_override_report_due = false;
+        send_keyboard_report();
+    }
+#endif
     /* Avoid masking interrupts for a retry while the FIFO is busy.
      * The final send rechecks ownership with interrupts disabled. */
     if ((pending_reports & PENDING_SHARED) && (D0_EP2RES & MASK_UEP_X_RES) == UEP_X_RES_NAK)

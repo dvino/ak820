@@ -336,7 +336,11 @@ class EndToEndWorkflowTests(unittest.TestCase):
             raw.vial_unlock_command = unlock_command
             raw.vial_unlock_status = unlock_status
             raw.enter_vial_loader = lambda: events.append(('loader', 1))
-            release_context = app.ReleaseContext('legacy', root, root/'approval', {})
+            release_context = app.ReleaseContext('main', root, root/'approval', {},
+                                                 nvm_schema=wire.p.EXTENSION_BUILD_ID)
+            # Exercise the restore model only with the in-memory wire device.
+            # Production v4 settings operations remain blocked before opening USB.
+            stack.enter_context(patch.object(workflow.settings, '_require_live_settings_qualified'))
             context = {'release_context': release_context, 'profile': profile, 'native': profile['backup'], 'target': root/'target',
                        'references': (profile['backup'], profile['backup'][wire.p.APP_START:wire.p.APP_END]),
                        'plan': {'sha256': app.sha(profile['payload'])}, 'pins': {},
@@ -468,8 +472,10 @@ class EndToEndWorkflowTests(unittest.TestCase):
                                 substituted = wire.settings.validate_backup(saved, profile)
                                 self.assertEqual(substituted['identity'], other['identity'])
                                 self.assertEqual(substituted['settings'], other['settings'])
-                                self.assertIsNone(plan['combo_entries'])
-                                self.assertIsNone(plan['extension_data'])
+                                # Both snapshots have the same logical v4 rows.
+                                # Compare the planned Combo records.
+                                self.assertEqual(plan['combo_entries'], other['settings']['combos']['entries_hex'])
+                                self.assertEqual(plan['extension_data'], other['settings']['extensions'])
                                 def packet(*values):
                                     return bytes(values).ljust(32, b'\0')
                                 for item in source['settings']['keys']:
@@ -495,6 +501,16 @@ class EndToEndWorkflowTests(unittest.TestCase):
                                     if not plan['rgb_saved_config'][0] & 3:
                                         expected_setters.append(packet(7, 0x41, *plan['rgb_effective_mode']))
                                     expected_setters.append(packet(9))
+                                for index, value in enumerate(plan['combo_entries']):
+                                    data = bytes.fromhex(value)
+                                    at = workflow.DeviceAPI.COMBO_OFFSET + 10 * index
+                                    if other['nvm'][at:at+10] != workflow.DeviceAPI.stored_combo(data, version=2):
+                                        expected_setters.append(packet(254, 13, 4, index, *data))
+                                # Reapply session state even when the saved
+                                # Caps Word language and header bytes match.
+                                values = plan['extension_data']['qmk_settings']
+                                for ident in (22, 24, 25):
+                                    expected_setters.append(packet(253, 11, ident, 0, values[f'ak820_{ident}']))
                                 self.assertTrue(expected_setters)
                                 events.append(('flash', 1))
                                 raw.nvm = wire.base_nvm()
@@ -649,7 +665,9 @@ class EndToEndWorkflowTests(unittest.TestCase):
                 self.assertEqual(events.count(('loader', 1)), 1)
                 self.assertEqual([value for kind, value in events if kind == 'unlock'], [8, 6, 8, 6])
             backup = wire.settings.validate_backup(saved, profile)
-            actual = wire.settings.settings_from_nvm(bytes(raw.nvm), wire.settings.rgb_wire(raw.ram_rgb))
+            actual = wire.settings.settings_from_nvm(
+                bytes(raw.nvm), wire.settings.rgb_wire(raw.ram_rgb), combos=True,
+                settings_version=4, default_leader=350)
             self.assertEqual(actual, backup['settings'])
             self.assertTrue(raw.writes)
             return [kind for kind, _ in progress]

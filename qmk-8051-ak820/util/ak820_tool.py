@@ -10,7 +10,7 @@ import json
 import time
 from pathlib import Path
 from pack_ak820 import (APP_START,APP_END,CODE_END,NVM_START,NVM_END,MANIFEST_START,
-                       STOCK_SHA,NATIVE_SHA,BUILD_ID,digest,pack,read_ihex,read_symbols,
+                       STOCK_SHA,NATIVE_SHA,EXTENSION_BUILD_ID as BUILD_ID,digest,pack,read_ihex,read_symbols,
                        verify_payload,write_package,validate_native)
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -209,8 +209,7 @@ def verify_live(live,expected,name,stock,*,target_build_id=BUILD_ID,allow_legacy
         # The preceding data page may retain the last successfully saved page.
         if any(live[NVM_END+64:MANIFEST_START]):
             raise ValueError('NVM journal header is not empty; retry after idle, investigate if persistent')
-        # Current installers disable legacy acceptance explicitly; historical
-        # read-only migration may inspect the known older schema.
+        # Payload verification accepts only the current physical layout.
         from pack_ak820 import validate_image_nvm
         metadata=verify_payload(expected,target_build_id=target_build_id,allow_legacy=allow_legacy)
         validate_image_nvm(live[NVM_START:NVM_END],metadata['build_id'],allow_blank=True)

@@ -128,7 +128,7 @@ for variant in ('nested', 'control'):
     assert '_vial_keycode_event_PARM_2' in compiled_producer and '_vial_keycode_event_dummy_event_' in compiled_producer
     assert producer_calls(compiled_producer, '_ak820_action_exec'), 'Vial producer did not call or jump to the adapter'
     image = out / f'{variant}.ihx'
-    cmd = [str(TOOL / 'sdcc'), '-mmcs51', '--model-large', '--iram-size', '0x0100', '--xram-size', '0x0c00', '--xram-loc', '0x0400', '--code-size', '0xc700', *map(str, objects), '-o', str(image)]
+    cmd = [str(TOOL / 'sdcc'), '-mmcs51', '--model-large', '--iram-size', '0x0100', '--xram-size', '0x0c00', '--xram-loc', '0x0400', '--code-size', '0xd700', *map(str, objects), '-o', str(image)]
     commands.append(cmd)
     subprocess.run(cmd, cwd=out, check=True, text=True)
     map_text = (out / f'{variant}.map').read_text()

@@ -34,7 +34,7 @@ def main():
         "quantum", "platforms", "platforms/mcs51", "lib/ch555")]]
     defines = ["AK820_BOARD", "AK820_USB_HOST_TEST", "QMK_MCU_CH555", "PROTOCOL_CH555", "RAW_ENABLE",
                "SHARED_EP_ENABLE", "EXTRAKEY_ENABLE", "NKRO_ENABLE", "MATRIX_ROWS=16", "MATRIX_COLS=8",
-               "EEPROM_CUSTOM", "EEPROM_SIZE=0x2800", "FIXED_CONTROL_ENDPOINT_SIZE=64", "FIXED_NUM_CONFIGURATIONS=1",
+               "EEPROM_CUSTOM", "EEPROM_SIZE=0x1800", "FIXED_CONTROL_ENDPOINT_SIZE=64", "FIXED_NUM_CONFIGURATIONS=1",
                "USB_POLLING_INTERVAL_MS=1", "USB_MAX_POWER_CONSUMPTION=500", "ARCH=ARCH_MCS51",
                "VENDOR_ID=" + info["usb"]["vid"], "PRODUCT_ID=" + info["usb"]["pid"], "DEVICE_VER=0x0100",
                "MANUFACTURER=" + json.dumps(info["manufacturer"]), "PRODUCT=" + json.dumps(info["keyboard_name"]),

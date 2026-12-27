@@ -6,9 +6,9 @@ import re
 
 SYMBOL = '_ak820_leader_default_marker'
 PREFIX = b'AKL\x01'
-WINDOWS = ((0x28a0, 0x3000), (0x3027, 0xc700))
+WINDOWS = ((0x28a0, 0x3000), (0x3027, 0xd700))
 APP_START = 0x2800
-CODE_END = 0xc700
+CODE_END = 0xd700
 
 
 def _linked(map_text, code):

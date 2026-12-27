@@ -18,8 +18,8 @@ import ak820_tool as updater
 def write_trial(ihx: Path, mapfile: Path, stockpath: Path, nativepath: Path,
                 backup: bytes, out: Path, *, current_rom: bytes | None = None,
                 current_trial: bytes | None = None,
-                target_build_id: int = packer.BUILD_ID,
-                source_build_id: int = packer.BUILD_ID) -> dict:
+                target_build_id: int = packer.EXTENSION_BUILD_ID,
+                source_build_id: int = packer.EXTENSION_BUILD_ID) -> dict:
     stock, native = stockpath.read_bytes(), nativepath.read_bytes()
     packer.validate_native(backup, stock, native)
     ihx_bytes = ihx.read_bytes()
@@ -34,8 +34,8 @@ def write_trial(ihx: Path, mapfile: Path, stockpath: Path, nativepath: Path,
 def write_trial_bytes(ihx_bytes: bytes, map_bytes: bytes, stockpath: Path, nativepath: Path,
                       backup: bytes, out: Path, *, current_rom: bytes | None = None,
                       current_trial: bytes | None = None,
-                      target_build_id: int = packer.BUILD_ID,
-                      source_build_id: int = packer.BUILD_ID) -> dict:
+                      target_build_id: int = packer.EXTENSION_BUILD_ID,
+                      source_build_id: int = packer.EXTENSION_BUILD_ID) -> dict:
     stock, native = stockpath.read_bytes(), nativepath.read_bytes()
     return write_trial_retained(ihx_bytes, map_bytes, stock, native, backup, out,
                                 current_rom=current_rom, current_trial=current_trial,
@@ -45,8 +45,8 @@ def write_trial_bytes(ihx_bytes: bytes, map_bytes: bytes, stockpath: Path, nativ
 def write_trial_retained(ihx_bytes: bytes, map_bytes: bytes, stock: bytes, native: bytes,
                          backup: bytes, out: Path, *, current_rom: bytes | None = None,
                          current_trial: bytes | None = None,
-                         target_build_id: int = packer.BUILD_ID,
-                         source_build_id: int = packer.BUILD_ID) -> dict:
+                         target_build_id: int = packer.EXTENSION_BUILD_ID,
+                         source_build_id: int = packer.EXTENSION_BUILD_ID) -> dict:
     packer.validate_native(backup, stock, native)
     data = packer.parse_ihex_bytes(ihx_bytes)
     symbols = packer.parse_symbols_bytes(map_bytes)
@@ -61,12 +61,13 @@ def _write_trial(data, symbols, ihx_bytes, map_bytes, stock, backup, out, *,
         raise ValueError("Existing trial migration requires both readback and exact current trial image")
     if current_rom is None:
         nvm, migration = packer.migrate(backup, data, symbols)
-        if target_build_id != packer.BUILD_ID:
-            nvm, schema_migration = packer.nvm_for_target(
-                nvm, packer.BUILD_ID, target_build_id=target_build_id, code=data, map_bytes=map_bytes)
-            migration = {'native_migration': migration, 'schema_migration': schema_migration}
+        nvm, schema_migration = packer.initial_nvm_for_target(
+            nvm, target_build_id=target_build_id, code=data, map_bytes=map_bytes)
+        migration = {'native_migration': migration, 'schema_migration': schema_migration}
         provenance = {"mode": "native_backup", "source_sha256": packer.digest(backup)}
     else:
+        if source_build_id != packer.EXTENSION_BUILD_ID or target_build_id != packer.EXTENSION_BUILD_ID:
+            raise ValueError('Settings transfer from earlier images is unsupported')
         old = packer.verify_payload(current_trial, allow_legacy=True, target_build_id=source_build_id)
         if not old['trial']:
             raise ValueError("Expected the exact previously installed trial image")

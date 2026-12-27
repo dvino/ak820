@@ -92,6 +92,11 @@
 
 #ifdef VIAL_ENABLE
 #    include "vial.h"
+#    if defined(AK820_CLASSIC_INPUT) && defined(__SDCC_mcs51) && defined(REPEAT_KEY_ENABLE) && defined(VIA_ENABLE)
+#        include "dynamic_keymap.h"
+#        include "repeat_key.h"
+#        define AK820_DIRECT_DISPATCH
+#    endif
 #endif
 
 #ifdef AUDIO_ENABLE
@@ -469,15 +474,36 @@ bool process_record_quantum_helper(uint16_t keycode, keyrecord_t AK820_RECORD_ME
             process_dynamic_macro(keycode, record) &&
 #endif
 #ifdef REPEAT_KEY_ENABLE
-            process_last_key(keycode, record) && process_repeat_key(keycode, record) &&
+            process_last_key(keycode, record) &&
+#    ifndef AK820_DIRECT_DISPATCH
+            process_repeat_key(keycode, record) &&
+#    endif
 #endif
+            true)) return false;
+
+#ifdef AK820_DIRECT_DISPATCH
+    /* Both actions dispatch nested records. Finish their caller here so
+     * the 8051 need not save a keycode and record pointer at each level.
+     * A macro release and an already repeating key still reach the usual
+     * downstream hooks. Keep process_last_key ahead of the macro press. */
+    if ((keycode == QK_REPEAT_KEY || keycode == QK_ALT_REPEAT_KEY) && !get_repeat_key_count()) {
+        if (keycode == QK_REPEAT_KEY) repeat_key_invoke(&record->event);
+        else alt_repeat_key_invoke(&record->event);
+        return false;
+    }
+    if (IS_QK_MACRO(keycode) && record->event.pressed) {
+        dynamic_keymap_macro_send(keycode - QK_MACRO);
+        return false;
+    }
+#endif
+    if (!(
 #if defined(AUDIO_ENABLE) && defined(AUDIO_CLICKY)
             process_clicky(keycode, record) &&
 #endif
 #ifdef HAPTIC_ENABLE
             process_haptic(keycode, record) &&
 #endif
-#if defined(VIA_ENABLE)
+#if defined(VIA_ENABLE) && !defined(AK820_DIRECT_DISPATCH)
             process_record_via(keycode, record) &&
 #endif
 #if defined(VIAL_ENABLE) && (!defined(AK820_BOARD) || (defined(VIAL_TAP_DANCE_ENABLE) && !defined(AK820_COMPACT_TAP_DANCE)))

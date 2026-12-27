@@ -1,0 +1,359 @@
+{
+  "configuration": {
+    "base_features": [
+      "six-layers",
+      "sixteen-vial-macros",
+      "eight-combos",
+      "compact-tap-hold",
+      "encoder-map",
+      "media-keys",
+      "caps-word",
+      "repeat",
+      "alternate-repeat",
+      "tri-layer",
+      "rgb-effects",
+      "nkro-reports",
+      "vialrgb-direct-ram"
+    ],
+    "compact_controls_version": 4,
+    "format": "ak820-build-configuration-1",
+    "make_options": {
+      "AK820_COMPACT_AUTOSHIFT": "yes",
+      "AK820_COMPACT_CTRL_GUI_SWAP": "yes",
+      "AK820_COMPACT_DYNAMIC_MACRO": "yes",
+      "AK820_COMPACT_GUI_LOCK": "yes",
+      "AK820_COMPACT_KEY_OVERRIDE": "yes",
+      "AK820_COMPACT_LEADER": "yes",
+      "AK820_COMPACT_MOUSEKEY": "yes",
+      "AK820_COMPACT_ONESHOT": "yes",
+      "AK820_COMPACT_SPACE_CADET": "yes",
+      "AK820_COMPACT_TAP_DANCE": "yes",
+      "AK820_GRAVE_ESCAPE": "yes",
+      "AK820_MAC_PC": "yes",
+      "AK820_NKRO": "yes",
+      "AK820_NKRO_CONTROL": "yes",
+      "AK820_OS_INDICATORS": "yes",
+      "AK820_QMK_SETTINGS": "yes",
+      "AK820_VIALRGB_DIRECT": "yes"
+    },
+    "nvm_schema": 532484,
+    "optional_features": [
+      "nkro",
+      "grave-escape",
+      "vialrgb-direct",
+      "tap-dance",
+      "key-overrides",
+      "qmk-settings",
+      "mac-pc",
+      "os-indicators",
+      "leader",
+      "nkro-control",
+      "one-shot",
+      "space-cadet",
+      "mouse-keys",
+      "auto-shift",
+      "gui-lock",
+      "ctrl-gui-swap",
+      "dynamic-macros"
+    ],
+    "profile": "main",
+    "release_approved": false,
+    "runtime_ak820_settings": [
+      22,
+      23,
+      24,
+      25
+    ],
+    "runtime_qmk_settings": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27
+    ],
+    "timing_ms": {
+      "auto_shift": 175,
+      "combo": 40,
+      "dynamic_macro_phase": 10,
+      "leader": 300,
+      "mouse_cursor": 20,
+      "mouse_wheel": 80,
+      "os_indicator_lease": 3000,
+      "os_indicator_period": 4096,
+      "tap_hold": 200
+    }
+  },
+  "format": "ak820-configured-build-1",
+  "hardware_validated": false,
+  "identity": {
+    "build_report_sha256": "f2da0a16aaf1a1223d649ab1d4bedf55d0b26c02a67a3a1df3a1a3f956b7730c",
+    "compiler_sha256": "3387975f6c295af8913065804c2f7f8d54a668849237ba98b119ad9b38d27891",
+    "configuration_sha256": "16b5733f35c2863f6cb7f67c7fc738e83c787fd1755bc2ec6dba10adc19a6435",
+    "ihx_sha256": "f3e8c497a798fae2c953a73a880b589edf70401cd07cb5a23fcffa872cd32786",
+    "map_sha256": "a05cd54a3664532d39d1647d1c6294155e81bd743f0fffce98ff6adcb42ed9ab",
+    "mem_sha256": "12991982c7ddbf83d17cc202c78bb779215fa3af24b89a45e59f884869c7482e",
+    "nvm_schema": 532484,
+    "profile": "main",
+    "source_manifest_sha256": "ab2873e542c8a13a0e930e6f5235a20842888446a7f4811675f0cecb5d4b338f"
+  },
+  "offline_tests_passed": true,
+  "optimization": {
+    "contract": "ak820-audited-pass30-1",
+    "reports": {
+      "parameter_spills": "ec8c12a925d274d2632c82f2fd4f9389ca24c8574fa7afe4c37f9cd075255040",
+      "register_saves": "c7a61e2cd9d2cefe4758bc97d288049651325b5d67d0eccd7e2eef7a73d0e97e",
+      "tail_share": "1fde1e382c79ddb133d0933cc26425c1471acaed8b2d021ac1a71c661cc6b488",
+      "tail_share_xmod": "2019f67c44dfe2dd5b9c791674f4aa16967e3f4eb3626bb1ed1bb8d0a464e550"
+    }
+  },
+  "physical_device_commands": 0,
+  "profile_tests": {
+    "sha256": "4eb04ae2c11dd9c65e62298ed12b2649257eac7dacaa5dd1df0e514ccf30ad69",
+    "source_files_sha256": "c4873df7e3e550c471c3c49749fa33018a3da4bb1afaabee7898b62098a1be6c",
+    "suites": [
+      "gates",
+      "compact-controls-gates",
+      "ascii-sendstring-gates",
+      "firmware-matrix-gates",
+      "catalog-bundle-gates",
+      "settings-catalog-gates",
+      "capability-catalog-gates",
+      "dce-gates",
+      "tapping-sources",
+      "tapping-flags",
+      "tail-sharing-gates",
+      "outline-gates",
+      "short-call-gates",
+      "core-compact-host",
+      "core-compact-linked",
+      "emitted-linked",
+      "transport-host",
+      "transport-linked",
+      "stack-gates",
+      "runtime-safety-gates",
+      "delay-abi",
+      "startup-gates",
+      "startup-stack",
+      "irq-gates",
+      "release-safety-gates",
+      "outline-integrity",
+      "vialrgb-linked",
+      "nkro-control-host",
+      "nkro-control-linked",
+      "one-shot-host",
+      "one-shot-linked",
+      "classic-input-linked",
+      "source-cache-linked",
+      "magic-masks-linked",
+      "classic-storage-linked",
+      "combo-linked",
+      "alt-repeat-linked",
+      "layers-cpu",
+      "storage-v4",
+      "alt-repeat-host",
+      "combo-host",
+      "keymap-host",
+      "extension-storage-host",
+      "vial-adapters-host",
+      "combo-adapter-host",
+      "alt-repeat-cpu",
+      "generated-actions-cpu",
+      "mouse-unit-cpu",
+      "tapping-continuations",
+      "mouse-keys-config-gates",
+      "mouse-keys-host",
+      "mouse-keys-linked",
+      "auto-shift-host",
+      "auto-shift-linked",
+      "tap-dance-cpu",
+      "tap-dance-host",
+      "tap-dance-linked",
+      "key-overrides-host",
+      "key-overrides-linked",
+      "qmk-settings-host",
+      "qmk-settings-linked",
+      "leader-host",
+      "leader-linked",
+      "os-indicators-host",
+      "os-indicators-linked",
+      "mac-pc-host",
+      "mac-pc-linked",
+      "dynamic-macro-host",
+      "dynamic-macro-linked",
+      "gui-lock-host",
+      "gui-lock-linked",
+      "ctrl-gui-host",
+      "ctrl-gui-flags",
+      "ctrl-gui-linked"
+    ]
+  },
+  "qualification": {
+    "sha256": "e9abecc0039187715c7b474b3dbace17468492c9645279e817095b0851829aa7",
+    "suites": 36,
+    "unit_tests": {
+      "run": 446,
+      "skipped": 0
+    }
+  },
+  "release_approved": false,
+  "release_blockers": [
+    "No approved installer/settings transition for this feature identity.",
+    "No independent release approval for this image and source."
+  ],
+  "resources": {
+    "absolute_xram": [
+      {
+        "reserved_end_exclusive": 1024,
+        "start": 512,
+        "symbol": "_ak820_led_dma"
+      },
+      {
+        "bytes": 64,
+        "reserved_end_exclusive": 1088,
+        "start": 1024,
+        "symbol": "_ak820_flash_stage"
+      }
+    ],
+    "code_bytes": 44216,
+    "code_windows": [
+      {
+        "end_exclusive": 12288,
+        "highest_address": 12281,
+        "name": "low",
+        "occupied_bytes": 1882,
+        "start": 10400,
+        "trailing_free_bytes": 6
+      },
+      {
+        "end_exclusive": 55040,
+        "highest_address": 54665,
+        "name": "main",
+        "occupied_bytes": 42334,
+        "start": 12327,
+        "trailing_free_bytes": 374
+      }
+    ],
+    "internal_ram": {
+      "initial_sp": 79,
+      "runtime_stack_bound": 167,
+      "stack_capacity": 176,
+      "stack_margin": 9,
+      "stack_qualified": true,
+      "static_bytes": 80
+    },
+    "protected_windows_clear": true,
+    "xram": {
+      "bytes": 3007,
+      "capacity": 3008,
+      "end_inclusive": 4094,
+      "physical_capacity": 3072,
+      "reserved_bytes": 64,
+      "start": 1088,
+      "total_bytes": 3071
+    }
+  },
+  "runtime_analysis": {
+    "foreground_bound": 105,
+    "format": "ak820-runtime-safety-1",
+    "hardware_validated": false,
+    "identity": {
+      "build_report_sha256": "f2da0a16aaf1a1223d649ab1d4bedf55d0b26c02a67a3a1df3a1a3f956b7730c",
+      "compiler_sha256": "3387975f6c295af8913065804c2f7f8d54a668849237ba98b119ad9b38d27891",
+      "configuration_sha256": "16b5733f35c2863f6cb7f67c7fc738e83c787fd1755bc2ec6dba10adc19a6435",
+      "ihx_sha256": "f3e8c497a798fae2c953a73a880b589edf70401cd07cb5a23fcffa872cd32786",
+      "map_sha256": "a05cd54a3664532d39d1647d1c6294155e81bd743f0fffce98ff6adcb42ed9ab",
+      "mem_sha256": "12991982c7ddbf83d17cc202c78bb779215fa3af24b89a45e59f884869c7482e",
+      "nvm_schema": 532484,
+      "profile": "main",
+      "source_manifest_sha256": "ab2873e542c8a13a0e930e6f5235a20842888446a7f4811675f0cecb5d4b338f"
+    },
+    "irq_bound": 60,
+    "limits": [
+      "Control-stack bound from CRT entry with IE=IE_EX=0, valid memory accesses and the bank-0 SDCC ABI.",
+      "MCS-51 in-service/RETI semantics bound all three distinct interrupt sources; no priority-count assumption.",
+      "OEM wrapper instructions are a pinned public reference, not a connected-device identity check.",
+      "The packer supplies disabled IRQs at CRT entry; pre-CRT trial erase is checked separately.",
+      "No physical timing, flash, power-loss or device test; release and settings-transition approval are separate."
+    ],
+    "logs": {
+      "irq": "08a35a420f88ea27d7f65fb3e1c4d5dc9248886f858eaf2dd04f9774bbe91a61",
+      "startup": "2baef7341b0a9288591a3d8a0444bb7fe6687e44f49b9824868626f04258f7c5"
+    },
+    "main_entry_frame_bound": 2,
+    "passed": true,
+    "physical_device_commands": 0,
+    "pre_main_bound": 2,
+    "release_approved": false,
+    "reports": {
+      "foreground": {
+        "path": "runtime-stack.json",
+        "sha256": "2ce9771eb19be10166a5206af48c225fe27c04d330c3d74ac2cbb1ce33b52126"
+      },
+      "irq": {
+        "path": "runtime-safety/irq/results.json",
+        "sha256": "08a35a420f88ea27d7f65fb3e1c4d5dc9248886f858eaf2dd04f9774bbe91a61"
+      },
+      "startup": {
+        "path": "runtime-safety/startup.json",
+        "sha256": "23619d6f3fbc465d8d1daaf4641ca4fa560047bc1c95b9b61c613e4f544d4432"
+      }
+    },
+    "root_bounds": {
+      "_USB_DeviceInterrupt": 5,
+      "_ak820_led_irq": 2,
+      "_ak820_timer_irq": 2,
+      "_main": 105
+    },
+    "simulator_sha256": "61b7a6a84d3f5702c7e45df5b019cf0610d13f9d74046e69820291290d1e5cdd",
+    "source_files": {
+      "qmk-8051-ak820/tests/ak820_emitted/run.py": "6ee73ec68635a612cf7b304d9a1441f673ea0ff213df2c96d515f30e6b40deb1",
+      "qmk-8051-ak820/tests/ak820_iap/run.py": "b041532e5e0cd5d0435816ff437d6bf28b7718c58ad1141b4d0234f2b45aaa86",
+      "qmk-8051-ak820/tests/ak820_irq/oem-wrappers.json": "7c0cf2c9853e8ad8153a7e3abc95c246b4a485c410c7bdf3804236370933b0ab",
+      "qmk-8051-ak820/tests/ak820_irq/run.py": "9423f4b07973440e682bd78b9d7f4493f5c668abed10070687a6d153e2d971e4",
+      "qmk-8051-ak820/tests/ak820_stack/analyze.py": "461f9437ea47dfd62a21f34c5120f743370b3223785213d72e0abfde6e92bcc9",
+      "qmk-8051-ak820/tests/ak820_startup/stack_contract.py": "5f607382c0aa7d9f1deeb309cb44243d2657f9d73db30cbe9d6df9a56b34b4ed",
+      "qmk-8051-ak820/util/ak820_linked_inventory.py": "b2cd080da7dcce101105c9a3ed1e22aa35fab63b26d6d0d1628428f61dd189b1",
+      "qmk-8051-ak820/util/pack_ak820.py": "6283a99ca5c6bea726a3a3f41c7d657c3b7e3d6d48ad82e882ba0064b7795178",
+      "tools/ak820_runtime_safety.py": "09276f2659e53dfbee17e59887ef8e4d6052fb3e3c4232d617d9c6f4ccbe1503",
+      "tools/configure_firmware.py": "176d0953b4e78a205b193438920cefbcc8bddf4a6377ba7b578f88b8d524bdd4"
+    },
+    "stack_bound": 167,
+    "stack_capacity": 176,
+    "stack_margin": 9,
+    "unresolved_roots": [],
+    "whole_program_stack_qualified": true
+  },
+  "settings_compatibility": "Same schema is insufficient; installer requires an exact approved image.",
+  "short_calls": {
+    "algorithm": "foreground-short-transfers-v2",
+    "report": ".build/qual11/main/short-calls.json",
+    "report_sha256": "099517f17b45c746ecba96d4ef756ae502797265a867ea87c601004282f27835",
+    "saved_bytes": 730,
+    "selected": 730
+  },
+  "source": {
+    "commit": "fbcf381a96d0a611764f66a7d476fbf7837ed77a",
+    "dirty": true
+  }
+}

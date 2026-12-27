@@ -53,9 +53,19 @@ _Static_assert(NUM_ENCODERS == 1 && ENCODER_RESOLUTION == 2, "AK820 encoder reso
 _Static_assert(bP7_1_IN == 0x20 && bP7_0_IN == 0x10, "AK820 encoder input masks");
 #    define AK820_P7_ENCODER
 /* P7 bits 5 and 4 carry A and B. Use one sample for the pair. */
-static uint8_t ak820_encoder_sample(void) {
-    uint8_t pins = P7;
-    return ((pins & bP7_1_IN) >> 5) | ((pins & bP7_0_IN) >> 3);
+static uint8_t ak820_encoder_sample(void) __naked {
+    /* SWAP places A:B in bits 1:0. Rotate A into bit 0 and copy B
+     * from bit 7 into bit 1. No XRAM spill or bank registers. */
+    __asm
+        mov a,_P7
+        swap a
+        rr a
+        mov c,acc.7
+        mov acc.1,c
+        anl a,#3
+        mov dpl,a
+        ret
+    __endasm;
 }
 #else
 static pin_t encoders_pad_a[NUM_ENCODERS_MAX_PER_SIDE] = ENCODERS_PAD_A;
@@ -203,13 +213,13 @@ static void encoder_exec_mapping(uint8_t index, bool clockwise) {
     // The action wrapper snapshots the event before processing it.
     MAKE_EVENT(clockwise ? KEYLOC_ENCODER_CW : KEYLOC_ENCODER_CCW, index, true,
                clockwise ? ENCODER_CW_EVENT : ENCODER_CCW_EVENT);
-    AK820_ACTION_EXEC(dummy_event);
+    AK820_PHYSICAL_EXEC(dummy_event);
 #        if ENCODER_MAP_KEY_DELAY > 0
     wait_ms(ENCODER_MAP_KEY_DELAY);
 #        endif
     dummy_event.time = timer_read();
     dummy_event.pressed = false;
-    AK820_ACTION_EXEC(dummy_event);
+    AK820_PHYSICAL_EXEC(dummy_event);
 #        if ENCODER_MAP_KEY_DELAY > 0
     wait_ms(ENCODER_MAP_KEY_DELAY);
 #        endif
@@ -218,10 +228,10 @@ static void encoder_exec_mapping(uint8_t index, bool clockwise) {
     //action_exec(clockwise ? MAKE_ENCODER_CW_EVENT(index, true) : MAKE_ENCODER_CCW_EVENT(index, true));
     if (clockwise) {
         MAKE_ENCODER_CW_EVENT(index, true);
-        AK820_ACTION_EXEC(dummy_event);
+        AK820_PHYSICAL_EXEC(dummy_event);
     } else {
         MAKE_ENCODER_CCW_EVENT(index, true);
-        AK820_ACTION_EXEC(dummy_event);
+        AK820_PHYSICAL_EXEC(dummy_event);
     }
 #    if ENCODER_MAP_KEY_DELAY > 0
     wait_ms(ENCODER_MAP_KEY_DELAY);
@@ -230,10 +240,10 @@ static void encoder_exec_mapping(uint8_t index, bool clockwise) {
     //action_exec(clockwise ? MAKE_ENCODER_CW_EVENT(index, false) : MAKE_ENCODER_CCW_EVENT(index, false));
     if (clockwise) {
         MAKE_ENCODER_CW_EVENT(index, false);
-        AK820_ACTION_EXEC(dummy_event);
+        AK820_PHYSICAL_EXEC(dummy_event);
     } else {
         MAKE_ENCODER_CCW_EVENT(index, false);
-        AK820_ACTION_EXEC(dummy_event);
+        AK820_PHYSICAL_EXEC(dummy_event);
     }
 #    if ENCODER_MAP_KEY_DELAY > 0
     wait_ms(ENCODER_MAP_KEY_DELAY);

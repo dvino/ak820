@@ -42,10 +42,10 @@ int main(void) {
     clean(); clock_ms=200; press(0xd9); tick(279); assert(sent==1); tick(280); assert(sent==2);
     clean(); clock_ms=65530; press(0xd0); tick(13); assert(sent==1); tick(14); assert(sent==2);
     clean(); press(0xd0); unsigned before=sent; press(0xd1); assert(sent==before+1&&last.buttons==1&&last.x==0); tick(34); assert(last.buttons==1&&last.x==8); release(0xd1); assert(last.buttons==0&&last.x==0);
-    for(uint8_t b=0xd1;b<=0xd5;b++) { clean(); press(b); assert(last.buttons==(1u<<(b-0xd1))); release(b); assert(last.buttons==0); }
+    for(uint8_t b=0xd1;b<=0xd8;b++) { clean(); press(b); assert(last.buttons==(1u<<(b-0xd1))); release(b); assert(last.buttons==0); }
     clean(); press(0xd1); ready=false; release(0xd1); assert(accepted_buttons==1&&buttons==0); unsigned failures=attempts; tick(35); assert(attempts==failures+1); ready=true; tick(36); assert(last.buttons==0&&accepted_buttons==0);
     clean(); press(0xd1); ready=false; mousekey_clear(); mousekey_send(); ready=true; tick(37); assert(last.buttons==0);
     clean(); clock_ms=100; press(0xd0); ready=false; tick(120); tick(200); ready=true; tick(201); assert(sent==1); tick(220); assert(sent==2&&last.x==8);
-    before=sent; for(uint8_t c=0xd6;c<=0xdf;c++) if(c<0xd9||c>0xdc) {press(c);release(c);} assert(sent==before); tick(239); assert(sent==before); tick(240); assert(sent==before+1);
-    puts("PASS: real compact Mouse Keys C: 65536 axis comparisons, directions, cadence, wrap, gaps, opposites, drag, five buttons, clear, busy retry, unsupported keys");
+    before=sent; for(uint8_t c=0xdd;c<=0xdf;c++) {press(c);release(c);} assert(sent==before); tick(239); assert(sent==before); tick(240); assert(sent==before+1);
+    puts("PASS: real compact Mouse Keys C: 65536 axis comparisons, directions, cadence, wrap, gaps, opposites, drag, eight buttons, clear, busy retry, unsupported keys");
 }

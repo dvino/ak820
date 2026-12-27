@@ -8,7 +8,7 @@ from __future__ import annotations
 
 FORMAT = 'ak820-build-configuration-1'
 SCHEMA = 0x082002
-EXTENSION_SCHEMA = 0x082003
+EXTENSION_SCHEMA = 0x082004
 # Historical builders retained by the repository and published alpha.2. Their
 # ordinary release checks still verify the actual builder, source and image.
 LEGACY_BUILDERS = frozenset({
@@ -101,13 +101,15 @@ PROFILES = {
 }
 CONFLICTS = []
 BASE_FEATURES = (
-    'six-layers', 'sixteen-vial-macros', 'eight-two-key-combos',
+    'six-layers', 'sixteen-vial-macros', 'eight-combos',
     'compact-tap-hold', 'encoder-map', 'media-keys',
     'caps-word', 'repeat', 'alternate-repeat', 'tri-layer',
     'rgb-effects',
 )
+_LEGACY_BASE_FEATURES = tuple('eight-two-key-combos' if feature == 'eight-combos' else feature
+                              for feature in BASE_FEATURES)
 DEFERRED = {
-    'magic': 'Additional swaps, Caps variants and persistent Magic settings are outside the bounded module contract; Ctrl/GUI and Alt/GUI swaps are session-only.',
+    'magic': 'Magic keycodes change the session. Save persistent swaps through QMK Settings.',
 }
 
 
@@ -118,7 +120,7 @@ MOUSE_DEFINES = {key: 'AK820_MOUSE_' + key.upper() for key in MOUSE_DEFAULTS}
 def configuration(name: str, *, mouse_keys=None) -> dict:
     if not isinstance(name, str) or name not in PROFILES:
         raise ValueError('Unknown profile: ' + str(name))
-    value = _configuration(name, PROFILES[name], current=3)
+    value = _configuration(name, PROFILES[name], current=4)
     if mouse_keys is not None:
         if 'mouse-keys' not in PROFILES[name] or not isinstance(mouse_keys, dict) or set(mouse_keys) != set(MOUSE_DEFAULTS):
             raise ValueError('Invalid Mouse Keys overrides')
@@ -140,21 +142,29 @@ def _configuration(name, enabled, *, current=False):
             classic.extend([3, 4] if current else [4])
         if current and 'one-shot' in enabled:
             classic.append(6)
-        if current == 3:
+        if current == 4:
+            classic.append(21)
+            if 'one-shot' in enabled:
+                classic.extend([5, 20, 22, 23, 24, 25, 26, 27])
+            if 'mouse-keys' in enabled:
+                classic.extend(range(9, 18))
+        if current in (3, 4):
             private = [22, 23] if 'leader' in enabled else [22]
+            if current == 4 and 'one-shot' in enabled:
+                private.extend([24, 25])
         elif current:
             classic.append(22)
     return {
-        **({'compact_controls_version': 3 if current == 3 else 2} if current else {}),
+        **({'compact_controls_version': current if current in (3, 4) else 2} if current else {}),
         'format': FORMAT, 'profile': name, 'optional_features': list(enabled),
-        'base_features': list(BASE_FEATURES) + [label for feature, label in
+        'base_features': list(BASE_FEATURES if current == 4 else _LEGACY_BASE_FEATURES) + [label for feature, label in
             (('nkro', 'nkro-reports'), ('grave-escape', 'grave-escape'),
-             ('vialrgb-direct', 'vialrgb-direct-ram')) if feature in enabled and (current != 3 or label != feature)],
-        'nvm_schema': EXTENSION_SCHEMA if any(f in enabled for f in ('tap-dance', 'key-overrides', 'qmk-settings')) else SCHEMA,
+             ('vialrgb-direct', 'vialrgb-direct-ram')) if feature in enabled and (current not in (3, 4) or label != feature)],
+        'nvm_schema': (EXTENSION_SCHEMA if current == 4 else 0x082003) if any(f in enabled for f in ('tap-dance', 'key-overrides', 'qmk-settings')) else SCHEMA,
         'make_options': {switch: 'yes' if feature in enabled else 'no'
                          for feature, switch in SWITCHES.items()},
         'runtime_qmk_settings': sorted(classic),
-        **({'runtime_ak820_settings': private} if current == 3 else {}),
+        **({'runtime_ak820_settings': private} if current in (3, 4) else {}),
         'timing_ms': {'combo': 40, 'tap_hold': 200,
                       **({'os_indicator_lease': 3000, 'os_indicator_period': 4096}
                          if 'os-indicators' in enabled else {}),
@@ -200,14 +210,14 @@ def validate_source_configuration(value):
         raise ValueError('Invalid source profile')
     if name in PROFILES and value == configuration(name):
         return value
-    if name in PROFILES and any(value == _configuration(name, PROFILES[name], current=current) for current in (False, True)):
+    if name in PROFILES and any(value == _configuration(name, PROFILES[name], current=current) for current in (False, True, 3)):
         return value
     if name in _BETA2_VARIANTS:
         remove, add = _BETA2_VARIANTS[name]
         previous = tuple(f for f in _BETA2_MAIN if f not in remove) + add
         if name == 'main':
             previous += ('auto-shift',)
-        if any(value == _configuration(name, previous, current=current) for current in (False, True)):
+        if any(value == _configuration(name, previous, current=current) for current in (False, True, 3)):
             return value
         if value == historical_configuration(name):
             return value

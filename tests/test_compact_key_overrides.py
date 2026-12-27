@@ -40,10 +40,7 @@ static void setup(uint8_t opts) {
     assert(ak820_key_override_valid(&store[0]));ak820_key_override_reload();
 }
 static bool reference_valid(const vial_key_override_entry_t *e) {
-    if (!(e->trigger | e->replacement | e->layers | e->trigger_mods |
-          e->negative_mod_mask | e->suppressed_mods | e->options)) return true;
-    if (e->trigger < 4 || e->trigger > 164 || !e->layers || (e->layers & ~63u)) return false;
-    if ((e->options & 64) || !(e->options & 7)) return false;
+    if (e->trigger > 255 || (e->trigger && (e->trigger < 4 || e->trigger > 164)) || (e->options & 64)) return false;
     return !e->replacement || (e->replacement < 0x2000 &&
            (uint8_t)e->replacement >= 4 && (uint8_t)e->replacement <= 164);
 }
@@ -93,7 +90,7 @@ int main(void) {
     assert(ak820_key_override_mods(oneshot_owner|8)==10 && oneshot_owner==1);
     event(0,4,false,oneshot_owner);oneshot_owner=0;
     assert(ak820_key_override_mods(8)==8);
-    setup(7);store[0].layers=64;assert(!ak820_key_override_valid(&store[0]));
+    setup(7);store[0].layers=64;assert(ak820_key_override_valid(&store[0]));
     store[0].layers=63;store[0].replacement=0x5000;assert(!ak820_key_override_valid(&store[0]));
     memset(&store[0],0,sizeof(store[0]));assert(ak820_key_override_valid(&store[0]));
     return 0;

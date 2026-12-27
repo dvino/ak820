@@ -20,8 +20,8 @@
 #    include "ak820_mac_pc.h"
 #endif
 #ifdef AK820_COMPACT_GUI_LOCK
-static __data uint16_t gui_pulse_last;
-static __data uint16_t gui_pulse_phase;
+static __xdata uint16_t gui_pulse_last;
+static __xdata uint16_t gui_pulse_phase;
 static __bit gui_pulse_started;
 static void gui_pulse_reset(void) {
     gui_pulse_started = 0;

@@ -10,7 +10,7 @@ English source of truth: [Documentation](../INDEX.md).
 | --- | --- |
 | Установка, копия и восстановление | [Установка](INSTALL.md) |
 | Клавиши, слои, энкодер и RGB | [Настройка](CONFIGURATION.md) |
-| Настроить комбинации двух клавиш | [Combo](COMBOS.md) |
+| Настроить комбинации из двух–четырёх клавиш | [Combo](COMBOS.md) |
 | Caps Word, Repeat, Grave Escape и Tri Layer | [Действия клавиш](CONFIGURATION.md) |
 | Макросы и эффекты RGB | [Настройка](CONFIGURATION.md) |
 | Читать или менять палитру Direct | [Direct](DIRECT.md) |

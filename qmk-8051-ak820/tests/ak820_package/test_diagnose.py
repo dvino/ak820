@@ -57,8 +57,10 @@ class DiagnoseTest(unittest.TestCase):
 
     def schema3_fixture(self):
         """Synthetic valid image; no firmware or private reference bytes."""
-        nvm, _ = packer.migrate_vial_nvm(packer.empty_nvm(), packer.BUILD_ID,
-                                         target_build_id=packer.EXTENSION_BUILD_ID, default_leader=300)
+        import ak820_extension_settings as ext
+        nvm = packer.empty_nvm()
+        nvm[37:40] = packer.EXTENSION_BUILD_ID.to_bytes(3, 'little')
+        nvm[ext.SETTINGS_ADDR:ext.SETTINGS_ADDR+52] = ext.settings_record(version=4, default_leader=300)
         rom = bytearray(65536)
         rom[packer.NVM_START:packer.NVM_END] = nvm
         payload = bytearray(rom[packer.APP_START:packer.APP_END])
@@ -129,7 +131,7 @@ class DiagnoseTest(unittest.TestCase):
     def test_committed_record_is_not_reported_as_clean(self):
         data = self.committed_journal()
         self.assertEqual(diagnostic.journal_report(bytes(self.rom))['state'], 'committed_target_differs')
-        self.rom[0xC740:0xC780] = data
+        self.rom[0xD740:0xD780] = data
         self.assertEqual(diagnostic.journal_report(bytes(self.rom))['state'], 'committed_target_matches')
         self.rom[0xEF05] ^= 1
         self.assertEqual(diagnostic.journal_report(bytes(self.rom))['state'], 'committed_invalid_data_crc')
@@ -191,7 +193,7 @@ class DiagnoseTest(unittest.TestCase):
     def test_unknown_schema_and_partial_rom_rejected(self):
         with self.assertRaisesRegex(ValueError, 'full 65536'):
             diagnostic.analyze(bytes(64))
-        with self.assertRaisesRegex(ValueError, 'Unknown NVM schema'):
+        with self.assertRaisesRegex(ValueError, 'Unknown diagnostic schema'):
             diagnostic.analyze(bytes(65536), key=(0, 0, 0))
 
     def test_status_version_and_reserved_validation(self):

@@ -66,6 +66,10 @@ def owner_map(fw):
 def settings_abi(fw):
     """Check R0..R7 and results for every newly declared callee-saved leaf."""
     commands = fw.initialize()
+    # Initialize this ABI probe from a blank v4 page, independently of any
+    # other fixture; the linked image supplies its own factory defaults.
+    commands += [emitted.memory('rom', 0xd700 + 0x780, [0] * 52)]
+    commands += fw.call('_ak820_settings_init')
     expected = []
     cases = 0
     getters = [('combo_term', 40), ('tapping_term', 200), ('tap_code_delay', 0),
@@ -394,7 +398,7 @@ def main():
     parser.add_argument('--output-dir', type=Path, required=True)
     args = parser.parse_args()
     fw = emitted.Firmware(args.build_dir.resolve(), args.s51.resolve(), args.output_dir.resolve())
-    if max(fw.code) >= 0xc700 or fw.symbol_sizes['_action_exec_PARM_1'] != 6:
+    if max(fw.code) >= 0xd700 or fw.symbol_sizes['_action_exec_PARM_1'] != 6:
         raise ValueError('Requires a production-bounded image with the pinned event ABI')
     # Only simulated XRAM is used. A nonzero high address byte and unrelated
     # first payload byte expose SDCC #4054's erroneous extra dereference.

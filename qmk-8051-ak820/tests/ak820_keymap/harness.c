@@ -13,6 +13,10 @@
 #include "ak820_settings.h"
 #include "eeprom.h"
 #define VIAL_ENABLE
+#define AK820_CLASSIC_INPUT
+#define KC_A 4
+#define KC_EXSEL 164
+#define AK820_RECORD_MEM
 #define __xdata
 #define BUILD_ID AK820_NVM_BUILD_ID
 #define VIA_EEPROM_MAGIC_ADDR 37
@@ -30,14 +34,24 @@
 #define ENCODER_MAP_ENABLE
 #define DYNAMIC_KEYMAP_ENCODER_EEPROM_ADDR 0x640
 #define VIAL_COMBO_EEPROM_ADDR 0x658
-#define AK820_COMBO_MARKER 0x0820
-#define AK820_COMBO_VERSION 1
 /* VIAL_TYPES */
+#define AK820_OS_FLAGS ((uint8_t *)5)
+static uint8_t base_layer, active_layers;
+static bool one_shot;
+static void eeconfig_update_default_layer(uint8_t mask) { eeprom_update_byte((uint8_t *)3, mask); }
+static void default_layer_set(uint8_t mask) { base_layer = mask; }
+static void layer_clear(void) { active_layers = 0; }
+static void ak820_oneshot_init(void) { one_shot = !!(eeprom_read_byte(AK820_OS_FLAGS) & 4); }
 /* Use the real reload functions with instrumentable tables. Row validation
  * has separate exhaustive fixtures. Here every supplied record is valid. */
-static struct { uint8_t a, b; uint16_t output; } combos[VIAL_COMBO_ENTRIES];
-static struct { vial_combo_entry_t entry; } combo_work;
+static vial_combo_entry_t slots[VIAL_COMBO_ENTRIES];
+static struct { vial_combo_entry_t row; } work;
+static uint8_t valid;
+#define ENABLED 0x80
+#define ACTIVATIONS 7
+static uint8_t triggers[VIAL_KEY_OVERRIDE_ENTRIES];
 static vial_key_override_entry_t entries[VIAL_KEY_OVERRIDE_ENTRIES];
+void ak820_magic_configure(uint16_t flags) { (void)flags; }
 bool ak820_combo_valid(const vial_combo_entry_t *entry) { return entry != NULL; }
 bool ak820_key_override_valid(const vial_key_override_entry_t *entry) { return entry != NULL; }
 bool ak820_tap_dance_valid(const vial_tap_dance_entry_t *entry) { return entry != NULL; }
@@ -189,18 +203,28 @@ static void test_reset(void) {
     uint8_t term[2] = {55, 0};
     assert(!ak820_settings_set(2, term, sizeof(term)));
     ak820_nvm_end();
-    nvm[AK820_TAP_DANCE_ADDR + 60] = nvm[AK820_KEY_OVERRIDE_ADDR + 60] = 0xa5;
+    base_layer = nvm[3] = 32;
+    active_layers = 8;
+    nvm[4] = 0xa5;
+    nvm[5] = 0x91;
+    nvm[6] = 0x5a;
+    one_shot = false;
+    nvm[AK820_ALT_REPEAT_ADDR] = 5;
+    nvm[AK820_TAP_DANCE_ADDR + 80] = nvm[AK820_KEY_OVERRIDE_ADDR + 80] = 0xa5;
     eeprom_driver_init();
     ak820_combo_reload();
     ak820_key_override_reload();
-    assert(combos[7].output == 6 && entries[7].options == 0x81);
+    assert(valid == 255 && slots[7].output == 6 && entries[7].options == 0x81);
     memcpy(start, flash_image, sizeof(start));
     erase_attempts = 0;
     unsigned before = replies;
     reset_packet();
     assert(replies == before + 1 && ak820_nvm_ok() && via_eeprom_is_valid());
     assert(ak820_settings_combo_term() == 40);
-    assert(nvm[AK820_TAP_DANCE_ADDR + 60] == 0xa5 && nvm[AK820_KEY_OVERRIDE_ADDR + 60] == 0xa5);
+    assert(base_layer == 1 && !active_layers && one_shot);
+    assert(nvm[3] == 1 && nvm[4] == 0xa5 && nvm[5] == 0x95 && nvm[6] == 0x5a);
+    assert(!nvm[AK820_ALT_REPEAT_ADDR]);
+    assert(nvm[AK820_TAP_DANCE_ADDR + 80] == 0xa5 && nvm[AK820_KEY_OVERRIDE_ADDR + 80] == 0xa5);
     for (unsigned layer = 0; layer < 6; ++layer) {
         for (unsigned cw = 0; cw < 2; ++cw)
             assert(dynamic_keymap_get_encoder(layer, 0, cw) == keycode_at_encodermap_location_raw(layer, 0, cw));
@@ -210,22 +234,26 @@ static void test_reset(void) {
         vial_combo_entry_t empty;
         assert(!dynamic_keymap_get_combo(i, &empty) && !empty.output && !empty.input[0]);
         assert(!dynamic_keymap_get_tap_dance(i, &got) && !got.on_tap && got.custom_tapping_term == TAPPING_TERM);
-        assert(!combos[i].a && !combos[i].output && !entries[i].options);
+        assert(!valid && !entries[i].options);
     }
     memcpy(complete, nvm, sizeof(complete));
     unsigned stages = erase_attempts, faults = 0;
     /* Two schema commits, 24 map pages, two combined encoder/Combo/settings
-     * pages, two Tap Dance and two Override pages. Four erases per commit. */
-    assert(stages == (2 + 24 + 2 + 2 + 2) * 4);
+     * pages, two Tap Dance and two Override pages, one Alt Repeat page. */
+    assert(stages == (2 + 24 + 2 + 2 + 2 + 1) * 4);
     for (unsigned i = 1; i <= stages; ++i) {
         memcpy(flash_image, start, sizeof(start));
         eeprom_driver_init();
         ak820_settings_init();
         fail_erase = i;
         erase_attempts = 0;
+        base_layer = 32;
+        active_layers = 8;
+        one_shot = false;
         before = replies;
         reset_packet();
         assert(!ak820_nvm_ok() && replies == before && erase_attempts == i);
+        assert(base_layer == 32 && active_layers == 8 && !one_shot);
         fail_erase = 0;
         eeprom_driver_init();
         via_init();

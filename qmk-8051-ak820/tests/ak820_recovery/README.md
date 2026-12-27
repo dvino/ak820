@@ -23,7 +23,7 @@ The output directory must not already exist. It contains `compile.log`, `run.log
 
 ## Coverage
 
-- Faulted, locked discovery: VIA protocol version, Vial ID and UID, size, every page of the selected build's definition, six layers, 8192-byte macro buffer and Caps Word feature bit 0. Accessor stubs model the capacities; compiled firmware bounds are verified by build/package checks.
+- Faulted, locked discovery: VIA protocol version, Vial ID and UID, size, every page of the selected build's definition, six layers, 4096-byte macro buffer and Caps Word feature bit 0. Accessor stubs model the capacities; compiled firmware bounds are verified by build/package checks.
 - Physical unlock: status reports the configured two-key combination; no keys or one key cannot advance unlocking. Physical matrix tasks measure a continuous three-second hold; repeated host polls alone cannot advance it. A release between polls restarts the hold, lock cancels it, and a hold crossing the 32-bit timer wrap succeeds without host polling.
 - Authorization: locked boot requests and requests while unlocking cannot dispatch the jump; locked matrix reads remain blocked; after unlocking, matrix read and boot dispatch succeed despite the NVM fault; relocking blocks the jump again.
 - Failure replies: 15 setter request forms and 7 unknown request forms remain gated. The enabled setters reach their handler/accessor stubs, so the reply test is not merely rejecting all commands before dispatch.

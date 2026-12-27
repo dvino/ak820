@@ -15,18 +15,18 @@ import struct
 from pathlib import Path
 
 APP_START, APP_END = 0x2800, 0xEFC0
-CODE_START, CODE_END = 0x3027, 0xC700
+CODE_START, CODE_END = 0x3027, 0xD700
 LOW_START, LOW_END = 0x28A0, 0x3000
 ERASE_START, MARKER_CHECK_START = 0x2830, 0x2888
-NVM_START, NVM_END = 0xC700, 0xEF00
+NVM_START, NVM_END = 0xD700, 0xEF00
 MANIFEST_START = 0xEF80
 BUILD_ID = 0x082002
-EXTENSION_BUILD_ID = 0x082003
+EXTENSION_BUILD_ID = 0x082004
 LEGACY_BUILD_ID = 0x082001
 LAYER_COUNT = 6
 KEYMAP_ADDR = 0x0040
 ENCODER_ADDR = KEYMAP_ADDR + LAYER_COUNT * 256
-MACRO_ADDR, MACRO_SIZE, MACRO_COUNT = 0x0800, 8192, 16
+MACRO_ADDR, MACRO_SIZE, MACRO_COUNT = 0x0800, 4096, 16
 MACRO_BUSY_ADDR = 0x07F0
 STOCK_SHA = '03c6bd3351f272c855b9bc736d597170f694b5260b2001d1fc9cbfba8b382994'
 NATIVE_SHA = 'd7152819712470cf37a0c29d69b756edc4a51aca1d20c13e1fcf4b96f9638535'
@@ -219,7 +219,7 @@ def validate_native(live, stock=None, native=None):
 
 
 def nvm_layout(build_id):
-    """Known, explicit layouts only. Physical NVM/journal bounds never move."""
+    """Describe logical records; historical physical bounds are handled by diagnosis."""
     if build_id in (BUILD_ID, EXTENSION_BUILD_ID):
         return {'layers': LAYER_COUNT, 'encoder_addr': ENCODER_ADDR,
                 'macro_addr': MACRO_ADDR, 'macro_size': MACRO_SIZE,
@@ -269,7 +269,7 @@ def validate_nvm(nvm, build_id=BUILD_ID):
         raise ValueError('NVM magic/schema differs; an explicit migration is required')
     if build_id == EXTENSION_BUILD_ID:
         import ak820_extension_settings as extensions
-        extensions.from_nvm(nvm)
+        extensions.from_nvm(nvm, default_leader=1)
     meta = layout['macro_busy_addr']
     if nvm[meta]:
         raise ValueError('An incomplete macro upload is still disabled; finish/retry it before migration')
@@ -285,6 +285,7 @@ def validate_nvm(nvm, build_id=BUILD_ID):
 def empty_nvm():
     nvm = bytearray(NVM_END - NVM_START)
     nvm[:2] = bytes.fromhex('e6fe')
+    nvm[3] = 1  # default layer 0
     nvm[37:40] = BUILD_ID.to_bytes(3, 'little')
     # New layers and encoders inherit lower layers, without another CODE table.
     nvm[KEYMAP_ADDR:ENCODER_ADDR + LAYER_COUNT * 4] = b'\x00\x01' * (LAYER_COUNT * 130)
@@ -292,66 +293,43 @@ def empty_nvm():
     return nvm
 
 
+def _target_leader(code, map_bytes):
+    import ak820_leader_marker
+    return ak820_leader_marker.extract_linked(map_bytes.decode('ascii'), code)['milliseconds']
+
+
 def nvm_for_target(nvm, source_build_id, *, target_build_id, code, map_bytes):
-    """Select initial settings from the exact linked target, before packing."""
-    default_leader = None
-    if target_build_id == EXTENSION_BUILD_ID:
-        import ak820_leader_marker
-        default_leader = ak820_leader_marker.extract_linked(
-            map_bytes.decode('ascii'), code)['milliseconds']
-    result, report = migrate_vial_nvm(nvm, source_build_id, target_build_id=target_build_id,
-                                      default_leader=default_leader)
+    """Only accept an exact schema; prior Vial image settings are not migrated."""
+    result, report = migrate_vial_nvm(nvm, source_build_id, target_build_id=target_build_id)
     validate_image_nvm(result, target_build_id)
     return result, report
 
 
+def initial_nvm_for_target(nvm, *, target_build_id, code, map_bytes):
+    """Convert only the fresh schema02 intermediate produced by migrate(OEM)."""
+    if target_build_id != EXTENSION_BUILD_ID:
+        raise ValueError('Unsupported initial target')
+    validate_nvm(nvm, BUILD_ID)
+    result = bytearray(nvm)
+    result[5] = 0x14  # eeconfig_init_quantum defaults, including One Shot enabled
+    result[37:40] = target_build_id.to_bytes(3, 'little')
+    import ak820_extension_settings as extensions
+    # Match the eight 200 ms Tap Dance defaults written by dynamic_keymap_reset.
+    for index in range(8):
+        offset = extensions.slot_offset('tap_dance', index) + 8
+        result[offset:offset + 2] = (200).to_bytes(2, 'little')
+    result[extensions.SETTINGS_ADDR:extensions.SETTINGS_ADDR + 52] = extensions.settings_record(
+        version=4, default_leader=_target_leader(code, map_bytes))
+    validate_image_nvm(result, target_build_id)
+    return bytes(result), {'mode': 'oem_initial_layout', 'target_build_id': target_build_id}
+
+
 def migrate_vial_nvm(nvm, source_build_id, *, target_build_id=BUILD_ID, default_leader=None):
-    """Lossless migration of known live Vial settings; never truncate macros."""
-    nvm_layout(target_build_id)
-    source = validate_nvm(nvm, source_build_id)
-    if source_build_id == EXTENSION_BUILD_ID and target_build_id != EXTENSION_BUILD_ID:
-        raise ValueError('Schema03 downgrade is forbidden')
-    if target_build_id == EXTENSION_BUILD_ID:
-        if source_build_id == EXTENSION_BUILD_ID:
-            return bytes(nvm), {'mode': 'byte_exact_nvm_copy', 'target_build_id': target_build_id}
-        base, report = migrate_vial_nvm(nvm, source_build_id)
-        result = bytearray(base)
-        # Preserve all schema02 fields, including nonempty Combos.
-        result[0x6A8:0x7F0] = bytes(0x7F0-0x6A8)
-        result[37:40] = target_build_id.to_bytes(3, 'little')
-        import ak820_extension_settings as extensions
-        result[0x6A8:0x6C0] = extensions.settings_record(version=3, default_leader=default_leader)
-        validate_nvm(result, target_build_id)
-        return bytes(result), {**report, 'mode': 'explicit_schema_migration',
-                               'target_build_id': target_build_id, 'source_build_id': source_build_id}
-    if target_build_id != BUILD_ID:
-        raise ValueError('Unsupported migration target')
-    if source_build_id == BUILD_ID:
-        return bytes(nvm), {'mode': 'byte_exact_nvm_copy', 'nvm_bytes': len(nvm),
-                            'layers': LAYER_COUNT, 'macro_count': MACRO_COUNT,
-                            'macro_bytes': MACRO_SIZE, 'source_nvm_sha256': digest(nvm)}
-    length = source['logical_macro_length']
-    if length > MACRO_SIZE:
-        raise ValueError(f'The 16 macros require {length} bytes; Entropy profile has {MACRO_SIZE}. '
-                         'Nothing was truncated or written; retain the old backup and reduce macros explicitly.')
-    result = empty_nvm()
-    result[:KEYMAP_ADDR] = nvm[:KEYMAP_ADDR]
-    result[37:40] = BUILD_ID.to_bytes(3, 'little')
-    result[KEYMAP_ADDR:KEYMAP_ADDR + 512] = nvm[KEYMAP_ADDR:KEYMAP_ADDR + 512]
-    encoders = source['encoder_addr']
-    result[ENCODER_ADDR:ENCODER_ADDR + 8] = nvm[encoders:encoders + 8]
-    start = source['macro_addr']
-    result[MACRO_ADDR:MACRO_ADDR + length] = nvm[start:start + length]
-    result[MACRO_BUSY_ADDR + 1:MACRO_BUSY_ADDR + 3] = length.to_bytes(2, 'little')
-    validate_nvm(result)
-    report = {'mode': 'explicit_schema_migration', 'source_build_id': source_build_id,
-              'target_build_id': BUILD_ID, 'source_nvm_sha256': digest(nvm),
-              'layers': LAYER_COUNT, 'preserved_layers': source['layers'],
-              'new_layers': 'transparent', 'macro_bytes': MACRO_SIZE,
-              'previous_macro_bytes': source['macro_size'], 'macro_count': MACRO_COUNT,
-              'preserved_macro_stream_bytes': length,
-              'discarded_zero_padding_bytes': source['published_macro_length'] - length}
-    return bytes(result), report
+    """Previous Vial image settings are never migrated."""
+    if source_build_id != EXTENSION_BUILD_ID or target_build_id != EXTENSION_BUILD_ID:
+        raise ValueError('Settings transfer from earlier images is unsupported')
+    validate_nvm(nvm, source_build_id)
+    return bytes(nvm), {'mode': 'byte_exact_nvm_copy', 'target_build_id': target_build_id}
 
 
 def migrate(live,data,symbols):
@@ -360,7 +338,6 @@ def migrate(live,data,symbols):
     keys=struct.unpack('<256H',factory_keymaps(data,symbols))
     encoders=struct.unpack('<4H',code_bytes(data,symbols['_encoder_map'],8))
     nvm=empty_nvm()
-    nvm[3]=1
     # Pinned rgb_config_t: 2 enable bits,6 mode bits; HSV, speed, flags.
     nvm[24:32]=bytes((5,0,255,80,96,255,0,0))
     nvm[0x40:0x240]=struct.pack('>256H',*keys)
@@ -439,17 +416,22 @@ def validate_image_nvm(nvm, build_id, *, allow_blank=False):
     metadata = validate_nvm(nvm, build_id)
     if build_id == EXTENSION_BUILD_ID:
         import ak820_extension_settings as extensions
-        record = nvm[extensions.SETTINGS_ADDR:extensions.SETTINGS_ADDR + 24]
-        if record[2] != 3 and not (allow_blank and record in (bytes(24), b'\xff' * 24)):
-            raise ValueError('The current application requires a v3 settings record')
+        record = nvm[extensions.SETTINGS_ADDR:extensions.SETTINGS_ADDR + 52]
+        if record[2] != 4 and not (allow_blank and record in (bytes(52), b'\xff' * 52)):
+            raise ValueError('The current application requires a v4 settings record')
     return metadata
 
 
-def pack(data,symbols,stock,nvm,trial, *, target_build_id=BUILD_ID):
+def pack(data,symbols,stock,nvm,trial, *, target_build_id=EXTENSION_BUILD_ID):
+    if target_build_id != EXTENSION_BUILD_ID:
+        raise ValueError('Packaging earlier image schemas is unsupported')
     if len(nvm)!=NVM_END-NVM_START:
         raise ValueError('Incorrect settings/reference size')
     validate_native(stock)
     validate_image_nvm(nvm, target_build_id)
+    if any(not (CODE_START <= address < CODE_END or LOW_START <= address < LOW_END)
+           for address in data):
+        raise ValueError('Compiled code overlaps protected or NVM regions')
     required=['__sdcc_gsinit_startup','_USB_DeviceInterrupt','_ak820_timer_irq','_ak820_led_irq','_encoder_map']
     for name in required:
         if name not in symbols or symbols[name] not in data:
@@ -509,15 +491,16 @@ def pack(data,symbols,stock,nvm,trial, *, target_build_id=BUILD_ID):
     return bytes(full[APP_START:APP_END])
 
 
-def verify_payload(payload, *, allow_legacy=False, target_build_id=BUILD_ID):
+def verify_payload(payload, *, allow_legacy=False, target_build_id=EXTENSION_BUILD_ID):
     if len(payload)!=APP_END-APP_START:
         raise ValueError('Wrong update image length; never use a full-ROM image')
     manifest=payload[MANIFEST_START-APP_START:]
     build_id=int.from_bytes(manifest[12:16],'little')
-    nvm_layout(target_build_id)
-    allowed=(target_build_id,LEGACY_BUILD_ID) if allow_legacy else (target_build_id,)
-    if manifest[:8]!=MAGIC or manifest[8]!=1 or manifest[9] not in (0,1) or build_id not in allowed:
+    if (manifest[:8]!=MAGIC or manifest[8]!=1 or manifest[9] not in (0,1)
+            or build_id != target_build_id):
         raise ValueError('Unknown application manifest')
+    if build_id != EXTENSION_BUILD_ID:
+        raise ValueError('Verification of earlier image schemas is unsupported')
     if bytes.fromhex(digest(payload[:CODE_END-APP_START]))!=manifest[16:48]:
         raise ValueError('Application checksum mismatch')
     if bytes.fromhex(digest(payload[NVM_START-APP_START:NVM_END-APP_START]))[:16]!=manifest[48:64]:
@@ -533,6 +516,9 @@ def write_package(ihx,mapfile,stockpath,nativepath,livepath,out):
     validate_native(live,stock,native)
     data,symbols=read_ihex(ihx),read_symbols(mapfile)
     nvm,migration=migrate(live,data,symbols)
+    nvm,transition=initial_nvm_for_target(nvm, target_build_id=EXTENSION_BUILD_ID,
+                                          code=data, map_bytes=mapfile.read_bytes())
+    migration={'native_migration': migration, 'schema_migration': transition}
     out.mkdir(parents=True,exist_ok=False)
     images={}
     for name,trial in (('ak820-vial-trial.bin',True),('ak820-vial-permanent.bin',False)):

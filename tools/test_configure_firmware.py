@@ -44,7 +44,7 @@ class ProfileTests(unittest.TestCase):
                 selected = config.profiles.configuration(profile)
                 report = {'configuration': selected, 'keyboard': 'ajazz/ak820', 'keymap': 'vial',
                     'build_id': selected['nvm_schema'], 'hardware_validated': False,
-                    'code_window': [0x3027, 0xc700], 'code_windows': list(config.WINDOWS),
+                    'code_window': [0x3027, 0xd700], 'code_windows': list(config.WINDOWS),
                     'xram_window': [0x440, 0x1000],
                     'compiler_sha256': config.SDCC46_PINS['sdcc'],
                     'assembler_sha256': config.SDCC46_PINS['sdas8051'],
@@ -256,7 +256,7 @@ class ProfileTests(unittest.TestCase):
         code = {0x3027: 0x22}
         current = config.profiles.configuration('main')
         historical = config.profiles.historical_configuration('main')
-        self.assertEqual(current['compact_controls_version'], 3)
+        self.assertEqual(current['compact_controls_version'], 4)
         previous = config.profiles._configuration('main', config.profiles.PROFILES['main'], current=True)
         self.assertEqual(previous['compact_controls_version'], 2)
         self.assertNotIn('compact_controls_version', historical)
@@ -433,6 +433,24 @@ class ProfileTests(unittest.TestCase):
                          'startup-gates', 'startup-stack', 'irq-gates', 'release-safety-gates',
                          'nkro-control-linked', 'one-shot-linked'):
             self.assertIn(required, commands)
+
+    def test_classic_input_runs_linked_and_assembly_differentials(self):
+        plan = config.profile_test_plan('main', Path('/tmp/main'), Path('/tmp/sdcc'))
+        commands = {name: command for name, _, command in plan}
+        self.assertIn('storage-v4', commands)
+        self.assertEqual(len(commands), len(plan))
+        for group in ('alt-repeat-host', 'combo-host', 'keymap-host', 'extension-storage-host',
+                      'vial-adapters-host', 'combo-adapter-host'):
+            self.assertIn(group, commands)
+        for group in ('classic-input-linked', 'source-cache-linked', 'magic-masks-linked',
+                      'alt-repeat-linked', 'combo-linked', 'classic-storage-linked'):
+            self.assertIn('/tmp/main', commands[group])
+            self.assertIn('/tmp/sdcc/bin/s51', commands[group])
+        for group in ('alt-repeat-cpu', 'generated-actions-cpu', 'mouse-unit-cpu', 'tap-dance-cpu'):
+            self.assertIn('/tmp/sdcc/bin/sdcc', commands[group])
+            self.assertIn('/tmp/sdcc/bin/s51', commands[group])
+        reduced = config.profile_test_plan('one-shot', Path('/tmp/small'), Path('/tmp/sdcc'))
+        self.assertNotIn('classic-input-linked', {name for name, _, _ in reduced})
 
     def test_generated_input_interrupts_pending_keys(self):
         for profile in ('main', 'typing', 'full-auto-shift', 'full-tap-dance'):
@@ -659,7 +677,7 @@ class MemoryTests(unittest.TestCase):
         cls.memory = (fixture / 'ajazz_ak820_vial.mem').read_text()
         cls.symbols = config.linked_symbols(fixture / 'ajazz_ak820_vial.map')
         # Only occupied addresses matter for memory membership, not contents.
-        cls.code = {0x28a0: 0, 0x2fff: 0, 0x3027: 0, 0xc6ff: 0}
+        cls.code = {0x28a0: 0, 0x2fff: 0, 0x3027: 0, 0xd6ff: 0}
 
     def test_both_windows_are_independent_and_capacity_is_not_a_bound(self):
         result = config.memory_report(self.code, self.symbols, self.memory, historical=True)
@@ -669,7 +687,7 @@ class MemoryTests(unittest.TestCase):
         self.assertFalse(result['internal_ram']['stack_qualified'])
 
     def test_protected_byte_cannot_be_hidden_by_total_size(self):
-        for address in (0x289f, 0x3000, 0x3026, 0xc700, 0xef00, 0xf000):
+        for address in (0x289f, 0x3000, 0x3026, 0xd700, 0xef00, 0xf000):
             with self.subTest(address=address), self.assertRaisesRegex(ValueError, 'protected'):
                 config.memory_report({**self.code, address: 0}, self.symbols, self.memory, historical=True)
 

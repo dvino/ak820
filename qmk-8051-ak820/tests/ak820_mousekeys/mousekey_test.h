@@ -8,7 +8,7 @@
 #define KC_MS_UP 0xcd
 #define KC_MS_RIGHT 0xd0
 #define KC_MS_BTN1 0xd1
-#define KC_MS_BTN5 0xd5
+#define KC_MS_BTN8 0xd8
 #define KC_MS_WH_UP 0xd9
 #define KC_MS_WH_RIGHT 0xdc
 typedef struct { uint8_t report_id, buttons; int8_t x,y,v,h; } report_mouse_t;

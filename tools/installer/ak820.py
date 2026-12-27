@@ -162,7 +162,7 @@ def _profile_catalog_bytes(raw):
             value.get('default_profile') == 'main' and type(value.get('profiles')) is list,
             'Invalid installer profile catalog')
     release_dir = value.get('release_dir')
-    require(release_dir == 'beta6',
+    require(release_dir == 'beta7',
             'Unknown installer release directory; select an exact approved catalog')
     ids = []
     for row in value['profiles']:
@@ -200,6 +200,8 @@ def release_context(profile=None, *, approved):
     configuration = ak820_profiles.validate_configuration(report.get('configuration'))
     require(configuration['profile'] == profile,
             'Selected profile differs from the exact build configuration')
+    require(configuration['nvm_schema'] == packer.EXTENSION_BUILD_ID,
+            'Beta.7 requires the exact schema 04 build configuration')
     require('tools/installer/profile-catalog.json' in manifest['host_files'],
             'Installer profile catalog is not bound to approved host code')
     return ReleaseContext(profile, bundle, approval, manifest, nvm_schema=configuration['nvm_schema'],
@@ -518,7 +520,7 @@ def prepare_trial(log, backup, *, image='permanent', context=None, reference_byt
         symbols = packer.parse_symbols_bytes(map_bytes)
         nvm, _ = packer.migrate(backup, data, symbols)
         if context.nvm_schema != packer.BUILD_ID:
-            nvm, _ = packer.nvm_for_target(nvm, packer.BUILD_ID, target_build_id=context.nvm_schema,
+            nvm, _ = packer.initial_nvm_for_target(nvm, target_build_id=context.nvm_schema,
                                            code=data, map_bytes=map_bytes)
         payload = packer.pack(data, symbols, stock, nvm, False, target_build_id=context.nvm_schema)
         result['images'][transport.IMAGES[image]] = packer.verify_payload(payload, target_build_id=context.nvm_schema)
@@ -706,7 +708,7 @@ def expected_install_payload(context, backup, image, stock):
     symbols = packer.parse_symbols_bytes(context.snapshot.files['firmware/application.map'])
     nvm, _ = packer.migrate(backup, data, symbols)
     if context.nvm_schema != packer.BUILD_ID:
-        nvm, _ = packer.nvm_for_target(nvm, packer.BUILD_ID, target_build_id=context.nvm_schema,
+        nvm, _ = packer.initial_nvm_for_target(nvm, target_build_id=context.nvm_schema,
                                        code=data, map_bytes=context.snapshot.files['firmware/application.map'])
     return packer.pack(data, symbols, stock, nvm, image == 'trial', target_build_id=context.nvm_schema)
 
@@ -770,8 +772,10 @@ def install(log, hid, *, image='permanent', context=None, reference_dir=None):
 
 
 def update_prepared(log, hid, source, *, context=None):
-    context = context or release_context(approved=True)
     """Fresh physical Vial consent, limited to the reviewed RC6 repair pair."""
+    context = context or release_context(approved=True)
+    require(context.nvm_schema < 0x082003,
+            'Settings v3+ update qualification and identity gates are pending')
     release = load_release(approved=True, context=context)
     manifest, payload, backup = transport.validate_prepared_update(source, target_build_id=context.nvm_schema)
     require_session_release(manifest, context)

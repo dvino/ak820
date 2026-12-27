@@ -24,7 +24,7 @@ def qmk_reports(exe,text):
         if state!=previous:reports.append((time,*state));previous=state
     return reports,(mods,layers)
 
-def check(compact,work):
+def check(compact,work,classic=False):
     qmk=oracle.build(work)
     traces=[]
     for code in [0x2004|(m<<8) for m in range(32)]+[0x4004|(l<<8) for l in range(6)]:
@@ -33,14 +33,20 @@ def check(compact,work):
     traces += [
         'M 0 2204\nE 65500 0 1\nE 163 0 0\n',
         'M 0 2204\nE 65500 0 1\nT 164\nE 165 0 0\n',
-        'M 0 2204\nE 100 0 1\nE 110 0 0\nE 120 0 1\nT 320\nE 321 0 0\n',
         'M 0 2204\nM 1 2105\nE 100 0 1\nE 110 1 1\nE 120 1 0\nE 130 0 0\n']
     for text in traces:
         actual=compact_trace(compact,text);expected=qmk_reports(qmk,text)
         assert actual==expected,(text,actual,expected)
+    quick='M 0 2204\nE 100 0 1\nE 110 0 0\nE 120 0 1\nT 320\nE 321 0 0\n'
+    actual=compact_trace(compact,quick);expected=qmk_reports(qmk,quick)
+    if classic:
+        assert expected==([(110,0,(4,)),(110,0,()),(320,2,()),(321,0,())],(0,0))
+        assert actual==([(110,0,(4,)),(110,0,()),(120,0,(4,)),(321,0,())],(0,0))
+    else:
+        assert actual==expected
     difference='M 0 e1\nM 1 2104\nE 100 0 1\nE 110 1 1\nE 120 0 0\nE 130 1 0\n'
     actual=compact_trace(compact,difference);expected=qmk_reports(qmk,difference)
     assert actual != expected
     assert (130,0,(4,)) in actual[0] and (130,2,(4,)) in expected[0]
     print(f'PASS: {len(traces)} eligible retained-QMK/compact HID traces; immediate old Shift release differs as specified')
-    return {'eligible_traces':len(traces),'intentional_differences':['older Shift release accepted immediately before later MT tap']}
+    return {'eligible_traces':len(traces),'intentional_differences':['older Shift release accepted immediately before later MT tap', *(['v4 quick-tap repeat emits the tap immediately'] if classic else [])]}

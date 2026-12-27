@@ -1,0 +1,3162 @@
+{
+  "linked_image_sha256": "f3e8c497a798fae2c953a73a880b589edf70401cd07cb5a23fcffa872cd32786",
+  "level": "uCsim C52 linked production code; simulated peripherals only",
+  "diagnostic_overflow": false,
+  "tests": [
+    {
+      "name": "cursor-cadence-send-count",
+      "pass": true,
+      "observations": {
+        "first": {
+          "attempts": 1,
+          "report": [
+            2,
+            0,
+            8,
+            0,
+            0,
+            0
+          ]
+        },
+        "before": {
+          "attempts": 0,
+          "report": [
+            165,
+            165,
+            165,
+            165,
+            165,
+            165
+          ]
+        },
+        "repeat": {
+          "attempts": 1,
+          "report": [
+            2,
+            0,
+            2,
+            0,
+            0,
+            0
+          ]
+        },
+        "minimum_interval": {
+          "attempts": 0,
+          "report": [
+            165,
+            165,
+            165,
+            165,
+            165,
+            165
+          ]
+        },
+        "long_gap": {
+          "attempts": 1,
+          "report": [
+            2,
+            0,
+            5,
+            0,
+            0,
+            0
+          ]
+        },
+        "no_catchup": {
+          "attempts": 0,
+          "report": [
+            165,
+            165,
+            165,
+            165,
+            165,
+            165
+          ]
+        }
+      },
+      "expected": {
+        "first": {
+          "attempts": 1,
+          "report": [
+            2,
+            0,
+            8,
+            0,
+            0,
+            0
+          ]
+        },
+        "before": {
+          "attempts": 0,
+          "report": [
+            165,
+            165,
+            165,
+            165,
+            165,
+            165
+          ]
+        },
+        "repeat": {
+          "attempts": 1,
+          "report": [
+            2,
+            0,
+            2,
+            0,
+            0,
+            0
+          ]
+        },
+        "minimum_interval": {
+          "attempts": 0,
+          "report": [
+            165,
+            165,
+            165,
+            165,
+            165,
+            165
+          ]
+        },
+        "long_gap": {
+          "attempts": 1,
+          "report": [
+            2,
+            0,
+            5,
+            0,
+            0,
+            0
+          ]
+        },
+        "no_catchup": {
+          "attempts": 0,
+          "report": [
+            165,
+            165,
+            165,
+            165,
+            165,
+            165
+          ]
+        }
+      },
+      "peak_sp": 102,
+      "tested_stack_bytes": 23,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "wheel-cadence-send-count",
+      "pass": true,
+      "observations": {
+        "first": {
+          "attempts": 1,
+          "report": [
+            2,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        "before": {
+          "attempts": 0,
+          "report": [
+            165,
+            165,
+            165,
+            165,
+            165,
+            165
+          ]
+        },
+        "repeat": {
+          "attempts": 1,
+          "report": [
+            2,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        "minimum_interval": {
+          "attempts": 0,
+          "report": [
+            165,
+            165,
+            165,
+            165,
+            165,
+            165
+          ]
+        },
+        "long_gap": {
+          "attempts": 1,
+          "report": [
+            2,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        "no_catchup": {
+          "attempts": 0,
+          "report": [
+            165,
+            165,
+            165,
+            165,
+            165,
+            165
+          ]
+        }
+      },
+      "expected": {
+        "first": {
+          "attempts": 1,
+          "report": [
+            2,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        "before": {
+          "attempts": 0,
+          "report": [
+            165,
+            165,
+            165,
+            165,
+            165,
+            165
+          ]
+        },
+        "repeat": {
+          "attempts": 1,
+          "report": [
+            2,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        "minimum_interval": {
+          "attempts": 0,
+          "report": [
+            165,
+            165,
+            165,
+            165,
+            165,
+            165
+          ]
+        },
+        "long_gap": {
+          "attempts": 1,
+          "report": [
+            2,
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        "no_catchup": {
+          "attempts": 0,
+          "report": [
+            165,
+            165,
+            165,
+            165,
+            165,
+            165
+          ]
+        }
+      },
+      "peak_sp": 102,
+      "tested_stack_bytes": 23,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "direction-cd",
+      "pass": true,
+      "observations": {
+        "immediate": [
+          2,
+          0,
+          0,
+          248,
+          0,
+          0
+        ],
+        "release_no_motion": [
+          2,
+          0,
+          0,
+          248,
+          0,
+          0
+        ]
+      },
+      "expected": {
+        "immediate": [
+          2,
+          0,
+          0,
+          248,
+          0,
+          0
+        ],
+        "release_no_motion": [
+          2,
+          0,
+          0,
+          248,
+          0,
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 102,
+      "tested_stack_bytes": 23,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "direction-ce",
+      "pass": true,
+      "observations": {
+        "immediate": [
+          2,
+          0,
+          0,
+          8,
+          0,
+          0
+        ],
+        "release_no_motion": [
+          2,
+          0,
+          0,
+          8,
+          0,
+          0
+        ]
+      },
+      "expected": {
+        "immediate": [
+          2,
+          0,
+          0,
+          8,
+          0,
+          0
+        ],
+        "release_no_motion": [
+          2,
+          0,
+          0,
+          8,
+          0,
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 102,
+      "tested_stack_bytes": 23,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "direction-cf",
+      "pass": true,
+      "observations": {
+        "immediate": [
+          2,
+          0,
+          248,
+          0,
+          0,
+          0
+        ],
+        "release_no_motion": [
+          2,
+          0,
+          248,
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": {
+        "immediate": [
+          2,
+          0,
+          248,
+          0,
+          0,
+          0
+        ],
+        "release_no_motion": [
+          2,
+          0,
+          248,
+          0,
+          0,
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 102,
+      "tested_stack_bytes": 23,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "direction-d0",
+      "pass": true,
+      "observations": {
+        "immediate": [
+          2,
+          0,
+          8,
+          0,
+          0,
+          0
+        ],
+        "release_no_motion": [
+          2,
+          0,
+          8,
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": {
+        "immediate": [
+          2,
+          0,
+          8,
+          0,
+          0,
+          0
+        ],
+        "release_no_motion": [
+          2,
+          0,
+          8,
+          0,
+          0,
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 102,
+      "tested_stack_bytes": 23,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "direction-d9",
+      "pass": true,
+      "observations": {
+        "immediate": [
+          2,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "release_no_motion": [
+          2,
+          0,
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "expected": {
+        "immediate": [
+          2,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "release_no_motion": [
+          2,
+          0,
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 102,
+      "tested_stack_bytes": 23,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "direction-da",
+      "pass": true,
+      "observations": {
+        "immediate": [
+          2,
+          0,
+          0,
+          0,
+          255,
+          0
+        ],
+        "release_no_motion": [
+          2,
+          0,
+          0,
+          0,
+          255,
+          0
+        ]
+      },
+      "expected": {
+        "immediate": [
+          2,
+          0,
+          0,
+          0,
+          255,
+          0
+        ],
+        "release_no_motion": [
+          2,
+          0,
+          0,
+          0,
+          255,
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 102,
+      "tested_stack_bytes": 23,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "direction-db",
+      "pass": true,
+      "observations": {
+        "immediate": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          255
+        ],
+        "release_no_motion": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          255
+        ]
+      },
+      "expected": {
+        "immediate": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          255
+        ],
+        "release_no_motion": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          255
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 102,
+      "tested_stack_bytes": 23,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "direction-dc",
+      "pass": true,
+      "observations": {
+        "immediate": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "release_no_motion": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "expected": {
+        "immediate": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "release_no_motion": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 102,
+      "tested_stack_bytes": 23,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "cursor-cadence-gap-wrap",
+      "pass": true,
+      "observations": {
+        "first": [
+          2,
+          0,
+          8,
+          0,
+          0,
+          0
+        ],
+        "before_output": [
+          165,
+          165,
+          165,
+          165,
+          165,
+          165
+        ],
+        "before_threshold": [
+          250,
+          255
+        ],
+        "repeat_output": [
+          2,
+          0,
+          2,
+          0,
+          0,
+          0
+        ],
+        "threshold": [
+          5,
+          0
+        ],
+        "gap_output": [
+          2,
+          0,
+          5,
+          0,
+          0,
+          0
+        ],
+        "long_gap": [
+          237,
+          3
+        ],
+        "same_tick_output": [
+          165,
+          165,
+          165,
+          165,
+          165,
+          165
+        ],
+        "same_tick_no_catchup": [
+          237,
+          3
+        ]
+      },
+      "expected": {
+        "first": [
+          2,
+          0,
+          8,
+          0,
+          0,
+          0
+        ],
+        "before_output": [
+          165,
+          165,
+          165,
+          165,
+          165,
+          165
+        ],
+        "before_threshold": [
+          250,
+          255
+        ],
+        "repeat_output": [
+          2,
+          0,
+          2,
+          0,
+          0,
+          0
+        ],
+        "threshold": [
+          5,
+          0
+        ],
+        "gap_output": [
+          2,
+          0,
+          5,
+          0,
+          0,
+          0
+        ],
+        "long_gap": [
+          237,
+          3
+        ],
+        "same_tick_output": [
+          165,
+          165,
+          165,
+          165,
+          165,
+          165
+        ],
+        "same_tick_no_catchup": [
+          237,
+          3
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 102,
+      "tested_stack_bytes": 23,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "wheel-threshold",
+      "pass": true,
+      "observations": {
+        "first": [
+          2,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "before_output": [
+          165,
+          165,
+          165,
+          165,
+          165,
+          165
+        ],
+        "before": [
+          100,
+          0
+        ],
+        "repeat_output": [
+          2,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "at": [
+          111,
+          0
+        ],
+        "same_tick_output": [
+          165,
+          165,
+          165,
+          165,
+          165,
+          165
+        ]
+      },
+      "expected": {
+        "first": [
+          2,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "before_output": [
+          165,
+          165,
+          165,
+          165,
+          165,
+          165
+        ],
+        "before": [
+          100,
+          0
+        ],
+        "repeat_output": [
+          2,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "at": [
+          111,
+          0
+        ],
+        "same_tick_output": [
+          165,
+          165,
+          165,
+          165,
+          165,
+          165
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 102,
+      "tested_stack_bytes": 23,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "diagonal-opposing-drag",
+      "pass": true,
+      "observations": {
+        "right": [
+          2,
+          0,
+          8,
+          0,
+          0,
+          0
+        ],
+        "up_only": [
+          2,
+          0,
+          0,
+          248,
+          0,
+          0
+        ],
+        "diagonal": [
+          2,
+          0,
+          1,
+          255,
+          0,
+          0
+        ],
+        "opposed_no_immediate": [
+          2,
+          0,
+          1,
+          255,
+          0,
+          0
+        ],
+        "opposed_repeat": [
+          2,
+          0,
+          0,
+          251,
+          0,
+          0
+        ],
+        "button_no_motion": [
+          2,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "drag": [
+          2,
+          1,
+          0,
+          248,
+          0,
+          0
+        ],
+        "button_up_no_motion": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": {
+        "right": [
+          2,
+          0,
+          8,
+          0,
+          0,
+          0
+        ],
+        "up_only": [
+          2,
+          0,
+          0,
+          248,
+          0,
+          0
+        ],
+        "diagonal": [
+          2,
+          0,
+          1,
+          255,
+          0,
+          0
+        ],
+        "opposed_no_immediate": [
+          2,
+          0,
+          1,
+          255,
+          0,
+          0
+        ],
+        "opposed_repeat": [
+          2,
+          0,
+          0,
+          251,
+          0,
+          0
+        ],
+        "button_no_motion": [
+          2,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "drag": [
+          2,
+          1,
+          0,
+          248,
+          0,
+          0
+        ],
+        "button_up_no_motion": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 102,
+      "tested_stack_bytes": 23,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "button-1",
+      "pass": true,
+      "observations": {
+        "down": [
+          2,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "up": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": {
+        "down": [
+          2,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "up": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 93,
+      "tested_stack_bytes": 14,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "button-2",
+      "pass": true,
+      "observations": {
+        "down": [
+          2,
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        "up": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": {
+        "down": [
+          2,
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        "up": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 93,
+      "tested_stack_bytes": 14,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "button-3",
+      "pass": true,
+      "observations": {
+        "down": [
+          2,
+          4,
+          0,
+          0,
+          0,
+          0
+        ],
+        "up": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": {
+        "down": [
+          2,
+          4,
+          0,
+          0,
+          0,
+          0
+        ],
+        "up": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 93,
+      "tested_stack_bytes": 14,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "button-4",
+      "pass": true,
+      "observations": {
+        "down": [
+          2,
+          8,
+          0,
+          0,
+          0,
+          0
+        ],
+        "up": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": {
+        "down": [
+          2,
+          8,
+          0,
+          0,
+          0,
+          0
+        ],
+        "up": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 93,
+      "tested_stack_bytes": 14,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "button-5",
+      "pass": true,
+      "observations": {
+        "down": [
+          2,
+          16,
+          0,
+          0,
+          0,
+          0
+        ],
+        "up": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": {
+        "down": [
+          2,
+          16,
+          0,
+          0,
+          0,
+          0
+        ],
+        "up": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 93,
+      "tested_stack_bytes": 14,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "button-6",
+      "pass": true,
+      "observations": {
+        "down": [
+          2,
+          32,
+          0,
+          0,
+          0,
+          0
+        ],
+        "up": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": {
+        "down": [
+          2,
+          32,
+          0,
+          0,
+          0,
+          0
+        ],
+        "up": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 93,
+      "tested_stack_bytes": 14,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "button-7",
+      "pass": true,
+      "observations": {
+        "down": [
+          2,
+          64,
+          0,
+          0,
+          0,
+          0
+        ],
+        "up": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": {
+        "down": [
+          2,
+          64,
+          0,
+          0,
+          0,
+          0
+        ],
+        "up": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 93,
+      "tested_stack_bytes": 14,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "button-8",
+      "pass": true,
+      "observations": {
+        "down": [
+          2,
+          128,
+          0,
+          0,
+          0,
+          0
+        ],
+        "up": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": {
+        "down": [
+          2,
+          128,
+          0,
+          0,
+          0,
+          0
+        ],
+        "up": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 93,
+      "tested_stack_bytes": 14,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "busy-final-release-clear",
+      "pass": true,
+      "observations": {
+        "held": [
+          2,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "busy_release_retains": [
+          2,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "retry": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "held_again": [
+          2,
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        "clear_busy_retains": [
+          2,
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        "clear_retry": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": {
+        "held": [
+          2,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "busy_release_retains": [
+          2,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "retry": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "held_again": [
+          2,
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        "clear_busy_retains": [
+          2,
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        "clear_retry": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 93,
+      "tested_stack_bytes": 14,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "busy-movement-drops-backlog",
+      "pass": true,
+      "observations": {
+        "first": [
+          2,
+          0,
+          8,
+          0,
+          0,
+          0
+        ],
+        "busy_consumes_tick": [
+          111,
+          0
+        ],
+        "busy_consumes_gap": [
+          153,
+          0
+        ],
+        "ready_no_catchup_output": [
+          165,
+          165,
+          165,
+          165,
+          165,
+          165
+        ],
+        "ready_no_catchup": [
+          153,
+          0
+        ],
+        "next_step": [
+          2,
+          0,
+          8,
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": {
+        "first": [
+          2,
+          0,
+          8,
+          0,
+          0,
+          0
+        ],
+        "busy_consumes_tick": [
+          111,
+          0
+        ],
+        "busy_consumes_gap": [
+          153,
+          0
+        ],
+        "ready_no_catchup_output": [
+          165,
+          165,
+          165,
+          165,
+          165,
+          165
+        ],
+        "ready_no_catchup": [
+          153,
+          0
+        ],
+        "next_step": [
+          2,
+          0,
+          8,
+          0,
+          0,
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 102,
+      "tested_stack_bytes": 23,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "speed-key-4",
+      "pass": true,
+      "observations": {
+        "accelerated": [
+          2,
+          0,
+          20,
+          0,
+          0,
+          0
+        ],
+        "scroll": [
+          2,
+          0,
+          0,
+          0,
+          254,
+          0
+        ],
+        "ordinary": [
+          2,
+          0,
+          2,
+          0,
+          255,
+          0
+        ]
+      },
+      "expected": {
+        "accelerated": [
+          2,
+          0,
+          20,
+          0,
+          0,
+          0
+        ],
+        "scroll": [
+          2,
+          0,
+          0,
+          0,
+          254,
+          0
+        ],
+        "ordinary": [
+          2,
+          0,
+          2,
+          0,
+          255,
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 102,
+      "tested_stack_bytes": 23,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "speed-key-2",
+      "pass": true,
+      "observations": {
+        "accelerated": [
+          2,
+          0,
+          40,
+          0,
+          0,
+          0
+        ],
+        "scroll": [
+          2,
+          0,
+          0,
+          0,
+          252,
+          0
+        ],
+        "ordinary": [
+          2,
+          0,
+          2,
+          0,
+          255,
+          0
+        ]
+      },
+      "expected": {
+        "accelerated": [
+          2,
+          0,
+          40,
+          0,
+          0,
+          0
+        ],
+        "scroll": [
+          2,
+          0,
+          0,
+          0,
+          252,
+          0
+        ],
+        "ordinary": [
+          2,
+          0,
+          2,
+          0,
+          255,
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 102,
+      "tested_stack_bytes": 23,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "speed-key-1",
+      "pass": true,
+      "observations": {
+        "accelerated": [
+          2,
+          0,
+          80,
+          0,
+          0,
+          0
+        ],
+        "scroll": [
+          2,
+          0,
+          0,
+          0,
+          248,
+          0
+        ],
+        "ordinary": [
+          2,
+          0,
+          2,
+          0,
+          255,
+          0
+        ]
+      },
+      "expected": {
+        "accelerated": [
+          2,
+          0,
+          80,
+          0,
+          0,
+          0
+        ],
+        "scroll": [
+          2,
+          0,
+          0,
+          0,
+          248,
+          0
+        ],
+        "ordinary": [
+          2,
+          0,
+          2,
+          0,
+          255,
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 102,
+      "tested_stack_bytes": 23,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "diagonal-scroll",
+      "pass": true,
+      "observations": {
+        "up": [
+          2,
+          0,
+          0,
+          0,
+          8,
+          0
+        ],
+        "left": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          248
+        ],
+        "both": [
+          2,
+          0,
+          0,
+          0,
+          6,
+          250
+        ]
+      },
+      "expected": {
+        "up": [
+          2,
+          0,
+          0,
+          0,
+          8,
+          0
+        ],
+        "left": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          248
+        ],
+        "both": [
+          2,
+          0,
+          0,
+          0,
+          6,
+          250
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 102,
+      "tested_stack_bytes": 23,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "speed-keys-do-not-reset-cadence",
+      "pass": true,
+      "observations": {
+        "held": [
+          2,
+          0,
+          8,
+          0,
+          0,
+          0
+        ],
+        "clock_unchanged": [
+          100,
+          0
+        ],
+        "threshold": [
+          111,
+          0
+        ]
+      },
+      "expected": {
+        "held": [
+          2,
+          0,
+          8,
+          0,
+          0,
+          0
+        ],
+        "clock_unchanged": [
+          100,
+          0
+        ],
+        "threshold": [
+          111,
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 102,
+      "tested_stack_bytes": 23,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "matrix-duplicate-cd",
+      "pass": true,
+      "observations": {
+        "first": [
+          1
+        ],
+        "both": [
+          1
+        ],
+        "remaining": [
+          1
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          1
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "expected": {
+        "first": [
+          1
+        ],
+        "both": [
+          1
+        ],
+        "remaining": [
+          1
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          1
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 117,
+      "tested_stack_bytes": 38,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "matrix-duplicate-ce",
+      "pass": true,
+      "observations": {
+        "first": [
+          2
+        ],
+        "both": [
+          2
+        ],
+        "remaining": [
+          2
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          2
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "expected": {
+        "first": [
+          2
+        ],
+        "both": [
+          2
+        ],
+        "remaining": [
+          2
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          2
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 117,
+      "tested_stack_bytes": 38,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "matrix-duplicate-cf",
+      "pass": true,
+      "observations": {
+        "first": [
+          4
+        ],
+        "both": [
+          4
+        ],
+        "remaining": [
+          4
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          4
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "expected": {
+        "first": [
+          4
+        ],
+        "both": [
+          4
+        ],
+        "remaining": [
+          4
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          4
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 117,
+      "tested_stack_bytes": 38,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "matrix-duplicate-d0",
+      "pass": true,
+      "observations": {
+        "first": [
+          8
+        ],
+        "both": [
+          8
+        ],
+        "remaining": [
+          8
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          8
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "expected": {
+        "first": [
+          8
+        ],
+        "both": [
+          8
+        ],
+        "remaining": [
+          8
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          8
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 117,
+      "tested_stack_bytes": 38,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "matrix-duplicate-d1",
+      "pass": true,
+      "observations": {
+        "first": [
+          1
+        ],
+        "both": [
+          1
+        ],
+        "remaining": [
+          1
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          1
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "expected": {
+        "first": [
+          1
+        ],
+        "both": [
+          1
+        ],
+        "remaining": [
+          1
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          1
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 113,
+      "tested_stack_bytes": 34,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "matrix-duplicate-d2",
+      "pass": true,
+      "observations": {
+        "first": [
+          2
+        ],
+        "both": [
+          2
+        ],
+        "remaining": [
+          2
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          2
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "expected": {
+        "first": [
+          2
+        ],
+        "both": [
+          2
+        ],
+        "remaining": [
+          2
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          2
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 113,
+      "tested_stack_bytes": 34,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "matrix-duplicate-d3",
+      "pass": true,
+      "observations": {
+        "first": [
+          4
+        ],
+        "both": [
+          4
+        ],
+        "remaining": [
+          4
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          4
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "expected": {
+        "first": [
+          4
+        ],
+        "both": [
+          4
+        ],
+        "remaining": [
+          4
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          4
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 113,
+      "tested_stack_bytes": 34,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "matrix-duplicate-d4",
+      "pass": true,
+      "observations": {
+        "first": [
+          8
+        ],
+        "both": [
+          8
+        ],
+        "remaining": [
+          8
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          8
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "expected": {
+        "first": [
+          8
+        ],
+        "both": [
+          8
+        ],
+        "remaining": [
+          8
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          8
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 113,
+      "tested_stack_bytes": 34,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "matrix-duplicate-d5",
+      "pass": true,
+      "observations": {
+        "first": [
+          16
+        ],
+        "both": [
+          16
+        ],
+        "remaining": [
+          16
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          16
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "expected": {
+        "first": [
+          16
+        ],
+        "both": [
+          16
+        ],
+        "remaining": [
+          16
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          16
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 113,
+      "tested_stack_bytes": 34,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "matrix-duplicate-d6",
+      "pass": true,
+      "observations": {
+        "first": [
+          32
+        ],
+        "both": [
+          32
+        ],
+        "remaining": [
+          32
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          32
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "expected": {
+        "first": [
+          32
+        ],
+        "both": [
+          32
+        ],
+        "remaining": [
+          32
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          32
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 113,
+      "tested_stack_bytes": 34,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "matrix-duplicate-d7",
+      "pass": true,
+      "observations": {
+        "first": [
+          64
+        ],
+        "both": [
+          64
+        ],
+        "remaining": [
+          64
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          64
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "expected": {
+        "first": [
+          64
+        ],
+        "both": [
+          64
+        ],
+        "remaining": [
+          64
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          64
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 113,
+      "tested_stack_bytes": 34,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "matrix-duplicate-d8",
+      "pass": true,
+      "observations": {
+        "first": [
+          128
+        ],
+        "both": [
+          128
+        ],
+        "remaining": [
+          128
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          128
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "expected": {
+        "first": [
+          128
+        ],
+        "both": [
+          128
+        ],
+        "remaining": [
+          128
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          128
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 113,
+      "tested_stack_bytes": 34,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "matrix-duplicate-d9",
+      "pass": true,
+      "observations": {
+        "first": [
+          16
+        ],
+        "both": [
+          16
+        ],
+        "remaining": [
+          16
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          16
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "expected": {
+        "first": [
+          16
+        ],
+        "both": [
+          16
+        ],
+        "remaining": [
+          16
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          16
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 117,
+      "tested_stack_bytes": 38,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "matrix-duplicate-da",
+      "pass": true,
+      "observations": {
+        "first": [
+          32
+        ],
+        "both": [
+          32
+        ],
+        "remaining": [
+          32
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          32
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "expected": {
+        "first": [
+          32
+        ],
+        "both": [
+          32
+        ],
+        "remaining": [
+          32
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          32
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 117,
+      "tested_stack_bytes": 38,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "matrix-duplicate-db",
+      "pass": true,
+      "observations": {
+        "first": [
+          64
+        ],
+        "both": [
+          64
+        ],
+        "remaining": [
+          64
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          64
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "expected": {
+        "first": [
+          64
+        ],
+        "both": [
+          64
+        ],
+        "remaining": [
+          64
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          64
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 117,
+      "tested_stack_bytes": 38,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "matrix-duplicate-dc",
+      "pass": true,
+      "observations": {
+        "first": [
+          128
+        ],
+        "both": [
+          128
+        ],
+        "remaining": [
+          128
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          128
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "expected": {
+        "first": [
+          128
+        ],
+        "both": [
+          128
+        ],
+        "remaining": [
+          128
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          128
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 117,
+      "tested_stack_bytes": 38,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "matrix-duplicate-dd",
+      "pass": true,
+      "observations": {
+        "first": [
+          1
+        ],
+        "both": [
+          1
+        ],
+        "remaining": [
+          1
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          1
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "expected": {
+        "first": [
+          1
+        ],
+        "both": [
+          1
+        ],
+        "remaining": [
+          1
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          1
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 113,
+      "tested_stack_bytes": 34,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "matrix-duplicate-de",
+      "pass": true,
+      "observations": {
+        "first": [
+          2
+        ],
+        "both": [
+          2
+        ],
+        "remaining": [
+          2
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          2
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "expected": {
+        "first": [
+          2
+        ],
+        "both": [
+          2
+        ],
+        "remaining": [
+          2
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          2
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 113,
+      "tested_stack_bytes": 34,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "matrix-duplicate-df",
+      "pass": true,
+      "observations": {
+        "first": [
+          4
+        ],
+        "both": [
+          4
+        ],
+        "remaining": [
+          4
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          4
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "expected": {
+        "first": [
+          4
+        ],
+        "both": [
+          4
+        ],
+        "remaining": [
+          4
+        ],
+        "last": [
+          0
+        ],
+        "cancel": [
+          0
+        ],
+        "release": [
+          0
+        ],
+        "fresh": [
+          4
+        ],
+        "empty": [
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 113,
+      "tested_stack_bytes": 34,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "matrix-unlock-release",
+      "pass": true,
+      "observations": {
+        "held": [
+          2,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "unlock_release": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "suppressed_up": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "cancel_clean": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": {
+        "held": [
+          2,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "unlock_release": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "suppressed_up": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "cancel_clean": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 113,
+      "tested_stack_bytes": 34,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "matrix-nkro-change-release",
+      "pass": true,
+      "observations": {
+        "held": [
+          2,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "control_result": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "mode": [
+          128,
+          0
+        ],
+        "physical_release": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "expected": {
+        "held": [
+          2,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "control_result": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "mode": [
+          128,
+          0
+        ],
+        "physical_release": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "outgoing_report_address": 3049,
+      "outgoing_pointer_checks": [],
+      "peak_sp": 120,
+      "tested_stack_bytes": 41,
+      "fixture_auto_shift": "disabled-default"
+    }
+  ],
+  "hardware_validated": false,
+  "pass": true
+}

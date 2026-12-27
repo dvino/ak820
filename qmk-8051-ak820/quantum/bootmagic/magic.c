@@ -24,6 +24,9 @@
 #include "action_layer.h"
 #include "eeconfig.h"
 #include "bootmagic.h"
+#ifdef AK820_CLASSIC_INPUT
+#    include "ak820_tapping.h"
+#endif
 
 keymap_config_t keymap_config;
 
@@ -43,9 +46,15 @@ void magic(void) {
 
     /* init globals */
     debug_config.raw  = eeconfig_read_debug();
+#ifndef AK820_QMK_SETTINGS
     keymap_config.raw = eeconfig_read_keymap();
+#endif
+    /* AK820 loads Magic from the validated settings record in vial_init(). */
 
     bootmagic();
+#ifdef AK820_CLASSIC_INPUT
+    ak820_oneshot_init();
+#endif
 
     /* read here just incase bootmagic process changed its value */
     layer_state_t default_layer = (layer_state_t)eeconfig_read_default_layer();

@@ -15,10 +15,17 @@ source = (root / 'quantum/repeat_key.c').read_text()
 start = source.index('#if defined(AK820_BOARD) && defined(__SDCC_mcs51)\n/* All callers use static const tables')
 end = source.index('\nuint16_t get_alt_repeat_key_keycode', start)
 helper = source[start:end]
+builtin = source[source.index('static uint16_t alt_builtin('):source.index('\n#endif', source.index('static uint16_t alt_builtin('))]
 program = '''#include <stdint.h>
 #define AK820_BOARD
 #define KC_NO 0
-''' + helper + '''
+static const __code uint8_t alt_modified[][2] = {{9,5},{7,24},{17,19},{4,8},{18,12}};
+static const __code uint8_t alt_plain[][2] = {{13,14},{11,15},{26,5},{8,5}};
+static const __code uint8_t alt_common[][2] = {
+    {80,79},{82,81},{74,77},{75,78},{42,76},{47,48},{182,183},{171,172},
+    {187,188},{169,170},{189,190},{207,208},{205,206},{219,220},{217,218}
+};
+''' + helper + builtin + '''
 static const __code uint8_t pairs[][2] = {
     {0, 255}, {4, 5}, {6, 7}, {4, 8}, {128, 1}, {255, 0}
 };
@@ -38,6 +45,23 @@ void main(void) {
             }
             if (find_alt_keycode(pairs, size, target) != expected) {
                 status = 0xee; finished(); for (;;) {}
+            }
+        }
+    }
+    // Check both table paths and every prefix, including invalid high bits.
+    for (uint16_t prefix = 0; prefix <= 255; ++prefix) {
+        for (target = 0; target < (prefix < 32 ? 256 : 1); ++target) {
+            uint8_t mods = prefix < 32 ? target ^ prefix : 0;
+            uint8_t packed = prefix | ((mods & 240) ? 16 : 0) | ((mods | (mods >> 4)) & 15);
+            uint8_t key = prefix < 32 ? target : 80;
+            expected = 0;
+            if (prefix < 32) {
+                expected = (packed & 13) ? find_alt_keycode(alt_modified, 10, key)
+                                         : find_alt_keycode(alt_plain, 8, key);
+                if (!expected) expected = find_alt_keycode(alt_common, 30, key);
+            }
+            if (alt_builtin((prefix << 8) | key, mods) != (expected ? ((uint16_t)packed << 8) | expected : 0)) {
+                status = 0xed; finished(); for (;;) {}
             }
         }
     }
@@ -64,4 +88,4 @@ with tempfile.TemporaryDirectory(prefix='ak820-repeat-cpu-') as folder:
     data = bytes.fromhex(' '.join(rows))
     if data != b'\xa5':
         raise RuntimeError('8051 lookup failed or did not finish: ' + result.stdout[-2000:] + result.stderr)
-print('alternate-repeat CODE lookup: 1792 simulated 8051 cases passed')
+print('alternate-repeat CODE lookup: 1792 table and 8416 built-in simulated 8051 cases passed')

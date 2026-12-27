@@ -16,12 +16,12 @@ class ProfileSelectionTests(unittest.TestCase):
         names = ('main', 'game', 'typing', 'code', 'pointer', 'creative', 'mmo')
         rows = []
         for name in names:
-            bundle = 'releases/beta6/' + name
+            bundle = 'releases/beta7/' + name
             rows.append({'id': name, 'bundle': bundle, 'approval': bundle + '/approved-release.json',
                          'name': {'en': name, 'ru': name}, 'description': {'en': name, 'ru': name},
                          'added_to_main': [], 'removed_from_main': []})
         self.catalog = {'format': 'ak820-installer-profile-catalog-1', 'default_profile': 'main',
-                        'release_dir': 'beta6', 'profiles': rows}
+                        'release_dir': 'beta7', 'profiles': rows}
         patch.object(app, 'PROFILE_IDS', names).start()
         path = self.root / 'tools/installer/profile-catalog.json'
         path.parent.mkdir(parents=True)
@@ -50,7 +50,7 @@ class ProfileSelectionTests(unittest.TestCase):
         self.assertEqual([c.profile for c in contexts], [r['id'] for r in self.catalog['profiles']])
         self.assertEqual(app.release_context(approved=True).profile, 'main')
         for context in contexts:
-            self.assertEqual(context.bundle, self.root / ('releases/beta6/' + context.profile))
+            self.assertEqual(context.bundle, self.root / ('releases/beta7/' + context.profile))
             self.assertEqual(context.approval, context.bundle / 'approved-release.json')
         self.assertTrue(all(c.kwargs['approved'] for c in self.loader.call_args_list))
 
@@ -74,7 +74,7 @@ class ProfileSelectionTests(unittest.TestCase):
 
     def test_release_directory_must_be_reviewed_and_paths_cannot_escape(self):
         path = self.root / 'tools/installer/profile-catalog.json'
-        for version in ('../beta6', 'beta6/../../elsewhere', 'beta4', 'beta5', '', None):
+        for version in ('../beta7', 'beta7/../../elsewhere', 'beta4', 'beta5', 'beta6', '', None):
             bad = copy.deepcopy(self.catalog)
             bad['release_dir'] = version
             path.write_text(json.dumps(bad))
@@ -103,13 +103,20 @@ class ProfileSelectionTests(unittest.TestCase):
                     app._profile_catalog_bytes(json.dumps(bad).encode())
 
     def test_wrong_image_profile_and_unbound_catalog(self):
-        report = self.root / 'releases/beta6/game/reports/build-report.json'
+        report = self.root / 'releases/beta7/game/reports/build-report.json'
         report.write_text(json.dumps({'configuration': app.ak820_profiles.configuration('main')}))
         with self.assertRaisesRegex(ValueError, 'build configuration'):
             app.release_context('game', approved=True)
         self.loader.side_effect = lambda *a, **kw: self.load(*a, **kw, manifest={'host_files': {}})
         with self.assertRaisesRegex(ValueError, 'bound to approved'):
             app.release_context('main', approved=True)
+
+    def test_selected_release_rejects_schema03(self):
+        config = app.ak820_profiles.configuration('main')
+        config['nvm_schema'] = 0x082003
+        with patch.object(app.ak820_profiles, 'validate_configuration', return_value=config):
+            with self.assertRaisesRegex(ValueError, 'requires the exact schema 04'):
+                app.release_context('main', approved=True)
 
     def test_revalidation_detects_changed_approval_or_manifest(self):
         context = app.release_context('typing', approved=True)

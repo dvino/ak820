@@ -30,6 +30,63 @@ class Raw:
 
 
 class ProtocolTests(unittest.TestCase):
+    def test_v4_routing_widths_dynamic_counts_and_no_write(self):
+        api, raw = self.api()
+        payload = bytearray(protocol.pack.NVM_START - protocol.pack.APP_START + 40)
+        at = protocol.pack.NVM_START - protocol.pack.APP_START + 37
+        payload[at:at+3] = protocol.extensions.SCHEMA.to_bytes(3, 'little')
+        api.binding.update(payload=bytes(payload), settings_record_version=4)
+        def respond(packet):
+            raw.requests.append(packet)
+            if packet[:3] == b'\xfe\x0d\x00':
+                return bytes((8, 8, 8, 8)) + bytes(27) + b'\x03'
+            if packet[:2] in (b'\xfe\x0a', b'\xfd\x0a'):
+                return bytes(32)
+            raise AssertionError(packet.hex())
+        raw.raw = respond
+        self.assertEqual(api.dynamic_entry_counts(), (8, 8, 8, 8))
+        self.assertEqual(api.get_setting(22), 0)
+        self.assertEqual(api.get_setting('ak820_22'), 0)
+        self.assertEqual(api.get_setting(21), 0)
+        self.assertEqual(raw.requests[1][:4], bytes((0xfe, 10, 22, 0)))
+        self.assertEqual(raw.requests[2][:4], bytes((0xfd, 10, 22, 0)))
+        self.assertEqual(api._setting_width(21, 4), 4)
+        for setter in (lambda: api.set_setting(22, 1), lambda: api.set_alt_repeat(0, bytes(6))):
+            with self.assertRaisesRegex(ValueError, 'Writes are disabled'):
+                setter()
+        with self.assertRaises(ValueError):
+            api.get_macro_buffer(4096, 1)
+        self.assertEqual(len(raw.requests), 4)
+
+    def test_v4_settings_query_paginates_and_rejects_invalid_pages(self):
+        api, raw = self.api()
+        payload = bytearray(protocol.pack.NVM_START - protocol.pack.APP_START + 40)
+        at = protocol.pack.NVM_START - protocol.pack.APP_START + 37
+        payload[at:at+3] = protocol.extensions.SCHEMA.to_bytes(3, 'little')
+        api.binding.update(payload=bytes(payload), settings_record_version=4)
+        ids = [i for i in range(1, 28) if i != 8]
+        def page(packet):
+            cursor = int.from_bytes(packet[2:4], 'little')
+            selected = [i for i in ids if i > cursor][:16]
+            return b''.join(i.to_bytes(2, 'little') for i in selected + [65535] * (16-len(selected)))
+        raw.raw = page
+        first = api.settings_query()
+        second = api.settings_query(first[-1])
+        self.assertEqual(first + second, ids)
+        self.assertEqual(api.settings_query(second[-1]), [])
+        raw.raw = lambda packet: b'\x08\x00' + b'\xff' * 30
+        with self.assertRaises(ValueError): api.settings_query()
+
+    def test_v4_rejects_unknown_dynamic_mask_and_ids(self):
+        api, raw = self.api()
+        api.binding['settings_record_version'] = 4
+        raw.raw = lambda packet: bytes((8, 8, 8, 8)) + bytes(27) + b'\x01'
+        with self.assertRaisesRegex(ValueError, 'capabilities'):
+            api.dynamic_entry_counts()
+        for qsid in (8, '22', 'ak820_26'):
+            with self.subTest(qsid=qsid), self.assertRaises(ValueError):
+                api._setting_route(qsid)
+
     def test_unverified_context_rejects_live_transport(self):
         with tempfile.TemporaryDirectory() as folder, \
              patch.object(protocol.transport, 'select_application') as select, \
@@ -73,6 +130,18 @@ class ProtocolTests(unittest.TestCase):
         for output in (0x7C72, 0x7C74, 0x2004, 0x5000):
             with self.subTest(output=output), self.assertRaises(ValueError):
                 protocol.DeviceAPI.validate_combo(data[:8] + output.to_bytes(2, 'little'))
+
+    def test_v4_combo_slots_accept_holes_and_reject_invalid_keys(self):
+        import struct
+        for row in ((0, 0, 0, 0, 0), (0, 4, 0, 5, 0),
+                    (4, 5, 6, 0xA4, 0x7C73), (0, 0, 0, 0, 4)):
+            data = struct.pack('<5H', *row)
+            self.assertEqual(protocol.DeviceAPI.validate_combo(data, version=2), data)
+            self.assertEqual(protocol.DeviceAPI.stored_combo(data, version=2), data)
+        for row in ((4, 0, 4, 0, 0), (3, 0, 0, 0, 0),
+                    (0, 0, 0xA5, 0, 0), (4, 5, 0, 0, 0x2004)):
+            with self.subTest(row=row), self.assertRaises(ValueError):
+                protocol.DeviceAPI.validate_combo(struct.pack('<5H', *row), version=2)
 
     def test_combo_validation_rejects_unsupported_input_without_transport(self):
         api, raw = self.api(True)
@@ -125,7 +194,7 @@ class ProtocolTests(unittest.TestCase):
         api, raw = self.api()
         self.assertEqual(api.get_macro_buffer(28, 3), b'\0\1\2')
         self.assertEqual(raw.requests, [bytes((14, 0, 28, 3))+bytes(28)])
-        for offset, count in ((0, 29), (8192, 1), (-1, 1), (0, -1)):
+        for offset, count in ((0, 29), (4096, 1), (-1, 1), (0, -1)):
             with self.subTest(offset=offset, count=count):
                 with self.assertRaises(ValueError):
                     api.get_macro_buffer(offset, count)
@@ -177,7 +246,7 @@ class ProtocolTests(unittest.TestCase):
             lambda: api.set_key(6, (0, 0), 1),
             lambda: api.set_encoder(0, 2, 1),
             lambda: api.set_layout_options(-1),
-            lambda: api.upload_macro_chunk(8192, b'x'),
+            lambda: api.upload_macro_chunk(4096, b'x'),
             lambda: api.upload_macro_chunk(0, bytes(29)),
             lambda: api.set_rgb_mode(b'bad'),
         )

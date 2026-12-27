@@ -45,12 +45,14 @@ int main(void) {
  }
  assert(a_seen&&b_seen&&a_up&&b_up&&!has(KC_A)&&!has(KC_B)&&!has(KC_C)&&!get_mods());
 #ifdef AK820_COMBO_AUTOSHIFT
- /* Recognition owns the second position; either release ends output once. */
+ /* Both physical positions own the output until the last release. */
  for(unsigned order=0;order<2;order++) for(unsigned held=0;held<2;held++) for(unsigned scan=0;scan<2;scan++) {
   fresh();event(0,true,65500);event(1,true,65501);
-  uint16_t end=(uint16_t)(65501+shift-(held?0:1));
+  uint16_t end=(uint16_t)(65500+shift-(held?0:1));
   if(scan) tick(end);
-  event(order?1:0,false,end);event(order?0:1,false,(uint16_t)(end+1));
+  event(order?1:0,false,end);
+  assert(active && has(KC_C)==(held && scan));
+  event(order?0:1,false,end);
   bool down=false,up=false;
   for(unsigned j=0;j<log_count;j++) {
    bool c=false;for(unsigned k=2;k<8;k++) c|=log_reports[j][k]==KC_C;
@@ -60,9 +62,9 @@ int main(void) {
  }
  /* Unrelated presses interrupt or time out the owner; the other input stays suppressed. */
  for(unsigned late=0;late<2;late++) {
-  fresh();assign(2,KC_D);event(0,true,100);event(1,true,101);event(2,true,101+shift-(late?0:1));
+  fresh();assign(2,KC_D);event(0,true,100);event(1,true,101);event(2,true,100+shift-(late?0:1));
   assert(has(KC_C)==(late!=0)&&has(KC_D)==(late!=0)&&get_mods()==(late?2:0));
-  event(1,false,102+shift);assert(!has(KC_C)&&has(KC_D)==(late!=0));event(0,false,103+shift);event(2,false,104+shift);
+  event(1,false,102+shift);assert(has(KC_C)==(late!=0)&&has(KC_D)==(late!=0));event(0,false,103+shift);event(2,false,104+shift);
   assert(!active&&!as_state&&!get_mods());
  }
  /* A new owner can start after output release while the other input remains held. */
@@ -128,19 +130,19 @@ int main(void) {
   fixture_combos[1]=(vial_combo_entry_t){{KC_D,KC_E,0,0},KC_F};ak820_combo_reload();
   event(0,true,100);cancel_in_record=true;event(2,true,101);
   event(0,false,102);event(2,false,103);tick(100+combo+shift);
-  assert(!active&&first==NONE&&!as_state&&!has(KC_A)&&!has(KC_D)&&!get_mods());
+  assert(!active&&held==0&&!as_state&&!has(KC_A)&&!has(KC_D)&&!get_mods());
  }
  /* Encoder interruption must also stop when its flush cancels the keyboard. */
  for(unsigned enabled=0;enabled<2;enabled++) {
   fresh();ak820_autoshift_configure(enabled);enc[0][0]=KC_D;event(0,true,100);cancel_in_record=true;encoder(false,true,101);
   encoder(false,false,102);event(0,false,103);tick(104+combo+shift);
-  assert(!active&&first==NONE&&!as_state&&!has(KC_A)&&!has(KC_D)&&!get_mods());
+  assert(!active&&held==0&&!as_state&&!has(KC_A)&&!has(KC_D)&&!get_mods());
   for(unsigned i=0;i<log_count;i++)for(unsigned k=2;k<8;k++)assert(log_reports[i][k]!=KC_D);
  }
  /* Deadline flush cancels before tapping sees the simultaneous new press. */
  fresh();ak820_autoshift_configure(0);assign(2,KC_D);event(0,true,100);cancel_in_record=true;event(2,true,100+combo);
  event(2,true,101+combo);assert(!has(KC_D));event(2,false,102+combo);event(0,false,103+combo);tick(104+combo+shift);
- assert(!active&&first==NONE&&!as_state&&!has(KC_A)&&!has(KC_D)&&!get_mods());
+ assert(!active&&held==0&&!as_state&&!has(KC_A)&&!has(KC_D)&&!get_mods());
  event(2,true,105+combo+shift);assert(has(KC_D));event(2,false,106+combo+shift);assert(!has(KC_D));
  /* A release discarded by a cancelling deadline flush must unblock its source. */
  fresh();ak820_autoshift_configure(0);assign(2,KC_D);event(2,true,90);assert(has(KC_D));event(0,true,100);

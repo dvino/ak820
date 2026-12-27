@@ -53,7 +53,7 @@ for name, symbols in {'frame': ('ak820_ph_scoped_run',), 'vial': ('ak820_ph_scop
     for symbol in symbols:
         assert '_' + symbol + ':' in asm
         assert not re.search('_' + symbol + r'_PARM_', asm), symbol
-cmd = [str(TOOL / 'sdcc'), '-mmcs51', '--model-large', '--iram-size', '0x0100', '--xram-size', '0x0c00', '--xram-loc', '0x0400', '--code-size', '0xc700', *map(str, objects), '-o', str(out / 'probe.ihx')]
+cmd = [str(TOOL / 'sdcc'), '-mmcs51', '--model-large', '--iram-size', '0x0100', '--xram-size', '0x0c00', '--xram-loc', '0x0400', '--code-size', '0xd700', *map(str, objects), '-o', str(out / 'probe.ihx')]
 commands.append(cmd)
 subprocess.run(cmd, cwd=out, check=True)
 addr = int(re.search(r'\b([0-9A-Fa-f]{8})\s+_probe_done\b', (out / 'probe.map').read_text()).group(1), 16)

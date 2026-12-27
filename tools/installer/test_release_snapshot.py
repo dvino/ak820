@@ -22,12 +22,13 @@ class SnapshotTests(unittest.TestCase):
             dest = self.root / name
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, dest)
-        self.bundle = self.root / 'releases/beta6/main'
+        self.bundle = self.root / 'releases/beta7/main'
         shutil.copytree(app.ROOT / 'releases/rc6', self.bundle)
         add_leader_marker(self.bundle)
         report_path = self.bundle / 'reports/build-report.json'
         report = json.loads(report_path.read_bytes())
         report['configuration'] = app.ak820_profiles.configuration('main')
+        report['code_window'] = [app.packer.CODE_START, app.packer.CODE_END]
         update_report_identity(report, self.bundle)
         report_path.write_text(json.dumps(report), encoding='utf-8')
         manifest = json.loads((self.bundle / 'installer-release.json').read_bytes())

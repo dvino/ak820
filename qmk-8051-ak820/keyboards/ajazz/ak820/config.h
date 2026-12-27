@@ -14,7 +14,8 @@
 #ifndef NO_DEBUG
 #define NO_DEBUG
 #endif
-#define HOLD_ON_OTHER_KEY_PRESS
+/* The physical queue reads the two hold policies from QMK Settings.
+ * NO_ACTION_TAPPING excludes the generic QMK tapping engine. */
 #define NO_ACTION_TAPPING
 /* Build-time gesture controls only; no settings record or runtime interface. */
 #ifndef AK820_CAPS_WORD_BOTH_SHIFTS
@@ -39,14 +40,17 @@
 #endif
 #endif
 #define AK820_COMPACT_TAPPING
+#if defined(AK820_QMK_SETTINGS) && defined(AK820_COMPACT_ONESHOT)
+#    define AK820_CLASSIC_INPUT
+#endif
 #define AK820_COMPACT_COMBO
 #define VIAL_COMBO_ENTRIES 8
 #define NO_ACTION_ONESHOT
 /* Repeat and Alternate Repeat use the compact target implementation. */
 #define LAYER_STATE_8BIT
-#define EEPROM_SIZE 0x2800
+#define EEPROM_SIZE 0x1800
 #if defined(AK820_COMPACT_TAP_DANCE) || defined(AK820_COMPACT_KEY_OVERRIDE) || defined(AK820_QMK_SETTINGS)
-#define AK820_NVM_BUILD_ID 0x082003
+#define AK820_NVM_BUILD_ID 0x082004
 #else
 #define AK820_NVM_BUILD_ID 0x082002
 #endif
@@ -56,8 +60,8 @@
 #define DYNAMIC_KEYMAP_EEPROM_ADDR 0x0040
 #define DYNAMIC_KEYMAP_MACRO_COUNT 16
 #define DYNAMIC_KEYMAP_MACRO_EEPROM_ADDR 0x0800
-#define DYNAMIC_KEYMAP_MACRO_EEPROM_SIZE 8192
-#define DYNAMIC_KEYMAP_EEPROM_MAX_ADDR 10239
+#define DYNAMIC_KEYMAP_MACRO_EEPROM_SIZE 4096
+#define DYNAMIC_KEYMAP_EEPROM_MAX_ADDR 6143
 #define VIAL_KEYBOARD_UID { 0x04,0x70,0xFF,0x90,0x01,0xB9,0x15,0xD3 }
 #define VIAL_UNLOCK_COMBO_ROWS { 0, 0 }
 #define VIAL_UNLOCK_COMBO_COLS { 0, 5 }

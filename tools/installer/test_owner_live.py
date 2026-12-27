@@ -76,7 +76,8 @@ class OwnerLiveTests(fixtures.BaseCase):
 
     def test_post_flash_verification_requires_original_bytes(self):
         payload = b'approved payload'
-        manifest = {'ihx_sha256': app.sha(self.context.snapshot.files['firmware/application.ihx']),
+        manifest = {'installer_release': app.session_release_identity(self.context),
+                    'ihx_sha256': app.sha(self.context.snapshot.files['firmware/application.ihx']),
                     'map_sha256': app.sha(self.context.snapshot.files['firmware/application.map'])}
         release = self.context.manifest
         references = (self.backup, self.backup[app.packer.APP_START:app.packer.APP_END])

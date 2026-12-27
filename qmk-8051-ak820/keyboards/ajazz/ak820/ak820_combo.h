@@ -6,6 +6,7 @@
 #include "vial.h"
 
 typedef ak820_predicate_t ak820_combo_result_t;
+ak820_predicate_t ak820_output_valid(uint16_t code);
 ak820_combo_result_t ak820_combo_valid(const vial_combo_entry_t AK820_STATE_MEM *entry);
 void ak820_combo_reload(void);
 ak820_predicate_t ak820_combo_tick(uint16_t now);

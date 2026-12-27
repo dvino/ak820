@@ -210,7 +210,7 @@ for variant in ('nested', 'nested_event', 'control', 'basic', 'overflow_up', 'ho
     assert calls == sorted(calls)
     driver_asm = (out / f'{variant}_driver.asm').read_text()
     assert re.search(r'lcall\s+_ak820_keycode_at', driver_asm.split('_ak820_ph_vial_dispatch:', 1)[1].split('_ak820_ph_vial_wait:', 1)[0])
-    cmd = [str(TOOL / 'sdcc'), '-mmcs51', '--model-large', '--iram-size', '0x0100', '--xram-size', '0x0c00', '--xram-loc', '0x0400', '--code-size', '0xc700', *map(str, objects), '-o', str(out / (variant + '.ihx'))]
+    cmd = [str(TOOL / 'sdcc'), '-mmcs51', '--model-large', '--iram-size', '0x0100', '--xram-size', '0x0c00', '--xram-loc', '0x0400', '--code-size', '0xd700', *map(str, objects), '-o', str(out / (variant + '.ihx'))]
     commands.append(cmd)
     subprocess.run(cmd, cwd=out, check=True, text=True)
     text = (out / (variant + '.map')).read_text()

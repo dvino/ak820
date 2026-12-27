@@ -18,191 +18,468 @@
 #include <stddef.h>
 
 #define NONE 255
-/* Only ordinary nonmodifier keyboard usages enter the delayed path. Outputs
- * also allow modifiers, unmodified consumer usages and Caps Word toggle.
+/* Only ordinary nonmodifier keyboard usages enter the delayed path.
  * No generated record re-enters this engine. */
 #define COMBO_INPUT(code) ((code) >= KC_A && (code) <= KC_EXSEL)
 /* Validator inputs are bytes; event keycodes must use the full-width check. */
 #define COMBO_INPUT_BYTE(code) ((uint8_t)((code) - KC_A) <= (KC_EXSEL - KC_A))
-static struct { uint8_t a, b; uint16_t output; } combos[VIAL_COMBO_ENTRIES];
-/* Reload runs at initialization or after clear_keyboard has released
- * the pending input. The table reader and buffered event are disjoint. */
+/* Each valid slot owns one bit. The current mask is the intersection of
+ * slots containing all buffered inputs. A shorter complete match is kept
+ * until its last longer alternative fails, expires or completes. */
+#ifdef __SDCC_mcs51
+#    include "ak820_nvm.h"
+#    define slots ((const __code vial_combo_entry_t *)(AK820_NVM_BASE + 0x658))
+static __data uint8_t held;
+#else
+static vial_combo_entry_t slots[VIAL_COMBO_ENTRIES];
+static uint8_t held;
+#endif
 static union {
-    keyrecord_t saved;
-    vial_combo_entry_t entry;
-} combo_work;
-#ifdef __SDCC_mcs51
-static __data uint8_t first = NONE;
-#else
-static uint8_t first = NONE;
-#endif
-static uint8_t second = NONE;
+    keyrecord_t press[4];
+    vial_combo_entry_t row;
+} work;
+#define saved work.press[0]
+static uint8_t owners[4], valid, possible, prefix, replay_end;
+static uint16_t winner;
+static ak820_flag_t active, cancelled, enabled = true;
 #ifdef AK820_COMBO_AUTOSHIFT
-#    ifdef __SDCC_mcs51
-static __bit combo_shift_owner;
-#    else
-static bool combo_shift_owner;
-#    endif
+static ak820_flag_t combo_shift_owner;
 #endif
-static uint8_t combo_cancel_generation;
-#if defined(__SDCC_mcs51)
-static __bit active;
-#else
-static bool active;
-#endif
+_Static_assert(VIAL_COMBO_ENTRIES == 8 && sizeof(vial_combo_entry_t) == 10 &&
+               offsetof(vial_combo_entry_t, output) == 8, "Combo masks and wire layout");
 
+/* Combo and Tap Dance both send their outputs through process_record().
+ * Admit only actions handled in that path, without new physical tap state,
+ * recursion into a macro or device-management keycodes. */
 #ifdef __SDCC_mcs51
-static __bit enabled = true;
+_Static_assert(KC_A == 4 && KC_EXSEL == 164 && KC_LEFT_CTRL == 224 && KC_RIGHT_GUI == 231 &&
+               KC_MS_UP == 205 && KC_MS_ACCEL2 == 223 && KC_AUDIO_MUTE == 168 && KC_LAUNCHPAD == 194 && QK_CAPS_WORD_TOGGLE == 0x7c73,
+               "generated keyboard action ranges");
+_Static_assert(MAX_LAYER == 6 && QK_LAYER_MOD == 0x5000 && QK_TO == 0x5200 &&
+               QK_MOMENTARY == 0x5220 && QK_DEF_LAYER == 0x5240 && QK_TOGGLE_LAYER == 0x5260,
+               "generated layer action ranges");
+/* DPTR holds a keycode. Only A and carry change. */
+ak820_predicate_t ak820_output_valid(uint16_t code) __naked {
+    code;
+    __asm
+        mov a,dph
+        jnz 00001$
+        mov a,dpl
+        jz 00008$
+        add a,#-168
+        add a,#-27
+        jnc 00008$
+        ; A is now the usage minus 195. Admit only bare Mouse Keys.
+        add a,#-10
+        add a,#-19
+        jnc 00008$
+    00001$:
+        mov a,dph
+        add a,#-32
+        jc 00002$
+        mov a,dpl
+        add a,#-4
+        add a,#-161
+        jnc 00008$
+        mov a,dpl
+        anl a,#0xf8
+        cjne a,#0xe0,00009$
+        sjmp 00008$
+    00002$:
+        mov a,dph
+        cjne a,#0x50,00003$
+        mov a,dpl
+        clr c
+        subb a,#192
+        ret
+    00003$:
+        cjne a,#0x52,00004$
+        mov a,dpl
+        jb acc.7,00009$
+        anl a,#31
+        clr c
+        subb a,#6
+        ret
+    00004$:
+        cjne a,#0x7c,00009$
+        mov a,dpl
+        cjne a,#0x73,00009$
+    00008$:
+        setb c
+        ret
+    00009$:
+        clr c
+        ret
+    __endasm;
+}
+
+/* DPTR traverses one <5H> row. R1..R3 retain the last three input
+ * bytes, including holes. A zero is never compared as a duplicate.
+ * Return with the caller's bank-zero registers intact on every path. */
+ak820_combo_result_t ak820_combo_valid(const vial_combo_entry_t AK820_STATE_MEM *entry) __naked {
+    entry;
+    __asm
+        push ar0
+        push ar1
+        push ar2
+        push ar3
+        mov r0,#4
+        clr a
+        mov r1,a
+        mov r2,a
+        mov r3,a
+    00001$:
+        movx a,@dptr
+        mov b,a
+        inc dptr
+        movx a,@dptr
+        jnz 00005$
+        inc dptr
+        mov a,b
+        jz 00004$
+        add a,#-4
+        add a,#-161
+        jc 00005$
+        mov a,b
+        xrl a,r1
+        jz 00005$
+        mov a,b
+        xrl a,r2
+        jz 00005$
+        mov a,b
+        xrl a,r3
+        jz 00005$
+    00004$:
+        mov ar1,r2
+        mov ar2,r3
+        mov r3,b
+        djnz r0,00001$
+        movx a,@dptr
+        mov b,a
+        inc dptr
+        movx a,@dptr
+        mov dph,a
+        mov dpl,b
+        lcall _ak820_output_valid
+        sjmp 00006$
+    00005$:
+        clr c
+    00006$:
+        pop ar3
+        pop ar2
+        pop ar1
+        pop ar0
+        ret
+    __endasm;
+}
 #else
-static bool enabled = true;
-#endif
+ak820_predicate_t ak820_output_valid(uint16_t code) {
+    uint8_t lo = code;
+    if (!code || code == 0x7c73 || (code >= 0xa8 && code <= 0xc2) || (code >= 0xcd && code <= 0xdf)) return true;
+    if (code < 0x2000) return (lo >= 4 && lo <= 164) || (lo >= 224 && lo <= 231);
+    if (code >= 0x5000 && code < 0x50c0) return true;
+    return code >= 0x5200 && code < 0x5280 && (lo & 31) < 6;
+}
 
 ak820_combo_result_t ak820_combo_valid(const vial_combo_entry_t AK820_STATE_MEM *entry) {
-    /* The packed Vial record uses little-endian 16-bit keycodes. Inputs are
-     * basic bytes; inspect their high bytes once before the smaller checks. */
+    /* Vial edits individual fields. Preserve empty inputs and an unset
+     * output, but never start a chord with fewer than two distinct inputs. */
     const uint8_t AK820_STATE_MEM *bytes = (const uint8_t AK820_STATE_MEM *)entry;
-    uint8_t a, b, lo, hi;
-    _Static_assert(sizeof(vial_combo_entry_t) == 10 && offsetof(vial_combo_entry_t, output) == 8, "Combo wire layout");
-    if (bytes[1] | bytes[3] | bytes[4] | bytes[5] | bytes[6] | bytes[7]) return false;
-    a = bytes[0]; b = bytes[2]; lo = bytes[8]; hi = bytes[9];
-    if (!(a | b)) return !(lo | hi);
-    if (a == b || !COMBO_INPUT_BYTE(a) || !COMBO_INPUT_BYTE(b)) return false;
-    if (hi == (QK_CAPS_WORD_TOGGLE >> 8) && lo == (uint8_t)QK_CAPS_WORD_TOGGLE) return true;
-    if (!hi && lo >= KC_AUDIO_MUTE && lo <= KC_LAUNCHPAD) return true;
-    return hi < (QK_MOD_TAP >> 8) && (COMBO_INPUT_BYTE(lo) || ((uint8_t)(lo - KC_LEFT_CTRL) <= (KC_RIGHT_GUI - KC_LEFT_CTRL)));
+    for (uint8_t i = 0; i != 8; i += 2) {
+        uint8_t v = bytes[i];
+        if (bytes[i + 1]) return false;
+        if (!v) continue;
+        if (!COMBO_INPUT_BYTE(v)) return false;
+        for (uint8_t j = 0; j < i; j += 2) if (bytes[j] == v) return false;
+    }
+    return ak820_output_valid(entry->output);
 }
-/* A Combo settings write or unlock calls clear_keyboard(), whose shared cancellation
- * path drops every owner and blocks still-held physical sources. */
+#endif
+
 void ak820_combo_cancel(void) {
-    first = second = NONE; active = false;
+    held = prefix = 0;
+    active = false;
 #ifdef AK820_COMBO_AUTOSHIFT
     combo_shift_owner = false;
 #endif
-    ++combo_cancel_generation;
+    cancelled = true;
 }
+void ak820_combo_reload(void) {
+    /* Only startup and a successful Set after clear_keyboard use the
+     * scratch row. A failed write cannot admit any more CODE lookups. */
+    valid = 0;
+    for (uint8_t i = 0, bit = 1; i < VIAL_COMBO_ENTRIES; ++i, bit <<= 1) {
+        if (dynamic_keymap_get_combo(i, &work.row) || !work.row.output) continue;
+#ifndef __SDCC_mcs51
+        slots[i] = work.row;
+#endif
+        valid |= bit;
+    }
+}
+#ifndef __SDCC_mcs51
+static ak820_predicate_t match(uint8_t key) {
+    uint8_t bit = 128, mask = held ? possible : valid;
+    possible = 0;
+    for (uint8_t i = 8; i; bit >>= 1) {
+        --i;
+        if (!(mask & bit)) continue;
+        uint8_t size = 0;
+        bool hit = false;
+        for (uint8_t j = 0; j < 4; ++j) {
+            uint8_t candidate = slots[i].input[j];
+            if (candidate == key) hit = true;
+            if (candidate) ++size;
+        }
+        if (!hit || size < 2) continue;
+        if (size > held + 1) possible |= bit;
+        else {
+            prefix = size;
+            winner = slots[i].output;
+        }
+    }
+    return possible || prefix == held + 1;
+}
+#else
+/* A slot never straddles a journal page. Its inputs and output therefore
+ * come from the same committed record as the validation pass. R2 is the
+ * key, R3 the slot bit, R4 the input mask, R5 the longer matches, R6 the
+ * number of keys needed now and R7 the non-empty inputs in this row. */
+_Static_assert(AK820_NVM_BASE + 0x658 == 0xdd58, "Combo table CODE address");
+static ak820_predicate_t match(uint8_t key) __naked {
+    key;
+    __asm
+        ; SDCC may keep the physical source and keycode live over this
+        ; local naked call. All bank-zero registers survive both returns.
+        push ar0
+        push ar1
+        push ar2
+        push ar3
+        push ar4
+        push ar5
+        push ar6
+        push ar7
+        mov r2,dpl
+        mov r3,#0x80
+        mov r5,#0
+        mov a,_held
+        mov r6,a
+        inc r6
+        mov dptr,#_valid
+        jz 00001$
+        mov dptr,#_possible
+    00001$:
+        movx a,@dptr
+        mov r4,a
+        mov dptr,#0xdd9e
+    00002$:
+        mov a,r3
+        anl a,r4
+        jz 00007$
+        mov r0,#4
+        mov r1,#0
+        mov r7,#0
+    00003$:
+        clr a
+        movc a,@a+dptr
+        jz 00004$
+        inc r7
+        xrl a,r2
+        jnz 00004$
+        inc r1
+    00004$:
+        inc dptr
+        inc dptr
+        djnz r0,00003$
+        mov a,r1
+        jz 00006$
+        mov a,r7
+        cjne a,#1,00005$
+        sjmp 00006$
+    00005$:
+        xrl a,r6
+        jnz 00008$
+        ; Reverse traversal lets the lowest matching slot win a tie.
+        clr a
+        movc a,@a+dptr
+        mov r0,a
+        mov a,#1
+        movc a,@a+dptr
+        mov r1,a
+        push dpl
+        mov dptr,#_winner
+        mov a,r0
+        movx @dptr,a
+        inc dptr
+        mov a,r1
+        movx @dptr,a
+        mov dptr,#_prefix
+        mov a,r6
+        movx @dptr,a
+        mov dph,#0xdd
+        pop dpl
+        sjmp 00006$
+    00008$:
+        mov a,r5
+        orl a,r3
+        mov r5,a
+    00006$:
+        mov a,dpl
+        add a,#-8
+        mov dpl,a
+    00007$:
+        mov a,dpl
+        add a,#-10
+        mov dpl,a
+        mov a,r3
+        clr c
+        rrc a
+        mov r3,a
+        jnz 00002$
+        mov dptr,#_possible
+        mov a,r5
+        movx @dptr,a
+        jnz 00009$
+        mov dptr,#_prefix
+        movx a,@dptr
+        xrl a,r6
+        jnz 00010$
+    00009$:
+        setb c
+        sjmp 00011$
+    00010$:
+        clr c
+    00011$:
+        pop ar7
+        pop ar6
+        pop ar5
+        pop ar4
+        pop ar3
+        pop ar2
+        pop ar1
+        pop ar0
+        ret
+    __endasm;
+}
+#endif
+static ak820_predicate_t settle(void) {
+    /* Only the physical dispatcher buffers members. Generated outputs
+     * bypass it. During synchronous replay prefix becomes the cursor.
+     * Keep it and the cancellation flag out of nested report call frames. */
+    cancelled = false;
+    replay_end = held;
+    held = prefix;
+    if (held) {
+        active = true;
+        saved.keycode = winner;
 #ifdef AK820_COMBO_AUTOSHIFT
-/* Combo retains its physical inputs, but its generated output has finished. */
+        combo_shift_owner = !ak820_autoshift_process(&saved);
+        if (!combo_shift_owner)
+#endif
+            process_record(&saved);
+    }
+    /* A callback may cancel every owner. Never replay a stale suffix. */
+    while (!cancelled && prefix < replay_end) {
+        process_record(&work.press[prefix]);
+        ++prefix;
+    }
+    prefix = 0;
+    return !cancelled;
+}
+ak820_predicate_t ak820_combo_tick(uint16_t now) {
+    if (held && !active && (uint16_t)(now - saved.event.time) >= AK820_COMBO_TERM) return settle();
+    return true;
+}
+
+#ifdef AK820_COMBO_AUTOSHIFT
 bool ak820_combo_autoshift_end(void) {
     if (!combo_shift_owner) return false;
     combo_shift_owner = false;
-    combo_work.saved.event.pressed = false;
+    saved.event.pressed = false;
     return true;
-}
-/* Tapping has admitted the release, but Auto Shift has not consumed it yet. */
-ak820_predicate_t ak820_combo_before(const keyevent_t AK820_STATE_MEM *event) {
-    if (!active || IS_NOEVENT(*event) || event->pressed ||
-        event->key.row >= MATRIX_ROWS || event->key.col >= MATRIX_COLS) return true;
-    uint8_t id = event->key.row * MATRIX_COLS + event->key.col;
-    if (id != first && id != second) return true;
-    if (!combo_shift_owner && !ak820_autoshift_before(event)) return false;
-    if (!active) return false; /* A callback may have cleared the keyboard. */
-    if (id == first) first = NONE;
-    else second = NONE;
-    if (first == NONE && second == NONE) active = false;
-    if (combo_work.saved.event.pressed) {
-        combo_work.saved.event.pressed = false;
-        if (combo_shift_owner) {
-            keyevent_t owner_release = *event;
-            owner_release.key = combo_work.saved.event.key;
-            ak820_autoshift_before(&owner_release);
-            combo_shift_owner = false;
-        } else {
-            process_record(&combo_work.saved);
-        }
-    }
-    return false;
 }
 #endif
-void ak820_combo_reload(void) {
-    for (uint8_t i = 0; i < VIAL_COMBO_ENTRIES; ++i) {
-        combos[i].a = 0;
-        if (!dynamic_keymap_get_combo(i, &combo_work.entry)) {
-            combos[i].a = combo_work.entry.input[0];
-            combos[i].b = combo_work.entry.input[1];
-            combos[i].output = combo_work.entry.output;
+static ak820_predicate_t release(const keyevent_t AK820_STATE_MEM *event, uint8_t id) {
+#ifndef AK820_COMBO_AUTOSHIFT
+    (void)event;
+#endif
+    for (uint8_t i = 0; i < held; ++i) {
+        if (owners[i] != id) continue;
+#ifdef AK820_COMBO_AUTOSHIFT
+        if (!combo_shift_owner && !ak820_autoshift_before(event)) return false;
+        if (!active) return false;
+#endif
+        owners[i] = owners[--held];
+        if (!held) {
+            active = false;
+            if (saved.event.pressed) {
+                saved.event.pressed = false;
+#ifdef AK820_COMBO_AUTOSHIFT
+                if (combo_shift_owner) {
+                    saved.event.time = event->time;
+                    ak820_autoshift_before(&saved.event);
+                    combo_shift_owner = false;
+                } else
+#endif
+                    process_record(&saved);
+            }
         }
+        return false;
     }
-}
-static ak820_predicate_t flush(void) {
-    uint8_t generation = combo_cancel_generation;
-    first = NONE;
-    process_record(&combo_work.saved);
-    return generation == combo_cancel_generation;
-}
-ak820_predicate_t ak820_combo_tick(uint16_t now) {
-    if (first != NONE && !active && (uint16_t)(now - combo_work.saved.event.time) >= AK820_COMBO_TERM) return flush();
     return true;
 }
+#ifdef AK820_COMBO_AUTOSHIFT
+ak820_predicate_t ak820_combo_before(const keyevent_t AK820_STATE_MEM *event) {
+    if (!held || IS_NOEVENT(*event) || event->pressed ||
+        event->key.row >= MATRIX_ROWS || event->key.col >= MATRIX_COLS) return true;
+    if (!active && !settle()) return false;
+    if (!active) return true;
+    return release(event, event->key.row * MATRIX_COLS + event->key.col);
+}
+#endif
 ak820_combo_result_t ak820_combo_process(keyrecord_t AK820_STATE_MEM *record) {
-    uint8_t id, code = record->keycode;
     if (IS_NOEVENT(record->event)) return true;
-    /* Encoder pulses never become candidates. */
-    if (record->event.key.row >= MATRIX_ROWS || record->event.key.col >= MATRIX_COLS) {
-        if (first != NONE && !active) return flush();
-        return true;
-    }
-    id = record->event.key.row * MATRIX_COLS + record->event.key.col;
-    /* Controls are physical only and retain the full 16-bit namespace. Flush
-     * before broad cancellation so a pending press is never silently lost. */
-    if (record->keycode >= QK_COMBO_ON && record->keycode <= QK_COMBO_TOGGLE) {
+    if (record->event.key.row >= MATRIX_ROWS || record->event.key.col >= MATRIX_COLS)
+        return !held || active || settle();
+    uint16_t code = record->keycode;
+    if (code >= QK_COMBO_ON && code <= QK_COMBO_TOGGLE) {
         if (record->event.pressed) {
-            bool next = record->keycode == QK_COMBO_ON || (record->keycode == QK_COMBO_TOGGLE && !enabled);
+            bool next = code == QK_COMBO_ON || (code == QK_COMBO_TOGGLE && !enabled);
             if (next != enabled) {
-                if (first != NONE && !active && !flush()) return false;
+                if (held && !active && !settle()) return false;
                 enabled = next;
-                /* Shared clear releases generated outputs and blocks their
-                 * still-held physical sources, including unrelated actions. */
                 clear_keyboard();
             }
         }
         return false;
     }
-    if (!enabled) return true;
-    if (active) {
-        if (id != first && id != second) return true;
-        if (!record->event.pressed) {
-            if (combo_work.saved.event.pressed) {
-                combo_work.saved.event.pressed = false;
-                process_record(&combo_work.saved);
-            }
-            if (id == first) first = NONE;
-            else second = NONE;
-            if (first == NONE && second == NONE) active = false;
-        }
-        return false;
+    if (!enabled || !valid) return true;
+#ifndef AK820_COMBO_AUTOSHIFT
+    if (!record->event.pressed) {
+        if (held && !active && !settle()) return false;
+        return !active || release(&record->event, record->event.key.row * MATRIX_COLS + record->event.key.col);
     }
-    ak820_combo_result_t eligible = false;
-    if (record->event.pressed && COMBO_INPUT(record->keycode)) {
-        uint8_t previous = combo_work.saved.keycode;
-        for (uint8_t i = 0; i < VIAL_COMBO_ENTRIES; ++i) {
-            uint8_t a = combos[i].a, b = combos[i].b;
-            if (a == code || b == code) {
-                eligible = true;
+#endif
+    if (active) return true;
+    if (!record->event.pressed || !COMBO_INPUT(code)) return !held || settle();
+#ifdef __SDCC_mcs51
+    if (!ak820_nvm_ok()) return !held || settle();
+#endif
+    if (held) {
+        for (uint8_t i = 0; i < held; ++i)
+            if ((uint8_t)work.press[i].keycode == (uint8_t)code) goto unmatched;
+        if (match(code)) goto accept;
+unmatched:
+        if (!settle()) return false;
+        if (active) return true;
+    }
+    if (!match(record->keycode)) return true;
+accept:
 #ifdef AK820_COMPACT_AUTOSHIFT
-                ak820_autoshift_forget();
+    ak820_autoshift_forget();
 #endif
-                if (first != NONE && code != previous && (a == previous || b == previous)) {
-                    second = id;
-                    active = true;
-#ifdef AK820_COMBO_AUTOSHIFT
-                    AK820_COPY_RECORD(combo_work.saved, record);
-#endif
-                    combo_work.saved.keycode = combos[i].output;
-#ifdef AK820_COMBO_AUTOSHIFT
-                    combo_shift_owner = !ak820_autoshift_process(&combo_work.saved);
-                    if (!combo_shift_owner)
-#endif
-                        process_record(&combo_work.saved);
-                    return false;
-                }
-            }
-        }
-    }
-    if (first != NONE && !flush()) return false;
-    if (eligible) {
-        first = id;
-        AK820_COPY_RECORD(combo_work.saved, record);
-        return false;
-    }
-    return true;
+    owners[held] = record->event.key.row * MATRIX_COLS + record->event.key.col;
+    AK820_COPY_RECORD(work.press[held], record);
+    ++held;
+    if (!possible) settle();
+    return false;
 }

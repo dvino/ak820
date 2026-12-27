@@ -41,7 +41,7 @@ void process_record(keyrecord_t *);
     subprocess.run([str(work/'test')],check=True)
 
     source=(ROOT/'quantum/dynamic_keymap.c').read_text()
-    parts=[source[source.index("/* TD and KO retain"):source.index("#ifdef VIAL_TAP_DANCE_ENABLE\n#ifdef AK820_COMPACT_TAP_DANCE\nint dynamic_keymap_get_tap_dance")]]
+    parts=[source[source.index("/* Each storage kind has"):source.index("#ifdef VIAL_TAP_DANCE_ENABLE\n#ifdef AK820_COMPACT_TAP_DANCE\nint dynamic_keymap_get_tap_dance")]]
     for name in ['dynamic_keymap_get_combo','dynamic_keymap_set_combo']:
         m=re.search(r'^int '+name+r'\([^\n]*\) \{',source,re.M)
         i=source.index('{',m.start())+1; depth=1

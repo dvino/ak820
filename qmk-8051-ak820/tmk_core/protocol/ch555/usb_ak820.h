@@ -14,6 +14,9 @@ ak820_predicate_t ak820_usb_send(uint8_t endpoint, const uint8_t __xdata *report
 /* Main-loop retries must never wait on an occupied endpoint or publish an
  * old report while a reset/protocol/resume cleanup is pending. */
 ak820_predicate_t ak820_usb_try_send(uint8_t endpoint, const uint8_t __xdata *report, uint8_t length);
+enum { RAW_IDLE, RAW_RX, RAW_READY, RAW_WORK, RAW_TX_ACTIVE, RAW_TX_WAIT,
+       RAW_DRAINED, RAW_CANCELLED };
+extern volatile __data uint8_t raw_state;
 void ak820_usb_raw_task(void);
 void ak820_usb_raw_send(const uint8_t *report, uint8_t length);
 ak820_predicate_t ak820_usb_take_keyboard_reset(void);

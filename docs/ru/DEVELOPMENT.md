@@ -12,7 +12,7 @@ English source of truth: [Development](../DEVELOPMENT.md).
 | Запуск, flash и журнал настроек | `ak820_startup.c`, `ak820_flash.c`, `ak820_nvm.c` |
 | Макросы и RGB | `ak820_macro.c`, `ak820_rgb.c`; выходы C/W описаны в [индикаторах](INDICATORS.md) |
 | Tap-hold, Repeat и Alt Repeat | `ak820_tapping.c`, `ak820_tapping.h`; поведение описано в [Tap-hold](TAP-HOLD.md) |
-| Комбинации двух клавиш | `ak820_combo.c`, `ak820_combo.h`; поведение описано в [Combos](COMBOS.md) |
+| Комбинации из двух–четырёх клавиш | `ak820_combo.c`, `ak820_combo.h`; поведение описано в [Combos](COMBOS.md) |
 | Сборка и упаковка образа | `qmk-8051-ak820/util/` |
 | Установщик и его тесты | `tools/installer/` |
 | Регрессии runtime и CPU | `qmk-8051-ak820/tests/ak820_*` |

@@ -106,8 +106,8 @@ class Trace:
         addr=self.report_address=fw.address(self.report_symbol)
         # Observe after host_keyboard_send assigns the outgoing NKRO report ID.
         self.commands += ['timer add event','timer add macro',f'break {fw.address("_ak820_host_send_keyboard"):#x}',f'commands 1 "echo @@HID; dump xram {addr:#x} {addr+7:#x} 16; echo @@HIDPTR; dump sfr 0x82 0x83 16; echo @@HIDB; dump sfr 0xf0 0xf0 16; fill xram 0x2201 0x2203 0x12; run"']
-        self.commands += [linked.memory('rom',0xc740,[0]*256)]
-        for layer in range(1,6):self.commands += [linked.memory('rom',0xc740+layer*256,[0,1]*128)]
+        self.commands += [linked.memory('rom',0xd740,[0]*256)]
+        for layer in range(1,6):self.commands += [linked.memory('rom',0xd740+layer*256,[0,1]*128)]
     def set_report_width(self,width):
         old=f'dump xram {self.report_address:#x} {self.report_address+7:#x} 16;'
         new=f'dump xram {self.report_address:#x} {self.report_address+width-1:#x} 16;'
@@ -133,7 +133,7 @@ class Trace:
         self.fw.symbol_spaces[alias]=self.fw.symbol_space(symbol)
         self.commands+=self.fw.dump_symbol(label,alias,len(expected));self.expected.append((label,alias,expected))
     def map(self,pos,code,layer=0):
-        row,col=pos;self.commands += [linked.memory('rom',0xc740+layer*256+(row*8+col)*2,[code>>8,code&255])]
+        row,col=pos;self.commands += [linked.memory('rom',0xd740+layer*256+(row*8+col)*2,[code>>8,code&255])]
     def event(self,pos,down,time):
         row,col=pos;kind=2 if row==253 else 3 if row==252 else 1
         self.commands += ['fill xram 0x2201 0x2203 0x12']+self.fw.write('_action_exec_PARM_1',[col,row,time&255,time>>8,kind,int(down)])+['timer set event 0','timer start event']+self.fw.call('_action_exec')+['timer stop event',f'echo @@EVENT-{self.event_index}','timer get event'];self.event_index+=1
@@ -171,7 +171,7 @@ def cases(fw):
         t=Trace(fw,'space-cadet-sent-held');t.map((0,0),0x7c1e);t.event((0,0),1,100);t.tick(300);t.check('right-shift-held',packet(32));t.event((0,0),0,301);t.check('right-shift-released',packet());r=t.run()
         r['expected_hid_send_trace']=[packet(32),packet()];r['pass_'] &= r['hid_send_trace']==r['expected_hid_send_trace'];out.append(r)
         for row in (253,252):
-            address=0xcd40+(0 if row==253 else 2);t=Trace(fw,f'space-cadet-encoder-{row}');t.commands += [linked.memory('rom',address,[0x7c,0x1a])]
+            address=0xdd40+(0 if row==253 else 2);t=Trace(fw,f'space-cadet-encoder-{row}');t.commands += [linked.memory('rom',address,[0x7c,0x1a])]
             t.event((row,0),1,100);t.event((row,0),0,101);r=t.run();r['expected_hid_send_trace']=[packet(2,0x26),packet(2),packet()]
             r['pass_'] &= r['hid_send_trace']==r['expected_hid_send_trace'];out.append(r)
         t=Trace(fw,'space-cadet-repeat-shift');t.map((0,0),0x7c1a);t.map((0,1),0x7c79);t.event((0,0),1,100);t.event((0,0),0,101);t.event((0,1),1,102);t.check('repeat-down',packet(2,0x26));r=t.run()
@@ -228,7 +228,7 @@ def cases(fw):
         t.event((0,0),0,110);t.check('no-layer',layer=0);r=t.run();r['pass_'] &= not any(p[0]==6 and p[2]==4 for p in r['hid_send_trace']);out.append(r)
     # Encoder directions are non-matrix sources and must not acquire the role.
     for row in (253,252):
-        address=0xcd40+(0 if row==253 else 2);t=Trace(fw,f'macro-layer-tap-encoder-{row}');t.commands += [linked.memory('rom',address,[0x41,0xf0])]
+        address=0xdd40+(0 if row==253 else 2);t=Trace(fw,f'macro-layer-tap-encoder-{row}');t.commands += [linked.memory('rom',address,[0x41,0xf0])]
         t.event((row,0),1,100);t.tick(300);t.event((row,0),0,301);t.check('no-layer',layer=0);r=t.run();r['pass_'] &= r['hid_send_trace']==[];out.append(r)
     # Macro-generated dual-role bytes bypass physical role admission; Repeat
     # must not learn or replay the macro-on-tap source.
@@ -252,7 +252,7 @@ def cases(fw):
     t.event((0,0),0,304);t.event((0,1),0,305);t.check('lm-weak-survive',packet(2,5),2);t.event((0,2),0,306);t.check('weak-survives',packet(2,5),0);t.event((0,3),0,307);t.check('repeat-weak-owner-survives',packet(2,5));t.event((1,1),0,308);t.check('repeat-weak-owner-released',packet())
     t.event((1,0),1,310);t.event((1,1),1,311);t.event((1,0),0,312);t.check('repeat-retains-basic',packet(0,4));t.event((1,1),0,313);t.check('repeat-release',packet());out.append(t.run())
     for row in (253,252):
-        t=Trace(fw,f'encoder-{row}');addr=0xcd40+(0 if row==253 else 2);t.commands+=[linked.memory('rom',addr,[0,4])];t.event((row,0),1,100);t.check('down',packet(0,4));t.event((row,0),0,101);t.check('up',packet());out.append(t.run())
+        t=Trace(fw,f'encoder-{row}');addr=0xdd40+(0 if row==253 else 2);t.commands+=[linked.memory('rom',addr,[0,4])];t.event((row,0),1,100);t.check('down',packet(0,4));t.event((row,0),0,101);t.check('up',packet());out.append(t.run())
     for unlock in (False,True):
         t=Trace(fw,'cancel-'+str(unlock));t.map((0,0),4);t.map((0,1),0x7c79);t.event((0,0),1,100);t.event((0,1),1,101);t.commands+=vial(fw,6) if unlock else fw.call('_clear_keyboard')
         t.event((0,0),1,102);t.event((0,1),1,103);t.check('blocked',packet())
@@ -281,7 +281,7 @@ def cases(fw):
     t=Trace(fw,'all-sources-cancel-admission')
     sources=[(row,col) for row in range(16) for col in range(8)]+[(253,0),(252,0)]
     for pos in sources[:128]:t.map(pos,4)
-    t.commands += [linked.memory('rom',0xcd40,[0,4,0,4])]
+    t.commands += [linked.memory('rom',0xdd40,[0,4,0,4])]
     for i,pos in enumerate(sources):t.event(pos,1,100+i)
     t.check('all-held',packet(0,4));t.commands+=fw.call('_clear_keyboard')
     for i,pos in enumerate(sources):t.event(pos,1,300+i)
@@ -358,7 +358,7 @@ def macro_cancel_case(fw):
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--build-dir',type=Path,required=True);p.add_argument('--s51',type=Path,required=True);p.add_argument('--output-dir',type=Path,required=True);a=p.parse_args()
     fw=linked.Firmware(a.build_dir.resolve(),a.s51.resolve(),a.output_dir.resolve())
-    if any(0x2600<=address<0x2703 or address>=0xc700 for address in fw.code):raise ValueError('Image overlaps simulator trampoline or simulated NVM fixture')
+    if any(0x2600<=address<0x2703 or address>=0xd700 for address in fw.code):raise ValueError('Image overlaps simulator trampoline or simulated NVM fixture')
     tests=cases(fw)
     for t in tests:t['pass']=t.pop('pass_')
     report=dict(level='linked SDCC 8051 CPU, real action_exec and production report pipeline',image_sha256=hashlib.sha256(fw.image.read_bytes()).hexdigest(),initial_sp=fw.initial_sp,stack_capacity=fw.stack_capacity,runner_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),support_sha256=hashlib.sha256(Path(linked.__file__).read_bytes()).hexdigest(),packer_sha256=hashlib.sha256(Path(packer.__file__).read_bytes()).hexdigest(),linked_map_sha256=hashlib.sha256((fw.build/'ajazz_ak820_vial.map').read_bytes()).hexdigest(),simulator_sha256=hashlib.sha256(a.s51.read_bytes()).hexdigest(),tests=tests,limits='No physical matrix/encoder, IRQ overlap, USB, NVM persistence or physical timing proof. Simulated ROM fixtures and USB-ready state only.',pass_=all(t['pass'] for t in tests));report['pass']=report.pop('pass_');(fw.output/'results.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps({'pass':report['pass'],'tests':len(tests),'failed':[t['name'] for t in tests if not t['pass']],'peak_sp':max(t['peak_sp'] for t in tests)},indent=2));return 0 if report['pass'] else 1

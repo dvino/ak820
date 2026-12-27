@@ -4,7 +4,7 @@
 #include "ak820_nvm.h"
 
 #include "ak820_extensions.h"
-#define AK820_SETTINGS_VERSION 3u
+#define AK820_SETTINGS_VERSION 4u
 #define AK820_SETTINGS_CAPABILITIES 0xFFu
 
 /* Vial buffers may contain trailing packet padding; capacity is the buffer size,
@@ -37,3 +37,11 @@ uint8_t ak820_settings_autoshift_flags(void);
 uint16_t ak820_settings_oneshot_timeout(void);
 uint8_t ak820_settings_caps_word_language(void);
 uint16_t ak820_settings_leader_timeout(void);
+
+uint8_t ak820_settings_tapping_flags(void);
+uint8_t ak820_settings_oneshot_toggle(void);
+uint8_t ak820_settings_tapping_toggle(void);
+uint16_t ak820_settings_quick_tap_term(void);
+uint16_t ak820_settings_flow_tap_term(void);
+uint16_t ak820_settings_magic(void);
+uint16_t ak820_settings_mouse(uint8_t index);

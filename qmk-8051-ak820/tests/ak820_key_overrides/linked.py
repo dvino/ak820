@@ -53,9 +53,9 @@ def row(trigger=4, replacement=5, required=2, suppressed=2, options=0x87):
     return list(trigger.to_bytes(2,'little') + replacement.to_bytes(2,'little') + bytes([63,0,required,0,suppressed,options]))
 def setup(fw, name, *, options=0x87, required=2, suppressed=2, replacement=5):
     t = Trace(fw, name)
-    t.commands += [emitted.memory('rom', 0xc700 + 0x740, row(replacement=replacement,required=required,suppressed=suppressed,options=options))]
+    t.commands += [emitted.memory('rom', 0xd700 + 0x718, row(replacement=replacement,required=required,suppressed=suppressed,options=options))]
     t.commands += fw.call('_ak820_key_override_reload')
-    for pos, code in [((0,0),4),((0,1),0xe1),((0,2),5),((0,3),0x7c79),((0,4),0x52a2),((0,5),0x7c5f),((0,6),0x7c5e)]:
+    for pos, code in [((0,0),4),((0,1),0xe1),((0,2),5),((0,3),0x7c79),((0,4),0x52a2),((0,5),0x7c5f),((3,3),0x7c5e)]:
         t.map(pos, code)
     return t
 
@@ -93,7 +93,7 @@ def cases(fw):
     t.event((0,1),1,110);t.output('modifier-activation',0,[5])
     t.event((0,5),1,120);t.output('switch-off-restores-trigger',2,[4])
     t.event((0,5),0,121);t.event((0,0),0,130);t.event((0,1),0,140)
-    t.event((0,6),1,150);t.event((0,6),0,151);t.event((0,1),1,160);t.event((0,0),1,170);t.output('switch-on',0,[5])
+    t.event((3,3),1,150);t.event((3,3),0,151);t.event((0,1),1,160);t.event((0,0),1,170);t.output('switch-on',0,[5])
     t.commands+=fw.call('_clear_keyboard');t.output('clear',0,[])
     t.event((0,0),0,180);t.event((0,1),0,181);t.output('late-release',0,[])
     results.append(t.run())
@@ -119,15 +119,16 @@ def cases(fw):
         for other_releases_first in (False,True):
             t=setup(fw,f'ko-combo-overlap-{release_first}-{other_releases_first}',options=0xa7)
             t.map((0,0),6);t.map((0,2),7);t.map((1,0),5)
-            combo=[6,0,7,0,0x20,8,1,0,4,0]
-            t.commands += [emitted.memory('rom',0xc700+0x658,combo)]+fw.call('_ak820_combo_reload')
+            combo=[6,0,7,0,0,0,0,0,4,0]
+            t.commands += [emitted.memory('rom',0xd700+0x658,combo)]+fw.call('_ak820_combo_reload')
             t.event((0,1),1,90);t.event((1,0),1,95)
             t.event((0,0),1,100);t.event((0,2),1,110);t.output('combo-and-physical',0,[5])
             if other_releases_first:
                 t.event((1,0),0,120);t.output('combo-survives',0,[5])
             t.event((0,release_first),0,130)
-            t.output('combo-owner-released',2,[] if other_releases_first else [5])
+            t.output('second-combo-input-still-held',0,[5])
             t.event((0,2 if release_first==0 else 0),0,140)
+            t.output('combo-owner-released',2,[] if other_releases_first else [5])
             if not other_releases_first:t.event((1,0),0,150)
             t.event((0,1),0,160);t.output('all-combo-owners-clean',0,[]);results.append(t.run())
     t=setup(fw,'ko-caps-word-shift-cleanup',suppressed=0)
@@ -142,7 +143,7 @@ def cases(fw):
     # eligibility runs through the real report sync, not a fixture helper.
     t=setup(fw,'ko-mixed-modifier-transition',required=1,suppressed=1,options=0x84)
     transition_row=row(required=1,suppressed=1,options=0x84);transition_row[7]=4
-    t.commands += [emitted.memory('rom',0xc700+0x740,transition_row)]+fw.call('_ak820_key_override_reload')
+    t.commands += [emitted.memory('rom',0xd700+0x718,transition_row)]+fw.call('_ak820_key_override_reload')
     t.commands += fw.write('_real_mods',[8])+fw.call('_send_keyboard_report')
     t.event((0,0),1,100);t.output('unmatched-trigger',8,[4])
     t.commands += fw.write('_real_mods',[1])+fw.call('_send_keyboard_report')
@@ -153,25 +154,32 @@ def cases(fw):
     t.output('actual-forbidden-release-activates',0,[5])
     t.event((0,0),0,110);t.commands += fw.write('_real_mods',[0])+fw.call('_send_keyboard_report')
     t.output('transition-clean',0,[]);results.append(t.run())
-    t=setup(fw,'ko-padded-getters-and-rejected-write')
-    image=[0]*128
+    t=setup(fw,'ko-contiguous-getters-and-rejected-write')
+    image=[0]*80
     malformed=row();malformed[1]=0x20
     image[:10]=malformed
     row6=row(trigger=6,replacement=7,required=0,suppressed=0)
     row7=row(trigger=8,replacement=9,required=0,suppressed=0)
-    image[64:74]=row6;image[74:84]=row7
-    t.commands += [emitted.memory('rom',0xc700+0x740,image)]
+    image[60:70]=row6;image[70:80]=row7
+    t.commands += [emitted.memory('rom',0xd700+0x718,image)]
     for index,expected in ((0,[0]*10),(6,row6),(7,row7)):
         t.commands += [emitted.memory('xram',0x2400,[0xa5]*10)]
         storage_api(t,'get',index);memory_check(t,'row-'+str(index),0x2400,expected)
     t.commands += [emitted.memory('xram',0x2400,[0xa5]*10)]
     storage_api(t,'get',8,-1);memory_check(t,'bad-index-buffer',0x2400,[0xa5]*10)
-    t.map((1,7),9);t.event((1,7),1,100);t.output('owner-before-rejection',0,[9])
+    t.map((2,2),9);t.event((2,2),1,100);t.output('owner-before-rejection',0,[9])
     t.commands += [emitted.memory('xram',0x2400,malformed)]
     storage_api(t,'set',6,-1);t.output('rejection-keeps-owner',0,[9])
-    memory_check(t,'unchanged-nvm',0xc700+0x740,image,'rom')
+    memory_check(t,'unchanged-nvm',0xd700+0x718,image,'rom')
     memory_check(t,'no-cache-dirty',fw.address('_page_dirty'),[0],fw.symbol_space('_page_dirty'))
-    t.event((1,7),0,110);t.output('rejection-clean-release',0,[]);results.append(t.run())
+    t.event((2,2),0,110);t.output('rejection-clean-release',0,[]);results.append(t.run())
+    for row_id in (253, 252):
+        t = setup(fw, f'ko-encoder-{row_id}')
+        t.commands += [emitted.memory('rom', 0xdd40, [0, 4, 0, 4])]
+        t.event((0,1),1,90); t.event((row_id,0),1,100); t.output('turned',0,[5])
+        t.event((row_id,0),0,101); t.output('released',2,[])
+        t.event((0,1),0,120); t.output('empty')
+        results.append(t.run())
     return results
 
 def main():

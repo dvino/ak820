@@ -21,7 +21,7 @@
 #endif
 #include "ak820_nvm.h"
 _Static_assert(sizeof(void *) == 3 && sizeof(void __xdata *) == 2 && sizeof(size_t) == 2 && sizeof(uint16_t) == 2, "pinned large-model pointer and size ABI");
-_Static_assert(AK820_NVM_SIZE == 0x2800u && AK820_NVM_BASE == 0xc700u && AK820_FLASH_PAGE == 64u, "fixed scalar layout");
+_Static_assert(AK820_NVM_SIZE == 0x1800u && AK820_NVM_BASE == 0xd700u && AK820_FLASH_PAGE == 64u, "fixed scalar layout");
 void ak820_eeprom_update_block_xdata(const void AK820_XDATA *buf, void *addr, size_t len) __naked {
     buf; addr; len;
     __asm

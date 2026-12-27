@@ -13,117 +13,61 @@ config = catalog.configured
 
 
 class CatalogTests(unittest.TestCase):
-    def test_v3_leader_storage_is_descriptive_not_image_proof(self):
-        for name in ('main', 'game'):
-            contract = catalog.module_contract(config.profiles.configuration(name), {'tap_dance': 8, 'key_overrides': 8})
-            settings = contract['modules']['qmk_settings']
-            leader = next(field for field in contract['modules']['ak820_settings']['fields'] if field['selector'] == 23)
-            self.assertEqual(settings['accepted_record_versions'], [3])
-            self.assertEqual(leader['enabled'], name == 'main')
-            self.assertEqual((leader['minimum'], leader['maximum'], leader['default']), (1, 1000, None))
-            self.assertFalse(contract['restore']['write_authorization_granted'])
+    def test_v4_current_contract_and_selector_namespaces(self):
+        selected = config.profiles.configuration('main')
+        self.assertEqual(config.profiles.RELEASE_PROFILES, ('main',))
+        contract = catalog.module_contract(selected, {'tap_dance': 8, 'key_overrides': 8},
+                                           leader_default={'milliseconds': 517})
+        self.assertEqual(contract['schema'], 0x082004)
+        modules = contract['modules']
+        standard = modules['qmk_settings']
+        self.assertEqual((standard['stored_record_bytes'], standard['accepted_record_versions']), (52, [4]))
+        self.assertEqual(standard['enabled_qsids'], selected['runtime_qmk_settings'])
+        fields = {f['qsid']: f for f in standard['fields']}
+        self.assertEqual(set(fields), set(range(1, 28)) - {8})
+        self.assertEqual((fields[6]['default'], fields[21]['width_bytes'], fields[21]['wire_width_bytes']), (5000, 2, 4))
+        for selector, bit in ((22, 0), (23, 1), (24, 2), (26, 3)):
+            self.assertEqual((fields[selector]['offset'], fields[selector]['bit'], fields[selector]['default']),
+                             (0x798, bit, 0))
+        private = modules['ak820_settings']
+        self.assertEqual((standard['wire_prefix'], private['wire_prefix']), (0xfe, 0xfd))
+        self.assertEqual(standard['reset_scope'], 'standard-only')
+        pfields = {f['selector']: f for f in private['fields']}
+        self.assertEqual(set(pfields), {22, 23})
+        self.assertEqual(private['enabled_selectors'], [22, 23])
+        header = modules['ak820_header']
+        self.assertEqual(header['enabled_selectors'], [24, 25])
+        self.assertEqual(header['wire_prefix'], 0xfd)
+        self.assertTrue(header['set_requires_unlock'])
+        self.assertFalse(header['get_requires_unlock'])
+        self.assertEqual(header['echo_from'], {'get': 2, 'set': 1, 'error': 1})
+        layer, one_shot = header['fields']
+        self.assertEqual((layer['selector'], layer['offset'], layer['default']), (24, 3, 1))
+        self.assertEqual(layer['allowed_values'], [1, 2, 4, 8, 16, 32])
+        self.assertEqual((one_shot['selector'], one_shot['offset'], one_shot['bit']), (25, 5, 2))
+        self.assertEqual((one_shot['allowed_values'], one_shot['default']), ([0, 1], 1))
+        self.assertTrue(modules['alt_repeat_keys']['enabled'])
+        self.assertEqual(modules['alt_repeat_keys']['enabled_entries'], 8)
+        self.assertEqual((pfields[22]['offset'], pfields[23]['offset'], pfields[23]['default']),
+                         (0x791, 0x794, 517))
+        self.assertEqual(modules['alt_repeat_keys']['entry_offsets'], list(range(0x7c0, 0x7f0, 6)))
+        self.assertEqual(contract['limits']['key_overrides']['stored_layer_mask'], [0, 65535])
+        self.assertFalse(contract['restore']['write_authorization_granted'])
+        self.assertTrue(contract['restore']['exact_reviewed_image_required'])
+        self.assertEqual(contract['migration']['accepted_source_schemas'], [0x082004])
+        self.assertFalse(contract['physical_behavior_verified'])
+        for kind in ('tap_dance', 'key_overrides'):
+            self.assertEqual(modules[kind]['enabled_entries'], 8)
+            for offset in modules[kind]['entry_offsets']:
+                self.assertEqual(offset // 64, (offset + 9) // 64)
 
-    def test_v3_wire_and_ranges_match_classic_vial_and_private_fields(self):
-        expected = {1: (0, 15), 2: (0, 10000), 3: (0, 127),
-                    4: (0, 1000), 6: (0, 60000), 7: (0, 10000),
-                    18: (0, 1000), 19: (0, 1000)}
-        for name, private_ids in (('main', [22, 23]), ('game', [22])):
-            config_value = config.profiles.configuration(name)
-            self.assertEqual(config_value['runtime_ak820_settings'], private_ids)
-            marker = {'format': 'ak820-leader-default-1', 'milliseconds': 517}
-            modules = catalog.module_contract(config_value, {'tap_dance': 8, 'key_overrides': 8},
-                                              leader_default=marker)['modules']
-            standard, private = modules['qmk_settings'], modules['ak820_settings']
-            self.assertEqual((standard['wire_prefix'], standard['wire_commands'], standard['reset_scope']),
-                             (0xfe, {'query': 9, 'get': 10, 'set': 11, 'reset': 12}, 'standard-only'))
-            self.assertEqual((private['wire_prefix'], private['wire_commands']),
-                             (0xfd, {'get': 10, 'set': 11}))
-            self.assertEqual((private['selector_encoding'], private['selector_offset']), ('uint16-le', 2))
-            self.assertEqual(private['enabled_selectors'], private_ids)
-            self.assertEqual({f['qsid']: (f['minimum'], f['maximum']) for f in standard['fields']}, expected)
-            self.assertEqual({f['qsid']: f['allowed_mask'] for f in standard['fields'] if 'allowed_mask' in f},
-                             {1: 15, 3: 127})
-            public = {f['qsid']: f for f in standard['fields']}
-            self.assertEqual(public[18]['consumers'], ['tap_code', 'vial_keycode_tap'])
-            self.assertEqual(public[18]['consumer_key_filter'], 'except-basic-caps-lock')
-            self.assertEqual(public[19]['consumers'], ['tap_code'])
-            self.assertEqual('auto-shift-repeat' in public[7]['consumers'], 3 in standard['enabled_qsids'])
-            fields = {f['selector']: f for f in private['fields']}
-            self.assertTrue(all('qsid' not in f for f in private['fields']))
-            self.assertEqual((fields[22]['offset'], fields[22]['minimum'], fields[22]['maximum']),
-                             (catalog.extensions.SETTINGS_ADDR + 17, 0, 1))
-            self.assertEqual((fields[23]['offset'], fields[23]['minimum'], fields[23]['maximum'], fields[23]['default']),
-                             (catalog.extensions.SETTINGS_ADDR + 20, 1, 1000, 517))
-            self.assertEqual(standard['accepted_record_versions'], [3])
-
-    def test_current_profile_contracts_use_schema03(self):
-        names = config.profiles.RELEASE_PROFILES
-        for name in names:
-            selected = config.profiles.configuration(name)
-            self.assertEqual(selected['nvm_schema'], config.profiles.EXTENSION_SCHEMA)
-            contract = catalog.module_contract(selected, {'tap_dance': 8, 'key_overrides': 8})
-            for feature, module in (('tap-dance', 'tap_dance'), ('key-overrides', 'key_overrides')):
-                self.assertEqual(contract['modules'][module]['enabled_entries'],
-                                 8 if feature in selected['optional_features'] else 0)
-            self.assertEqual(contract['modules']['qmk_settings']['enabled_qsids'],
-                             selected['runtime_qmk_settings'])
-            self.assertFalse(contract['restore']['write_authorization_granted'])
-            self.assertFalse(contract['physical_behavior_verified'])
-
-    def test_settings_sources_are_limited_to_the_exact_current_image(self):
-        for name in config.profiles.RELEASE_PROFILES:
-            with self.subTest(profile=name):
-                current = config.profiles.configuration(name)
-                storage = catalog.module_contract(current, {'tap_dance': 8, 'key_overrides': 8})
-                migration = storage['migration']
-                self.assertEqual(migration['accepted_source_schemas'], [current['nvm_schema']])
-                self.assertEqual(migration['scope'], 'exact-current-image-only')
-                self.assertTrue(migration['explicit_target_required'])
-                self.assertFalse(migration['schema03_downgrade_supported'])
-                self.assertNotIn('schema01_new_layers', migration)
-                self.assertNotIn('schema02-nonempty-combos', migration['preserves'])
-                restore = storage['restore']
-                self.assertTrue(restore['exact_reviewed_image_required'])
-                self.assertTrue(restore['offline_only'])
-                self.assertFalse(restore['write_authorization_granted'])
-                self.assertNotIn('legacy_target_extensions', restore)
-                self.assertEqual(storage['modules']['qmk_settings']['accepted_record_versions'],
-                                 [current['compact_controls_version']])
-
-    def test_individual_module_contracts_are_capability_aware(self):
-        limits={'tap_dance':8,'key_overrides':8}
-        for name,td,ko,qsids in (('creative',8,0,[1,2,6,7,18,19]),
-                ('main',8,8,[1,2,3,4,6,7,18,19]), ('onehand',8,0,[1,2,6,7,18,19])):
-            with self.subTest(name=name):
-                contract=catalog.module_contract(config.profiles.configuration(name),limits)
-                modules=contract['modules']
-                self.assertEqual(modules['tap_dance']['enabled_entries'],td)
-                self.assertEqual(modules['key_overrides']['enabled_entries'],ko)
-                self.assertEqual(modules['qmk_settings']['enabled_qsids'],qsids)
-                self.assertEqual(modules['tap_dance']['stored_entries'],8)
-                self.assertEqual(modules['key_overrides']['stored_entries'],8)
-                fields={f['qsid']:f for f in modules['qmk_settings']['fields']}
-                self.assertEqual(fields[4]['enabled'], name == 'main')
-                self.assertEqual(fields[4]['consumers'], ['compact-auto-shift'] if name == 'main' else [])
-                self.assertEqual(fields[7]['maximum'],10000)
-                self.assertFalse(contract['limits']['qmk_settings']['tap_dance_term_uses_qsid7'])
-                self.assertFalse(contract['restore']['write_authorization_granted'])
-                self.assertFalse(contract['physical_behavior_verified'])
-                for module in ('tap_dance','key_overrides'):
-                    for offset in modules[module]['entry_offsets']:
-                        self.assertEqual(offset//64,(offset+9)//64)
-
-    def test_explicit_legacy_schema02_has_no_extension_storage_or_enabled_settings(self):
-        contract=catalog.module_contract(config.profiles.configuration('full'),{'tap_dance':8,'key_overrides':8})
-        self.assertEqual(contract['modules']['tap_dance']['stored_entries'],0)
-        self.assertEqual(contract['modules']['qmk_settings']['fields'],[])
-        self.assertEqual(contract['modules']['qmk_settings']['accepted_record_versions'], [])
-        self.assertEqual(contract['migration']['accepted_source_schemas'], [])
-        self.assertFalse(contract['migration']['schema03_downgrade_supported'])
-        forged=config.profiles.configuration('full-tap-dance')
-        forged['runtime_qmk_settings']=[1,2,7,18,19]
-        with self.assertRaises(ValueError):catalog.module_contract(forged,{'tap_dance':8,'key_overrides':8})
-        with self.assertRaises(ValueError):catalog.module_contract(config.profiles.configuration('full-tap-dance'),{'tap_dance':7,'key_overrides':8})
+    def test_v4_rejects_wrong_capacity_and_historical_contract(self):
+        selected = config.profiles.configuration('main')
+        with self.assertRaises(ValueError):
+            catalog.module_contract(selected, {'tap_dance': 7, 'key_overrides': 8})
+        historical = config.profiles.configuration('full')
+        with self.assertRaises(ValueError):
+            catalog.module_contract(historical, {'tap_dance': 8, 'key_overrides': 8})
 
     def test_fingerprint_binds_bytes_addresses_and_holes(self):
         image = {0x28a0: 2, 0x3027: 0x22}
@@ -416,7 +360,7 @@ C:   00002EF2  _ak820_direct_cancel               ak820_rgb_shared
     def test_absolute_xdata_bounds_and_overlap(self):
         for old, new in (('00000DDF', '0000043F'), ('00000DDF', '00000F0B'),
                          ('00000ED5', '00001000'), ('00000ED5', '00000DDF'),
-                         ('0000B6B0', '0000C700'), ('00002EF2', '00003000')):
+                         ('0000B6B0', '0000D700'), ('00002EF2', '00003000')):
             with self.subTest(address=new):
                 with self.assertRaises(ValueError):
                     self.contract(self.MAP.replace(old, new))

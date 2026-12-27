@@ -1,144 +1,136 @@
 {
   "format": "ak820-ci-packing-receipt-1",
   "hardware_validated": false,
-  "program": {
-    "ihx_sha256": "652ee9b583a285cea779d3937b8bcd84035e391d823d71d8ea1d34db2fdef880",
-    "symbols_sha256": "934f49ebf4d4c01a64c775e2f7b6e9cd2d7f8ad8d3fad50167d1483dec3112d1",
-    "schema": 532482
-  },
   "host_files": {
     "AK820.cmd": {
-      "size": 1149,
-      "sha256": "dddbfaad0da2f79d3353bd2238eae323db53b0a066736c7743e84a845b77aaa0"
+      "sha256": "6ac919855c075fdac596fe15ec2f27682388498a863c2c0dd1a6f7737e09799d",
+      "size": 304
     },
     "AK820.sh": {
-      "size": 515,
-      "sha256": "9a8ebbc2ed64d2d0ac6ea7f4d1251d5de630c8af78465dee3acfdc833b4528fb"
+      "sha256": "9a8ebbc2ed64d2d0ac6ea7f4d1251d5de630c8af78465dee3acfdc833b4528fb",
+      "size": 515
     },
     "qmk-8051-ak820/util/ak820_ci_authorization.py": {
-      "size": 13337,
-      "sha256": "91e7f29dfed79968e7a32c3f29b1c46470a1294f97765981b02790d0f504c561"
+      "sha256": "611ca914a7e167b50ed0363c63e4aeedd1ecd3881d2c29610c3153badf52f303",
+      "size": 16530
     },
     "qmk-8051-ak820/util/ak820_diagnose.py": {
-      "size": 13505,
-      "sha256": "2a3dd74d73d1b135107468d330818896a7158e16f4e4031b1c1757f14854dc0d"
+      "sha256": "88fd6ca8badc34e4c816f401e9971b043ea6a9554c03f9e76469fb13615bd48d",
+      "size": 16586
     },
     "qmk-8051-ak820/util/ak820_extension_settings.py": {
-      "size": 4191,
-      "sha256": "89bd2be1774ee3d3cdd7d53d023ff93d9498d184673b378dd979887c6ca21339"
+      "sha256": "3a05aafd0279a0c81241c00d63bd8f73026a029dc7d77b9e224ae53236b1015d",
+      "size": 12887
+    },
+    "qmk-8051-ak820/util/ak820_leader_marker.py": {
+      "sha256": "9029e6c1ef1bffd456955cd22199eb79fd8f273c7030cb843e5b9cf41499affc",
+      "size": 3041
     },
     "qmk-8051-ak820/util/ak820_profiles.py": {
-      "size": 7864,
-      "sha256": "f763251ef138f42773b79f9cf74eccee8b7498f3ef862914f04e68f822983a2f"
+      "sha256": "fbdcfb39fc15b865e7d4015fff8f81d1a9782e509e02d7fb27aa75f28635b641",
+      "size": 17436
     },
     "qmk-8051-ak820/util/ak820_release_manifest.py": {
-      "size": 2701,
-      "sha256": "ce88a92cf70129648fffa0063227e1db513e1f91900bc1065d56551971faa40b"
+      "sha256": "6670e0576d3322b8c5e3841eecfe2fe3433576f15c45f0b720bf77db95550dd4",
+      "size": 3268
     },
     "qmk-8051-ak820/util/ak820_tool.py": {
-      "size": 22775,
-      "sha256": "9f7fcacc803be7c3e1bc18dcfc11f50b24960be9f1c48a3e6268fbacc1113f92"
+      "sha256": "c8feb687a03693ae2fd61c911e9216a633609767f87e5f8c67a2560eca1ecbe0",
+      "size": 23524
     },
     "qmk-8051-ak820/util/native_macro_import.py": {
-      "size": 2499,
-      "sha256": "572f153de6ec9a71eefa8fd87c5ba2bd7da602619131e3ec66fa63d9a742b07f"
+      "sha256": "572f153de6ec9a71eefa8fd87c5ba2bd7da602619131e3ec66fa63d9a742b07f",
+      "size": 2499
     },
     "qmk-8051-ak820/util/pack_ak820.py": {
-      "size": 24994,
-      "sha256": "b97efc8b82e995144146c87d5bfd0f1086dab98aed9f530410eedc2258661b2b"
+      "sha256": "6283a99ca5c6bea726a3a3f41c7d657c3b7e3d6d48ad82e882ba0064b7795178",
+      "size": 27832
     },
     "qmk-8051-ak820/util/prepare_ak820_trial.py": {
-      "size": 5745,
-      "sha256": "91458b9a14bad55f9bb9a056ec43f8daec0ffe996f21f4ffc15e9f6730aa9fc2"
+      "sha256": "d9dc7156b94de69672a43d7243001bc6bbfc5e1a7f934e0acfa6c96a0b8c0076",
+      "size": 8550
     },
     "tools/ak820_device_protocol.py": {
-      "size": 28081,
-      "sha256": "6fc381c0ffb0553f238afc531a3a9a81fee19ec78b623959befb4a4f80584d5a"
+      "sha256": "d8aa68edccb9c4a615b82c21a3e56bfe332932bd6293dcbf20276543cd91c024",
+      "size": 49864
     },
     "tools/build_ci_release.py": {
-      "size": 21540,
-      "sha256": "3931f1a6939fe5d00ce726b41c92cbb68a3c19b2df2834ebd96283e9220a3acf"
-    },
-    "tools/build_linux_installer.py": {
-      "size": 7823,
-      "sha256": "8865cf30731c905ffb15933e28428ccc0ca34d1509f1e2da6a705e4d7fc28f97"
+      "sha256": "96af5806e3e12a191070b9aa87c32a8ae89dc662c01c569ffb6a0d4f896079be",
+      "size": 38319
     },
     "tools/build_release_bundle.py": {
-      "size": 12554,
-      "sha256": "47a2f544f4a814c414bf67c10959ccd4ea9fca7c2f7a94b55a0ee419b974d3e7"
-    },
-    "tools/build_windows_installer.py": {
-      "size": 8190,
-      "sha256": "8fd2f9eb5c337da8fce82e58ab7efcd7a82be407136bfb253b82973c3288899d"
+      "sha256": "70ffb0ed2c2b1e770764f328e02c3ebb6957cc4d4a70a8ac9bf6cbc87c61451f",
+      "size": 13653
     },
     "tools/installer/70-ak820.rules": {
-      "size": 339,
-      "sha256": "f0b85bb730963057350a6a9cfe35e1f17e2859a5bfbcebfce9fccaa6534a3a52"
+      "sha256": "f0b85bb730963057350a6a9cfe35e1f17e2859a5bfbcebfce9fccaa6534a3a52",
+      "size": 339
     },
     "tools/installer/ak820.py": {
-      "size": 49478,
-      "sha256": "23d4fa854d3bf7471c4b9a25a11390ac960ec4fe2c63cfea490d06d66a730a84"
-    },
-    "tools/installer/gui.py": {
-      "size": 21396,
-      "sha256": "1a4d315ee9c49fcd2f9827809eb464e1122aeb81c6841a2c6c7160a047436469"
+      "sha256": "94ce7a1aaa3142e0562011f3464b02ba5b8e775c86466bd495ee554f243b52e3",
+      "size": 69860
     },
     "tools/installer/i18n.py": {
-      "size": 21250,
-      "sha256": "94901c2826c7936410f9e799518c4a6ccdff7d1800f10784d03d81c53dc45dd5"
+      "sha256": "25ae9220985439c81b9901081311dfbf98a6556f87129132b17012727c822e57",
+      "size": 21661
     },
-    "tools/installer/requirements-build-linux.txt": {
-      "size": 451,
-      "sha256": "34661fb47f32cc9c7151b7e22f91ddb416edd3bdacdff6cf3bf1693d3825993e"
-    },
-    "tools/installer/requirements-build-windows.txt": {
-      "size": 235,
-      "sha256": "fe92377176d05e83a805899a51be8569cfc63768609bae64c543641f9d715bd5"
+    "tools/installer/profile-catalog.json": {
+      "sha256": "01cad3586380c3d949477dc4df2d3f9e2cba093fc1899c2f7f6f5479f1c03807",
+      "size": 550
     },
     "tools/installer/requirements.txt": {
-      "size": 15,
-      "sha256": "6e78c6c5a61dbebf36f570a14685c795efcdb3d8bb6b6118b6aa78dd0aca54d4"
+      "sha256": "6e78c6c5a61dbebf36f570a14685c795efcdb3d8bb6b6118b6aa78dd0aca54d4",
+      "size": 15
+    },
+    "tools/installer/settings-catalog.json": {
+      "sha256": "e3e9de38b3dbbf3234245894e3b4860aa349cd99065869cdd804a0f5d3abe8d0",
+      "size": 300783
     },
     "tools/installer/settings_backup.py": {
-      "size": 45837,
-      "sha256": "4146f7f4ec48c4bbee84f792381a73e6c4dcc774813dafe67ad70852fb8b9185"
+      "sha256": "538a008860d2614050a16cbb9f0f78e8cd5878350a3c146e37f4e525b9e3d61e",
+      "size": 71536
     },
     "tools/installer/settings_workflow.py": {
-      "size": 11413,
-      "sha256": "677d93b42a8e58baf903bf6d2ae64ee40a4f8a97f4a001f6cfa530537728d4b1"
+      "sha256": "3696f94d1b7b07241227847a14b271695884babd2e9daa5a105f70f7ced31f8e",
+      "size": 19462
     }
   },
   "packing": {
-    "physical_usb_opened": false,
     "hardware_validated": false,
-    "recovery_byte_equal": true,
+    "images": {
+      "ak820-vial-trial.bin": {
+        "build_id": 532484,
+        "sha256": "6d9ec676cef50ad49694e3ef34fd6a6d3e5056a07f8895e1a5a27a244b9959a5",
+        "size": 51136,
+        "trial": true
+      },
+      "restore-native.bin": {
+        "restores": "native application/settings from the original recovery backup",
+        "sha256": "d7152819712470cf37a0c29d69b756edc4a51aca1d20c13e1fcf4b96f9638535",
+        "size": 51136
+      }
+    },
     "install_modes": [
       "permanent",
       "trial"
     ],
-    "images": {
-      "ak820-vial-trial.bin": {
-        "trial": true,
-        "build_id": 532482,
-        "sha256": "417916264f33bd10e30d0b7ab9ef741d6c455df39accbf0dd243d9413fa57c56",
-        "size": 51136
-      },
-      "restore-native.bin": {
-        "size": 51136,
-        "sha256": "d7152819712470cf37a0c29d69b756edc4a51aca1d20c13e1fcf4b96f9638535",
-        "restores": "native application/settings from the original recovery backup"
-      }
-    },
+    "level": "Offline exact-profile packing using private OEM references; no device operation",
     "permanent": {
-      "trial": false,
-      "build_id": 532482,
-      "sha256": "906540052d4deba89eddfd617315299fee05299e24bc33027b2d857603f7701c",
-      "size": 51136
+      "build_id": 532484,
+      "sha256": "5580785d70d192afeb1047032761a748fd63bc9f721faf1ffe5f029794c5581d",
+      "size": 51136,
+      "trial": false
     },
+    "physical_usb_opened": false,
+    "recovery_byte_equal": true,
     "reference_hashes": {
-      "stock": "1dc3e2f79bd03d0bdc4e7a0fc43241e6e89445799948990725ee644ec45c09d1",
-      "native": "d7152819712470cf37a0c29d69b756edc4a51aca1d20c13e1fcf4b96f9638535"
-    },
-    "level": "Offline exact work-profile packing using private OEM references; no device operation"
+      "native": "d7152819712470cf37a0c29d69b756edc4a51aca1d20c13e1fcf4b96f9638535",
+      "stock": "1dc3e2f79bd03d0bdc4e7a0fc43241e6e89445799948990725ee644ec45c09d1"
+    }
+  },
+  "program": {
+    "ihx_sha256": "f3e8c497a798fae2c953a73a880b589edf70401cd07cb5a23fcffa872cd32786",
+    "schema": 532484,
+    "symbols_sha256": "809f349e1a856bcf9de7df5ef0d4f15be866e1f2be837c2809739775c271a5da"
   }
 }

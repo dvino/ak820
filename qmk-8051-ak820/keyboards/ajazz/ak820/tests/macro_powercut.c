@@ -228,6 +228,9 @@ int main(void) {
     unsigned long max_operations, cut;
     volatile unsigned long cases = 0;
     unsigned order;
+    require(DYNAMIC_KEYMAP_MACRO_EEPROM_ADDR == 0x0800 && MACRO_SIZE == 4096 &&
+            MACRO_BASE + MACRO_SIZE == AK820_JOURNAL_DATA &&
+            AK820_MACRO_BUSY_ADDR == 0x07f0, "v4 macro and metadata bounds");
     parser_tests();
     memset(new_stream, 'N', 32);
     new_stream[32] = 1; new_stream[33] = 5; new_stream[34] = 3; new_stream[35] = 0x52;

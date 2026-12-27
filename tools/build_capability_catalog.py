@@ -98,79 +98,93 @@ def fixed_limits_from_sources(sources):
 
 
 def module_contract(configuration, limits, *, leader_default=None):
-    """Describe enabled consumers separately from dormant schema03 storage.
-
-    This is descriptive metadata only. Entry qualification is still performed
-    by inspect_entry's exact-image evidence pipeline.
-    """
+    """Describe the current schema; qualification still requires exact-image evidence."""
     configured.profiles.validate_build_configuration(configuration)
-    enabled = set(configuration['optional_features'])
-    schema03 = configuration['nvm_schema'] == extensions.SCHEMA
+    configured.require(configuration['nvm_schema'] == extensions.SCHEMA and
+                       configuration.get('compact_controls_version') == 4,
+                       'Only the current v4 storage contract is supported')
+    enabled = set(configuration['base_features']) | set(configuration['optional_features'])
     modules = {}
-    for kind, feature, define in (('tap_dance', 'tap-dance', 'tap_dance'),
-                                 ('key_overrides', 'key-overrides', 'key_overrides')):
-        count = limits[define] if schema03 else 0
-        configured.require(count == (8 if schema03 else 0), 'Unknown typed module capacity')
-        modules[kind] = {'enabled': feature in enabled,
-            'stored_entries': count, 'enabled_entries': count if feature in enabled else 0,
-            'entry_bytes': 10, 'codec': 'ak820_extension_settings.validate_entry', 'entry_offsets': [extensions.slot_offset(kind,i) for i in range(count)],
+    for kind, feature in (('tap_dance', 'tap-dance'), ('key_overrides', 'key-overrides')):
+        count = limits[kind]
+        configured.require(count == 8, 'Unknown typed module capacity')
+        modules[kind] = {'enabled': feature in enabled, 'stored_entries': count,
+            'enabled_entries': count if feature in enabled else 0, 'entry_bytes': 10,
+            'codec': 'ak820_extension_settings.validate_entry',
+            'entry_offsets': [extensions.slot_offset(kind, i) for i in range(count)],
             'wire_get_operation': 1 if kind == 'tap_dance' else 5,
             'wire_set_operation': 2 if kind == 'tap_dance' else 6}
-    names = {1: ('grave_escape_flags', ['grave-escape']),
-             2: ('combo_term_ms', ['two-key-combos']),
-             4: ('auto_shift_timeout_ms', ['compact-auto-shift']),
-             7: ('tapping_term_ms', ['compact-mod-tap','compact-layer-tap','space-cadet']),
-             18: ('tap_code_delay_ms', ['tap_code','tap_code16']),
-             19: ('caps_lock_delay_ms', ['tap_code','tap_code16'])}
-    names.update({3: ('auto_shift_flags', ['auto-shift']), 6: ('one_shot_timeout_ms', ['one-shot']), 22: ('caps_word_language', ['caps-word']), 23: ('leader_timeout_ms', ['leader'])})
-    qsids = configuration['runtime_qmk_settings']
-    settings = []
-    private_settings = []
-    version = configuration.get('compact_controls_version', 1) if schema03 else None
-    if version == 3:
-        # main links tap_code for basic taps and vial_keycode_tap for extended
-        # macro taps. Only the former selects a dedicated Caps Lock delay.
-        if 3 in qsids:
-            names[7][1].append('auto-shift-repeat')
-        names[18] = ('tap_code_delay_ms', ['tap_code','vial_keycode_tap'])
-        names[19] = ('caps_lock_delay_ms', ['tap_code'])
-    if schema03:
-        for qsid, (offset,width,low,high,default) in sorted(extensions.fields_for(version).items()):
-            name, consumers = names[qsid]
-            private = version == 3 and qsid in extensions.PRIVATE_SETTINGS
-            active_ids = configuration.get('runtime_ak820_settings', []) if private else qsids
-            field = {('selector' if private else 'qsid'): qsid, 'name': name, 'stored': True,
-                'enabled': qsid in active_ids, 'offset': extensions.SETTINGS_ADDR+offset,
-                'width_bytes': width, 'encoding': 'uint8' if width == 1 else 'uint16-le',
-                'minimum': low, 'maximum': high,
-                'default': leader_default['milliseconds'] if qsid == 23 and leader_default is not None else default,
-                **({'default_source': 'exact-image-marker-required'} if qsid == 23 else {}),
-                **({'allowed_mask': (0x7f if version == 3 else 0x1d)} if qsid == 3 else {}),
-                **({'allowed_mask': 0x0f} if qsid == 1 else {}),
-                **({'zero_means': 'unlimited'} if qsid == 6 else {}),
-                'consumers': consumers if qsid in active_ids else [],
-                'consumer_key_filter': ('caps-lock' if qsid == 19 else
-                                        ('except-basic-caps-lock' if version == 3 else 'except-caps-lock')
-                                        if qsid == 18 else None)}
-            (private_settings if private else settings).append(field)
+    modules['alt_repeat_keys'] = {'enabled': 'alternate-repeat' in enabled,
+        'stored_entries': 8, 'enabled_entries': 8 if 'alternate-repeat' in enabled else 0,
+        'entry_bytes': 6, 'entry_offsets': [0x7c0 + 6 * i for i in range(8)],
+        'codec': 'ak820_extension_settings.validate_alt_repeat'}
+    names = {1: 'grave_escape_flags', 2: 'combo_term_ms', 3: 'auto_shift_flags',
+             4: 'auto_shift_timeout_ms', 5: 'one_shot_tap_toggle', 6: 'one_shot_timeout_ms',
+             7: 'tapping_term_ms', 9: 'mouse_delay', 10: 'mouse_interval',
+             11: 'mouse_delta', 12: 'mouse_max_speed', 13: 'mouse_time_to_max',
+             14: 'wheel_delay', 15: 'wheel_interval', 16: 'wheel_max_speed',
+             17: 'wheel_time_to_max', 18: 'tap_code_delay_ms', 19: 'caps_lock_delay_ms',
+             20: 'tapping_toggle', 21: 'magic', 22: 'permissive_hold',
+             23: 'hold_on_other_press', 24: 'retro_tapping', 25: 'quick_tap_term_ms',
+             26: 'chordal_hold', 27: 'flow_tap_term_ms'}
+    private_names = {22: 'caps_word_language', 23: 'leader_timeout_ms'}
+    standard, private = [], []
+    for key, (offset, width, low, high, default) in extensions.V4_FIELDS.items():
+        is_private = key.startswith('ak820_')
+        selector = int(key[6:] if is_private else key)
+        active = configuration.get('runtime_ak820_settings', []) if is_private else configuration['runtime_qmk_settings']
+        field = {('selector' if is_private else 'qsid'): selector,
+            'name': (private_names if is_private else names)[selector], 'stored': True,
+            'enabled': selector in active, 'offset': extensions.SETTINGS_ADDR + offset,
+            'width_bytes': width, 'wire_width_bytes': 4 if not is_private and selector == 21 else width,
+            'encoding': 'uint8' if width == 1 else 'uint16-le',
+            'minimum': low, 'maximum': high,
+            'default': leader_default['milliseconds'] if is_private and selector == 23 and leader_default is not None else default,
+            **({'default_source': 'exact-image-marker-required'} if is_private and selector == 23 else {}),
+            **({'allowed_mask': 0x7f} if not is_private and selector == 3 else {}),
+            **({'allowed_mask': 0x0f} if not is_private and selector == 1 else {}),
+            **({'zero_means': 'unlimited'} if not is_private and selector == 6 else {})}
+        (private if is_private else standard).append(field)
+    for key, bit in extensions.V4_BITS.items():
+        selector = int(key)
+        standard.append({'qsid': selector, 'name': names[selector], 'stored': True,
+            'enabled': selector in configuration['runtime_qmk_settings'],
+            'offset': extensions.SETTINGS_ADDR + 24, 'width_bytes': 1, 'wire_width_bytes': 1,
+            'encoding': 'bit', 'bit': bit, 'minimum': 0, 'maximum': 1, 'default': 0})
+    standard.sort(key=lambda field: field['qsid'])
+    private.sort(key=lambda field: field['selector'])
     modules['qmk_settings'] = {'enabled': 'qmk-settings' in enabled,
-        'stored_record_bytes': 24 if schema03 else 0,
-        'record_version': version,
-        'accepted_record_versions': [version] if schema03 else [],
-        'record_offset': extensions.SETTINGS_ADDR if schema03 else None,
-        'enabled_qsids': list(qsids), 'fields': settings,
+        'stored_record_bytes': 52, 'record_version': 4, 'accepted_record_versions': [4],
+        'record_offset': extensions.SETTINGS_ADDR,
+        'enabled_qsids': list(configuration['runtime_qmk_settings']), 'fields': standard,
         'wire_prefix': 0xfe, 'wire_commands': {'query': 9, 'get': 10, 'set': 11, 'reset': 12},
-        **({'reset_scope': 'standard-only', 'selector_encoding': 'uint16-le', 'selector_offset': 2}
-           if version == 3 else {})}
-    if version == 3:
-        modules['ak820_settings'] = {'enabled': 'qmk-settings' in enabled,
-            'enabled_selectors': configuration['runtime_ak820_settings'], 'fields': private_settings,
-            'wire_prefix': 0xfd, 'wire_commands': {'get': 10, 'set': 11},
-            'selector_encoding': 'uint16-le', 'selector_offset': 2}
-    # Low-level OEM conversion and historical codecs are not settings sources.
+        'reset_scope': 'standard-only', 'selector_encoding': 'uint16-le', 'selector_offset': 2}
+    modules['ak820_settings'] = {'enabled': 'qmk-settings' in enabled,
+        'enabled_selectors': [field['selector'] for field in private if field['enabled']], 'fields': private,
+        'wire_prefix': 0xfd, 'wire_commands': {'get': 10, 'set': 11},
+        'selector_encoding': 'uint16-le', 'selector_offset': 2}
+    # These selectors point into eeconfig. They are never appended to the
+    # 52-byte QS record or passed through its reset or CRC calculation.
+    header_ids = [i for i in configuration['runtime_ak820_settings'] if i in (24, 25)]
+    modules['ak820_header'] = {
+        'enabled': bool(header_ids), 'enabled_selectors': header_ids,
+        'wire_prefix': 0xfd, 'wire_commands': {'get': 10, 'set': 11},
+        'selector_encoding': 'uint16-le', 'selector_offset': 2,
+        'get_value_offset': 1, 'set_value_offset': 4,
+        'set_requires_unlock': True, 'get_requires_unlock': False,
+        'status_offset': 0, 'success_status': 0, 'error_status': 255,
+        'echo_from': {'get': 2, 'set': 1, 'error': 1},
+        'reset_command': 6, 'preserved_by_qmk_settings_reset': True,
+        'fields': [
+            {'selector': 24, 'name': 'default_layer_mask', 'enabled': 24 in header_ids,
+             'stored': True, 'offset': 3, 'width_bytes': 1, 'wire_width_bytes': 1,
+             'encoding': 'uint8', 'allowed_values': [1, 2, 4, 8, 16, 32], 'default': 1},
+            {'selector': 25, 'name': 'one_shot_enabled', 'enabled': 25 in header_ids,
+             'stored': True, 'offset': 5, 'width_bytes': 1, 'wire_width_bytes': 1,
+             'encoding': 'bit', 'bit': 2, 'allowed_values': [0, 1], 'default': 1}]}
     profile = configuration['profile']
-    current = (profile in configured.profiles.RELEASE_PROFILES
-               and configuration == configured.profiles.configuration(profile))
+    current = (profile in configured.profiles.RELEASE_PROFILES and
+               configuration == configured.profiles.configuration(profile))
     return {'format': 'ak820-module-storage-contract-1', 'schema': configuration['nvm_schema'],
         'address_space': 'NVM-relative', 'modules': modules,
         'migration': {'scope': 'exact-current-image-only', 'explicit_target_required': True,
@@ -178,20 +192,17 @@ def module_contract(configuration, limits, *, leader_default=None):
             'schema03_downgrade_supported': False,
             'preserves': ['source-keymap-layers', 'source-encoder-map', 'nonempty-combos', 'published-macros'],
             'macro_capacity_check_required': True},
-        'restore': {'backup_format': 'ak820-settings-backup-2' if schema03 else 'ak820-settings-backup-1',
+        'restore': {'backup_format': 'ak820-settings-backup-2',
             'exact_reviewed_image_required': True, 'offline_only': True,
             'inactive_data': 'preserve; reject differences before any write',
             'write_authorization_granted': False, 'failure_action': 'stop-without-retry'},
-        'limits': {'tap_dance': {'maximum_waiting_gestures': 1, 'maximum_gesture_presses': 2,
-            'term_zero_default_ms': 200, 'explicit_term_ms': [1,32767],
-            'physical_sources_only': True, 'special_action_outputs': False},
+        'limits': {'tap_dance': {'maximum_waiting_gestures': 1, 'distinct_gestures': ['tap', 'hold', 'double', 'tap-hold'],
+            'third_and_later': 'emit-three-singles-then-one-per-press',
+            'default_term_ms': 200, 'explicit_term_ms': [0, 32767], 'expires_when': 'elapsed > term',
+            'physical_sources_only': True, 'special_action_outputs': ['consumer', 'caps-word-toggle', 'mouse-keys',
+                'LM', 'TO', 'MO', 'DF', 'TG']},
             'key_overrides': {'maximum_captured_triggers': 1, 'first_matching_row_wins': True,
-                'layer_mask': [1,63], 'runtime_enablement_persisted': False,
-                'callbacks': False},
-            'qmk_settings': {'delays_apply_to': names[18][1],
-                'delays_do_not_apply_to': ['compact-tap-hold','space-cadet','tap-dance','vial-macro-down-up']
-                                          + (['auto-shift'] if version == 3 else []),
-                'tap_dance_term_uses_qsid7': False}},
+                'stored_layer_mask': [0, 65535], 'active_layer_bits': [0, 5], 'runtime_enablement_persisted': False, 'callbacks': False}},
         'physical_behavior_verified': False, 'power_loss_persistence_verified': False}
 
 
@@ -275,7 +286,7 @@ def inspect_entry(build, toolchain):
     configuration = inspected['configuration']
     limits = fixed_limits(build)
     leader_default = None
-    if configuration.get('compact_controls_version') == 3 and 'qmk-settings' in configuration['optional_features']:
+    if configuration.get('compact_controls_version') == 4 and 'qmk-settings' in configuration['optional_features']:
         from ak820_leader_marker import extract_linked
         leader_default = extract_linked((build / 'ajazz_ak820_vial.map').read_text('ascii'), code)
     result = {'model': MODEL, 'profile': configuration['profile'],

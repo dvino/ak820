@@ -426,37 +426,34 @@ class ReleaseSafetyTests(unittest.TestCase):
         import test_settings_backup as model
 
         settings = model.settings
-        for previous, record, expected_count in (
-                (False, settings.extensions.settings_record(version=1), None),
-                (False, settings.extensions.settings_record(version=2), None),
-                (False, settings.extensions.settings_record(version=3, default_leader=713), 10),
-                (True, bytes(24), 6),
-                (True, bytes([0xff]) * 24, 6)):
-            with self.subTest(previous=previous, record=record.hex()):
+        for label, record in (
+                ('v1', settings.extensions.settings_record(version=1)),
+                ('v2', settings.extensions.settings_record(version=2)),
+                ('v3', settings.extensions.settings_record(version=3, default_leader=713)),
+                ('empty', bytes(52)), ('erased', bytes([255]) * 52),
+                ('v4', settings.extensions.settings_record(version=4, default_leader=713))):
+            with self.subTest(label=label):
                 profile, row = fixtures.profile_for('main', 91)
-                if previous:
-                    profiles = settings.ak820_profiles
-                    config = profiles._configuration('main', profiles.PROFILES['main'])
-                    row['configuration'] = config
-                    row['settings_identity'] = settings._settings_identity(
-                        config, profile['ihx_sha256'], profile['code_sha256'],
-                        profile['definition_sha256'], combo_actions=[], macro_layer_tap=False)
                 fixtures.bind(fixtures.catalog_for(row), profile)
                 nvm = bytearray(profile['payload'][settings.pack.NVM_START-settings.pack.APP_START:
                                                    settings.pack.NVM_END-settings.pack.APP_START])
-                nvm[0x6a8:0x6c0] = record
+                offset = settings.extensions.SETTINGS_ADDR
+                nvm[offset:offset+52] = record.ljust(52, b'\0')
                 device = model.WireDevice(profile, nvm)
-                folder = self.root / ('backup-' + str(previous) + '-' + record.hex())
-                if expected_count is None:
-                    with self.assertRaisesRegex(ValueError, 'v3 settings'):
+                folder = self.root / ('backup-' + label)
+                if label != 'v4':
+                    with self.assertRaisesRegex(ValueError, 'record is erased|Invalid v4 settings header'):
                         self.producer.make_backup(folder, device.rom(), profile)
                     self.assertFalse((folder / 'manifest.json').exists())
                 else:
                     backup = self.producer.make_backup(folder, device.rom(), profile)
                     values = backup['settings']['extensions']['qmk_settings']
-                    self.assertEqual(len(values), expected_count)
-                    expected = settings.extensions.decode_settings(record, version=1 if previous else 3)
+                    self.assertEqual(len(values), 30)
+                    expected = settings.extensions.decode_settings(record, version=4)
+                    self.assertEqual(len(expected), 28)
+                    expected.update(ak820_24=nvm[3], ak820_25=(nvm[5] >> 2) & 1)
                     self.assertEqual(values, expected)
+                    self.assertEqual(values['ak820_23'], 713)
                 self.assertEqual(device.requests, [])
                 self.assertEqual(device.writes, [])
 

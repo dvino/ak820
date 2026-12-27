@@ -189,7 +189,7 @@ def main():
     for key in MOUSE_DEFAULTS:
         p.add_argument('--mouse-' + key.replace('_', '-'), type=int, default=None)
     p.add_argument('--code-start', type=integer, default=0x3027)
-    p.add_argument('--code-end', type=integer, default=0xc700)
+    p.add_argument('--code-end', type=integer, default=0xd700)
     p.add_argument('--low-code-start', type=integer, default=0x28a0)
     p.add_argument('--low-code-end', type=integer, default=0x3000)
     p.add_argument('--xram-start', type=integer, default=None,
@@ -515,7 +515,7 @@ def main():
             and (xmod_result is not None) == bool(args.tail_share_xmod)
             and args.outline_max_helpers == 400 and args.iram_overlay_diagnostic is None
             and [args.code_start, args.code_end, args.low_code_start, args.low_code_end] ==
-                [0x3027, 0xc700, 0x28a0, 0x3000] and [args.xram_start, args.xram_end] == [0x440, 0x1000]):
+                [0x3027, 0xd700, 0x28a0, 0x3000] and [args.xram_start, args.xram_end] == [0x440, 0x1000]):
         if selected == configuration('pointer'):
             validate_pointer_commands(root, build, expected, toolchain, qmk)
         contract = validate_canonical_commands(root, build, expected, toolchain, qmk, selected)

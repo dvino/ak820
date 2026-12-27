@@ -78,7 +78,7 @@ def cases(fw):
     # cache, not the current layer, identifies what needs to be released.
     rows = [0] * 16
     rows[10] = 0x20
-    setup = fw.initialize() + [emitted.memory("rom", 0xC740 + 256 + (10 * 8 + 5) * 2, [0, 5])]
+    setup = fw.initialize() + [emitted.memory("rom", 0xD740 + 256 + (10 * 8 + 5) * 2, [0, 5])]
     yield run_case(fw, "momentary-layer-cache-and-toggle-preservation", setup, [
         ("mo_held", "_layer_state", 1, [2], fw.transition(rows, 100)),
         ("retained_toggle", "_layer_state", 1, [0x20], fw.call("_layer_state_set", 0x20) + vial(fw, 6)),
@@ -86,7 +86,7 @@ def cases(fw):
         ("released_clean", "_layer_state", 1, [0x20], fw.transition([0] * 16, 120) + vial(fw, 8)),
     ])
     # LM(2,LCTL) has both a layer and a HID modifier to release.
-    setup = fw.initialize() + [emitted.memory("rom", 0xC740 + (1 * 8 + 3) * 2, [0x50, 0x41])]
+    setup = fw.initialize() + [emitted.memory("rom", 0xD740 + (1 * 8 + 3) * 2, [0x50, 0x41])]
     rows = [0, 8] + [0] * 14
     yield run_case(fw, "layer-mod-cleanup", setup, [
         ("lm_down_layer", "_layer_state", 1, [4], fw.transition(rows, 100)),
@@ -96,7 +96,7 @@ def cases(fw):
     ])
     # The right-hand flag in LM's five-bit modifier encoding must not carry
     # into the action's layer field after shifting the HID modifier mask.
-    setup = fw.initialize() + [emitted.memory("rom", 0xC740, [0x50, 0x51])]
+    setup = fw.initialize() + [emitted.memory("rom", 0xD740, [0x50, 0x51])]
     yield run_case(fw, "right-layer-mod-cleanup", setup, [
         ("right_lm_layer", "_layer_state", 1, [4], fw.transition([1] + [0] * 15, 100)),
         ("right_lm_modifier", "_actual_keyboard_report", 8, [16, 0, 0, 0, 0, 0, 0, 0], []),
@@ -104,7 +104,7 @@ def cases(fw):
         ("right_lm_modifier_clear", "_actual_keyboard_report", 8, [0] * 8, []),
     ])
     # A new TG key pressed and released while unlocking must never toggle.
-    setup = fw.initialize() + [emitted.memory("rom", 0xC740 + (1 * 8 + 3) * 2, [0x52, 0x65])]
+    setup = fw.initialize() + [emitted.memory("rom", 0xD740 + (1 * 8 + 3) * 2, [0x52, 0x65])]
     yield run_case(fw, "suppressed-toggle-and-default-layer", setup, [
         ("tg_suppressed", "_layer_state", 1, [0], vial(fw, 6) + fw.transition(rows, 100) + fw.transition([0] * 16, 120)),
         ("default_preserved", "_default_layer_state", 1, [4], fw.write("_default_layer_state", [4]) + vial(fw, 8) + vial(fw, 6)),
@@ -117,26 +117,26 @@ def cases(fw):
     yield run_case(fw, "live-remap-normal-key", fw.initialize(), [
         ("original_key", "_actual_keyboard_report", 8, [0, 0, 4, 0, 0, 0, 0, 0], fw.transition(rows, 100)),
         ("released_original", "_actual_keyboard_report", 8, [0] * 8,
-         [emitted.memory("rom", 0xC756, [0, 5])] + fw.transition([0] * 16, 120)),
+         [emitted.memory("rom", 0xD756, [0, 5])] + fw.transition([0] * 16, 120)),
         ("new_assignment", "_actual_keyboard_report", 8, [0, 0, 5, 0, 0, 0, 0, 0], fw.transition(rows, 140)),
     ])
     rows = [0x20] + [0] * 15
     yield run_case(fw, "live-remap-modifier", fw.initialize(), [
         ("original_modifier", "_actual_keyboard_report", 8, [1, 0, 0, 0, 0, 0, 0, 0], fw.transition(rows, 100)),
         ("released_modifier", "_actual_keyboard_report", 8, [0] * 8,
-         [emitted.memory("rom", 0xC74A, [0, 5])] + fw.transition([0] * 16, 120)),
+         [emitted.memory("rom", 0xD74A, [0, 5])] + fw.transition([0] * 16, 120)),
     ])
     rows = [0] * 16
     rows[10] = 0x20
     yield run_case(fw, "live-remap-momentary-layer", fw.initialize(), [
         ("origin_layer", "_layer_state", 1, [2], fw.transition(rows, 100)),
         ("layer_released", "_layer_state", 1, [0],
-         [emitted.memory("rom", 0xC7EA, [0, 5])] + fw.transition([0] * 16, 120)),
+         [emitted.memory("rom", 0xD7EA, [0, 5])] + fw.transition([0] * 16, 120)),
     ])
     yield run_case(fw, "live-remap-before-unlock", fw.initialize(), [
         ("origin_mo", "_layer_state", 1, [2], fw.transition(rows, 100)),
         ("unlock_releases_origin", "_layer_state", 1, [0],
-         [emitted.memory("rom", 0xC7EA, [0, 5])] + vial(fw, 6)),
+         [emitted.memory("rom", 0xD7EA, [0, 5])] + vial(fw, 6)),
     ])
 
 
@@ -147,7 +147,7 @@ def main():
     parser.add_argument("--output-dir", required=True, type=Path)
     args = parser.parse_args()
     fw = emitted.Firmware(args.build_dir.resolve(), args.s51.resolve(), args.output_dir.resolve())
-    if max(fw.code) >= 0xC700:
+    if max(fw.code) >= 0xD700:
         raise ValueError("Runtime tests require a bounded image below the NVM fixture")
     result = {"linked_image_sha256": hashlib.sha256(fw.image.read_bytes()).hexdigest(),
               "level": "uCsim C52 linked code; no physical peripheral/USB/IRQ validation",
