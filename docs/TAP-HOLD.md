@@ -36,9 +36,10 @@ layers with the required priority; no Combo slot is needed.
 
 ## Tap and hold timing
 
-The default decision window is 200 ms; QMK Settings can change it from 1 to
-1000 ms. Releasing the key before the selected time sends one tap. Holding it
-until that time activates the hold. Pressing another key before then
+The default decision window is 200 ms; QSID 7 can set it from 0 to 10,000 ms.
+At zero, the hold is selected immediately. Releasing the key before the
+selected time sends one tap. Holding it until that time activates the hold.
+Pressing another key before then
 also activates the hold first, so a rolling press that overlaps the next key
 acts as a chord. Releasing another key alone does not activate the hold. Each
 new press starts a fresh decision; a second press does not repeat the tap key

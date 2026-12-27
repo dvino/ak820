@@ -63,6 +63,90 @@ def owner_map(fw):
     return cases, failures
 
 
+def settings_abi(fw):
+    """Check R0..R7 and results for every newly declared callee-saved leaf."""
+    commands = fw.initialize()
+    expected = []
+    cases = 0
+    getters = [('combo_term', 40), ('tapping_term', 200), ('tap_code_delay', 0),
+               ('caps_delay', 80), ('autoshift_timeout', 175)]
+    if '_ak820_settings_leader_timeout' in fw.symbols:
+        marker = fw.address('_ak820_leader_default_marker')
+        getters.append(('leader_timeout', fw.code[marker + 4] | fw.code[marker + 5] << 8))
+    def probe(name, arg, result):
+        nonlocal cases
+        for pattern in (0, 0xff):
+            regs = [((i * 13 + cases) & 255) ^ pattern for i in range(8)]
+            commands.append(emitted.memory('iram', 0, regs))
+            commands.extend(fw.call(name, arg))
+            label = f'callee-{cases}'
+            commands.extend(fw.dump(label + '-bank', 'iram', 0, len(regs)))
+            commands.extend(fw.dump(label + '-result', 'sfr', 0x82, len(result)))
+            expected.append((label + '-bank', 0, regs))
+            expected.append((label + '-result', 0x82, result))
+            cases += 1
+    for name, value in getters:
+        symbol = '_ak820_settings_' + name
+        if symbol in fw.symbols:
+            probe(symbol, None, list(value.to_bytes(2, 'little')))
+    for row in (0, 1, 15, 16, 252, 253, 254, 255):
+        for col in (0, 1, 7, 8, 255):
+            result = row * 8 + col if row < 16 and col < 8 else 255
+            if not col and row in (252, 253):
+                result = 128 + (row == 252)
+            commands.append(emitted.memory('xram', 0x19ff, [col, row]))
+            probe('_ak820_tapping_source_ptr', 0x19ff, [result])
+    log, _ = fw.execute('settings-callee', commands)
+    return cases, check_dumps(fw, log, 'callee', expected)
+
+
+def clock_abi(fw):
+    """Both widths, carry chains through wrap, IRQ enable and the reader ABI."""
+    commands = fw.initialize()
+    expected = []
+    cases = 0
+    values = (0, 1, 0xff, 0x100, 0xffff, 0x10000, 0xff00ff, 0x1000000,
+              0x12345678, 0x80000000, 0xffffffff)
+    for ie in (0x00, 0x80):
+        for now in values:
+            for last in (0, 1, 0x100, 0xffff, 0xff0000, 0x23456789, 0xffffffff):
+                for name, width in (('read', 2), ('read32', 4), ('elapsed', 2), ('elapsed32', 4)):
+                    read = name.startswith('read')
+                    if read and last:
+                        continue
+                    label = f'clock-{cases}'
+                    regs = [(i * 13 + cases) & 255 for i in range(8)]
+                    # The simulator does not schedule an interrupt here. No
+                    # individual interrupt source is enabled in either case.
+                    commands += fw.clock(now) + [emitted.memory('sfr', 0xa8, [ie]),
+                        emitted.memory('iram', 0, regs), emitted.memory('sfr', 0xe0, [last >> 24])]
+                    commands += fw.call('_timer_' + name, last)
+                    value = ((now - last) & 0xffffffff).to_bytes(4, 'little')
+                    probes = [('ie', 'sfr', 0xa8, [ie]), ('low', 'sfr', 0x82, list(value[:2])),
+                              ('counter', 'xram', fw.address('_timer_count'), list(now.to_bytes(4, 'little')))]
+                    if read:
+                        probes.append(('bank', 'iram', 0, regs))
+                    if width == 4:
+                        probes += [('b', 'sfr', 0xf0, [value[2]]), ('a', 'sfr', 0xe0, [value[3]])]
+                    for tag, space, address, data in probes:
+                        commands += fw.dump(label + '-' + tag, space, address, len(data))
+                        expected.append((label + '-' + tag, address, data))
+                    cases += 1
+    log, _ = fw.execute('clock-abi', commands)
+    return cases, check_dumps(fw, log, 'clock', expected)
+
+
+def definition_pages(fw):
+    """Check all public and internal page replies without a GUI dependency."""
+    spec = importlib.util.spec_from_file_location('definition', ROOT / 'tests/ak820_definition/run.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    tests, _, _, _ = module.check_pages(fw)
+    if not tests:
+        raise ValueError('Missing definition packet cases')
+    return len(tests), [item for item in tests if not item['pass']]
+
+
 def packet_identity(fw):
     """Exercise all 256 values of each generic pointer byte independently."""
     expected = []
@@ -336,19 +420,21 @@ def main():
         if actual != event or original != event:
             failures.append({'label': label, 'expected': event, 'actual': actual, 'input_after': original})
     counts = {'event_copy_cases': len(observations)}
-    for fn in (encoder, matrix_snapshot, debounce, owner_map, packet_identity, byte_operations, modifier_owners):
+    for fn in (encoder, matrix_snapshot, debounce, owner_map, settings_abi, clock_abi, packet_identity, definition_pages, byte_operations, modifier_owners):
         count, errors = fn(fw)
         failures.extend(errors)
         counts[fn.__name__ + '_cases'] = count
-    paths = [Path(__file__), Path(emitted.__file__), ROOT / 'quantum/action.c', ROOT / 'quantum/action.h',
+    paths = [Path(__file__), Path(emitted.__file__), ROOT / 'tests/ak820_definition/run.py',
+             ROOT / 'quantum/action.c', ROOT / 'quantum/action.h',
              ROOT / 'quantum/action_util.c', ROOT / 'quantum/action_util.h',
-             ROOT / 'keyboards/ajazz/ak820/ak820_bytes.h', ROOT / 'keyboards/ajazz/ak820/ak820_board.c',
+             ROOT / 'keyboards/ajazz/ak820/ak820_settings.c', ROOT / 'keyboards/ajazz/ak820/ak820_tapping.c',
+             ROOT / 'keyboards/ajazz/ak820/ak820_timer.c', ROOT / 'keyboards/ajazz/ak820/ak820_bytes.h', ROOT / 'keyboards/ajazz/ak820/ak820_board.c',
              ROOT / 'quantum/keyboard.c', ROOT / 'quantum/encoder.c', ROOT / 'quantum/vial.c',
              ROOT / 'quantum/debounce/sym_defer_g.c', ROOT / 'quantum/via.c', ROOT / 'quantum/vial.h', ROOT / 'keyboards/ajazz/ak820/config.h']
     report = {
         'pass': not failures, 'cases': sum(counts.values()), **counts, 'failures': failures,
         'hardware_validated': False, 'physical_device_commands': 0,
-        'limits': 'C52 input, ownership, packet identity and XDATA operations. No device or IRQ timing proof.',
+        'limits': 'C52 input, timer ABI, ownership, packet identity, definition pages and XDATA operations. No device or IRQ timing proof.',
         'image_sha256': hashlib.sha256(fw.image.read_bytes()).hexdigest(),
         'map_sha256': hashlib.sha256((fw.build / 'ajazz_ak820_vial.map').read_bytes()).hexdigest(),
         'simulator_sha256': hashlib.sha256(args.s51.read_bytes()).hexdigest(),

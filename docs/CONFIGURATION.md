@@ -93,10 +93,11 @@ underscore. Other ordinary keys that are not letters or listed word characters
 end it. The mode also ends after five seconds without a key press. For example, type `user_name7` with
 Caps Word on, then press Space to turn the mode off as the next word begins.
 
-New settings default to Russian. Existing saved English (`0`) selections remain
-unchanged; to fix premature termination on Russian letters such as `б`, explicitly
-set QSID 22 to Russian (`1`) or use keycode `0x7e01`. The English mode remains
-available (`0`); the firmware cannot detect or switch the host keyboard layout. Russian rules
+New settings default to Russian. The saved Caps Word language is an AK820-specific
+setting and is not shown or transferred by classic Vial QMK Settings. Use keycodes
+`0x7e00`, `0x7e01` or `0x7e02` to select English, select Russian or toggle the
+language for the current session. The firmware cannot detect or switch the host
+keyboard layout. Russian rules
 add `х`, `ъ`, `ж`, `э`, `б`, `ю` and `ё` on `LBRC`, `RBRC`, `SCLN`, `QUOT`,
 `COMM`, `DOT` and `GRV`. These seven key positions act as letters for Caps Word;
 their punctuation output still follows the computer's layout. The firmware does
@@ -142,7 +143,8 @@ The `main` release profile can change the Grave Escape override flags through
 A quick press sends the tap key; holding activates its modifier or layer action.
 
 A short tap sends the tap key; holding activates its modifier or layer. The
-window defaults to 200 ms and QMK Settings can change it from 1 to 1000 ms.
+window defaults to 200 ms; QSID 7 can set it from 0 to 10,000 ms. At zero,
+the hold is selected immediately.
 Pressing another key first selects hold. For example, assign Ctrl-Tap-Escape
 to a key: tap it for Escape or press it with another key to use Ctrl. See [Tap
 and hold](TAP-HOLD.md) for overlap and layer behavior.
@@ -181,7 +183,7 @@ Virtually injected OSM events do not arm the One Shot queue. They retain the
 ordinary held-modifier fallback: macro down/up holds and releases the modifier;
 a macro tap does not leave it queued for the next key. Layer One Shot, locking
 and tap-toggle are not supported. QSID 6 sets the saved timeout from 0
-to 30000 ms; zero means unlimited. The timer starts or refreshes when an unused
+to 60,000 ms; zero means unlimited. The timer starts or refreshes when an unused
 OSM key is released.
 
 ## Two-key Combos
@@ -195,8 +197,9 @@ keys before pressing again. The saved slots do not change.
 
 The firmware has eight configurable two-key Combo slots. A configured pair
 pressed within the selected interval sends one output instead of its two input
-keys. The interval defaults to 40 ms; QMK Settings can change it from 1 to
-1000 ms with the QMK Settings module in `main`. For example, set `J` + `K` to
+keys. The interval defaults to 40 ms; QSID 2 can set it from 0 to 10,000 ms.
+At zero, there is no waiting window and the first input expires at the first
+event or next check. For example, set `J` + `K` to
 `Escape`, or `F` + `D` to `Ctrl+C`. Configure the pair and output using Vial's
 Combo controls. See [Two-key Combos](COMBOS.md) for supported inputs, outputs,
 timing, and backup behavior.

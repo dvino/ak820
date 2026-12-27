@@ -1,78 +1,68 @@
 Русский перевод: [Настройки QMK](ru/QMK-SETTINGS.md).
 
-# QMK Settings
+# QMK Settings in Vial
 
-The [main profile](MODULE-MATRIX.md) includes all 17 selectable modules.
-Use QMK Settings to adjust timing and key behavior. To change key assignments,
-use the [keymap editor](CONFIGURATION.md).
+Open **QMK Settings** in classic Vial. The beta.6 `main` image exposes eight
+standard settings. Some are groups of checkboxes. The form has 11 checkboxes
+and six numeric fields. [Key assignments](CONFIGURATION.md) are separate.
 
-**Before changing settings:** In the upstream Vial GUI source at commit
-`aef8222a2d0429a183b2ed692d5f9efcfd383f08`, setting 22 is called Permissive
-Hold, while this firmware uses it for the Caps Word language. Save writes all
-values shown in QMK Settings, so saving an unrelated setting can silently
-change that language. On affected firmware, avoid Save and Reset in standard
-Vial QMK Settings until the client and exact firmware image are confirmed
-compatible. This finding comes from source inspection, not a keyboard test; it
-does not establish the behavior of every Vial version.
+## What the form controls
 
-## Using the settings
+The table uses the [field names in Vial 0.7.5](https://github.com/vial-kb/vial-gui/blob/e42622c352b69eff523a467718db487ab9c9cbf2/src/main/resources/base/qmk_settings.json).
+QSID is the setting number in the Vial protocol. Times are in milliseconds.
 
-Open Vial, select the keyboard and open **QMK Settings** to view the available
-values. Only change and save them with a client confirmed compatible with the
-installed image and only when settings writes are authorized. Compatibility
-alone does not authorize writes; each settings write still requires explicit authorization. See [settings backup and transition limits](SETTINGS-BACKUP.md). Settings
-are saved across restarts. Reset restores the settings
-defaults, not the keymap, macros, Combos or NKRO profile. Do not use standard
-Vial Save or Reset on affected firmware as explained above.
+| Tab and field | QSID | Range | Default | Effect |
+| --- | --- | --- | --- | --- |
+| Grave Escape | 1 | Four checkboxes | All off | Force Escape for Alt, Control, GUI or Shift. See [Grave Escape](CONFIGURATION.md#grave-escape). |
+| Combo · Time out period for combos | 2 | 0–10,000 | 40 | The second key must arrive before the interval ends. Zero leaves no time for a [Combo](COMBOS.md). |
+| Auto Shift · Enable and options | 3 | Seven checkboxes | All off | Enable [Auto Shift](COMPACT_AUTOSHIFT.md), allow modifiers, exclude special keys, digits or letters, enable repeat or suppress it at timeout. |
+| Auto Shift · Timeout | 4 | 0–1,000 | 175 | When Auto Shift is enabled, holding a key to the threshold adds Shift. Zero selects Shift at the next check. |
+| One Shot Keys · Time (in ms) before the one shot key is released | 6 | 0–60,000 | 0 | Discard an unused modifier after this interval. Zero keeps it armed until use or cancellation. |
+| Tap-Hold · Tapping Term | 7 | 0–10,000 | 200 | Time to choose between [tap and hold](TAP-HOLD.md). Zero selects hold on the next check. Also sets the quick repeat window for Auto Shift. |
+| Tap-Hold · Tap Code Delay | 18 | 0–1,000 | 0 | Hold a generated macro tap before release. Large values slow macro playback. |
+| Tap-Hold · Tap Hold Caps Delay | 19 | 0–1,000 | 80 | Hold a basic Caps Lock macro tap before release. |
 
-In the inspected Vial version, settings appear in tabs with number fields and
-checkboxes. **Undo** reloads values from the keyboard without saving edits;
-**Reset** asks for confirmation and writes defaults. The controls and their
-number ranges are not proof that the installed firmware supports every option
-or value: use the firmware ranges below. In particular, the upstream
-**Permissive Hold** checkbox for setting 22 is mislabeled for this firmware;
-do not use it to set the language.
+## Save, Undo, Reset and import
 
-For example, increase **Combo → Time out period for combos** if you cannot
-press both keys close enough together; decrease it if ordinary typing triggers
-Combos accidentally. Under **Tap-Hold**, increase **Tapping Term** if a
-hold is recognized too soon due to the timer, or decrease it if it takes too
-long. Pressing another key can also trigger the hold before the timer expires;
-increasing the term does not prevent that. Adjust **Auto Shift → Timeout** if shifted characters appear
-too soon or too late. Change one value at a time only when writes are allowed,
-then verify the intended behavior and read the value back with a compatible
-client. If a readback fails or differs, stop; do not retry or reset blindly.
+- **Save** sends the entire visible form. Each change is stored separately.
+  If a write fails, earlier changes may already be saved. Stop on an error.
+  The [client](https://github.com/vial-kb/vial-gui/blob/e42622c352b69eff523a467718db487ab9c9cbf2/src/main/python/protocol/keyboard_comm.py)
+  can show a requested value even when the keyboard rejected it.
+- **Undo** discards edits in the form. It cannot reverse a completed write.
+- **Reset** on this tab restores the eight defaults above and turns Auto Shift
+  off. It preserves the saved Caps Word language, the current language selected
+  by a key and the Leader timeout. A full factory reset also clears the two
+  AK820 settings.
+- **Layout import** can send settings the keyboard never advertised. Beta.6
+  rejects unsupported numbers, including standard 22 and 23, without changing
+  the two AK820 settings. Vial may omit the error. A layout file cannot
+  transfer these two values.
 
-The table lists the defaults for a new or reset settings record in `main`.
-Beta.6 does not support [settings transfer](SETTINGS-BACKUP.md) from earlier
-builds. See [Status](STATUS.md) for the scope of testing.
+`AS_ON`, `AS_OFF` and `AS_TOGG` select Auto Shift for the current session.
+Saving other settings leaves that choice in effect if the Auto Shift checkboxes
+are unchanged. Changing a checkbox in group 3 applies the group's saved state.
 
-| Setting (QSID) | What it changes | Range; default |
-| --- | --- | --- |
-| Grave Escape modifiers (1) | Normally Escape, or Grave with Shift or GUI. Overrides force Escape with the selected modifiers. Useful in `main`. See [Grave Escape](CONFIGURATION.md#grave-escape). | Flags: Alt 1, Ctrl 2, GUI 4, Shift 8; add them (e.g. 1 + 2 = 3). Default 0 |
-| Combo time (2) | Maximum interval between the two keys of a [Combo](COMBOS.md). | 1–1000 ms; 40 ms |
-| Auto Shift state (3) | Enables [Auto Shift](COMPACT_AUTOSHIFT.md) and can exclude punctuation, digits or letters. Available in `main`. | Flags: enabled 1, exclude punctuation 4, digits 8, letters 16; add the desired values. Default 0 |
-| Auto Shift time (4) | How long to hold a key for its shifted form. Available in `main`. | 1–1000 ms; 175 ms |
-| One Shot timeout (6) | How long a [One Shot modifier](CONFIGURATION.md#one-shot) waits for the next key. | 0–30000 ms; 0 means no timeout |
-| Tap/hold time (7) | Time before a [dual-function key](TAP-HOLD.md) is treated as held; another key press can trigger the hold sooner. | 1–1000 ms; 200 ms |
-| Tap-code delay (18) | Delay for certain generated key taps, including text sent by macros. It does not set the timing of dual-function keys, Tap Dance or explicit macro down/up actions. | 0–100 ms; 0 ms |
-| Caps Lock tap delay (19) | Delay for generated Caps Lock taps using the same tap helpers. | 0–100 ms; 80 ms |
-| Caps Word language (22) | Selects English or Russian rules for [Caps Word](CONFIGURATION.md#caps-word); it does not change the computer's keyboard layout. | 0 English, 1 Russian; 1 |
-| Leader timeout (23) | Time allowed between the Leader prefix and selector. | 1–1000 ms; 300 ms |
+## Where behavior differs
 
-New settings and a reset select Russian Caps Word rules. An English
-selection saved in this image survives a restart.
-The `0x7e00`,
-`0x7e01` and `0x7e02`
-keycodes select English, select Russian or toggle the rules for the current
-session; they do not change the saved setting. Restart, an explicit write of
-setting 22 or a settings reset reapplies the saved or default selection.
+- Vial numbers 22 and 23 mean **Permissive Hold** and **Hold On Other Key
+  Press**. Neither option is available here. Pressing another key while
+  Mod-Tap or Layer-Tap is pending selects hold. The remaining unsupported
+  controls stay hidden.
+- [Caps Word](CONFIGURATION.md#caps-word) defaults to Russian rules. Select
+  English with `0x7e00`, Russian with `0x7e01`, or toggle with `0x7e02` for
+  the session. These keys leave the computer's layout alone. The
+  [Leader](COMPACT-LEADER.md) timeout defaults to 300 ms (1–1,000 ms).
+  Both saved values use [separate AK820 commands](MODULE-STORAGE.md).
+- Physical Auto Shift, Mod-Tap, Layer-Tap, Space Cadet and Tap Dance actions
+  skip macro tap delays. An extended Vial macro tap uses field 18 even for
+  Caps Lock. Separate macro Down and Up commands use neither delay.
+  Combo inputs and outputs bypass Auto Shift. A held physical Shift remains
+  active.
+- The [project tools](SETTINGS-BACKUP.md) keep live backup, export, restore
+  and update with settings transfer disabled for version 3. Beta.6 does not
+  import settings from earlier AK820 builds.
 
-A successful explicit write of setting 3 or 22 reapplies its saved state even
-if the value is unchanged. Thus saving multiple settings can undo a session-only
-`AS_OFF` or `AS_ON` or restore the saved Caps Word language.
-
-When a setting actually changes, active outputs are released and pending input
-is cancelled; release any held keys before continuing. A storage error stops the
-write and the new value is not applied. Do not blindly retry, reset or restore
-after an error.
+The [offline check](https://github.com/dvino/ak820/blob/v0.6.0-beta.6/audits/beta6-density-20261226/gui-classic.json) used
+the Vial 0.7.5 editor and protocol code with simulated transport and a CPU
+model of the linked image. It covers the settings part of layout import.
+Physical USB behavior and storage on a keyboard remain unverified.

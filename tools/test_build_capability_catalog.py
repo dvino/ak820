@@ -17,11 +17,44 @@ class CatalogTests(unittest.TestCase):
         for name in ('main', 'game'):
             contract = catalog.module_contract(config.profiles.configuration(name), {'tap_dance': 8, 'key_overrides': 8})
             settings = contract['modules']['qmk_settings']
-            leader = next(field for field in settings['fields'] if field['qsid'] == 23)
+            leader = next(field for field in contract['modules']['ak820_settings']['fields'] if field['selector'] == 23)
             self.assertEqual(settings['accepted_record_versions'], [3])
             self.assertEqual(leader['enabled'], name == 'main')
             self.assertEqual((leader['minimum'], leader['maximum'], leader['default']), (1, 1000, None))
             self.assertFalse(contract['restore']['write_authorization_granted'])
+
+    def test_v3_wire_and_ranges_match_classic_vial_and_private_fields(self):
+        expected = {1: (0, 15), 2: (0, 10000), 3: (0, 127),
+                    4: (0, 1000), 6: (0, 60000), 7: (0, 10000),
+                    18: (0, 1000), 19: (0, 1000)}
+        for name, private_ids in (('main', [22, 23]), ('game', [22])):
+            config_value = config.profiles.configuration(name)
+            self.assertEqual(config_value['runtime_ak820_settings'], private_ids)
+            marker = {'format': 'ak820-leader-default-1', 'milliseconds': 517}
+            modules = catalog.module_contract(config_value, {'tap_dance': 8, 'key_overrides': 8},
+                                              leader_default=marker)['modules']
+            standard, private = modules['qmk_settings'], modules['ak820_settings']
+            self.assertEqual((standard['wire_prefix'], standard['wire_commands'], standard['reset_scope']),
+                             (0xfe, {'query': 9, 'get': 10, 'set': 11, 'reset': 12}, 'standard-only'))
+            self.assertEqual((private['wire_prefix'], private['wire_commands']),
+                             (0xfd, {'get': 10, 'set': 11}))
+            self.assertEqual((private['selector_encoding'], private['selector_offset']), ('uint16-le', 2))
+            self.assertEqual(private['enabled_selectors'], private_ids)
+            self.assertEqual({f['qsid']: (f['minimum'], f['maximum']) for f in standard['fields']}, expected)
+            self.assertEqual({f['qsid']: f['allowed_mask'] for f in standard['fields'] if 'allowed_mask' in f},
+                             {1: 15, 3: 127})
+            public = {f['qsid']: f for f in standard['fields']}
+            self.assertEqual(public[18]['consumers'], ['tap_code', 'vial_keycode_tap'])
+            self.assertEqual(public[18]['consumer_key_filter'], 'except-basic-caps-lock')
+            self.assertEqual(public[19]['consumers'], ['tap_code'])
+            self.assertEqual('auto-shift-repeat' in public[7]['consumers'], 3 in standard['enabled_qsids'])
+            fields = {f['selector']: f for f in private['fields']}
+            self.assertTrue(all('qsid' not in f for f in private['fields']))
+            self.assertEqual((fields[22]['offset'], fields[22]['minimum'], fields[22]['maximum']),
+                             (catalog.extensions.SETTINGS_ADDR + 17, 0, 1))
+            self.assertEqual((fields[23]['offset'], fields[23]['minimum'], fields[23]['maximum'], fields[23]['default']),
+                             (catalog.extensions.SETTINGS_ADDR + 20, 1, 1000, 517))
+            self.assertEqual(standard['accepted_record_versions'], [3])
 
     def test_current_profile_contracts_use_schema03(self):
         names = config.profiles.RELEASE_PROFILES
@@ -59,8 +92,8 @@ class CatalogTests(unittest.TestCase):
 
     def test_individual_module_contracts_are_capability_aware(self):
         limits={'tap_dance':8,'key_overrides':8}
-        for name,td,ko,qsids in (('creative',8,0,[1,2,6,7,18,19,22,23]),
-                ('main',8,8,[1,2,3,4,6,7,18,19,22,23]), ('onehand',8,0,[1,2,6,7,18,19,22,23])):
+        for name,td,ko,qsids in (('creative',8,0,[1,2,6,7,18,19]),
+                ('main',8,8,[1,2,3,4,6,7,18,19]), ('onehand',8,0,[1,2,6,7,18,19])):
             with self.subTest(name=name):
                 contract=catalog.module_contract(config.profiles.configuration(name),limits)
                 modules=contract['modules']
@@ -72,7 +105,7 @@ class CatalogTests(unittest.TestCase):
                 fields={f['qsid']:f for f in modules['qmk_settings']['fields']}
                 self.assertEqual(fields[4]['enabled'], name == 'main')
                 self.assertEqual(fields[4]['consumers'], ['compact-auto-shift'] if name == 'main' else [])
-                self.assertEqual(fields[7]['maximum'],1000)
+                self.assertEqual(fields[7]['maximum'],10000)
                 self.assertFalse(contract['limits']['qmk_settings']['tap_dance_term_uses_qsid7'])
                 self.assertFalse(contract['restore']['write_authorization_granted'])
                 self.assertFalse(contract['physical_behavior_verified'])
@@ -218,6 +251,9 @@ class EntryEvidenceTests(unittest.TestCase):
         self.inspect_patch.start(); self.addCleanup(self.inspect_patch.stop)
         self.code_patch = patch.object(config, 'diagnostic_build', return_value={0x28a0: 2, 0x3027: 0x22})
         self.code_patch.start(); self.addCleanup(self.code_patch.stop)
+        import ak820_leader_marker
+        marker_patch = patch.object(ak820_leader_marker, 'extract_linked', return_value={'format': 'ak820-leader-default-1', 'milliseconds': 300})
+        marker_patch.start(); self.addCleanup(marker_patch.stop)
         direct_patch = patch.object(catalog, 'direct_contract', return_value={'available': True, 'version': 1})
         direct_patch.start(); self.addCleanup(direct_patch.stop)
         profile = {'format': 'ak820-profile-tests-1', 'profile': 'main', 'identity': self.identity,

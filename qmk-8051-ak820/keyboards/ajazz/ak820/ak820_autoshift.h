@@ -7,5 +7,8 @@ ak820_predicate_t ak820_autoshift_before(const keyevent_t AK820_STATE_MEM *event
 ak820_predicate_t ak820_autoshift_process(keyrecord_t AK820_STATE_MEM *record);
 /* Shared clear path also clears modifier/key refs and blocks held sources. */
 void ak820_autoshift_cancel(void);
+/* Tapping reports a swallowed physical release for repeat timing. */
+void ak820_autoshift_forget(void);
+void ak820_autoshift_blocked_release(const keyevent_t AK820_STATE_MEM *event);
 /* Change admissions only; an existing owner retains its release. */
 void ak820_autoshift_configure(uint8_t flags);

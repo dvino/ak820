@@ -196,7 +196,7 @@ class CatalogSettings(unittest.TestCase):
         begin = s.extensions.SETTINGS_ADDR
         for fill in (0, 255):
             nvm[begin:begin+24] = bytes((fill,)) * 24
-            with self.assertRaisesRegex(ValueError, 'authenticated QSID 22'):
+            with self.assertRaisesRegex(ValueError, 'Cannot recover the saved Caps Word language'):
                 s._extensions_from_explicit_record(nvm, version=3, default_leader=350)
         valid = s.extensions.settings_record(version=3, default_leader=350)
         for offset in (0, 2, 4, 21, 22):
@@ -284,7 +284,7 @@ class CatalogSettings(unittest.TestCase):
                 target_nvm = bytearray(target['payload'][p.NVM_START-p.APP_START:p.NVM_END-p.APP_START])
                 for erased in (0, 255):
                     target_nvm[s.extensions.SETTINGS_ADDR:s.extensions.SETTINGS_ADDR+24] = bytes([erased])*24
-                    with self.subTest(target_erased=erased), self.assertRaisesRegex(ValueError, 'authenticated QSID 22'):
+                    with self.subTest(target_erased=erased), self.assertRaisesRegex(ValueError, 'Cannot recover the saved Caps Word language'):
                         s._plan_restore_offline(backup, target, target_nvm)
                 target['settings_transitions'] = []
                 with self.assertRaisesRegex(ValueError, 'explicitly reviewed'):
@@ -416,11 +416,11 @@ class CatalogSettings(unittest.TestCase):
                                     settings_version=3, default_leader=350)
         for fill in (0, 255):
             nvm[s.extensions.SETTINGS_ADDR:s.extensions.SETTINGS_ADDR+24] = bytes([fill]) * 24
-            with self.subTest(fill=fill), self.assertRaisesRegex(ValueError, 'authenticated QSID 22'):
+            with self.subTest(fill=fill), self.assertRaisesRegex(ValueError, 'Cannot recover the saved Caps Word language'):
                 s.settings_from_nvm(nvm, s.rgb_wire(nvm[24:32], image=image),
                                     settings_version=3, default_leader=350)
             for version in (None, 2, 3):
-                with self.subTest(fill=fill, version=version), self.assertRaisesRegex(ValueError, 'authenticated QSID 22'):
+                with self.subTest(fill=fill, version=version), self.assertRaisesRegex(ValueError, 'Cannot recover the saved Caps Word language'):
                     s._extensions_from_explicit_record(nvm, version=version, default_leader=350)
 
     def test_v3_offline_plan_preserves_explicit_english_setting(self):

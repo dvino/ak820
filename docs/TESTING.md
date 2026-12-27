@@ -35,6 +35,42 @@ Settings compatibility is current-image-only. No settings transfer to or from
 an earlier image is implied. The NVM schema or profile name alone does not
 establish compatibility.
 
+With Auto Shift and Tap Dance enabled, the
+[`tapping-continuations`](../qmk-8051-ak820/tests/ak820_tapping/README_continuations.md)
+host check covers nested macro and Repeat actions, generated input during
+pending Combo, Tap Dance and Auto Shift decisions, and release after a layer
+change. One Shot tests cover rollover of both the low word and the full
+32-bit timer, including the 60-second timeout.
+
+## Classic Vial without a keyboard
+
+The [compatibility check](QMK-SETTINGS.md) needs the
+[Vial GUI 0.7.5 source](https://github.com/vial-kb/vial-gui/tree/e42622c352b69eff523a467718db487ab9c9cbf2)
+with original line endings, PyQt5 and a Linux host C compiler. It verifies
+five source files by SHA256 before use. Point `VIAL_GUI` at that checkout,
+`BUILD` at the `main` build directory that passed the stack and interrupt
+checks, and `OUT` at an existing output directory. Its `replay` subdirectory
+must be new. Run from the repository root.
+
+```sh
+python3 -B audits/beta6-density-20261226/gui-classic.py \
+  --gui "$VIAL_GUI" --build "$BUILD" \
+  --s51 toolchains/sdcc-4.6.0/bin/s51 \
+  --output "$OUT/gui-classic.json" --log-dir "$OUT/replay"
+```
+
+The Vial form talks to the production settings C code with in-memory storage.
+The same packets then enter the linked Raw HID task in uCsim C52. The test
+models USB registers and flash commands. After every request it compares the
+32-byte reply, current record and entire 64-byte settings page. It clears the
+RAM copy and reads the saved record again. A separate check passes the linked
+definition to Vial's layout and geometry code, including both encoder directions.
+
+The [report](../audits/beta6-density-20261226/gui-classic.json) records hashes
+of the client, image and test code. Only the settings portion of layout import
+is exercised. These results do not verify physical USB behavior or persistence
+after power loss.
+
 ## Live checks and limits
 
 The live runner reads matrix and encoder assignments, macro slots, RGB settings

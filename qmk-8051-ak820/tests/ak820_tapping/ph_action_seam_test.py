@@ -64,7 +64,7 @@ static __xdata uint8_t trace[128], saved[128], n, sn, stop, nest, depth, error;
 static __xdata ak820_ph_action_context_t inner;
 static void mark(uint8_t x) __reentrant { trace[n++] = x; }
 void ak820_ph_action_continue(ak820_ph_action_context_t __xdata *) __reentrant;
-void ak820_oneshot_tick(uint16_t x) __reentrant { (void)x; mark(1); }
+void ak820_oneshot_tick(void) __reentrant { mark(1); }
 void ak820_dynamic_macro_task(uint16_t x) __reentrant { (void)x; mark(2); }
 bool ak820_combo_tick(uint16_t x) __reentrant { (void)x; mark(3); return stop != 3; }
 void ak820_tapping_discard(const keyevent_t __xdata *e) __reentrant { (void)e; mark(4); }

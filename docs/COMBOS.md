@@ -9,14 +9,20 @@ ends). Combos are part of the base firmware and included in the `main` release
 profile. A profile is a set of firmware features, not a keyboard layer. The source
 configuration does not establish physical validation or installation.
 
-Settings writes require explicit authorization and a compatible client. See
-[QMK Settings](QMK-SETTINGS.md) for the Vial Save/Reset compatibility warning
-and [backup and restore](SETTINGS-BACKUP.md) for write and recovery limits.
+Settings writes require explicit authorization. The pinned classic Vial GUI
+v0.7.5 supports the eight standard settings for this image. See
+[QMK Settings](QMK-SETTINGS.md) for the fields, compatibility limits and
+Save/Reset behavior. Classic Save
+writes all eight displayed values. It does not transfer the private Caps Word
+language or Leader timeout. See [backup and restore](SETTINGS-BACKUP.md) for
+write and recovery limits.
 
 Pressing two configured keys within the selected interval sends one key or
 modified key instead, for example J + K → Escape or F + D → Ctrl+C. The interval
-defaults to 40 ms; profiles with the QMK Settings module can change
-it from 1 to 1000 ms. See [Status](STATUS.md) for release and device state.
+defaults to 40 ms; QSID 2 can set it from 0 to 10,000 ms. At zero, the first
+input expires at the first event or next check, so there is no Combo waiting
+window. See [QMK Settings](QMK-SETTINGS.md) and [Status](STATUS.md) for release
+and device state.
 
 `CM_ON`, `CM_OFF` and `CM_TOGG` turn Combo
 matching on, off or switch it for the current session. Assign one to a physical
@@ -47,11 +53,9 @@ modified media or system keys, or reset. Unmodified media actions from
 editor may display choices that this firmware does not support.
 
 The interval defaults to 40 ms for fresh or reset settings; saved settings can
-differ. All slots share it. QMK Settings entry 2 permits 1–1000 ms, but do not
-use standard Vial Save or Reset on affected firmware until the client and exact
-image are confirmed compatible; write authorization is still required. Three-key
-and four-key Combos are not supported. Duplicate pairs are allowed; if a
-pair appears in more than one slot, the lowest numbered slot takes priority.
+differ. All slots share it. QSID 2 permits 0–10,000 ms. Three-key and four-key
+Combos are not supported. Duplicate pairs are allowed; if a pair appears in
+more than one slot, the lowest numbered slot takes priority.
 
 ## Key behavior
 

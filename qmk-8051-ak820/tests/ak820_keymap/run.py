@@ -23,6 +23,7 @@ def main():
     enums = [re.search(r'enum ' + name + r' \{.*?\n\};', via, re.S).group(0)
              for name in ('via_command_id', 'via_keyboard_value_id')]
     vial = (ROOT / 'quantum/vial.h').read_text()
+    commands = re.search(r'enum \{\s*vial_get_keyboard_id\s*=.*?\n\};', vial, re.S).group(0)
     types = [re.search(r'typedef struct \{[^}]*\} vial_' + kind + '_entry_t;', vial).group()
              for kind in ('combo', 'key_override', 'tap_dance')]
     dynamic = (ROOT / 'quantum/dynamic_keymap.c').read_text()
@@ -42,6 +43,7 @@ def main():
         'dynamic_keymap_macro_get_buffer')]
     functions += [definition('quantum/via.c', name) for name in ('via_eeprom_is_valid', 'via_init', 'raw_hid_receive')]
     source = (HERE / 'harness.c').read_text().replace('/* VIAL_TYPES */', '\n'.join(types))
+    source = source.replace('/* VIAL_COMMANDS */', commands)
     source = source.replace('/* AK820_ACTUAL_SOURCE */', '\n'.join(enums + functions))
     board = ROOT / 'keyboards/ajazz/ak820'
     with tempfile.TemporaryDirectory(prefix='ak820-keymap-') as temp:

@@ -1,45 +1,63 @@
-Русский перевод: [Установка](ru/INSTALL.md).
+Русский перевод: [Установка](https://github.com/dvino/ak820/blob/v0.6.0-beta.6/docs/ru/INSTALL.md).
 
 # Installation
 
-The beta.6 candidate has one firmware profile, `main`, with all 17 selectable
-modules. It is not a published release. A successful push to a branch or `main`
-builds candidate Windows and Linux Python packages and
-`AK820-Beta6-Catalog.zip`. The workflow uploads them as the
-`ak820-beta6-version-assets` Actions artifact. Open the
-[AK820 workflow runs](https://github.com/dvino/ak820/actions/workflows/windows-installer.yml),
-select a successful run for the branch, and download that artifact.
+Beta.6 has one profile, `main`, with all 17 selectable modules. Use the
+installer only with a wired AJAZZ AK820 with the supported VS11K28A
+controller and PCB revision. V2, Pro and Max are not supported. The model
+name and USB ID `320F:505B` alone do not confirm compatibility.
 
-The downloaded Actions artifact is an outer ZIP. Extract it first. Its contents
-include `AK820-Windows.zip`, `AK820-Linux-x86_64.tar.gz`,
-`AK820-Beta6-Catalog.zip`, their `.sha256` files, and `SHA256SUMS`. Verify the
-package archive before extracting or running it. On Linux, verify all catalog
-contents from the extracted artifact with:
+## Release packages
+
+For a branch build, follow the [GitHub Actions instructions](#branch-builds-in-github-actions).
+For the published [v0.6.0-beta.6](https://github.com/dvino/ak820/releases/tag/v0.6.0-beta.6)
+tag, download the two files for your system into the same folder.
+Check the archive before extracting or running it.
+
+| System | Python package | Checksum |
+| --- | --- | --- |
+| Windows | `AK820-Windows.zip` | `AK820-Windows.zip.sha256` |
+| Linux x86_64 | `AK820-Linux-x86_64.tar.gz` | `AK820-Linux-x86_64.tar.gz.sha256` |
+
+On Windows, open PowerShell in that folder and run the check.
+
+```powershell
+function Test-Sha256($Name) {
+    $expected = (Get-Content ".\$Name.sha256" -Raw -ErrorAction Stop).Trim().Split()[0]
+    $actual = (Get-FileHash ".\$Name" -Algorithm SHA256 -ErrorAction Stop).Hash
+    if ($actual -ne $expected) { throw "SHA256 mismatch for $Name" }
+}
+Test-Sha256 'AK820-Windows.zip'
+```
+
+On Linux, run the following command in the download folder.
+
+```sh
+sha256sum -c AK820-Linux-x86_64.tar.gz.sha256
+```
+
+If the check fails, stop. Download both files again and repeat the check.
+The release `SHA256SUMS` lists the other 15 files uploaded by the workflow.
+You only need the matching `.sha256` file to check a single archive.
+
+The optional companion catalog `AK820-Beta6-Catalog.zip` has its own
+`.sha256` file. The release catalog authorizes only the specified `main`
+image for installation. The app still requires fresh confirmation. The
+catalog does not authorize settings writes or confirm hardware behavior.
+
+## Branch builds in GitHub Actions
+
+For a branch build, open a successful [workflow run](https://github.com/dvino/ak820/actions/workflows/windows-installer.yml)
+and download `ak820-beta6-version-assets`. Extract the outer ZIP first.
+Check the inner archive as described above. The branch catalog is read-only.
+
+The artifact has a separate `SHA256SUMS` for the catalog contents and
+archives. It excludes the outer ZIP and the `.sha256` files. On Linux,
+verify the whole extracted artifact from its folder.
 
 ```sh
 sha256sum -c SHA256SUMS
 ```
-
-On Windows, verify the package you intend to use and the companion catalog in
-PowerShell:
-
-```powershell
-function Test-Sha256($Name) {
-    $expected = (Get-Content ".\$Name.sha256" -Raw).Trim().Split()[0]
-    $actual = (Get-FileHash ".\$Name" -Algorithm SHA256).Hash
-    if ($actual -ne $expected) { throw "SHA256 mismatch for $Name" }
-}
-Test-Sha256 'AK820-Windows.zip'
-Test-Sha256 'AK820-Beta6-Catalog.zip'
-```
-
-If a checksum does not match, do not extract or run that file. Download the
-Actions artifact again and repeat the check.
-
-Use the installer only with a wired AJAZZ AK820 with the supported VS11K28A
-controller and PCB revision. V2, Pro and Max are not supported. The model name
-and USB ID `320F:505B` alone do not confirm compatibility. The companion catalog
-is read-only and does not authorize firmware or settings writes.
 
 ## Windows
 
@@ -85,7 +103,7 @@ erasing, or flashing the keyboard. Keep the complete session directory private.
 
 The `install` command is a firmware write. It starts only from OEM firmware,
 asks for `y` before it reads the fresh full OEM backup, then prepares and
-displays the exact candidate image. It asks for the typed confirmation `yes`
+displays the exact beta.6 image. It asks for the typed confirmation `yes`
 before loader entry, erase, write, and restart. Confirm only after checking the
 displayed image identity and SHA256 and preparing for the keyboard to stop
 responding during the operation.
@@ -127,8 +145,8 @@ not match the expected OEM recovery.
 ## Settings backup and update
 
 Live settings backup/export, restore, and update with settings transfer are
-not authorized for the beta.6 candidate. The current v3 settings identity and
+unavailable in beta.6. The current v3 settings identity and
 migration gates are not qualified for live use. Earlier firmware versions are
 unsupported as settings sources. Do not run the `backup`, `restore`, or
-`update` commands. See [settings backup and restore](SETTINGS-BACKUP.md) for
-the current limits.
+`update` commands. See [settings backup and restore](https://github.com/dvino/ak820/blob/v0.6.0-beta.6/docs/SETTINGS-BACKUP.md).
+The same guide is in `docs/SETTINGS-BACKUP.md` in the extracted package.

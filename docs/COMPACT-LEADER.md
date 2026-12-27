@@ -21,10 +21,11 @@ the next idle matrix tick.
 
 Selectors use basic keycodes on the active layer. Shift and Caps Word do not
 change the mapping. Encoded modifier keys, tap-hold keys and Space Cadet keys
-are not selectors. QMK Settings entry 23 sets the Leader timeout from 1 to
-1000 ms; its default is 300 ms. The value is saved across restarts. Changing it
-requires an authorized settings write with a compatible client. It does not
-change keymap, macro or Combo storage.
+are not selectors. The Leader timeout uses selector 23 in the
+[separate AK820 settings](MODULE-STORAGE.md). The default is 300 ms and
+the range is 1–1,000 ms. Classic Vial hides this field. Saving or resetting
+[QMK Settings](QMK-SETTINGS.md) and importing a layout leave the timeout
+unchanged.
 
 For a source build, `AK820_LEADER_TIMEOUT` sets the default at compile time. Its
 range is 1–1000 ms. For a direct QMK Make build, pass e.g.

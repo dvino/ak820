@@ -2,16 +2,16 @@
 
 # Memory and layers
 
-The [beta.6 main candidate](MAXIMUM-FUNCTIONALITY-STATUS.md) uses 40,478
-CODE bytes. The last occupied addresses are `0x2ff9` and `0xc6ef` in the
+The [beta.6 main image](MAXIMUM-FUNCTIONALITY-STATUS.md) uses 40,454
+CODE bytes. The last occupied addresses are `0x2ff9` and `0xc6d7` in the
 two independent windows `[0x28a0,0x3000)` and `[0x3027,0xc700)`.
-The tails have 6 and 16 free bytes. Five more bytes are gaps inside the
+The tails have 6 and 40 free bytes. Five more bytes are gaps inside the
 layout. A single block must fit in one contiguous region.
 
-Ordinary XRAM occupies `0x0440` through `0x0fbd` inclusive. Of 3,072 bytes,
-2,942 are allocated, 64 are reserved for the flash staging buffer and
-66 are free. After 85 static bytes the initial SP is `0x54`. The bound for
-the application and all enabled interrupt handlers is 166 of 171 stack bytes.
+Ordinary XRAM occupies `0x0440` through `0x0fb8` inclusive. Of 3,072 bytes,
+2,937 are allocated, 64 are reserved for the flash staging buffer and
+71 are free. After 86 static bytes the initial SP is `0x55`. The bound for
+the application and all enabled interrupt handlers is 166 of 170 stack bytes.
 See the [stack check](RUNTIME-STACK.md) for the assumptions.
 
 The six layers hold 498 physical key assignments and 12 encoder assignments.

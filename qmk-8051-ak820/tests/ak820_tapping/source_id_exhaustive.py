@@ -6,8 +6,8 @@ import tempfile
 
 root = Path(__file__).resolve().parents[2]
 src = (root / 'keyboards/ajazz/ak820/ak820_tapping.c').read_text()
-start = src.index('uint8_t ak820_source_id(')
-end = src.index('\n#ifdef __SDCC_mcs51', start)
+start = src.index('uint8_t ak820_source_id(uint16_t position) {')
+end = src.index('\n#    define source_of', start)
 body = src[start:end]
 program = '''#include <stdint.h>
 #include <assert.h>

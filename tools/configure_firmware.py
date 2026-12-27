@@ -41,7 +41,7 @@ WINDOWS = ((0x28a0, 0x3000), (0x3027, 0xc700))
 SYMBOLS = {'grave-escape': '_process_grave_esc', 'tap-dance': '_ak820_tap_dance_process', 'key-overrides': '_ak820_key_override_process', 'qmk-settings': '_ak820_settings_set', 'os-indicators': '_ak820_os_indicator_value', 'leader': '_ak820_leader_process', 'nkro-control': '_process_ak820_nkro', 'one-shot': '_ak820_oneshot_process',
            'mouse-keys': '_mousekey_task', 'auto-shift': '_ak820_autoshift_process',
            'dynamic-macros': '_ak820_dynamic_macro_process'}
-COMPACT_SETTINGS_SYMBOL = '_ak820_settings_set_packet'
+COMPACT_SETTINGS_SYMBOL = '_ak820_settings_access_packet'
 STATIC_BITS = {'gui-lock': '_gui_disabled', 'ctrl-gui-swap': '_ctrl_gui_swapped', 'mac-pc': '_ak820_mac_mode'}
 RELEASE_BLOCKERS = (
     'Run check-runtime to establish the exact-image foreground/startup/IRQ stack bound.',
@@ -1048,6 +1048,9 @@ def profile_test_plan(name, build, toolchain, selected=None):
         plan.append((feature + '-linked', QMK,
                      [sys.executable, 'tests/' + folder + '/linked.py', '--build-dir', str(build),
                       '--s51', str(toolchain / 'bin/s51'), '--output-dir', str(output / folder)]))
+    if {'auto-shift', 'tap-dance'}.issubset(selected['optional_features']):
+        plan.append(('tapping-continuations', QMK,
+                     [sys.executable, '-B', 'tests/ak820_tapping/continuations.py']))
     if 'space-cadet' in selected['optional_features'] and 'one-shot' not in selected['optional_features']:
         plan.append(('space-cadet-host', QMK,
                      [sys.executable, 'tests/ak820_tapping/run.py', '--space-cadet', '--negative-controls',

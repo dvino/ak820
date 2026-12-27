@@ -275,6 +275,18 @@ class DeviceAPI:
             require(1 <= count <= 28 and offset <= 8192-count and zero_tail(4+count), 'Malformed macro upload chunk')
         elif command == 17:
             require(zero_tail(1), 'Malformed layer-count getter')
+        elif command in (0xfd, 0xfe) and sub in (10, 11):
+            self._require_extension_schema()
+            version = self._settings_record_version()
+            qsid = int.from_bytes(packet[2:4], 'little')
+            require(command == extensions.setting_prefix(qsid, version), 'Wrong settings command prefix')
+            if sub == 10:
+                require(zero_tail(4), 'Malformed settings getter')
+            else:
+                write = True
+                width = extensions.fields_for(version)[qsid][1]
+                extensions.field_value(qsid, int.from_bytes(packet[4:4+width], 'little'), version=version)
+                require(zero_tail(4+width), 'Malformed settings setter')
         elif command == 253:
             require(sub in (0, 1), 'Unknown FD diagnostic command')
             if sub == 0:
@@ -282,28 +294,17 @@ class DeviceAPI:
                 require(1 <= count <= 27 and address <= 65536-count and zero_tail(5), 'Malformed FD00 read')
             else: require(zero_tail(2), 'Malformed FD01 status request')
         elif command == 254:
-            require(sub in (0, 1, 2, 3, 4, 9, 10, 11, 12, 13), 'Unknown FE Vial command')
+            require(sub in (0, 1, 2, 3, 4, 9, 12, 13), 'Unknown FE Vial command')
             if sub in (0, 1): require(zero_tail(2), 'Malformed Vial metadata request')
             elif sub == 2: require(packet[4:6] == bytes(2) and zero_tail(6), 'Malformed Vial definition page request')
             elif sub == 3: require(packet[2] < 6 and packet[3] == 0 and zero_tail(4), 'Malformed encoder getter')
-            elif sub in (9, 10, 11, 12):
+            elif sub in (9, 12):
                 self._require_extension_schema()
-                qsid = int.from_bytes(packet[2:4], 'little')
                 if sub == 9:
                     require(zero_tail(4), 'Malformed settings query')
-                elif sub == 12:
+                else:
                     write = True
                     require(zero_tail(2), 'Malformed settings reset')
-                else:
-                    fields = extensions.fields_for(self._settings_record_version())
-                    require(qsid in fields, 'Unknown settings ID for exact image')
-                    width = fields[qsid][1]
-                    if sub == 10:
-                        require(zero_tail(4), 'Malformed settings getter')
-                    else:
-                        write = True
-                        extensions.field_value(qsid, int.from_bytes(packet[4:4+width], 'little'))
-                        require(zero_tail(4+width), 'Malformed settings setter')
             elif sub == 13:
                 require(packet[2] in (0, 1, 2, 3, 4, 5, 6), 'Unknown dynamic operation')
                 if packet[2] in (1, 2, 5, 6):
@@ -588,18 +589,23 @@ class DeviceAPI:
         reply = self.exchange(self.packet(254, 9, greater_than & 255, greater_than >> 8))
         ids = [int.from_bytes(reply[i:i+2], 'little') for i in range(0,32,2)]
         values = [i for i in ids if i != 65535]
+        version = self._settings_record_version()
         require(ids == values + [65535]*(16-len(values)) and values == sorted(set(values))
-                and all(i in extensions.fields_for(self._settings_record_version()) and i > greater_than for i in values), 'Invalid settings capabilities')
+                and all(i > greater_than and extensions.setting_prefix(i, version) == 0xfe for i in values), 'Invalid settings capabilities')
         return values
 
+    def _setting_route(self, qsid):
+        version = self._settings_record_version()
+        require(type(qsid) is int and qsid in extensions.fields_for(version), 'Setting unsupported by exact image')
+        return version, extensions.setting_prefix(qsid, version)
+
     def get_setting(self, qsid):
-        require(type(qsid) is int and qsid in extensions.FIELDS, 'Unknown settings ID')
-        require(qsid in extensions.fields_for(self._settings_record_version()), 'Setting unsupported by exact image')
-        reply = self.exchange(self.packet(254, 10, qsid & 255, qsid >> 8))
+        version, command = self._setting_route(qsid)
+        reply = self.exchange(self.packet(command, 10, qsid & 255, qsid >> 8))
         require(reply[0] == 0, 'Settings getter failed')
-        width = extensions.FIELDS[qsid][1]
+        width = extensions.fields_for(version)[qsid][1]
         value = int.from_bytes(reply[1:1+width], 'little')
-        extensions.field_value(qsid, value)
+        extensions.field_value(qsid, value, version=version)
         return value
 
     def _settings_record_version(self):
@@ -620,43 +626,50 @@ class DeviceAPI:
     @owned_setter
     def set_setting(self, qsid, value):
         self._require_writes()
-        data = extensions.field_value(qsid, value)
-        require(qsid in extensions.fields_for(self._settings_record_version()), 'Setting unsupported by exact image')
+        version, command = self._setting_route(qsid)
+        data = extensions.field_value(qsid, value, version=version)
         before = self.read_nvm(require_unlocked=True)
-        values = extensions.decode_settings(before[0x6A8:0x6C0], version=self._settings_record_version(), default_leader=self._leader_default())
+        values = extensions.decode_settings(before[0x6A8:0x6C0], version=version, default_leader=self._leader_default())
         unchanged = values[str(qsid)] == value
-        # Saved control getters do not expose physical session overrides. An
-        # explicit Set must reapply these controls even when storage is equal.
-        if unchanged and qsid not in (3, 22):
+        # A v3 form save must preserve AS_ON/OFF. An explicit language Set
+        # still reapplies the stored choice after a volatile language switch.
+        reapply = qsid == 22 or (version == 2 and qsid == 3)
+        if unchanged and not reapply:
             require(self.get_setting(qsid) == value, 'Settings no-op getter differs')
             require(self.read_nvm() == before, 'Settings no-op durable readback differs')
             return True
         values[str(qsid)] = value
-        packet = self.packet(254, 11, qsid & 255, qsid >> 8, *data)
+        packet = self.packet(command, 11, qsid & 255, qsid >> 8, *data)
         require(self.exchange(packet) == b'\0' + packet[1:], 'Settings setter ACK mismatch')
         self.status()
         require(self.get_setting(qsid) == value, 'Settings getter readback differs')
         expected = bytearray(before)
         if not unchanged:
-            expected[0x6A8:0x6C0] = extensions.settings_record(values, version=self._settings_record_version())
+            expected[0x6A8:0x6C0] = extensions.settings_record(values, version=version)
         require(self.read_nvm() == bytes(expected), 'Settings durable readback or neighboring bytes differ')
         return True
 
     @owned_setter
     def reset_settings(self):
         self._require_writes()
+        version = self._settings_record_version()
         before = self.read_nvm(require_unlocked=True)
         default = self._leader_default()
-        values = extensions.from_nvm(before, version=self._settings_record_version(), default_leader=default)['qmk_settings']
-        defaults = extensions.settings_record(version=self._settings_record_version(), default_leader=default)
-        unchanged = values == extensions.decode_settings(defaults)
+        values = extensions.from_nvm(before, version=version, default_leader=default)['qmk_settings']
+        defaults = extensions.settings_record(version=version, default_leader=default)
+        default_values = extensions.decode_settings(defaults)
+        if version == 3:
+            for qsid in extensions.PRIVATE_SETTINGS:
+                default_values[str(qsid)] = values[str(qsid)]
+            defaults = extensions.settings_record(default_values, version=3)
+        unchanged = values == default_values
         # Reset also reapplies volatile controls. Firmware leaves durable bytes
         # untouched when the effective saved record already contains defaults.
         packet = self.packet(254, 12)
         require(self.exchange(packet) == b'\0' + packet[1:], 'Settings reset ACK mismatch')
         self.status()
         for qsid in self.settings_query():
-            require(self.get_setting(qsid) == extensions.decode_settings(defaults)[str(qsid)], 'Settings reset getter differs')
+            require(self.get_setting(qsid) == default_values[str(qsid)], 'Settings reset getter differs')
         expected = bytearray(before)
         if not unchanged:
             expected[0x6A8:0x6C0] = defaults

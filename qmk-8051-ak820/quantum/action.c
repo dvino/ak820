@@ -101,7 +101,7 @@ __attribute__((weak)) bool get_retro_tapping(uint16_t keycode, keyrecord_t *reco
  */
 void action_exec(keyevent_t event) {
 #ifdef AK820_COMPACT_ONESHOT
-    ak820_oneshot_tick(event.time);
+    ak820_oneshot_tick();
 #endif
 #ifdef AK820_COMPACT_DYNAMIC_MACRO
     ak820_dynamic_macro_task(event.time);
@@ -223,7 +223,7 @@ void ak820_ph_action_continue(ak820_ph_action_context_t AK820_RECORD_MEM *contex
 #    endif
 {
 #ifdef AK820_COMPACT_ONESHOT
-    ak820_oneshot_tick(context->event.time);
+    ak820_oneshot_tick();
 #endif
 #ifdef AK820_COMPACT_DYNAMIC_MACRO
     ak820_dynamic_macro_task(context->event.time);

@@ -129,7 +129,7 @@ if 'auto-shift' in features:
     afw=f.emitted.Firmware(a.build_dir.resolve(),a.s51.resolve(),a.output_dir.resolve(),auto_shift=True)
     def as_tick(now):
         return afw.clock(now)+afw.call('_protocol_task')+['fill xram 0x2201 0x2203 0x12']
-    setup=afw.initialize()+f.assign(*control,0x700a)+f.assign(*gui,0xe3)+f.assign(*key,4)
+    setup=afw.initialize()+afw.write('_as_flags',[33])+f.assign(*control,0x700a)+f.assign(*gui,0xe3)+f.assign(*key,4)
     results.append(f.run_case(afw,'gui-auto-shift-raw-bypass-and-owned-shift',setup,[
         ('off','_actual_keyboard_report',8,f.report(),afw.transition(f.rows(control),100)+afw.transition(f.rows(),120)),
         ('masked-gui-owner','_owned_mods',1,[8],afw.transition(f.rows(gui),140)),

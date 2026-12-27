@@ -1,13 +1,14 @@
 # Linked CPU tests
 
 `emitted.py` runs an existing linked SDCC image in uCsim C52. It does not build
-firmware or open a USB device. Run from the repository root:
+firmware or open a USB device. Set `BUILD` to the qualified `main` build and
+`OUT` to a new output directory. Run from the repository root.
 
 ```sh
 python3 qmk-8051-ak820/tests/ak820_tapping/emitted.py \
-  --build-dir qmk-8051-ak820/.build/compact-modtap-defaults-20261023 \
+  --build-dir "$BUILD" \
   --s51 toolchains/sdcc-4.6.0/bin/s51 \
-  --output-dir host/runs/compact-tapping-linked-20261023
+  --output-dir "$OUT"
 ```
 
 The fixture runs the linked CRT and calls the public `action_exec` entry with
@@ -59,6 +60,5 @@ EE_CLR, EEPROM reset, reset timing, persistent storage, power-fail behavior or
 interrupt overlap. Every other case loads the original image in a separate
 simulator process.
 
-The cancellation hook check does not establish a complete suite pass. Current
-exact-image results are recorded in the
-[development matrix](../../../audits/rc6/compact-runtime-20261024/final/README.md).
+The cancellation hook checks one path. See the [project status](../../../docs/STATUS.md)
+for the current image and the scope of its offline tests.

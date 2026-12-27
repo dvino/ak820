@@ -539,6 +539,16 @@ void raw_hid_receive(uint8_t *packet, uint8_t length) {
         }
 #endif
 #ifdef VIAL_ENABLE
+#    ifdef AK820_QMK_SETTINGS
+        case 0xfd:
+            /* Only FD 0A / 0B share the typed settings packet layout.
+             * FD diagnostics are handled by the board before VIA. */
+            if (data[1] != vial_qmk_settings_get && data[1] != vial_qmk_settings_set) {
+                raw_hid_receive_kb(data, length);
+                break;
+            }
+#    endif
+            /* fall through */
         case id_vial_prefix: {
             vial_handle_cmd(data, length);
             break;

@@ -34,14 +34,17 @@ Keep the original recovery files and read [stock firmware recovery](docs/INSTALL
 
 ## Features
 
-The beta.6 candidate has one [main profile](docs/profiles/main.md). It
+Beta.6 has one [main profile](docs/profiles/main.md). It
 includes all 17 selectable modules. Tap Dance, Mouse Keys, NKRO and GUI lock
 can be used with Key Overrides, Auto Shift, Leader and VialRGB Direct in the
 same image.
 
-Auto Shift starts disabled. Use `AS_ON` to enable it until restart. The
-default hold interval is 175 ms. Before saving a preference, check the
-[Vial QMK Settings warning](docs/QMK-SETTINGS.md) about Caps Word language.
+Auto Shift starts disabled. Use `AS_ON` to enable it until restart or save
+your preference in Vial. The default hold interval is 175 ms.
+
+Classic Vial shows eight [QMK Settings](docs/QMK-SETTINGS.md). Saving or
+resetting them preserves the Caps Word language and Leader timeout. The
+classic form cannot edit those two AK820 settings.
 
 - Set up six layers and assign both directions of the encoder on each layer.
 - Use eight two-key Combos, eight Tap Dance entries and eight Key Overrides.
@@ -75,14 +78,16 @@ project. See sections 15–17 of the [LICENSE](https://github.com/dvino/ak820/bl
 Check the hardware photos above. An incompatible image can leave the keyboard
 unusable. Keep the original OEM recovery files.
 
-The [installation guide](docs/INSTALL.md) covers the beta.6 candidate packages
-for Windows and Linux x86_64 in GitHub Actions. Check the SHA256 before opening
-the package. Earlier settings images are unsupported. Read the
+For the tagged release, download the Windows or Linux x86_64 package and its
+checksum from [beta.6](https://github.com/dvino/ak820/releases/tag/v0.6.0-beta.6).
+For a build from a branch, use the
+[GitHub Actions instructions](docs/INSTALL.md#branch-builds-in-github-actions).
+Follow the [installation guide](docs/INSTALL.md) to verify and extract the
+archive. Earlier settings images are unsupported. Read the
 [settings limits](docs/SETTINGS-BACKUP.md) before planning an update.
 
 See [Configuration](docs/CONFIGURATION.md) to remap the keys and encoder.
-[Status](docs/STATUS.md) identifies the measured build, published release
-and remaining hardware checks.
+[Status](docs/STATUS.md) records the measurements and remaining hardware checks.
 
 ## Documentation and contributions
 

@@ -81,6 +81,13 @@ void ak820_combo_cancel(void) {
     ++combo_cancel_generation;
 }
 #ifdef AK820_COMBO_AUTOSHIFT
+/* Combo retains its physical inputs, but its generated output has finished. */
+bool ak820_combo_autoshift_end(void) {
+    if (!combo_shift_owner) return false;
+    combo_shift_owner = false;
+    combo_work.saved.event.pressed = false;
+    return true;
+}
 /* Tapping has admitted the release, but Auto Shift has not consumed it yet. */
 ak820_predicate_t ak820_combo_before(const keyevent_t AK820_STATE_MEM *event) {
     if (!active || IS_NOEVENT(*event) || event->pressed ||
@@ -97,8 +104,8 @@ ak820_predicate_t ak820_combo_before(const keyevent_t AK820_STATE_MEM *event) {
         if (combo_shift_owner) {
             keyevent_t owner_release = *event;
             owner_release.key = combo_work.saved.event.key;
-            combo_shift_owner = false;
             ak820_autoshift_before(&owner_release);
+            combo_shift_owner = false;
         } else {
             process_record(&combo_work.saved);
         }
@@ -171,6 +178,9 @@ ak820_combo_result_t ak820_combo_process(keyrecord_t AK820_STATE_MEM *record) {
             uint8_t a = combos[i].a, b = combos[i].b;
             if (a == code || b == code) {
                 eligible = true;
+#ifdef AK820_COMPACT_AUTOSHIFT
+                ak820_autoshift_forget();
+#endif
                 if (first != NONE && code != previous && (a == previous || b == previous)) {
                     second = id;
                     active = true;

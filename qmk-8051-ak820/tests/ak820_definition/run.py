@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise the linked Vial definition reader and the repository GUI decoder.
+"""Exercise the linked Vial definition reader and the pinned upstream GUI decoder.
 
 The CPU receives fixed packets in simulated XDATA. The unmodified GUI method
 then reads the captured responses through a fake transport. No USB is opened.
@@ -18,26 +18,35 @@ import struct
 import types
 
 ROOT = Path(__file__).resolve().parents[2]
-REPO = ROOT.parent
 spec = importlib.util.spec_from_file_location("ak820_emitted", ROOT / "tests/ak820_emitted/run.py")
 emitted = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(emitted)
 
 
-def gui_decode(responses):
-    """Run the real reload_layout body and real KLE parser, mocking only HID."""
-    base = REPO / "src/main/python"
-    source = base / "protocol/keyboard_comm.py"
-    tree = ast.parse(source.read_text())
+GUI_FILES = {
+    "keyboard_comm.py": ("src/main/python/protocol/keyboard_comm.py", "d71b73a6217c5d12a05ff0cd3c85ea06b8f9df798cfb5f1a783207af4623ecdb"),
+    "constants.py": ("src/main/python/protocol/constants.py", "e944a87d6bf508aaefbe0bc29f9d95dfd8ada5fc4bce28d45bf0cd794f9e86f4"),
+    "kle_serial.py": ("src/main/python/kle_serial.py", "1feb495081dccd8613aabea0671b32bf9cc4dd9826b112cb89256e9df8a90447"),
+}
+
+
+def gui_decode(responses, base):
+    """Run pinned reload_layout and KLE bytes, mocking only HID."""
+    paths = {name: base / (relative if (base / "src").is_dir() else name)
+             for name, (relative, _) in GUI_FILES.items()}
+    files = {name: path.read_bytes() for name, path in paths.items()}
+    hashes = {name: hashlib.sha256(data).hexdigest() for name, data in files.items()}
+    for name, (_, expected) in GUI_FILES.items():
+        if hashes[name] != expected:
+            raise ValueError(f"Unexpected Vial source file {name}: {hashes[name]}")
+    source = paths["keyboard_comm.py"]
+    tree = ast.parse(files["keyboard_comm.py"], filename=str(source))
     method = next(node for cls in tree.body if isinstance(cls, ast.ClassDef)
                   for node in cls.body if isinstance(node, ast.FunctionDef) and node.name == "reload_layout")
-    kle_path = base / "kle_serial.py"
-    kle_spec = importlib.util.spec_from_file_location("ak820_gui_kle", kle_path)
-    kle = importlib.util.module_from_spec(kle_spec)
-    kle_spec.loader.exec_module(kle)
-    constants = base / "protocol/constants.py"
+    kle = types.ModuleType("ak820_gui_kle")
+    exec(compile(files["kle_serial.py"], str(paths["kle_serial.py"]), "exec"), kle.__dict__)
     namespace = {"struct": struct, "json": json, "lzma": lzma, "KleSerial": kle.Serial}
-    exec(compile(constants.read_text(), str(constants), "exec"), namespace)
+    exec(compile(files["constants.py"], str(paths["constants.py"]), "exec"), namespace)
     namespace["MSG_LEN"] = 32
     exec(compile(ast.fix_missing_locations(ast.Module(body=[method], type_ignores=[])), str(source), "exec"), namespace)
     requests = []
@@ -51,25 +60,18 @@ def gui_decode(responses):
     client = types.SimpleNamespace(dev=None, usb_send=send, reload_via_protocol=lambda: None,
                                    check_protocol_version=lambda: None, encoderpos={}, encoder_count=0, rowcol={})
     namespace["reload_layout"](client)
-    return client, {"method_source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
-                    "kle_source_sha256": hashlib.sha256(kle_path.read_bytes()).hexdigest(),
-                    "constants_sha256": hashlib.sha256(constants.read_bytes()).hexdigest(),
-                    "requests": requests}
+    return client, {"source_sha256": hashes, "requests": requests}
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--build-dir", type=Path, required=True)
-    parser.add_argument("--s51", type=Path, required=True)
-    parser.add_argument("--output-dir", type=Path, required=True)
-    args = parser.parse_args()
-    fw = emitted.Firmware(args.build_dir.resolve(), args.s51.resolve(), args.output_dir.resolve())
+def check_pages(fw):
+    """Return CPU page cases, valid responses, stack evidence and linked blob."""
     generated = list(fw.build.glob("obj_*/src/vial_generated_keyboard_definition.h"))
     if len(generated) != 1:
         raise ValueError("Expected exactly one compiler input definition header")
     blob = bytes(int(value, 16) for value in re.findall(r"0x([0-9A-Fa-f]{2})", generated[0].read_text()))
     linked_blob = bytes(fw.code[fw.address("_keyboard_definition") + i] for i in range(len(blob)))
-    assert linked_blob == blob, "Linked definition differs from generated input"
+    if not blob or linked_blob != blob:
+        raise ValueError("Missing or mismatched linked keyboard definition")
     pages = (len(blob) + 31) // 32
     invalid = {pages, pages + 1, 31, 2047, 2048, 65535, 0xFFFF0000, 0xFFFFFFFF}
     invalid.update((1 << bit) | low for bit in range(16, 32) for low in (0, 1, pages - 1, 65535))
@@ -79,7 +81,7 @@ def main():
     requests += [(cmd, 0, size) for cmd in (0, 1, 2) for size in (0, 1, 31, 33, 255)]
     commands = [f"run {fw.address('__sdcc_gsinit_startup'):#x} {fw.address('_main'):#x}"]
     fixtures = []
-    for cmd, page, size in requests:
+    for entry, (cmd, page, size) in ((entry, request) for entry in ("_vial_handle_cmd", "_raw_hid_receive") for request in requests):
         packet = [0xFE, cmd, *page.to_bytes(4, "little"), *([0xA5] * 26)]
         reply = packet.copy()
         if size == 32 and cmd == 1:
@@ -87,9 +89,9 @@ def main():
         elif size == 32 and cmd == 2 and page < pages:
             chunk = blob[page * 32:(page + 1) * 32]
             reply[:len(chunk)] = chunk
-        label = f"command_{cmd}_page_{page:08x}_length_{size}@"
-        commands += fw.write("_raw_buffer", packet) + fw.write("_vial_handle_cmd_PARM_2", [size])
-        commands += fw.call("_vial_handle_cmd", fw.address("_raw_buffer"))
+        label = f"{entry[1:]}_command_{cmd}_page_{page:08x}_length_{size}@"
+        commands += fw.write("_raw_buffer", packet) + fw.write(entry + "_PARM_2", [size])
+        commands += fw.call(entry, fw.address("_raw_buffer"))
         commands += fw.dump_symbol(label, "_raw_buffer", 32)
         fixtures.append((cmd, page, size, label, reply))
     log, stack = fw.execute("definition-pages", commands)
@@ -101,7 +103,22 @@ def main():
                       "expected": reply if cmd != 0 or size != 32 else "protocol 6; remaining ID bytes replayed into GUI"})
         if size == 32 and (cmd != 2 or page < pages):
             responses[(cmd, page)] = bytes(actual)
-    client, gui = gui_decode(responses)
+    return tests, responses, stack, blob
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--build-dir", type=Path, required=True)
+    parser.add_argument("--s51", type=Path, required=True)
+    parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--gui", type=Path, required=True)
+    args = parser.parse_args()
+    if not __debug__:
+        parser.error("This test requires Python assertions")
+    fw = emitted.Firmware(args.build_dir.resolve(), args.s51.resolve(), args.output_dir.resolve())
+    tests, responses, stack, blob = check_pages(fw)
+    pages = (len(blob) + 31) // 32
+    client, gui = gui_decode(responses, args.gui)
     definition_path = ROOT / "keyboards/ajazz/ak820/keymaps/vial/vial.json"
     source_json = json.loads(definition_path.read_text())
     assert client.definition == source_json

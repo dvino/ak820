@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 import test_settings_backup as model
 s=model.settings
 p=s.pack
@@ -85,6 +85,70 @@ class ExtensionBackup(unittest.TestCase):
                 image=profile['compatible_images'][profile['ihx_sha256']]
                 image['features']=image['features']+['tap-dance']
                 with self.assertRaises(ValueError):s.validate_backup(directory,profile)
+
+    def test_v3_getters_include_private_settings(self):
+        values = s.extensions.decode_settings(s.extensions.settings_record(version=3, default_leader=350))
+        data = {'qmk_settings': values, 'tap_dance': [bytes(10).hex()] * 8,
+                'key_overrides': [bytes(10).hex()] * 8}
+        typed = {'extensions': data, 'keys': [], 'encoders': [], 'layout_options': 0,
+                 'macros': {'data_hex': bytes(16).hex()}, 'rgb': {'current_mode_hex': ''}}
+        config = {'optional_features': [], 'runtime_qmk_settings': [1, 2, 3, 4, 6, 7, 18, 19],
+                  'runtime_ak820_settings': [22, 23]}
+        api = Mock()
+        api.settings_query.return_value = config['runtime_qmk_settings']
+        api.get_setting.side_effect = lambda qsid: values[str(qsid)]
+        api.dynamic_entry_counts.return_value = (0, 8, 0)
+        api.get_layout_options.return_value = 0
+        api.macros.return_value = bytes(8192)
+        api.rgb_mode.return_value = b''
+        with patch.object(s, '_image_configuration', return_value=config):
+            s._check_getters(api, typed, {})
+        self.assertEqual([call.args[0] for call in api.get_setting.call_args_list],
+                         config['runtime_qmk_settings'] + [22, 23])
+
+    def test_private_restore_and_first_failure_stop(self):
+        plan = {'settings_record_version': 3, 'leader_default': 300}
+        config = {'runtime_qmk_settings': [1, 2, 3, 4, 6, 7, 18, 19], 'runtime_ak820_settings': [22, 23]}
+        raw = s.extensions.settings_record(version=3, default_leader=300)
+        saved = s.extensions.decode_settings(raw)
+        saved.update({'7': 9380, '22': 0, '23': 713})
+        for failure in (None, 22, 23):
+            with self.subTest(failure=failure):
+                expected = bytearray(0x700)
+                expected[0x6a8:0x6c0] = raw
+                device = s.extensions.decode_settings(raw)
+                api = Mock()
+                api.settings_query.return_value = config['runtime_qmk_settings']
+                api.get_setting.side_effect = lambda qsid: device[str(qsid)]
+
+                def setter(qsid, value):
+                    if qsid == failure:
+                        raise ValueError('storage fault')
+                    device[str(qsid)] = value
+                    return True
+
+                def durable(_stage):
+                    self.assertEqual(expected[0x6a8:0x6c0], s.extensions.settings_record(device, version=3))
+
+                api.set_setting.side_effect = setter
+                ids = s._settings_ids(api, config)
+
+                def restore():
+                    s._restore_settings_fields(api, ids, saved, expected, plan,
+                                               lambda _stage, op: self.assertTrue(op()), durable)
+
+                if failure is None:
+                    restore()
+                    self.assertEqual(device, saved)
+                else:
+                    with self.assertRaisesRegex(ValueError, 'storage fault'):
+                        restore()
+                    self.assertEqual(device[str(failure)], s.extensions.decode_settings(raw)[str(failure)])
+                self.assertEqual([call.args[0] for call in api.set_setting.call_args_list],
+                                 [7, 22] if failure == 22 else [7, 22, 23])
+        api.settings_query.return_value = config['runtime_qmk_settings'] + [22]
+        with self.assertRaisesRegex(ValueError, 'capabilities differ'):
+            s._settings_ids(api, config)
 
     def test_v2_duplicate_and_missing_fields(self):
         for replacement in (b'{"version":1,"version":1}', b'{}'):

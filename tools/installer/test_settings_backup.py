@@ -869,7 +869,7 @@ class ComboTests(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertEqual(len(raw.writes), 1)  # The original setter continued after the failed restore.
 
-    def test_operation_guard_blocks_three_internal_read_races(self):
+    def test_operation_guard_blocks_internal_read_races(self):
         import ak820 as host
         import settings_workflow as workflow
         import test_catalog_settings as fixtures
@@ -885,7 +885,10 @@ class ComboTests(unittest.TestCase):
         p.verify_payload(candidate['payload'], target_build_id=candidate['schema'])
         self.assertEqual(nvm[settings.extensions.SETTINGS_ADDR + 2], 3)
         pinned = workflow.fingerprint(folder)
-        for kind, mode in ((kind, mode) for kind in ('combo', 'extension', 'setting') for mode in ('backup', 'locked')):
+        # Use a changed value: a v3 Save of the same Auto Shift flags now
+        # only checks readback and must not exercise a write guard.
+        values = settings.extensions.decode_settings(nvm[0x6a8:0x6c0], version=3)
+        for kind, mode in ((kind, mode) for kind in ('combo', 'extension', 'setting', 'private') for mode in ('backup', 'locked')):
             with self.subTest(kind=kind, mode=mode):
                 api, raw = self.api(nvm, writes=True, profile=candidate)
                 path = backup['path'] / 'settings.json'
@@ -899,10 +902,11 @@ class ComboTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'Backup hash/size mismatch' if mode == 'backup' else 'Vial locked during pre-write NVM read'):
                     if kind == 'combo': api.set_combo(0, bytes.fromhex('04000500000000000600'))
                     elif kind == 'extension': api.set_extension('tap_dance', 0, bytes(10))
-                    else: api.set_setting(3, 0)
+                    elif kind == 'setting': api.set_setting(3, values['3'] ^ 1)
+                    else: api.set_setting(22, values['22'] ^ 1)
                 self.assertTrue(any(packet[:2] == b'\xfd\x01' for packet in raw.requests))
                 setter_prefix = {'combo': b'\xfe\x0d\x04', 'extension': b'\xfe\x0d\x02',
-                                 'setting': b'\xfe\x0b'}[kind]
+                                 'setting': b'\xfe\x0b', 'private': b'\xfd\x0b'}[kind]
                 self.assertFalse(any(packet.startswith(setter_prefix) for packet in raw.requests))
                 self.assertEqual(raw.writes, [])
                 path.write_bytes(original)

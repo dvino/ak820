@@ -85,7 +85,7 @@ def cases(fw):
     t=Trace(fw,'encoder-excluded');t.commands += [tap.linked.memory('rom',0xcd40,[0x57,0])];t.press(100,(253,0));t.release(101,(253,0));t.tick(400);t.check('empty',tap.packet());r=t.result();r['pass'] &= not any(p[2] in (4,5,6,7) for p in r['hid_send_trace']);yield r
 
 def auto_shift_case(fw):
-    t=Trace(fw,'auto-shift-interrupt');t.map((0,2),8);t.short();t.press(110,(0,2));t.require(tap.packet(0,4));t.check('ordinary-pending',tap.packet());t.tick(285);t.check('ordinary-shifted',tap.packet(2,8));t.release(286,(0,2));t.check('released',tap.packet());return t.result()
+    t=Trace(fw,'auto-shift-interrupt');t.commands+=fw.write('_as_flags',[33]);t.map((0,2),8);t.short();t.press(110,(0,2));t.require(tap.packet(0,4));t.check('ordinary-pending',tap.packet());t.tick(285);t.check('ordinary-shifted',tap.packet(2,8));t.release(286,(0,2));t.check('released',tap.packet());return t.result()
 
 def grave_escape_case(fw):
     t=Trace(fw,'grave-escape-interrupt');t.map((0,2),0x7c16);t.press();t.press(120,(0,2));t.check('dance-and-escape',tap.packet(0,4,41));t.release(121);t.check('escape-survives',[0,0,0,41,0,0,0,0]);t.release(122,(0,2));t.check('released',tap.packet());return t.result()

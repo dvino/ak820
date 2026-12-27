@@ -19,6 +19,9 @@ static keyrecord_t __xdata *outer_record;
 bool vial_unlock_in_progress;
 static void mark(uint8_t value) { result[4 + count++] = value; }
 uint16_t timer_read(void) { return ++clock_value; }
+uint32_t timer_read32(void) { return ++clock_value; }
+uint32_t timer_elapsed32(uint32_t last) { return timer_read32() - last; }
+void ak820_autoshift_blocked_release(const keyevent_t __xdata *event) { (void)event; }
 uint16_t ak820_settings_tapping_term(void) { return 200; }
 uint16_t ak820_settings_oneshot_timeout(void) { return 0; }
 int8_t get_repeat_key_count(void) { return 0; }

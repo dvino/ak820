@@ -8,7 +8,7 @@
 
 **Date:** 2026-10-24
 
-This document sets requirements for the AK820 browser configurator and the standalone application. It does not confirm that these features have been implemented or authorize operations on a physical keyboard. Current source files, built artifacts, and installed firmware are checked separately. The beta.6 branch and packages produced by Actions on `main` are candidates. Companion catalog data is read-only, exact-tag publication is separate, and live v3 backup, export, update transfer and restore remain blocked. OEM-only initial installation is separate. Settings sources and targets are limited to exact current candidate images; beta.5 is not an allowed source.
+This document sets requirements for the AK820 browser configurator and the standalone application. It does not confirm that these features have been implemented or authorize operations on a physical keyboard. Current source files, built artifacts, and installed firmware are checked separately. The repository and branch builds provide read-only catalogs. Only the catalog in [v0.6.0-beta.6](https://github.com/dvino/ak820/releases/tag/v0.6.0-beta.6) authorizes installation of the specified `main` image. Live v3 backup, export, update transfer and restore remain blocked. OEM-only initial installation is separate. Settings sources and targets are limited to the exact current image. Beta.5 is not an allowed source.
 
 Requirements for the first browser version are marked **Web**. Standalone application requirements are marked **Desktop**. Each acceptance criterion is checked against the exact target image and stated keyboard model.
 

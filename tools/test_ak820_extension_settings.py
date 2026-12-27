@@ -22,11 +22,71 @@ class Extensions(unittest.TestCase):
 
     def test_saved_flags_and_invalid_mask(self):
         defaults = e.decode_settings(e.settings_record(version=3, default_leader=517))
-        for flags in (0, 1, 5, 9, 17, 29):
+        for flags in (0, 1, 2, 5, 9, 17, 29, 127):
             saved = dict(defaults, **{'3': flags})
             self.assertEqual(e.decode_settings(e.settings_record(saved, version=3)), saved)
         with self.assertRaises(ValueError):
-            e.settings_record(dict(defaults, **{'3': 2}), version=3)
+            e.settings_record(dict(defaults, **{'3': 128}), version=3)
+
+    def test_v3_limits_and_legacy_limits(self):
+        limits = {1: (0, 15), 2: (0, 10000), 3: (0, 127), 4: (0, 1000),
+                  6: (0, 60000), 7: (0, 10000), 18: (0, 1000),
+                  19: (0, 1000), 22: (0, 1), 23: (1, 1000)}
+        for qsid, (low, high) in limits.items():
+            for value in (low, high):
+                e.field_value(qsid, value, version=3)
+            for value in (low - 1, high + 1):
+                with self.assertRaises(ValueError):
+                    e.field_value(qsid, value, version=3)
+        for qsid, value in ((2, 0), (3, 2), (7, 1001), (18, 101)):
+            with self.assertRaises(ValueError):
+                e.field_value(qsid, value, version=2)
+
+    def test_v3_wire_routes_and_rejects_cross_namespace(self):
+        nvm, _ = p.migrate_vial_nvm(p.empty_nvm(), p.BUILD_ID, target_build_id=e.SCHEMA, default_leader=517)
+        payload = bytearray(p.APP_END-p.APP_START)
+        payload[p.NVM_START-p.APP_START:p.NVM_END-p.APP_START] = nvm
+        with tempfile.TemporaryDirectory() as directory:
+            raw = Mock()
+            raw.raw.side_effect = lambda packet: b'\0' + (b'\x01' if packet[1] == 10 else packet[1:]) + bytes(30 if packet[1] == 10 else 0)
+            api = protocol.DeviceAPI({'payload': bytes(payload), 'settings_record_version': 3}, Path(directory), lambda: raw, allow_writes=True, verification=())
+            try:
+                for command, qsid in ((254, 22), (254, 23), (253, 3)):
+                    for sub in (10, 11):
+                        with self.assertRaises(ValueError):
+                            api._validate_request(api.packet(command, sub, qsid, 0))
+                for packet in (api.packet(253, 9), api.packet(253, 12), api.packet(253, 10, 22, 1),
+                               api.packet(253, 11, 22, 0, 0, 1), api.packet(254, 10, 3, 1)):
+                    with self.assertRaises(ValueError):
+                        api._validate_request(packet)
+                raw.raw.assert_not_called()
+                for qsid, command in ((3, 254), (22, 253), (23, 253)):
+                    self.assertEqual(api.get_setting(qsid), 1)
+                    self.assertEqual(raw.raw.call_args.args[0][:4], bytes((command, 10, qsid, 0)))
+            finally:
+                api.close()
+
+    def test_v3_unchanged_control_setter_routes_only_language(self):
+        nvm, _ = p.migrate_vial_nvm(p.empty_nvm(), p.BUILD_ID, target_build_id=e.SCHEMA, default_leader=517)
+        payload = bytearray(p.APP_END-p.APP_START)
+        payload[p.NVM_START-p.APP_START:p.NVM_END-p.APP_START] = nvm
+        binding = {'payload': bytes(payload), 'settings_record_version': 3,
+                   'leader_default': {'format': 'ak820-leader-default-1', 'milliseconds': 517}}
+        with tempfile.TemporaryDirectory() as directory:
+            raw = Mock()
+            raw.raw.side_effect = lambda packet: b'\0' + packet[1:]
+            api = protocol.DeviceAPI(binding, Path(directory), lambda: raw, allow_writes=True, verification=())
+            try:
+                api._require_writes = Mock()
+                api.read_nvm = Mock(return_value=nvm)
+                api.status = Mock()
+                api.get_setting = Mock(side_effect=lambda qsid: {3: 0, 22: 1}[qsid])
+                self.assertTrue(api.set_setting(3, 0))
+                raw.raw.assert_not_called()
+                self.assertTrue(api.set_setting(22, 1))
+                raw.raw.assert_called_once_with(api.packet(253, 11, 22, 0, 1))
+            finally:
+                api.close()
 
     def test_settings_crc_and_reserved(self):
         raw = e.settings_record()
@@ -156,13 +216,16 @@ class ProtocolFailure(unittest.TestCase):
             finally:
                 api.close()
 
-    def test_modeled_reset_uses_russian_and_linked_leader_defaults(self):
+    def test_modeled_classic_reset_preserves_private_language_and_leader(self):
         expected, _ = p.migrate_vial_nvm(p.empty_nvm(), p.BUILD_ID, target_build_id=e.SCHEMA,
                                          default_leader=517)
         before = bytearray(expected)
         saved = e.decode_settings(expected[0x6A8:0x6C0])
-        saved.update({'22': 0, '23': 713})
+        saved.update({'3': 7, '22': 0, '23': 713})
         before[0x6A8:0x6C0] = e.settings_record(saved, version=3)
+        after = bytearray(expected)
+        saved['3'] = 0
+        after[0x6A8:0x6C0] = e.settings_record(saved, version=3)
         payload = bytearray(p.APP_END - p.APP_START)
         payload[p.NVM_START-p.APP_START:p.NVM_END-p.APP_START] = expected
         binding = {'payload': bytes(payload), 'nvm_schema': e.SCHEMA, 'settings_record_version': 3,
@@ -172,10 +235,10 @@ class ProtocolFailure(unittest.TestCase):
             raw.raw.side_effect = lambda packet: b'\0' + packet[1:]
             api = protocol.DeviceAPI(binding, Path(directory), lambda: raw, allow_writes=True, verification=())
             try:
-                api.read_nvm = Mock(side_effect=[bytes(before), expected])
+                api.read_nvm = Mock(side_effect=[bytes(before), bytes(after)])
                 api.status = Mock()
-                api.settings_query = Mock(return_value=[22, 23])
-                api.get_setting = Mock(side_effect={22: 1, 23: 517}.__getitem__)
+                api.settings_query = Mock(return_value=[3])
+                api.get_setting = Mock(return_value=0)
                 self.assertTrue(api.reset_settings())
                 raw.raw.assert_called_once_with(api.packet(254, 12))
                 self.assertEqual(api.read_nvm.call_count, 2)

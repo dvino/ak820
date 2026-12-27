@@ -2,9 +2,9 @@
   "auto_shift": "disabled-default",
   "busy_ep1": {
     "busy": 255,
-    "full": 819281,
-    "release": 2183,
-    "retry": 981
+    "full": 819277,
+    "release": 2177,
+    "retry": 962
   },
   "direct_led_handler_rows": [
     584,
@@ -26,61 +26,61 @@
   ],
   "encoder": {
     "ccw": {
-      "first_transition": 2380,
-      "second_full_loop": 17889,
-      "second_to_ep1": 10201
+      "first_transition": 2199,
+      "second_full_loop": 17202,
+      "second_to_ep1": 9806
     },
     "cw": {
-      "first_transition": 2380,
-      "second_full_loop": 17871,
-      "second_to_ep1": 10191
+      "first_transition": 2199,
+      "second_full_loop": 17184,
+      "second_to_ep1": 9796
     }
   },
   "factory_volume": {
     "ccw": {
       "retry_after_ready": 775,
-      "second_full_loop_busy": 14775,
-      "second_to_ep2": 8816
+      "second_full_loop_busy": 14130,
+      "second_to_ep2": 8423
     },
     "cw": {
       "retry_after_ready": 775,
-      "second_full_loop_busy": 14757,
-      "second_to_ep2": 8806
+      "second_full_loop_busy": 14112,
+      "second_to_ep2": 8413
     }
   },
   "format": "ak820-c52-input-cost-1",
   "hardware_validated": false,
-  "helper_sha256": "64d1a7b32caf57d4da2f6f20f976e396ecd66ea46826db68d7638143e3c7f4a2",
-  "ihx_sha256": "1c289ce673cd97d89cdb0bc6bf83ada4c0a96edc8c90988f5edf7174e3152f2f",
+  "helper_sha256": "540101c1fc6a849d5efe785fb27da89ea4baa5cb4258cf3c195ed53aaa201b41",
+  "ihx_sha256": "6b21159c2c3fc88475eea40bc872bb8d1a8be7d94a9d5a1d6d3aef48eb7fc64a",
   "keys": {
     "factory_a": {
       "down": {
-        "full_loop": 13395,
-        "to_ep1": 11101
+        "full_loop": 12987,
+        "to_ep1": 10784
       },
       "up": {
-        "full_loop": 10907,
-        "to_ep1": 8622
+        "full_loop": 10526,
+        "to_ep1": 8332
       }
     },
     "first": {
       "down": {
-        "full_loop": 13370,
-        "to_ep1": 10926
+        "full_loop": 12962,
+        "to_ep1": 10609
       },
       "up": {
-        "full_loop": 10890,
-        "to_ep1": 8455
+        "full_loop": 10509,
+        "to_ep1": 8165
       }
     },
     "last": {
       "down": {
-        "full_loop": 13401,
-        "to_ep1": 12127
+        "full_loop": 12993,
+        "to_ep1": 11810
       },
       "up": {
-        "full_loop": 10913,
-        "to_ep1": 9648
+        "full_loop": 10532,
+        "to_ep1": 9358
       }
     }
   },
@@ -103,91 +103,91 @@
     191
   ],
   "loops": {
-    "fresh_unchanged": 2904,
-    "idle": 1083,
-    "tick": 2347
+    "fresh_unchanged": 2723,
+    "idle": 1013,
+    "tick": 2166
   },
-  "map_sha256": "bb5def215c0aff50a87edbcff476d07ffde9dd37146fc14a5eb3ad36434bad99",
+  "map_sha256": "cc3641a9aa80e2697cf9f7b96f9eeb942a3157ea98b436b0736cc279bc32e876",
   "physical_device_commands": 0,
   "profile": "main",
   "rgb_frame_loops": {
     "1": [
-      4153,
-      2581,
-      2581,
-      2581,
-      2581,
-      2581,
-      2581,
-      2581,
-      2581,
-      2581,
-      1533
+      3951,
+      2545,
+      2545,
+      2545,
+      2545,
+      2545,
+      2545,
+      2545,
+      2545,
+      2545,
+      1497
     ],
     "2": [
-      4292,
-      2565,
-      2565,
-      2565,
-      2565,
-      2565,
-      2565,
-      2565,
-      2565,
-      2565,
-      1523
+      4090,
+      2529,
+      2529,
+      2529,
+      2529,
+      2529,
+      2529,
+      2529,
+      2529,
+      2529,
+      1487
     ],
     "3": [
-      4162,
-      2590,
-      2590,
-      2590,
-      2590,
-      2590,
-      2590,
-      2590,
-      2590,
-      2590,
-      1542
+      3960,
+      2554,
+      2554,
+      2554,
+      2554,
+      2554,
+      2554,
+      2554,
+      2554,
+      2554,
+      1506
     ],
     "4": [
-      5757,
-      4207,
-      4189,
-      4191,
-      4202,
-      4192,
-      4219,
-      4182,
-      4232,
-      4189,
-      1809
+      5555,
+      4171,
+      4153,
+      4155,
+      4166,
+      4156,
+      4183,
+      4146,
+      4196,
+      4153,
+      1773
     ],
     "5": [
-      4924,
-      3329,
-      3329,
-      3329,
-      3329,
-      3329,
-      3329,
-      3329,
-      3329,
-      3329,
-      1579
+      4722,
+      3293,
+      3293,
+      3293,
+      3293,
+      3293,
+      3293,
+      3293,
+      3293,
+      3293,
+      1543
     ],
     "6": [
-      7943,
-      5131,
-      5131,
-      5131,
-      5131,
-      5131,
-      5131,
-      5131,
-      5131,
-      5131,
-      2133
+      7707,
+      5061,
+      5061,
+      5061,
+      5061,
+      5061,
+      5061,
+      5061,
+      5061,
+      5061,
+      2063
     ]
   },
   "runner_sha256": "3d1d72cae6d1bdef7ca840d8d881d0c320008cc29e8a53fb073fea5a00399aa2",

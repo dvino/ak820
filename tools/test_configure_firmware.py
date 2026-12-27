@@ -434,6 +434,14 @@ class ProfileTests(unittest.TestCase):
                          'nkro-control-linked', 'one-shot-linked'):
             self.assertIn(required, commands)
 
+    def test_generated_input_interrupts_pending_keys(self):
+        for profile in ('main', 'typing', 'full-auto-shift', 'full-tap-dance'):
+            with self.subTest(profile=profile):
+                plan = config.profile_test_plan(profile, Path('/tmp') / profile, Path('/tmp/sdcc'))
+                runs = [(cwd, command) for name, cwd, command in plan if name == 'tapping-continuations']
+                expected = [(config.QMK, [sys.executable, '-B', 'tests/ak820_tapping/continuations.py'])]
+                self.assertEqual(runs, expected if profile in ('main', 'typing') else [])
+
     def test_mouse_profile_runs_exact_pipeline_and_host_suites(self):
         plan = config.profile_test_plan('full-mouse', Path('/tmp/mouse'), Path('/tmp/sdcc'))
         commands = {name: command for name, _, command in plan}

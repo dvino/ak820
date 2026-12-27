@@ -2,9 +2,9 @@
 
 # Independent reviews
 
-The current published release is `v0.6.0-beta.5`. The last recorded physical installation
-was `v0.6.0-alpha.3`; it does not verify beta hardware behavior.
-Exact images, checks and limits are recorded in [Status](STATUS.md).
+The last recorded physical installation was `v0.6.0-alpha.3`. It does not
+verify beta hardware behavior. See [Status](STATUS.md) for the exact images,
+checks and limits.
 
 ## Beta.6 source review
 
@@ -16,6 +16,17 @@ and offline models. They do not establish device behavior.
 
 | Finding | Correction and check |
 | --- | --- |
+| Standard Vial assigns 22 and 23 to Tap-Hold settings. Import can send them without discovery. | Move Caps Word language and Leader timeout to separate commands. Reject both standard selectors. The [offline replay](../audits/beta6-density-20261226/gui-classic.json) checks full-form Save, Reset and import. |
+| Saving unchanged Auto Shift flags could replace a session selection. | Preserve it on a no-op Save. Reset turns Auto Shift off and preserves the Caps Word language. |
+| A prior tap could be mistaken for a recent one after a long idle and timer wrap. | Expire repeat history on idle ticks using the 32-bit clock. Test 16-bit and 32-bit wrap, long holds and quick repeat after release. |
+| Restore used only the fields listed by Vial. | The offline model checks discovery before any writes and includes AK820 fields from the exact image catalog. Failure on either private value stops restore. |
+| The definition test depended on a removed client. | Use hash-checked Vial 0.7.5 sources and include both packet paths in the regression suite. Exercise invalid lengths and high page bits. |
+| Module descriptions still listed ten standard fields, the old Combo range and no One Shot timeout. | Use the `main` configuration, separate eight Vial fields from two AK820 settings, and correct the limits in both languages. The documentation audit checks the catalog against the source. |
+| The One Shot fixture moved the clock backwards on low-word rollover. A separate Auto Shift test expected a held key after interruption. | Exercise both timer wraps and a full missed low word. Reject a truncated elapsed time. Include the generated-input test in qualification and check the interrupted tap, physical release and next press. |
+| The catalog named a tap helper absent from the image. | Measure basic and extended taps, Caps Lock and Down/Up pairs on the CPU model. Physical Auto Shift taps take the same number of clocks at zero and maximum macro tap delay. |
+| The standalone guides linked to files missing from individual release downloads. | Pin both language links and the settings guide to the release tag. Keep the offline path in the instructions. |
+| A branch package can already list an installable profile. | Separate the profile list from the release authorization flags and match both image hashes. |
+| The installation guide covered branch downloads only and described all companion catalogs as read-only. | Separate release downloads from Actions, verify each archive against its own checksum and check the tagged catalog against the exact image. |
 | The indicator test could read a later write to the interrupt-enable register as an earlier result. | Use the shared reader for each marked dump. The linked on/off case now passes and a missing sample fails even when the next write is present. |
 | Auto Shift delayed ordinary input on a fresh setup. | Set QSID 3 to zero by default. Check fresh settings, reset, saved preferences and explicit activation. The desktop handoff now uses the same default. Combos and hold actions keep their own timing. |
 | The first 17-module build scanned every One Shot owner on a normal key event and converted the same color repeatedly. | Scan for unused One Shot owners only after a new press of the modifier. Reuse one color per batch in three uniform modes. Check simultaneous owners, cancel and reuse, frame changes, all 82 pixels and reactive fade boundaries. |
@@ -32,7 +43,7 @@ and offline models. They do not establish device behavior.
 | The two initial installation images contained a v2 record. The host and the keyboard also disagreed about the Caps Word default. | Verify v3 in both packed images, read the Leader timeout from the linked image and test the Russian default and saved English selection. |
 | Readback verification accepted old settings, and macro comparison assumed schema02. The capability catalog listed obsolete sources. | Match schema and settings version to the current image. Check v1/v2 rejection, reset records, the published macro length and the exported source list. |
 | The archive builder could publish stale module limits and settings metadata. | Compare the fields with the approved configuration, source limits and linked Leader marker. Tests reject six catalog changes and a mismatched timeout. |
-| Pre-write race tests used a previous settings format. | Run all six cases against an offline v3 image and its verified backup. No setter reaches the simulated transport after a backup change or a lock. |
+| Pre-write race tests used a previous settings format. | Run all eight cases against an offline v3 image and its verified backup. No setter reaches the simulated transport after a backup change or a lock. |
 | Development profiles could look up a historical review. | Refuse profiles outside the release catalog before reading their review files. Retire the separate one-off tool pinned to the October RC6 build. |
 | The companion requirements allowed an update after a backup failure or with only a button click. The user guide blurred the distinction between a Vial layout and an OEM recovery copy. | Require a fresh verified copy and a new three-second Esc and left Ctrl hold after Update. Distinguish initial installation, settings export and OEM recovery in both languages. |
 

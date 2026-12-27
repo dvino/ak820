@@ -12,5 +12,6 @@ ak820_predicate_t ak820_combo_tick(uint16_t now);
 ak820_combo_result_t ak820_combo_process(keyrecord_t AK820_STATE_MEM *record);
 void ak820_combo_cancel(void);
 #ifdef AK820_COMBO_AUTOSHIFT
+bool ak820_combo_autoshift_end(void);
 ak820_predicate_t ak820_combo_before(const keyevent_t AK820_STATE_MEM *event);
 #endif

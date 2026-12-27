@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "quantum.h"
 #include "ak820_tapping.h"
+#ifdef AK820_COMPACT_AUTOSHIFT
+#    include "ak820_autoshift.h"
+#endif
 #ifdef AK820_QMK_SETTINGS
 #    include "ak820_settings.h"
 #    define AK820_TAPPING_TERM ak820_settings_tapping_term()
@@ -14,7 +17,7 @@
 #include "dynamic_keymap.h"
 
 #define SOURCES (MATRIX_ROWS * MATRIX_COLS + 2 * NUM_ENCODERS)
-#define SOURCE_ACTIVE 1
+#define SOURCE_ACTIVE AK820_SOURCE_ACTIVE
 #define SOURCE_BLOCKED AK820_SOURCE_BLOCKED
 #define SOURCE_HELD 4
 #define SOURCE_ONESHOT 8
@@ -46,6 +49,58 @@ static uint8_t pending = NONE;
 #endif
 static uint16_t pending_time, pending_code;
 
+#ifdef __SDCC_mcs51
+_Static_assert(MATRIX_ROWS == 16 && MATRIX_COLS == 8 && NUM_ENCODERS == 1, "source geometry");
+_Static_assert(KEYLOC_ENCODER_CW == 253 && KEYLOC_ENCODER_CCW == 252, "encoder positions");
+_Static_assert(offsetof(keypos_t, col) == 0 && offsetof(keypos_t, row) == 1, "key position layout");
+/* DPH:DPL is row:column. Only column zero is valid on encoder rows.
+ * Neither entry touches R0..R7. The pointer entry loads the same pair. */
+uint8_t ak820_source_id(uint16_t position) __naked {
+    position;
+    __asm
+        mov a,dph
+        anl a,#0xf0
+        jnz 00001$
+        mov a,dpl
+        anl a,#0xf8
+        jnz 00003$
+        mov a,dph
+        rl a
+        rl a
+        rl a
+        orl a,dpl
+        mov dpl,a
+        ret
+    00001$:
+        mov a,dpl
+        jnz 00003$
+        mov a,dph
+        cjne a,#253,00002$
+        mov dpl,#128
+        ret
+    00002$:
+        cjne a,#252,00003$
+        mov dpl,#129
+        ret
+    00003$:
+        mov dpl,#255
+        ret
+    __endasm;
+}
+uint8_t ak820_tapping_source_ptr(const keypos_t AK820_STATE_MEM *key) __naked {
+    key;
+    __asm
+        movx a,@dptr
+        mov b,a
+        inc dptr
+        movx a,@dptr
+        mov dph,a
+        mov dpl,b
+        ljmp _ak820_source_id
+    __endasm;
+}
+#    define source_of(key) ak820_tapping_source_ptr(&(key))
+#else
 uint8_t ak820_source_id(uint16_t position) {
     uint8_t row = position >> 8, col = position;
     if (row < MATRIX_ROWS && col < MATRIX_COLS) return row * MATRIX_COLS + col;
@@ -55,12 +110,6 @@ uint8_t ak820_source_id(uint16_t position) {
     }
     return NONE;
 }
-#ifdef __SDCC_mcs51
-uint8_t ak820_tapping_source_ptr(const keypos_t AK820_STATE_MEM *key) {
-    return ak820_source_id(((uint16_t)key->row << 8) | key->col);
-}
-#    define source_of(key) ak820_tapping_source_ptr(&(key))
-#else
 #    define source_of(key) ak820_source_id(((uint16_t)(key).row << 8) | (key).col)
 #endif
 #ifdef AK820_COMPACT_ONESHOT
@@ -104,7 +153,12 @@ ak820_predicate_t ak820_tapping_before(const keyevent_t AK820_STATE_MEM *event) 
         (IS_EVENT(*event) && event->pressed && (id == NONE || id != pending)))) commit_pending();
     if (IS_NOEVENT(*event) || id == NONE) return true;
     if ((source_state_get(id) & SOURCE_BLOCKED)) {
-        if (!event->pressed) ak820_source_state[id] &= ~SOURCE_BLOCKED;
+        if (!event->pressed) {
+#ifdef AK820_COMPACT_AUTOSHIFT
+            ak820_autoshift_blocked_release(event);
+#endif
+            ak820_source_state[id] &= ~SOURCE_BLOCKED;
+        }
         return false;
     }
     /* Duplicate presses and unmatched releases cannot acquire/drop owners. */
@@ -185,20 +239,21 @@ void ak820_tapping_cancel(void) {
  * remains down, a new OSM works as a held modifier but cannot arm again. */
 uint8_t ak820_oneshot_mods, ak820_oneshot_consumed;
 uint8_t ak820_oneshot_target = NONE;
-uint16_t ak820_oneshot_time;
+/* Macro delays can span a 16-bit rollover between foreground events. */
+#ifdef AK820_QMK_SETTINGS
+static uint32_t ak820_oneshot_time;
+#endif
 /* Only a new OSM press can leave an unused held source. Releasing it or
  * cancelling before the next key may leave one unnecessary scan pending. */
 static ak820_flag_t oneshot_unmarked;
-void ak820_oneshot_tick(uint16_t now) {
+void ak820_oneshot_tick(void) {
 #ifdef AK820_QMK_SETTINGS
     if (!ak820_oneshot_mods) return;
     uint16_t timeout = ak820_settings_oneshot_timeout();
-    if (timeout && (uint16_t)(now - ak820_oneshot_time) >= timeout) {
+    if (timeout && timer_elapsed32(ak820_oneshot_time) >= timeout) {
         unregister_mods(ak820_oneshot_mods);
         ak820_oneshot_mods = 0;
     }
-#else
-    (void)now;
 #endif
 }
 static void oneshot_use_held(void) {
@@ -232,13 +287,17 @@ ak820_predicate_t ak820_oneshot_process(uint16_t code, uint8_t id, bool pressed)
             ak820_source_state[id] = state;
             register_mods(mods);
         } else if (source_state_get(id) & SOURCE_ONESHOT) {
-            if (!(source_state_get(id) & SOURCE_ONESHOT_USED)) {
+            /* Retire this physical source before calling the output path. */
+            uint8_t state = ak820_source_state[id];
+            ak820_source_state[id] = state & ~(SOURCE_ONESHOT | SOURCE_ONESHOT_USED);
+            if (!(state & SOURCE_ONESHOT_USED)) {
                 add_owned_mods(mods & ~ak820_oneshot_mods);
                 ak820_oneshot_mods |= mods;
-                ak820_oneshot_time = timer_read();
+#ifdef AK820_QMK_SETTINGS
+                ak820_oneshot_time = timer_read32();
+#endif
             }
             unregister_mods(mods);
-            ak820_source_state[id] &= ~(SOURCE_ONESHOT | SOURCE_ONESHOT_USED);
         }
         return false;
     }

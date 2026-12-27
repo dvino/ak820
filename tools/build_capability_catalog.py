@@ -97,7 +97,7 @@ def fixed_limits_from_sources(sources):
     return result
 
 
-def module_contract(configuration, limits):
+def module_contract(configuration, limits, *, leader_default=None):
     """Describe enabled consumers separately from dormant schema03 storage.
 
     This is descriptive metadata only. Entry qualification is still performed
@@ -125,26 +125,48 @@ def module_contract(configuration, limits):
     names.update({3: ('auto_shift_flags', ['auto-shift']), 6: ('one_shot_timeout_ms', ['one-shot']), 22: ('caps_word_language', ['caps-word']), 23: ('leader_timeout_ms', ['leader'])})
     qsids = configuration['runtime_qmk_settings']
     settings = []
+    private_settings = []
     version = configuration.get('compact_controls_version', 1) if schema03 else None
+    if version == 3:
+        # main links tap_code for basic taps and vial_keycode_tap for extended
+        # macro taps. Only the former selects a dedicated Caps Lock delay.
+        if 3 in qsids:
+            names[7][1].append('auto-shift-repeat')
+        names[18] = ('tap_code_delay_ms', ['tap_code','vial_keycode_tap'])
+        names[19] = ('caps_lock_delay_ms', ['tap_code'])
     if schema03:
         for qsid, (offset,width,low,high,default) in sorted(extensions.fields_for(version).items()):
             name, consumers = names[qsid]
-            settings.append({'qsid': qsid, 'name': name, 'stored': True,
-                'enabled': qsid in qsids, 'offset': extensions.SETTINGS_ADDR+offset,
+            private = version == 3 and qsid in extensions.PRIVATE_SETTINGS
+            active_ids = configuration.get('runtime_ak820_settings', []) if private else qsids
+            field = {('selector' if private else 'qsid'): qsid, 'name': name, 'stored': True,
+                'enabled': qsid in active_ids, 'offset': extensions.SETTINGS_ADDR+offset,
                 'width_bytes': width, 'encoding': 'uint8' if width == 1 else 'uint16-le',
-                'minimum': low, 'maximum': high, 'default': default,
+                'minimum': low, 'maximum': high,
+                'default': leader_default['milliseconds'] if qsid == 23 and leader_default is not None else default,
                 **({'default_source': 'exact-image-marker-required'} if qsid == 23 else {}),
-                **({'allowed_mask': 0x1d} if qsid == 3 else {}),
+                **({'allowed_mask': (0x7f if version == 3 else 0x1d)} if qsid == 3 else {}),
+                **({'allowed_mask': 0x0f} if qsid == 1 else {}),
                 **({'zero_means': 'unlimited'} if qsid == 6 else {}),
-                'consumers': consumers if qsid in qsids else [],
-                'consumer_key_filter': 'caps-lock' if qsid == 19 else ('except-caps-lock' if qsid == 18 else None)})
+                'consumers': consumers if qsid in active_ids else [],
+                'consumer_key_filter': ('caps-lock' if qsid == 19 else
+                                        ('except-basic-caps-lock' if version == 3 else 'except-caps-lock')
+                                        if qsid == 18 else None)}
+            (private_settings if private else settings).append(field)
     modules['qmk_settings'] = {'enabled': 'qmk-settings' in enabled,
         'stored_record_bytes': 24 if schema03 else 0,
         'record_version': version,
         'accepted_record_versions': [version] if schema03 else [],
         'record_offset': extensions.SETTINGS_ADDR if schema03 else None,
         'enabled_qsids': list(qsids), 'fields': settings,
-        'wire_commands': {'query': 9, 'get': 10, 'set': 11, 'reset': 12}}
+        'wire_prefix': 0xfe, 'wire_commands': {'query': 9, 'get': 10, 'set': 11, 'reset': 12},
+        **({'reset_scope': 'standard-only', 'selector_encoding': 'uint16-le', 'selector_offset': 2}
+           if version == 3 else {})}
+    if version == 3:
+        modules['ak820_settings'] = {'enabled': 'qmk-settings' in enabled,
+            'enabled_selectors': configuration['runtime_ak820_settings'], 'fields': private_settings,
+            'wire_prefix': 0xfd, 'wire_commands': {'get': 10, 'set': 11},
+            'selector_encoding': 'uint16-le', 'selector_offset': 2}
     # Low-level OEM conversion and historical codecs are not settings sources.
     profile = configuration['profile']
     current = (profile in configured.profiles.RELEASE_PROFILES
@@ -166,8 +188,9 @@ def module_contract(configuration, limits):
             'key_overrides': {'maximum_captured_triggers': 1, 'first_matching_row_wins': True,
                 'layer_mask': [1,63], 'runtime_enablement_persisted': False,
                 'callbacks': False},
-            'qmk_settings': {'delays_apply_to': ['tap_code','tap_code16'],
-                'delays_do_not_apply_to': ['compact-tap-hold','space-cadet','tap-dance','vial-macro-down-up'],
+            'qmk_settings': {'delays_apply_to': names[18][1],
+                'delays_do_not_apply_to': ['compact-tap-hold','space-cadet','tap-dance','vial-macro-down-up']
+                                          + (['auto-shift'] if version == 3 else []),
                 'tap_dance_term_uses_qsid7': False}},
         'physical_behavior_verified': False, 'power_loss_persistence_verified': False}
 
@@ -251,16 +274,21 @@ def inspect_entry(build, toolchain):
         build / 'ajazz_ak820_vial.map', build / 'build-report.json')
     configuration = inspected['configuration']
     limits = fixed_limits(build)
+    leader_default = None
+    if configuration.get('compact_controls_version') == 3 and 'qmk-settings' in configuration['optional_features']:
+        from ak820_leader_marker import extract_linked
+        leader_default = extract_linked((build / 'ajazz_ak820_vial.map').read_text('ascii'), code)
     result = {'model': MODEL, 'profile': configuration['profile'],
               'settings_schema': configuration['nvm_schema'],
               'code_identity': code_identity(code), 'build_identity': identity,
               'features': sorted(configuration['base_features'] + configuration['optional_features']),
               'timing_ms': configuration['timing_ms'], 'fixed_limits': limits,
               **({'mouse_keys': configuration['mouse_keys']} if 'mouse_keys' in configuration else {}),
-              'module_storage': module_contract(configuration, limits),
+              'module_storage': module_contract(configuration, limits, leader_default=leader_default),
               'direct': direct_contract(build, configuration),
               'resources': inspected['resources'],
               'runtime_qmk_settings': configuration['runtime_qmk_settings'],
+              'runtime_ak820_settings': configuration.get('runtime_ak820_settings', []),
               'evidence_sha256': {'configuration': configured.sha(build / 'configuration-report.json'),
                   'base_suites': qualification['sha256'], 'supplemental_suites': configured.sha(profile_path),
                   'runtime': configured.sha(build / 'runtime-safety/summary.json')},

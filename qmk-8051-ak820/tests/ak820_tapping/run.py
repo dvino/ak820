@@ -65,6 +65,10 @@ with tempfile.TemporaryDirectory(prefix='ak820-tapping-') as temp:
             ('wrong-right-group','if (mods & 16) mods <<= 4;','if (mods & 16) mods &= 15;'),
             ('lost-release','if (event->pressed == ((source_state_get(id) & SOURCE_ACTIVE) != 0)) return false;','if (!event->pressed || event->pressed == ((source_state_get(id) & SOURCE_ACTIVE) != 0)) return false;'),
             ('premature-lookup','if (!ak820_tapping_before(&event)) return;','if (IS_EVENT(event) && event.pressed) update_source_layers_cache(event.key,layer_switch_get_layer(event.key));\n    if (!ak820_tapping_before(&event)) return;')]
+        if args.oneshot:
+            negative_control_specs.append((
+                'oneshot-truncated-clock', 'timer_elapsed32(ak820_oneshot_time)',
+                '(uint16_t)timer_elapsed32(ak820_oneshot_time)'))
         if args.space_cadet:
             negative_control_specs += [
                 ('space-cadet-final-modifier-release-report','del_owned_mods(sc_mods);\n            send_keyboard_report();','del_owned_mods(sc_mods);'),

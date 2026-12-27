@@ -133,6 +133,17 @@ def configuration(name: str, *, mouse_keys=None) -> dict:
 
 
 def _configuration(name, enabled, *, current=False):
+    classic, private = [], []
+    if 'qmk-settings' in enabled:
+        classic = [1, 2, 7, 18, 19]
+        if 'auto-shift' in enabled:
+            classic.extend([3, 4] if current else [4])
+        if current and 'one-shot' in enabled:
+            classic.append(6)
+        if current == 3:
+            private = [22, 23] if 'leader' in enabled else [22]
+        elif current:
+            classic.append(22)
     return {
         **({'compact_controls_version': 3 if current == 3 else 2} if current else {}),
         'format': FORMAT, 'profile': name, 'optional_features': list(enabled),
@@ -142,7 +153,8 @@ def _configuration(name, enabled, *, current=False):
         'nvm_schema': EXTENSION_SCHEMA if any(f in enabled for f in ('tap-dance', 'key-overrides', 'qmk-settings')) else SCHEMA,
         'make_options': {switch: 'yes' if feature in enabled else 'no'
                          for feature, switch in SWITCHES.items()},
-        'runtime_qmk_settings': sorted([1, 2, 7, 18, 19] + ([4] if 'auto-shift' in enabled else []) + ([22] + ([3] if 'auto-shift' in enabled else []) + ([6] if 'one-shot' in enabled else []) if current else []) + ([23] if current == 3 and 'leader' in enabled else [])) if 'qmk-settings' in enabled else [],
+        'runtime_qmk_settings': sorted(classic),
+        **({'runtime_ak820_settings': private} if current == 3 else {}),
         'timing_ms': {'combo': 40, 'tap_hold': 200,
                       **({'os_indicator_lease': 3000, 'os_indicator_period': 4096}
                          if 'os-indicators' in enabled else {}),

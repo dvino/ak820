@@ -58,7 +58,7 @@ PREFIX = '''-c -mmcs51 --model-large --disable-warning 115 --disable-warning 85
 --disable-warning 117 --disable-warning 190 --iram-size 0x0100 --xram-size 0x0c00
 --xram-loc 0x0400 --code-size 0xc700 -DF_CPU=32000000 --opt-code-speed -g -Os
 --std-sdcc11 --opt-code-size -DAK820_READ_HOOK_PRESERVES_RN=1 --callee-saves
- timer_read,timer_read32,ak820_nvm_ok,get_mods,get_weak_mods,matrix_get_row,readPin,eeprom_read_byte,eeprom_update_byte,ak820_flash_read,mDelaymS,get_repeat_key_count
+ timer_read,timer_read32,ak820_nvm_ok,get_mods,get_weak_mods,matrix_get_row,readPin,eeprom_read_byte,eeprom_update_byte,ak820_flash_read,mDelaymS,get_repeat_key_count,ak820_tapping_source_ptr,ak820_settings_combo_term,ak820_settings_tapping_term,ak820_settings_autoshift_timeout,ak820_settings_leader_timeout,ak820_settings_tap_code_delay,ak820_settings_caps_delay
 -DAK820_COMPRESS_DEFAULT_KEYMAP -DAK820_WORD_HOOKS_PRESERVE_RN=1 -DSKIP_VERSION
 -DVIALRGB_NO_DIRECT -DAK820_COMPACT_ONESHOT -DAK820_COMPACT_MOUSEKEY
 -DAK820_MOUSE_CURSOR_STEP=8 -DAK820_MOUSE_CURSOR_PERIOD=20 -DAK820_MOUSE_WHEEL_STEP=1

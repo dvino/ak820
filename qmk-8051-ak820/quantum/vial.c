@@ -238,7 +238,13 @@ void vial_handle_cmd(uint8_t *data, uint8_t length) {
             uint16_t start = (uint16_t)page * VIAL_RAW_EPSIZE;
             uint8_t count = (page == sizeof(keyboard_definition) / VIAL_RAW_EPSIZE)
                 ? sizeof(keyboard_definition) % VIAL_RAW_EPSIZE : VIAL_RAW_EPSIZE;
+#ifdef __SDCC_mcs51
+            const uint8_t __code *src = &keyboard_definition[start];
+            uint8_t __xdata *dst = msg;
+            while (count--) *dst++ = *src++;
+#else
             for (uint8_t i = 0; i < count; ++i) msg[i] = pgm_read_byte(&keyboard_definition[start + i]);
+#endif
 #else
             uint32_t page = msg[2] + (msg[3] << 8);
             uint32_t start = page * VIAL_RAW_EPSIZE;
@@ -327,37 +333,26 @@ void vial_handle_cmd(uint8_t *data, uint8_t length) {
             break;
         }
 #if defined(QMK_SETTINGS) || defined(AK820_QMK_SETTINGS)
-        case vial_qmk_settings_get: {
-#if defined(AK820_QMK_SETTINGS) && defined(__SDCC_mcs51)
-            msg[0] = ak820_settings_get_packet();
-#else
-            uint16_t qsid = msg[2] | (msg[3] << 8);
-#ifdef AK820_QMK_SETTINGS
-            msg[0] = ak820_settings_get(qsid, &msg[1], length - 1);
-#else
-            msg[0] = qmk_settings_get(qsid, &msg[1], length - 1);
-#endif
-#endif
-
-            break;
-        }
+        case vial_qmk_settings_get:
         case vial_qmk_settings_set: {
 #if defined(AK820_QMK_SETTINGS) && defined(__SDCC_mcs51)
-            msg[0] = ak820_settings_set_packet();
+            msg[0] = ak820_settings_access_packet();
 #else
-            uint16_t qsid = msg[2] | (msg[3] << 8);
-#ifdef AK820_QMK_SETTINGS
-            msg[0] = ak820_settings_set(qsid, &msg[4], length - 4);
-#else
-            msg[0] = qmk_settings_set(qsid, &msg[4], length - 4);
+            uint16_t qsid = msg[2] | ((uint16_t)msg[3] << 8);
+#    ifdef AK820_QMK_SETTINGS
+            bool get = msg[1] == vial_qmk_settings_get;
+            msg[0] = ak820_settings_access(msg[0], qsid, get ? &msg[1] : NULL,
+                                           get ? NULL : &msg[4], length - (get ? 1 : 4));
+#    else
+            msg[0] = msg[1] == vial_qmk_settings_get ? qmk_settings_get(qsid, &msg[1], length - 1)
+                                                     : qmk_settings_set(qsid, &msg[4], length - 4);
+#    endif
 #endif
-#endif
-
             break;
         }
         case vial_qmk_settings_reset: {
 #ifdef AK820_QMK_SETTINGS
-            msg[0] = ak820_settings_reset();
+            msg[0] = ak820_settings_reset(false);
 #else
             qmk_settings_reset();
 #endif
@@ -383,7 +378,7 @@ void vial_handle_cmd(uint8_t *data, uint8_t length) {
                 _Static_assert(_Alignof(vial_tap_dance_entry_t) == 1, "Direct packet adapter requires byte alignment");
                 /* The getter leaves an invalid index untouched. Preserve the
                  * zero-filled reply, saving idx before its byte is cleared. */
-                for (uint8_t i = 1; i <= sizeof(vial_tap_dance_entry_t); ++i) msg[i] = 0;
+                ak820_zero_bytes(&msg[1], sizeof(vial_tap_dance_entry_t));
                 msg[0] = dynamic_keymap_get_tap_dance(idx, (vial_tap_dance_entry_t AK820_STATE_MEM *)&msg[1]);
 #else
                 vial_tap_dance_entry_t td = { 0 };
@@ -422,7 +417,7 @@ void vial_handle_cmd(uint8_t *data, uint8_t length) {
                 _Static_assert(_Alignof(vial_combo_entry_t) == 1, "Direct packet adapter requires byte alignment");
                 /* Save idx before clearing its request byte. Invalid indices
                  * leave the entry untouched, so retain the zero-filled reply. */
-                for (uint8_t i = 1; i <= sizeof(vial_combo_entry_t); ++i) msg[i] = 0;
+                ak820_zero_bytes(&msg[1], sizeof(vial_combo_entry_t));
                 msg[0] = dynamic_keymap_get_combo(idx, (vial_combo_entry_t AK820_STATE_MEM *)&msg[1]);
 #else
                 vial_combo_entry_t entry = { { 0 }, 0 };
@@ -453,7 +448,7 @@ void vial_handle_cmd(uint8_t *data, uint8_t length) {
                 _Static_assert(_Alignof(vial_key_override_entry_t) == 1, "Direct packet adapter requires byte alignment");
                 /* The getter leaves an invalid index untouched. Preserve the
                  * zero-filled reply, saving idx before its byte is cleared. */
-                for (uint8_t i = 1; i <= sizeof(vial_key_override_entry_t); ++i) msg[i] = 0;
+                ak820_zero_bytes(&msg[1], sizeof(vial_key_override_entry_t));
                 msg[0] = dynamic_keymap_get_key_override(idx, (vial_key_override_entry_t AK820_STATE_MEM *)&msg[1]);
 #else
                 vial_key_override_entry_t entry = { 0 };

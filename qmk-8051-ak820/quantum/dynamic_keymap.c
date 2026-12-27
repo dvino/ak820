@@ -473,8 +473,8 @@ void dynamic_keymap_reset(void) {
     /* All encoder directions share a page after the last keymap layer. */
     for (reset_index_t layer = 0; layer < DYNAMIC_KEYMAP_LAYER_COUNT; layer++) {
         for (reset_index_t encoder = 0; encoder < NUM_ENCODERS; encoder++) {
-            dynamic_keymap_set_encoder(layer, encoder, true, keycode_at_encodermap_location_raw(layer, encoder, true));
-            dynamic_keymap_set_encoder(layer, encoder, false, keycode_at_encodermap_location_raw(layer, encoder, false));
+            for (uint8_t direction = 2; direction-- > 0;)
+                dynamic_keymap_set_encoder(layer, encoder, direction, keycode_at_encodermap_location_raw(layer, encoder, direction));
         }
     }
 #endif // ENCODER_MAP_ENABLE
@@ -483,7 +483,7 @@ void dynamic_keymap_reset(void) {
     ak820_reset_rows(AK820_STORAGE_COMBO);
 #endif
 #ifdef AK820_QMK_SETTINGS
-    ak820_settings_reset();
+    ak820_settings_reset(true);
 #endif
 #ifdef QMK_SETTINGS
     qmk_settings_reset();

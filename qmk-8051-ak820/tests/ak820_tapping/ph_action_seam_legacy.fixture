@@ -1,6 +1,6 @@
 void action_exec(keyevent_t event) {
 #ifdef AK820_COMPACT_ONESHOT
-    ak820_oneshot_tick(event.time);
+    ak820_oneshot_tick();
 #endif
 #ifdef AK820_COMPACT_DYNAMIC_MACRO
     ak820_dynamic_macro_task(event.time);

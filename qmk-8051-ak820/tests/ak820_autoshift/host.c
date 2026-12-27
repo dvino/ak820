@@ -4,12 +4,47 @@ static unsigned report_find(unsigned start,uint8_t code,bool present,uint8_t mod
  for(unsigned i=start;i<log_count;i++)if(report_has(i,code)==present&&log_reports[i][0]==mods)return i;
  assert(!"expected report not found");return log_count;
 }
-static void fresh(void) {reset();ak820_autoshift_configure(0);ak820_caps_word_configure(0);assign(7,QK_AUTO_SHIFT_ON);event(7,true,1);event(7,false,2);assert(as_flags == 1);assign(0,KC_A);assign(1,KC_B);assign(2,KC_LSFT);assign(3,KC_LCTL);}
+static void fresh(void) {reset();ak820_autoshift_configure(0);ak820_caps_word_configure(0);assign(7,QK_AUTO_SHIFT_ON);event(7,true,1);event(7,false,2);assert(as_flags == 1);ak820_autoshift_configure(33);assign(0,KC_A);assign(1,KC_B);assign(2,KC_LSFT);assign(3,KC_LCTL);}
 int main(void) {
  /* The static startup default admits an ordinary key immediately. */
  assert(as_flags == 0);reset();assign(0,KC_A);event(0,true,100);
  assert(has(KC_A) && !as_state);event(0,false,110);
 
+ /* Classic timeout taps unless repeat is enabled without no-auto-repeat. */
+ for (unsigned flags=1;flags<=97;flags+=32) {
+  fresh();ak820_autoshift_configure(flags);event(0,true,100);tick(275);
+  assert(has(KC_A)==(flags==33));assert(get_mods()==(flags==33?2:0));
+  event(0,false,280);assert(!has(KC_A)&&!get_mods());
+ }
+ /* Tap then hold repeats before the tapping term, including timer wrap. */
+ fresh();event(0,true,65500);event(0,false,65510);event(0,true,65556);assert(has(KC_A)&&!get_mods());event(0,false,65566);
+ fresh();event(0,true,100);event(0,false,110);event(0,true,65656);assert(as_state==1&&!has(KC_A));event(0,false,65666);
+ fresh();event(0,true,100);event(0,false,110);event(0,true,310);assert(!has(KC_A)&&as_state==1);event(0,false,320);
+ fresh();ak820_autoshift_configure(97);event(0,true,100);tick(275);assert(!has(KC_A));event(0,false,280);event(0,true,300);assert(has(KC_A)&&get_mods()==2);event(0,false,310);
+ /* Classic repeat compares keycodes, even at different physical positions. */
+ fresh();assign(1,KC_A);event(0,true,100);event(0,false,110);event(1,true,120);assert(has(KC_A)&&!get_mods());event(1,false,130);
+ /* Timeout-tap history starts at physical release, not its earlier pulse. */
+ fresh();ak820_autoshift_configure(97);event(0,true,100);tick(275);event(0,false,600);event(0,true,799);assert(has(KC_A)&&get_mods()==2);event(0,false,800);
+ fresh();ak820_autoshift_configure(97);event(0,true,100);tick(275);event(0,false,600);event(0,true,800);assert(as_state==1&&!has(KC_A));event(0,false,810);
+ /* A different key invalidates history, and its release cannot revive it. */
+ fresh();ak820_autoshift_configure(97);event(0,true,100);tick(275);event(1,true,280);event(0,false,600);event(1,false,610);event(0,true,620);assert(as_state==1&&!has(KC_A));event(0,false,630);
+ /* A Combo outcome between pulse and blocked release cannot revive history. */
+ fresh();ak820_autoshift_configure(97);fixture_combos[0]=(vial_combo_entry_t){{KC_B,KC_C,0,0},KC_D};ak820_combo_reload();assign(2,KC_C);event(0,true,100);tick(275);event(1,true,280);event(2,true,290);event(1,false,300);event(2,false,310);event(0,false,600);event(0,true,610);assert(as_state==1&&!has(KC_A));event(0,false,620);
+ /* The modifier option allows deferred Ctrl chords and preserves ownership. */
+ fresh();ak820_autoshift_configure(35);event(3,true,90);event(0,true,100);assert(!has(KC_A));tick(275);assert(has(KC_A)&&get_mods()==3);event(0,false,280);assert(get_mods()==1);event(3,false,290);
+ /* Tab belongs to special, not alpha. */
+ fresh();ak820_autoshift_configure(17);assign(0,KC_TAB);event(0,true,100);assert(as_state==1);event(0,false,110);
+ fresh();ak820_autoshift_configure(5);assign(0,KC_TAB);event(0,true,100);assert(!as_state&&has(KC_TAB));event(0,false,110);
+ /* A completed owner is blocked without damaging Tap Dance's high bits. */
+ fresh();ak820_autoshift_configure(1);ak820_source_state[0] |= 0xa0;event(0,true,100);tick(275);
+ assert((ak820_source_state[0]&0xe0)==0xa0 && (ak820_source_state[0]&3)==2 && !as_state);
+ event(1,true,280);assert(as_state==1&&!has(KC_B));event(0,false,290);assert((ak820_source_state[0]&0xe0)==0xa0 && !(ak820_source_state[0]&3));event(1,false,300);
+ /* The physical Shift owner remains balanced after a delayed chord. */
+ fresh();ak820_autoshift_configure(35);event(2,true,90);event(0,true,100);tick(275);assert(has(KC_A)&&get_mods()==2);event(2,false,280);assert(get_mods()==2);event(0,false,290);assert(!get_mods());
+ /* Modifier-enabled admission consumes a queued One Shot only on emission. */
+ fresh();ak820_autoshift_configure(35);assign(4,OSM(MOD_LCTL));event(4,true,80);event(4,false,90);event(0,true,100);assert(as_state==1&&!has(KC_A));event(0,false,120);assert(!as_state&&!has(KC_A)&&!get_mods()&&!ak820_oneshot_mods&&!ak820_oneshot_consumed);
+ /* A masked category invalidates repeat history. */
+ fresh();ak820_autoshift_configure(41);event(0,true,100);event(0,false,110);assign(1,KC_1);event(1,true,120);event(1,false,130);event(0,true,140);assert(as_state==1&&!has(KC_A));event(0,false,150);
  /* All accepted basic keys, exact threshold and rollover. */
  for(unsigned code=KC_A;code<=KC_NONUS_BACKSLASH;code++) {
   bool eligible=(code<=KC_0)||(code>=KC_MINUS&&code<=KC_SLASH)||code==KC_NONUS_BACKSLASH;
@@ -20,7 +55,7 @@ int main(void) {
  fresh();event(0,true,100);event(0,false,274);assert(!has(KC_A)&&!get_mods());assert(log_count>=2);assert(log_reports[log_count-2][2]==KC_A&&log_reports[log_count-2][0]==0);
  fresh();event(0,true,100);event(0,false,275);assert(!has(KC_A)&&!get_mods());assert(log_reports[log_count-3][2]==KC_A&&log_reports[log_count-3][0]==2);
  /* Interrupted pending press is sent first and both physical releases match. */
- fresh();event(0,true,100);event(1,true,120);assert(has(KC_A)&&has(KC_B)&&!get_mods());assert(log_reports[0][2]==KC_A&&log_reports[0][3]==0);event(0,false,130);assert(!has(KC_A)&&has(KC_B));event(1,false,140);
+ fresh();event(0,true,100);event(1,true,120);assert(!has(KC_A)&&!has(KC_B)&&as_state==1&&!get_mods());assert(log_reports[0][2]==KC_A&&log_reports[0][3]==0);event(0,false,130);assert(!has(KC_A)&&!has(KC_B));event(1,false,140);assert(!has(KC_B));
  /* Live remapping cannot change the deferred press or its release. */
  fresh();event(0,true,100);assign(0,KC_C);tick(275);assert(has(KC_A)&&!has(KC_C));event(0,false,300);assert(!has(KC_A)&&!get_mods());event(0,true,400);tick(575);assert(has(KC_C));event(0,false,600);
  /* Ownership survives both real Shift release orders. */
@@ -81,7 +116,7 @@ int main(void) {
   fresh();event(0,true,100);if(shifted)tick(275);clear_keyboard();tick(400);assert(!has(KC_A)&&!get_mods()&&!as_state);event(0,false,410);assert(!has(KC_A)&&!as_state);event(0,true,500);tick(675);assert(has(KC_A));event(0,false,680);
  }
  /* Controls disable new admissions without losing an already-held release. */
- fresh();assign(4,QK_AUTO_SHIFT_OFF);assign(5,QK_AUTO_SHIFT_ON);assign(6,QK_AUTO_SHIFT_TOGGLE);event(0,true,100);event(4,true,110);assert(has(KC_A)&&!(as_flags & 1));event(4,false,120);event(0,false,130);event(1,true,140);assert(has(KC_B)&&!as_state);event(1,false,150);event(5,true,160);event(5,false,170);event(0,true,180);assert(as_state==1&&!has(KC_A));event(0,false,190);event(6,true,200);event(6,false,210);assert(!(as_flags & 1));
+ fresh();assign(4,QK_AUTO_SHIFT_OFF);assign(5,QK_AUTO_SHIFT_ON);assign(6,QK_AUTO_SHIFT_TOGGLE);event(0,true,100);event(4,true,110);assert(!has(KC_A)&&!(as_flags & 1));event(4,false,120);event(0,false,130);event(1,true,140);assert(has(KC_B)&&!as_state);event(1,false,150);event(5,true,160);event(5,false,170);event(0,true,180);assert(as_state==1&&!has(KC_A));event(0,false,190);event(6,true,200);event(6,false,210);assert(!(as_flags & 1));
  /* Every category mask independently controls new admissions. */
  for(unsigned mask=0;mask<8;mask++) {
   uint8_t flags=1|((mask&1)?4:0)|((mask&2)?8:0)|((mask&4)?16:0);

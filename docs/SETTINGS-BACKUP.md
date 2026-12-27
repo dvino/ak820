@@ -29,11 +29,9 @@ application has failed.
 
 ## Exact image identity
 
-The beta.6 settings policy is current-only. A settings source must match the
-exact current candidate image identity. Previous beta or older firmware images
-are unsupported. The current v3 backup/export and migration paths have not
-passed their exact-image qualification gates, so this identity policy does not
-make live backup, export, update, or restore available.
+The offline settings check accepts only the exact beta.6 image as a source.
+Earlier images are unsupported. Live v3 backup, export, restore and update
+with settings transfer remain blocked even for a matching image.
 
-The read-only companion catalog does not change this limit. It does not
-authorize settings writes or prove physical restore behavior.
+The catalog in the tagged release lists the image for installation. It does
+not authorize settings writes or establish that a restore works on hardware.

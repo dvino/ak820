@@ -15,7 +15,7 @@ parser.add_argument('--simulator', type=Path, required=True)
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[2]
 tapping = (root / 'keyboards/ajazz/ak820/ak820_tapping.c').read_text()
-start = tapping.index('uint8_t ak820_source_id(')
+start = tapping.index('#ifdef __SDCC_mcs51', tapping.index('static uint16_t pending_time, pending_code;'))
 end = tapping.index('static void hold(', start)
 decoder = tapping[start:end]
 via = (root / 'quantum/via.c').read_text()
@@ -24,6 +24,7 @@ end = via.index('\n#else', start)
 assembly = via[start:end]
 program = r'''
 #include <stdint.h>
+#include <stddef.h>
 #define VIA_EEPROM_LAYOUT_OPTIONS_SIZE 1
 #define MATRIX_ROWS 16
 #define MATRIX_COLS 8
@@ -47,21 +48,18 @@ void finished(void) __naked { __asm ret __endasm; }
 void main(void) {
     __xdata keypos_t key;
     uint8_t i;
-    static const __code uint8_t rows[] = {0, 15, 16, 252, 253, 254, 255};
-    static const __code uint8_t cols[] = {0, 1, 7, 8, 255};
-    uint8_t j;
-    for (i = 0; i < sizeof(rows); ++i) {
-        for (j = 0; j < sizeof(cols); ++j) {
-            uint8_t expected = 255;
-            key.row = rows[i]; key.col = cols[j];
-            if (key.row < 16 && key.col < 8) expected = key.row * 8 + key.col;
-            else if (key.col == 0 && key.row == 253) expected = 128;
-            else if (key.col == 0 && key.row == 252) expected = 129;
-            if (ak820_tapping_source_ptr(&key) != expected || ak820_tapping_source(key) != expected) {
-                status = 1; finished(); for (;;) {}
-            }
+    uint16_t pos = 0;
+    do {
+        uint8_t expected = 255;
+        key.row = pos >> 8; key.col = (uint8_t)pos;
+        if (key.row < 16 && key.col < 8) expected = key.row * 8 + key.col;
+        else if (key.col == 0 && key.row == 253) expected = 128;
+        else if (key.col == 0 && key.row == 252) expected = 129;
+        if (ak820_source_id(pos) != expected || ak820_tapping_source_ptr(&key) != expected ||
+            ak820_tapping_source(key) != expected) {
+            status = 1; finished(); for (;;) {}
         }
-    }
+    } while (++pos);
     command_data[1]=0x12; command_data[2]=0x34; command_data[3]=0x56; command_data[4]=0x78;
     decode_packet();
     if (observed != 0x78UL) { status=2; finished(); for (;;) {} }

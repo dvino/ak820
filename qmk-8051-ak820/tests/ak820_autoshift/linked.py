@@ -13,7 +13,57 @@ def tick(fw,time):
 
 def cases(fw):
     a,b,shift,ctrl,control=(1,3),(6,4),(0,4),(0,5),(1,2)
-    setup=fw.initialize()
+    setup=fw.initialize()+fw.write("_as_flags",[33])
+    for flags, held in ((1,False),(33,True),(65,False),(97,False)):
+        yield run_case(fw,'as-timeout-flags-'+str(flags),setup+fw.write('_as_flags',[flags]),[
+            ('pending','_actual_keyboard_report',8,report(),fw.transition(rows(a),100)),
+            ('timeout','_actual_keyboard_report',8,report(4,2) if held else report(),tick(fw,281)),
+            ('released','_actual_keyboard_report',8,report(),fw.transition(rows(),300)),
+        ])
+    yield run_case(fw,'as-tap-then-hold-wrap',setup,[
+        ('tap','_actual_keyboard_report',8,report(),fw.transition(rows(a),65500)+fw.transition(rows(),65520)),
+        ('repeat','_actual_keyboard_report',8,report(4),fw.transition(rows(a),65556)),
+        ('released','_actual_keyboard_report',8,report(),fw.transition(rows(),65576)),
+    ])
+    yield run_case(fw,'as-repeat-history-expires-across-16-bit-wrap',setup,[
+        ('tap','_actual_keyboard_report',8,report(),fw.transition(rows(a),100)+fw.transition(rows(),120)),
+        ('pending','_as_state',1,[1],fw.transition(rows(a),65536+130)),
+        ('no-immediate-repeat','_actual_keyboard_report',8,report(),[]),
+        ('released','_actual_keyboard_report',8,report(),fw.transition(rows(),65536+150)),
+    ])
+    yield run_case(fw,'as-repeat-history-expires-through-32-bit-cycle',setup,[
+        ('tap','_actual_keyboard_report',8,report(),fw.transition(rows(a),100)+fw.transition(rows(),120)),
+        ('expired','_as_last',1,[0],tick(fw,400)),
+        ('before-wrap','_as_last',1,[0],tick(fw,0xfffffff0)),
+        ('pending-again','_as_state',1,[1],fw.transition(rows(a),130)),
+        ('no-immediate-repeat','_actual_keyboard_report',8,report(),[]),
+        ('released','_actual_keyboard_report',8,report(),fw.transition(rows(),150)),
+    ])
+    yield run_case(fw,'as-tap-then-hold-across-32-bit-wrap',setup,[
+        ('tap','_actual_keyboard_report',8,report(),fw.transition(rows(a),0xffffffd0)+fw.transition(rows(),0xfffffff0)),
+        ('repeat','_actual_keyboard_report',8,report(4),fw.transition(rows(a),30)),
+        ('released','_actual_keyboard_report',8,report(),fw.transition(rows(),50)),
+    ])
+    yield run_case(fw,'as-suppressed-shift-repeat-after-long-hold',setup+fw.write('_as_flags',[97]),[
+        ('pending','_as_state',1,[1],fw.transition(rows(a),100)),
+        ('timeout-tap','_actual_keyboard_report',8,report(),tick(fw,281)),
+        ('still-down','_actual_keyboard_report',8,report(),tick(fw,900)),
+        ('release','_actual_keyboard_report',8,report(),fw.transition(rows(),1000)),
+        ('repeat','_actual_keyboard_report',8,report(4,2),fw.transition(rows(a),1100)),
+        ('up','_actual_keyboard_report',8,report(),fw.transition(rows(),1150)),
+    ])
+    yield run_case(fw,'as-ctrl-delayed',setup+fw.write('_as_flags',[35]),[
+        ('pending','_actual_keyboard_report',8,report(0,1),fw.transition(rows(ctrl),80)+fw.transition(rows(ctrl,a),100)),
+        ('held','_actual_keyboard_report',8,report(4,3),tick(fw,281)),
+        ('ctrl-preserved','_actual_keyboard_report',8,report(0,1),fw.transition(rows(ctrl),300)),
+        ('up','_actual_keyboard_report',8,report(),fw.transition(rows(),320)),
+    ])
+    yield run_case(fw,'as-tab-special-filter',setup+assign(*a,0x2b)+fw.write('_as_flags',[17]),[
+        ('pending','_as_state',1,[1],fw.transition(rows(a),100)),
+        ('released','_actual_keyboard_report',8,report(),fw.transition(rows(),120)),
+        ('special-disabled','_actual_keyboard_report',8,report(0x2b),fw.write('_as_flags',[5])+fw.transition(rows(a),140)),
+        ('up','_actual_keyboard_report',8,report(),fw.transition(rows(),160)),
+    ])
     yield run_case(fw,'as-threshold-and-release',setup,[
         ('pending','_actual_keyboard_report',8,report(),fw.transition(rows(a),100)),
         ('early','_actual_keyboard_report',8,report(),tick(fw,280)),
@@ -23,9 +73,9 @@ def cases(fw):
     ])
     yield run_case(fw,'as-short-and-interrupted',setup,[
         ('short','_actual_keyboard_report',8,report(),fw.transition(rows(a),100)+fw.transition(rows(),120)),
-        ('pending','_as_state',1,[1],fw.transition(rows(a),200)),
-        ('interrupted','_actual_keyboard_report',8,[0,0,4,5,0,0,0,0],fw.transition(rows(a,b),220)),
-        ('first_up','_actual_keyboard_report',8,[0,0,0,5,0,0,0,0],fw.transition(rows(b),240)),
+        ('pending','_as_state',1,[1],fw.write('_as_last',[0])+fw.transition(rows(a),200)),
+        ('interrupted','_actual_keyboard_report',8,report(),fw.transition(rows(a,b),220)),
+        ('first_up','_actual_keyboard_report',8,report(),fw.transition(rows(b),240)),
         ('both_up','_actual_keyboard_report',8,report(),fw.transition(rows(),260)),
     ])
     yield run_case(fw,'as-remap-freezes-keycode',setup,[
@@ -102,11 +152,11 @@ def cases(fw):
         ('up','_actual_keyboard_report',8,report(),fw.transition(rows(),160)),
     ])
     yield run_case(fw,'as-controls-and-held-release',setup+assign(*control,0x7c14),[
-        ('disabled','_actual_keyboard_report',8,report(4),fw.transition(rows(a),100)+fw.transition(rows(a,control),120)),
+        ('disabled','_actual_keyboard_report',8,report(),fw.transition(rows(a),100)+fw.transition(rows(a,control),120)),
         ('release','_actual_keyboard_report',8,report(),fw.transition(rows(),140)),
         ('immediate','_actual_keyboard_report',8,report(5),fw.transition(rows(b),160)),
         ('up','_actual_keyboard_report',8,report(),fw.transition(rows(),180)),
-        ('on','_as_flags',1,[1],assign(*control,0x7c13)+fw.transition(rows(control),200)+fw.transition(rows(),220)),
+        ('on','_as_flags',1,[33],assign(*control,0x7c13)+fw.transition(rows(control),200)+fw.transition(rows(),220)),
         ('deferred_again','_actual_keyboard_report',8,report(),fw.transition(rows(a),240)),
         ('shifted_again','_actual_keyboard_report',8,report(4,2),tick(fw,421)),
         ('up_again','_actual_keyboard_report',8,report(),fw.transition(rows(),440)),
@@ -146,23 +196,48 @@ def combo_trace_result(result):
 def direct_cases(fw):
     spec=importlib.util.spec_from_file_location('tap_linked',ROOT/'tests/ak820_tapping/emitted.py')
     tap=importlib.util.module_from_spec(spec);spec.loader.exec_module(tap)
+    def trace(fw, name):
+        t=tap.Trace(fw, name);t.commands += fw.write('_as_flags',[33]);return t
+    for flags, held in ((1,False),(33,True),(65,False),(97,False)):
+        t=trace(fw,'as-timeout-trace-'+str(flags));t.commands += fw.write('_as_flags',[flags]);t.map((0,0),4)
+        t.event((0,0),1,100);t.tick(275);t.check('timeout',report(4,2) if held else report());t.event((0,0),0,300);t.check('up',report())
+        result=t.run();expected=[report(4,2),report(0,2),report()]
+        result['expected_hid_send_trace']=expected;result['pass']=result.pop('pass_') and result['hid_send_trace']==expected;yield result
+    for delay, repeated in ((199,True),(200,False)):
+        t=trace(fw,'as-timeout-repeat-from-release-'+str(delay));t.commands += fw.write('_as_flags',[97]);t.map((0,0),4)
+        t.commands += fw.clock(100);t.event((0,0),1,100)
+        t.commands += fw.clock(275);t.tick(275)
+        t.commands += fw.clock(600);t.event((0,0),0,600)
+        t.commands += fw.clock(600+delay);t.event((0,0),1,600+delay)
+        t.check('repeat-or-pending',report(4,2) if repeated else report());t.check_memory('state','_as_state',0,[3 if repeated else 1])
+        t.event((0,0),0,610+delay);t.check('up',report());result=t.run();result['pass']=result.pop('pass_');yield result
+    t=trace(fw,'as-combo-invalidates-timeout-history');t.commands += fw.write('_as_flags',[97]);t.map((0,0),4);t.map((0,1),5);t.map((0,2),6)
+    t.commands += [emitted.memory('rom',0xc700+0x658,[5,0,6,0,0x20,8,1,0,7,0])]+fw.call('_ak820_combo_reload')
+    t.event((0,0),1,100);t.tick(275);t.event((0,1),1,280);t.event((0,2),1,290);t.event((0,1),0,300);t.event((0,2),0,310);t.event((0,0),0,600);t.event((0,0),1,610)
+    t.check('new-press-pending',report());t.check_memory('state','_as_state',0,[1]);t.event((0,0),0,620);result=t.run();result['pass']=result.pop('pass_');yield result
+    t=trace(fw,'as-repeat-same-code-other-position');t.map((0,0),4);t.map((0,1),4)
+    t.event((0,0),1,100);t.event((0,0),0,110);t.event((0,1),1,120);t.check('repeated',report(4));t.event((0,1),0,130);t.check('up',report());result=t.run();result['pass']=result.pop('pass_');yield result
+    t=trace(fw,'as-interrupted-taps-and-next-owner');t.map((0,0),4);t.map((0,1),5)
+    t.event((0,0),1,100);t.event((0,1),1,120);t.check('both-pending-or-tapped',report());t.event((0,0),0,130);t.event((0,1),0,140);t.check('both-up',report())
+    result=t.run();expected=[report(4),report(),report(5),report()]
+    result['expected_hid_send_trace']=expected;result['pass']=result.pop('pass_') and result['hid_send_trace']==expected;yield result
     for duration in (174,175):
-        t=tap.Trace(fw,'as-exact-release-'+str(duration));t.map((0,0),4)
+        t=trace(fw,'as-exact-release-'+str(duration));t.map((0,0),4)
         t.event((0,0),1,100);t.check('pending',report());t.event((0,0),0,100+duration);t.check('released',report())
         result=t.run();expected=[report(4),report()] if duration==174 else [report(4,2),report(0,2),report()]
         result['expected_hid_send_trace']=expected;result['pass']=result.pop('pass_') and result['hid_send_trace']==expected;yield result
-    t=tap.Trace(fw,'as-combo-fallback-and-output');t.map((0,0),4);t.map((0,1),5)
+    t=trace(fw,'as-combo-fallback-and-output');t.map((0,0),4);t.map((0,1),5)
     combo=[4,0,5,0,0x20,8,1,0,6,0]
     t.commands+=[emitted.memory('rom',0xc700+0x658,combo)]+fw.call('_ak820_combo_reload')
     t.event((0,0),1,100);t.tick(139);t.check('before_combo_deadline',report());t.tick(140);t.check('fallback_plain',report(4));t.tick(275);t.check('fallback_still_plain',report(4));t.event((0,0),0,280);t.check('fallback_up',report());t.tick(300);t.check('fallback_no_revival',report())
     t.event((0,0),1,400);t.event((0,1),1,420);t.check('combo',ComboReportAlternatives(report(6),report()));t.tick(700);t.check('combo_held',ComboReportAlternatives(report(6),report(6,2)));t.event((0,0),0,710);t.check('combo_first_up',report());t.event((0,1),0,720);t.check('up',report());t.tick(900);t.check('combo_no_revival',report())
     yield combo_trace_result(t.run())
-    t=tap.Trace(fw,'as-encoder-macro-dual-role-bypass');t.commands+=[emitted.memory('rom',0xcd40,[0,4])]
+    t=trace(fw,'as-encoder-macro-dual-role-bypass');t.commands+=[emitted.memory('rom',0xcd40,[0,4])]
     t.event((253,0),1,100);t.check('encoder_immediate',report(4));t.event((253,0),0,110);t.check('encoder_up',report())
     t.map((0,0),0x2104);t.event((0,0),1,200);t.event((0,0),0,220);t.check('mt_up',report());t.macro([1,2,4]);t.check('macro_down',report(4));t.macro([1,3,4]);t.check('macro_up',report())
     r=t.run();r['pass']=r.pop('pass_');yield r
     has_nkro=fw.compiled_feature('nkro')
-    t=tap.Trace(fw,'as-nkro-held-and-release' if has_nkro else 'as-nkro-disabled-stale-setting-held-and-release')
+    t=trace(fw,'as-nkro-held-and-release' if has_nkro else 'as-nkro-disabled-stale-setting-held-and-release')
     if has_nkro:
         t.set_report_width(32)
     t.commands+=fw.write('_keymap_config',[128,0])+fw.write('_keyboard_protocol',[1]);t.map((0,0),4)
@@ -171,7 +246,7 @@ def direct_cases(fw):
     t.check_memory('setting-retained','_keymap_config',0,[128,0])
     r=t.run();r['pass']=r.pop('pass_');yield r
     for shifted in (False,True):
-        t=tap.Trace(fw,('as-nkro-switch-cancels-' if has_nkro else 'as-nkro-disabled-control-keeps-owner-')+str(int(shifted)));t.map((0,0),4);t.map((0,1),0x7013)
+        t=trace(fw,('as-nkro-switch-cancels-' if has_nkro else 'as-nkro-disabled-control-keeps-owner-')+str(int(shifted)));t.map((0,0),4);t.map((0,1),0x7013)
         t.event((0,0),1,100)
         if shifted:t.tick(275)
         # At 300 the timeout has elapsed in both traces. A compiled NK_TOGG
@@ -189,11 +264,11 @@ def mouse_cases(fw):
     a,button,right=(1,3),(1,2),(6,4)
     fw.symbols['_as_mouse_report']=fw.address('_input_snapshot')+(40 if fw.compiled_feature('nkro') else 8)
     fw.symbols['_as_mouse_buttons']=fw.address('_input_snapshot')+(41 if fw.compiled_feature('nkro') else 9)
-    setup=fw.initialize()+assign(*button,0xd1)+assign(*right,0xd0)
+    setup=fw.initialize()+fw.write('_as_flags',[33])+assign(*button,0xd1)+assign(*right,0xd0)
     ready=['fill xram 0x2201 0x2203 0x12']
     yield run_case(fw,'as-pending-mouse-button-interruption',setup,[
         ('pending','_as_state',1,[1],fw.transition(rows(a),100)),
-        ('mouse_interrupts_plain','_actual_keyboard_report',8,report(4),fw.transition(rows(a,button),120)),
+        ('mouse_interrupts_plain','_actual_keyboard_report',8,report(),fw.transition(rows(a,button),120)),
         ('button_down','_as_mouse_buttons',1,[1],ready+tick(fw,140)),
         ('key_up','_actual_keyboard_report',8,report(),fw.transition(rows(button),160)),
         ('button_still_held','_as_mouse_buttons',1,[1],[]),

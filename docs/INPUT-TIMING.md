@@ -23,14 +23,14 @@ multiple scans if the foreground falls behind.
 
 | Foreground path | Beta.5 | Beta.6 |
 | --- | ---: | ---: |
-| Idle loop, same tick | 2,330 | 1,083 |
-| New tick | 3,773 | 2,347 |
-| New scan, same keys | 4,766 | 2,904 |
-| A down to EP1 | 15,901 | 11,101 |
-| A up to EP1 | 9,131 | 8,622 |
-| Encoder A / B to EP1 | 16,560 / 16,538 | 10,191 / 10,201 |
-| Volume up / down to EP2 | 14,654 / 14,632 | 8,806 / 8,816 |
-| Volume up / down, full loop with EP2 busy | 837,677 / 837,692 | 14,757 / 14,775 |
+| Idle loop, same tick | 2,330 | 1,013 |
+| New tick | 3,773 | 2,166 |
+| New scan, same keys | 4,766 | 2,723 |
+| A down to EP1 | 15,901 | 10,784 |
+| A up to EP1 | 9,131 | 8,332 |
+| Encoder A / B to EP1 | 16,560 / 16,538 | 9,796 / 9,806 |
+| Volume up / down to EP2 | 14,654 / 14,632 | 8,413 / 8,423 |
+| Volume up / down, full loop with EP2 busy | 837,677 / 837,692 | 14,112 / 14,130 |
 
 One loop sample covers `protocol_task` and `housekeeping_task` with the
 simulator call overhead. The key measurements start at the pass that
@@ -50,10 +50,10 @@ the press until the loop finishes.
 
 | EP1 backlog | Beta.5 | Beta.6 |
 | --- | ---: | ---: |
-| A up while A down is still in the FIFO | 819,716 | 2,183 |
+| A up while A down is still in the FIFO | 819,716 | 2,177 |
 | Post task, EP1 still busy | 304 | 255 |
-| Post task after EP1 becomes free | 1,212 | 981 |
-| B down with A down and up outstanding | 819,775 | 819,281 |
+| Post task after EP1 becomes free | 1,212 | 962 |
+| B down with A down and up outstanding | 819,775 | 819,277 |
 
 The first change behind a busy FIFO can wait in memory. The loop retries
 once per endpoint. On EP2, pending NKRO, system and consumer states take
@@ -96,12 +96,12 @@ figures do not bound interrupt latency for the whole program.
 
 | Frame total / longest pass | Beta.5 | Beta.6 |
 | --- | ---: | ---: |
-| Solid Color | 65,404 / 10,312 | 28,915 / 4,153 |
-| Breathing | 64,796 / 10,370 | 28,900 / 4,292 |
-| Cycle All | 66,552 / 10,424 | 29,014 / 4,162 |
-| Cycle Left Right | 69,963 / 10,721 | 45,369 / 5,757 |
-| VialRGB Direct | 57,450 / 9,536 | 36,464 / 4,924 |
-| Solid Reactive Simple | 77,294 / 11,472 | 56,255 / 7,943 |
+| Solid Color | 65,404 / 10,312 | 28,353 / 3,951 |
+| Breathing | 64,796 / 10,370 | 28,338 / 4,090 |
+| Cycle All | 66,552 / 10,424 | 28,452 / 3,960 |
+| Cycle Left Right | 69,963 / 10,721 | 44,807 / 5,555 |
+| VialRGB Direct | 57,450 / 9,536 | 35,902 / 4,722 |
+| Solid Reactive Simple | 77,294 / 11,472 | 55,319 / 7,707 |
 
 Each mode runs for 11 passes covering 82 LEDs in groups of up to eight.
 The table gives the sum for that frame and the longest pass observed.

@@ -52,7 +52,7 @@ void vial_keycode_up(uint16_t);
 void vial_keycode_tap(uint16_t);
 #define dprintf(...) ((void)0)
 #define NUM_ENCODERS 1
-static uint16_t now;
+static uint32_t now;
 static uint16_t fixture_oneshot_timeout;
 uint16_t ak820_settings_oneshot_timeout(void) {return fixture_oneshot_timeout;}
 uint16_t ak820_settings_tapping_term(void) {return 200;}
@@ -71,6 +71,8 @@ static unsigned extra_count;
 keymap_config_t keymap_config;
 bool disable_action_cache;
 uint16_t timer_read(void) { return now; }
+uint32_t timer_read32(void) { return now; }
+uint32_t timer_elapsed32(uint32_t last) { return timer_read32() - last; }
 uint16_t keycode_config(uint16_t k) { return k; }
 uint8_t mod_config(uint8_t k) { return k; }
 uint16_t keymap_key_to_keycode(uint8_t layer,keypos_t key) {
@@ -100,17 +102,17 @@ uint16_t get_event_keycode(keyevent_t,bool);
 bool pre_process_record_quantum(keyrecord_t *);
 bool process_record_quantum_helper(uint16_t,keyrecord_t *);
 /* PRODUCTION */
-static void event(uint8_t id,bool down,uint16_t time) {
+static void event(uint8_t id,bool down,uint32_t time) {
  keyevent_t e={0};e.key.row=id/MATRIX_COLS;e.key.col=id%MATRIX_COLS;e.type=KEY_EVENT;e.time=now=time;e.pressed=down;action_exec(e);
 }
-static void tick(uint16_t time) { keyevent_t e={0};e.type=TICK_EVENT;e.time=now=time;action_exec(e); }
+static void tick(uint32_t time) { keyevent_t e={0};e.type=TICK_EVENT;e.time=now=time;action_exec(e); }
 static void reset(void) {
  clear_keyboard();caps_word_off();memset(ak820_source_state,0,sizeof(ak820_source_state));
  memset(fixture_combos,0,sizeof(fixture_combos));ak820_combo_reload();
  ak820_macro_primitive=false;repeat_key_cancel();set_tri_layer_layers(1,2,3);layer_clear();default_layer_set(0);memset(map,0,sizeof(map));memset(enc,0,sizeof(enc));log_count=extra_count=0;
 }
 static void assign(uint8_t id,uint16_t code) {for(unsigned l=0;l<6;l++)map[l][id/MATRIX_COLS][id%MATRIX_COLS]=code;}
-static void encoder(bool ccw,bool down,uint16_t time) {
+static void encoder(bool ccw,bool down,uint32_t time) {
  keyevent_t e={0};e.key.row=ccw?KEYLOC_ENCODER_CCW:KEYLOC_ENCODER_CW;e.type=ccw?ENCODER_CCW_EVENT:ENCODER_CW_EVENT;e.time=now=time;e.pressed=down;action_exec(e);
 }
 static void macro_load(const uint8_t *body,unsigned length) {
@@ -180,7 +182,22 @@ int main(int argc,char **argv) {
  ak820_caps_word_configure(0);
  /* Timeout releases only the queued owner, at the inclusive boundary. */
  reset();fixture_oneshot_timeout=40;assign(0,OSM(MOD_LSFT));assign(1,KC_LSFT);event(1,1,1);event(0,1,10);event(0,0,20);tick(59);assert(ak820_oneshot_mods==2);tick(60);assert(!ak820_oneshot_mods&&get_mods()==2);event(1,0,61);clean();
- reset();assign(0,OSM(MOD_LSFT));event(0,1,65510);event(0,0,65520);tick(23);assert(get_mods()==2);tick(24);clean();
+ /* The event time wraps at 16 bits. The underlying millisecond clock
+  * must keep advancing until the full 32-bit counter rolls over. */
+ for(unsigned wrap=0;wrap<2;wrap++) {
+  uint32_t released=wrap ? 0xfffffff0u : 0xfff0u;
+  reset();assign(0,OSM(MOD_LSFT));event(0,1,released-10);event(0,0,released);
+  tick(released+39u);assert(get_mods()==2&&ak820_oneshot_mods==2);
+  tick(released+40u);assert(!get_mods()&&!ak820_oneshot_mods);clean();
+ }
+ /* The longest supported timeout also expires across a full missed low word. */
+ fixture_oneshot_timeout=60000;
+ for(unsigned late=0;late<2;late++) {
+  reset();assign(0,OSM(MOD_LSFT));event(0,1,1);event(0,0,2);
+  if(!late) {tick(60001);assert(get_mods()==2&&ak820_oneshot_mods==2);}
+  tick(2u+(late?65536u:60000u));assert(!get_mods()&&!ak820_oneshot_mods);clean();
+ }
+ fixture_oneshot_timeout=40;
  reset();assign(0,OSM(MOD_LSFT));assign(1,KC_A);event(0,1,1);event(0,0,2);event(1,1,3);tick(100);assert(get_mods()==2);event(1,0,101);clean();fixture_oneshot_timeout=0;
  /* Zero timeout keeps the queued modifier until a consuming action. */
  reset();assign(0,OSM(MOD_LSFT));assign(1,KC_A);event(0,1,1);event(0,0,2);tick(30002);assert(get_mods()==2&&ak820_oneshot_mods==2);event(1,1,30003);assert(key_refs[KC_A]&&get_mods()==2);event(1,0,30004);clean();

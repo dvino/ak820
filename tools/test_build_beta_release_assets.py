@@ -132,7 +132,8 @@ class PromotionTests(unittest.TestCase):
             limits = capability_builder.fixed_limits(bundle / 'reports')
             images.append({'profile': profile, 'build_identity': dict(identity),
                 'fixed_limits': limits, 'runtime_qmk_settings': configuration['runtime_qmk_settings'],
-                'module_storage': capability_builder.module_contract(configuration, limits),
+                'runtime_ak820_settings': configuration.get('runtime_ak820_settings', []),
+                'module_storage': capability_builder.module_contract(configuration, limits, leader_default=settings_identity.get('leader_default')),
                 'timing_ms': configuration['timing_ms'], 'compatible_transitions': [],
                 'settings_schema': configuration['nvm_schema'],
                 'code_identity': linked_identity,
@@ -306,6 +307,9 @@ class PromotionTests(unittest.TestCase):
             ('source', 'Capability image differs'),
             ('limits', 'Capability image differs'),
             ('qsids', 'Capability image differs'),
+            ('private_ids', 'Capability image differs'),
+            ('private_wire', 'Capability image differs'),
+            ('leader_default', 'Capability image differs'),
             ('timing', 'Capability image differs'),
             ('transition', 'Capability image differs'),
         ):
@@ -322,6 +326,9 @@ class PromotionTests(unittest.TestCase):
                     capability['images'][0]['module_storage']['migration']['accepted_source_schemas'].append(0x082002)
                 elif mutation == 'limits': capability['images'][0]['fixed_limits']['tap_dance'] = 7
                 elif mutation == 'qsids': capability['images'][0]['runtime_qmk_settings'] = [1, 2]
+                elif mutation == 'private_ids': capability['images'][0]['runtime_ak820_settings'] = [22]
+                elif mutation == 'private_wire': capability['images'][0]['module_storage']['modules']['ak820_settings']['wire_prefix'] = 0xfe
+                elif mutation == 'leader_default': capability['images'][0]['module_storage']['modules']['ak820_settings']['fields'][1]['default'] = 301
                 elif mutation == 'timing': capability['images'][0]['timing_ms'] = {}
                 elif mutation == 'transition': capability['images'][0]['compatible_transitions'] = ['beta.5']
                 else: capability['images'][0]['build_identity']['profile'] = 'game'

@@ -7,10 +7,9 @@ This development contract implements the firmware part of AKW-063.
 Optional `AK820_MAC_PC` supplies normal OS state. Without it, normal is off.
 
 The desktop helper and platform layout detectors are separate planned work.
-A client must identify the exact image before sending FD02; VID/PID or an
-arbitrary reply does not prove support. The companion catalog is read-only and
-grants no device-write authorization. Beta.6 branch and Actions packages remain
-candidates until publication from the exact tag.
+Before sending FD02, the client must identify the exact image. VID/PID or an
+arbitrary reply cannot establish support. Listing an image for installation
+in the beta.6 release catalog does not authorize settings writes.
 
 ## Transport and request
 

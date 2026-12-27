@@ -650,6 +650,11 @@ static vial_flag_t raw_request_is_nonpersistent(void) {
         return selector >= id_uptime && selector <= id_firmware_version;
     if (command == id_lighting_get_value)
         return selector >= vialrgb_get_info && selector <= vialrgb_get_led_info;
+#ifdef AK820_QMK_SETTINGS
+    /* Private Get reads the validated RAM record, just like standard Get.
+     * Leave Set and unknown private commands behind the storage fault gate. */
+    if (command == 0xfd) return selector == vial_qmk_settings_get;
+#endif
     if (command == id_vial_prefix) {
         _Static_assert(vial_get_keyboard_id == 0 && dynamic_vial_get_number_of_entries == 0,
                        "Vial read ranges start at zero");

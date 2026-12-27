@@ -34,12 +34,14 @@ def production():
 
 
 def main():
+    if not __debug__:
+        raise RuntimeError('This test requires Python assertions')
     harness = (HERE / 'harness.c').read_text().split('int main(int argc,char **argv) {')[0]
     extra = (HERE / 'continuations_harness.c').read_text()
     # Declarations precede extracted production; instrumentation follows it.
     declarations, tests = extra.split('/* CALLBACK TESTS */')
     harness = harness.replace('/* PRODUCTION */', declarations + '\n' + production()) + tests
-    with tempfile.TemporaryDirectory(prefix='.continuations-', dir=HERE) as directory:
+    with tempfile.TemporaryDirectory(prefix='ak820-continuations-') as directory:
         work = Path(directory)
         (work / 'protocol').mkdir()
         (work / 'protocol/usb_descriptor.h').write_text('#define SHARED_EPSIZE 32\n')

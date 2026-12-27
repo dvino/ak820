@@ -82,8 +82,17 @@ int main(void) {
     /* Actual AS pending record is flushed by generated input. */
     fresh(); ak820_autoshift_configure(1); assign(0, KC_A); event(0, true, 10);
     assert(as_state == 1 && !key_refs[KC_A]); now = 20;
-    vial_keycode_down(QK_TRI_LAYER_LOWER); assert(as_state == 2 && key_refs[KC_A]);
-    vial_keycode_up(QK_TRI_LAYER_LOWER); event(0, false, 21); assert(!key_refs[KC_A]);
+    vial_keycode_down(QK_TRI_LAYER_LOWER);
+    /* Interruption completes a tap. Physical release cannot emit it again. */
+    assert(!as_state && !key_refs[KC_A] && layer_state == 2);
+    static const uint8_t plain_tap[2][sizeof(report_keyboard_t)] = {{0, 0, KC_A}, {0}};
+    assert(log_count == 2 && !memcmp(log_reports, plain_tap, sizeof(plain_tap)));
+    assert(ak820_source_state[0] & AK820_SOURCE_BLOCKED);
+    vial_keycode_up(QK_TRI_LAYER_LOWER); event(0, false, 21);
+    assert(!layer_state && !key_refs[KC_A] && log_count == 2);
+    assert(!(ak820_source_state[0] & AK820_SOURCE_BLOCKED));
+    event(0, true, 30); event(0, false, 31);
+    assert(log_count == 4 && !memcmp(log_reports + 2, plain_tap, sizeof(plain_tap)));
 
     /* Production board resolver caches press identity across a map change. */
     fresh(); assign(0, KC_A); event(0, true, 10);

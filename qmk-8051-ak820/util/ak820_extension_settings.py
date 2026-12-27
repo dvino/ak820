@@ -5,18 +5,26 @@ import struct
 
 SCHEMA = 0x082003
 SETTINGS_ADDR = 0x6A8
-FIELDS = {1: (5, 1, 0, 15, 0), 2: (6, 2, 1, 1000, 40),
-          4: (14, 2, 1, 1000, 175), 7: (8, 2, 1, 1000, 200),
-          18: (10, 2, 0, 100, 0), 19: (12, 2, 0, 100, 80)}
+# Each tuple gives the record offset, width, minimum, maximum and default.
+# Historical layouts remain available for decoding offline files.
+LEGACY_FIELDS = {1: (5, 1, 0, 15, 0), 2: (6, 2, 1, 1000, 40),
+                 4: (14, 2, 1, 1000, 175), 7: (8, 2, 1, 1000, 200),
+                 18: (10, 2, 0, 100, 0), 19: (12, 2, 0, 100, 80)}
+V2_FIELDS = {**LEGACY_FIELDS, 3: (16, 1, 0, 29, 1), 6: (18, 2, 0, 30000, 0),
+             22: (17, 1, 0, 1, 0)}
+# In v3 the last two selectors share the record but use a private command.
+# Leader's default is read from the exact image marker.
+FIELDS = {1: (5, 1, 0, 15, 0), 2: (6, 2, 0, 10000, 40),
+          3: (16, 1, 0, 127, 0), 4: (14, 2, 0, 1000, 175),
+          6: (18, 2, 0, 60000, 0), 7: (8, 2, 0, 10000, 200),
+          18: (10, 2, 0, 1000, 0), 19: (12, 2, 0, 1000, 80),
+          22: (17, 1, 0, 1, 1), 23: (20, 2, 1, 1000, None)}
+PRIVATE_SETTINGS = (22, 23)
 
-LEGACY_FIELDS = dict(FIELDS)
-FIELDS.update({3: (16, 1, 0, 29, 1), 6: (18, 2, 0, 30000, 0), 22: (17, 1, 0, 1, 0)})
-V2_FIELDS = dict(FIELDS)
-# Fresh or reset v3 records disable Auto Shift and select Russian.
-# Explicit saved values survive.
-FIELDS[3] = (16, 1, 0, 29, 0)
-FIELDS[22] = (17, 1, 0, 1, 1)
-FIELDS[23] = (20, 2, 1, 1000, None)
+
+def setting_prefix(qsid, version):
+    require(type(qsid) is int and qsid in fields_for(version), 'Unknown settings ID for exact image')
+    return 0xfd if version == 3 and qsid in PRIVATE_SETTINGS else 0xfe
 
 
 def fields_for(version):
@@ -33,10 +41,11 @@ def require(ok, message):
         raise ValueError(message)
 
 
-def field_value(qsid, value):
-    require(type(qsid) is int and qsid in FIELDS, 'Unknown settings ID')
-    _, width, low, high, _ = FIELDS[qsid]
-    require(type(value) is int and low <= value <= high and (qsid != 3 or not value & ~0x1d), 'Settings value out of range')
+def field_value(qsid, value, *, version=2):
+    fields = fields_for(version)
+    require(type(qsid) is int and qsid in fields, 'Unknown settings ID')
+    _, width, low, high, _ = fields[qsid]
+    require(type(value) is int and low <= value <= high and (qsid != 3 or version == 3 or not value & ~0x1d), 'Settings value out of range')
     return value.to_bytes(width, 'little')
 
 
@@ -47,7 +56,7 @@ def settings_record(values=None, *, version=2, default_leader=None):
     require(isinstance(values, dict) and set(values) == {str(i) for i in fields}, 'Missing or unknown settings field')
     raw = bytearray((b'QS\x01\x0b\x3f', b'QS\x02\x0f\x7f', b'QS\x03\x11\xff')[version - 1] + bytes(19))
     for qsid, (offset, width, _, _, _) in fields.items():
-        raw[offset:offset+width] = field_value(qsid, values[str(qsid)])
+        raw[offset:offset+width] = field_value(qsid, values[str(qsid)], version=version)
     raw[22:] = binascii.crc_hqx(raw[:22], 0xFFFF).to_bytes(2, 'little')
     return bytes(raw)
 

@@ -249,8 +249,10 @@ def validate_profile_links(payload: dict[str, bytes], contexts,
             'features': sorted(configuration['base_features'] + configuration['optional_features']),
             'fixed_limits': limits,
             'runtime_qmk_settings': configuration['runtime_qmk_settings'],
+            'runtime_ak820_settings': configuration.get('runtime_ak820_settings', []),
             'timing_ms': configuration['timing_ms'],
-            'module_storage': capability_builder.module_contract(configuration, limits),
+            'module_storage': capability_builder.module_contract(configuration, limits,
+                leader_default=settings_identity.get('leader_default')),
             'compatible_transitions': [],
         }
         if canonical({key: image.get(key) for key in expected}) != canonical(expected):

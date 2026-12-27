@@ -5,15 +5,15 @@
   "images": [
     {
       "build_identity": {
-        "build_report_sha256": "6c81d0d35b50e4651530520c83320ee502da7bed1aefacee2aaaab71423d6b34",
+        "build_report_sha256": "e0dae28025a008ad6320863f22a02a4f59d8d0031acc21ca682f13e04c5f6e2c",
         "compiler_sha256": "3387975f6c295af8913065804c2f7f8d54a668849237ba98b119ad9b38d27891",
-        "configuration_sha256": "b94417805e63aa41ff19c1797e616abc6b021e5219909ca4f27c1ebf9e46f93c",
-        "ihx_sha256": "1c289ce673cd97d89cdb0bc6bf83ada4c0a96edc8c90988f5edf7174e3152f2f",
-        "map_sha256": "bb5def215c0aff50a87edbcff476d07ffde9dd37146fc14a5eb3ad36434bad99",
-        "mem_sha256": "1b9ec41d87d8f73883796f00e61a037d99737ee8020bb6e793da58e08fce4e97",
+        "configuration_sha256": "36bfd1fd93b5dcc581b871b41fae393110f1fbbab6b2b6e8e218b86226c3980d",
+        "ihx_sha256": "6b21159c2c3fc88475eea40bc872bb8d1a8be7d94a9d5a1d6d3aef48eb7fc64a",
+        "map_sha256": "cc3641a9aa80e2697cf9f7b96f9eeb942a3157ea98b436b0736cc279bc32e876",
+        "mem_sha256": "8ce3a2ada5ebcdb5dcb994974afeab989e1d38766f8e36226a20f526a864a5cd",
         "nvm_schema": 532483,
         "profile": "main",
-        "source_manifest_sha256": "ce9fa750a461ba2d4728b93576938a3d3536c9cee9f4d85e4388fe4509b547b4"
+        "source_manifest_sha256": "47ac79981404b237318e1a8a0f2ed26cd0281ccf162c959eb086c7d3112af8cb"
       },
       "code_identity": {
         "algorithm": "sha256-code-windows-zero-v1",
@@ -29,7 +29,7 @@
             "start": 12327
           }
         ],
-        "sha256": "179ee61a1e118802b0443415b7a78215498608722809741d8851ab1c3fcf05ea"
+        "sha256": "a2ed169d7c23096af771a31279209003a682b062462c48663ded48f5762fd022"
       },
       "compatible_transitions": [],
       "direct": {
@@ -49,10 +49,10 @@
         "version": 1
       },
       "evidence_sha256": {
-        "base_suites": "19ca4481657ed40a50d3ba7bdb4c4e3b3b60c2c121affb6197a98993fe9e773b",
-        "configuration": "8614d13ead89fe514102aa3b6a816ca56a81a62e450d92b644e36f7d1a5f8b0e",
-        "runtime": "31cbb563bebd54df1a26ae0c965e2b1000ca0c97d11f69cf03b05716b8d8dbba",
-        "supplemental_suites": "f4512570794b5422bfa1de39dc27ff5ba69081bd384c1493e60aa9de226abb9c"
+        "base_suites": "fa85e8e7d293a1ff9497528a5da9845b15ed56ea3c63ee5392b3e2a37a6ed840",
+        "configuration": "1aa48dac8c799ee959c2e47780274f77864efd2851d68aa510a90f41fa207e33",
+        "runtime": "777c3aa6cf601b9a70e41b7a4ba6da6acdeb3a038581fbedd5c3e53657f11fce",
+        "supplemental_suites": "3b527a2577398db49a295a0fd6badb99dc41d402e1b14e0c6d2955fc7a33811d"
       },
       "features": [
         "alternate-repeat",
@@ -117,13 +117,14 @@
           "qmk_settings": {
             "delays_apply_to": [
               "tap_code",
-              "tap_code16"
+              "vial_keycode_tap"
             ],
             "delays_do_not_apply_to": [
               "compact-tap-hold",
               "space-cadet",
               "tap-dance",
-              "vial-macro-down-up"
+              "vial-macro-down-up",
+              "auto-shift"
             ],
             "tap_dance_term_uses_qsid7": false
           },
@@ -155,6 +156,55 @@
           "scope": "exact-current-image-only"
         },
         "modules": {
+          "ak820_settings": {
+            "enabled": true,
+            "enabled_selectors": [
+              22,
+              23
+            ],
+            "fields": [
+              {
+                "consumer_key_filter": null,
+                "consumers": [
+                  "caps-word"
+                ],
+                "default": 1,
+                "enabled": true,
+                "encoding": "uint8",
+                "maximum": 1,
+                "minimum": 0,
+                "name": "caps_word_language",
+                "offset": 1721,
+                "selector": 22,
+                "stored": true,
+                "width_bytes": 1
+              },
+              {
+                "consumer_key_filter": null,
+                "consumers": [
+                  "leader"
+                ],
+                "default": 300,
+                "default_source": "exact-image-marker-required",
+                "enabled": true,
+                "encoding": "uint16-le",
+                "maximum": 1000,
+                "minimum": 1,
+                "name": "leader_timeout_ms",
+                "offset": 1724,
+                "selector": 23,
+                "stored": true,
+                "width_bytes": 2
+              }
+            ],
+            "selector_encoding": "uint16-le",
+            "selector_offset": 2,
+            "wire_commands": {
+              "get": 10,
+              "set": 11
+            },
+            "wire_prefix": 253
+          },
           "key_overrides": {
             "codec": "ak820_extension_settings.validate_entry",
             "enabled": true,
@@ -187,12 +237,11 @@
               6,
               7,
               18,
-              19,
-              22,
-              23
+              19
             ],
             "fields": [
               {
+                "allowed_mask": 15,
                 "consumer_key_filter": null,
                 "consumers": [
                   "grave-escape"
@@ -216,8 +265,8 @@
                 "default": 40,
                 "enabled": true,
                 "encoding": "uint16-le",
-                "maximum": 1000,
-                "minimum": 1,
+                "maximum": 10000,
+                "minimum": 0,
                 "name": "combo_term_ms",
                 "offset": 1710,
                 "qsid": 2,
@@ -225,7 +274,7 @@
                 "width_bytes": 2
               },
               {
-                "allowed_mask": 29,
+                "allowed_mask": 127,
                 "consumer_key_filter": null,
                 "consumers": [
                   "auto-shift"
@@ -233,7 +282,7 @@
                 "default": 0,
                 "enabled": true,
                 "encoding": "uint8",
-                "maximum": 29,
+                "maximum": 127,
                 "minimum": 0,
                 "name": "auto_shift_flags",
                 "offset": 1720,
@@ -250,7 +299,7 @@
                 "enabled": true,
                 "encoding": "uint16-le",
                 "maximum": 1000,
-                "minimum": 1,
+                "minimum": 0,
                 "name": "auto_shift_timeout_ms",
                 "offset": 1718,
                 "qsid": 4,
@@ -265,7 +314,7 @@
                 "default": 0,
                 "enabled": true,
                 "encoding": "uint16-le",
-                "maximum": 30000,
+                "maximum": 60000,
                 "minimum": 0,
                 "name": "one_shot_timeout_ms",
                 "offset": 1722,
@@ -279,13 +328,14 @@
                 "consumers": [
                   "compact-mod-tap",
                   "compact-layer-tap",
-                  "space-cadet"
+                  "space-cadet",
+                  "auto-shift-repeat"
                 ],
                 "default": 200,
                 "enabled": true,
                 "encoding": "uint16-le",
-                "maximum": 1000,
-                "minimum": 1,
+                "maximum": 10000,
+                "minimum": 0,
                 "name": "tapping_term_ms",
                 "offset": 1712,
                 "qsid": 7,
@@ -293,15 +343,15 @@
                 "width_bytes": 2
               },
               {
-                "consumer_key_filter": "except-caps-lock",
+                "consumer_key_filter": "except-basic-caps-lock",
                 "consumers": [
                   "tap_code",
-                  "tap_code16"
+                  "vial_keycode_tap"
                 ],
                 "default": 0,
                 "enabled": true,
                 "encoding": "uint16-le",
-                "maximum": 100,
+                "maximum": 1000,
                 "minimum": 0,
                 "name": "tap_code_delay_ms",
                 "offset": 1714,
@@ -312,63 +362,33 @@
               {
                 "consumer_key_filter": "caps-lock",
                 "consumers": [
-                  "tap_code",
-                  "tap_code16"
+                  "tap_code"
                 ],
                 "default": 80,
                 "enabled": true,
                 "encoding": "uint16-le",
-                "maximum": 100,
+                "maximum": 1000,
                 "minimum": 0,
                 "name": "caps_lock_delay_ms",
                 "offset": 1716,
                 "qsid": 19,
                 "stored": true,
                 "width_bytes": 2
-              },
-              {
-                "consumer_key_filter": null,
-                "consumers": [
-                  "caps-word"
-                ],
-                "default": 1,
-                "enabled": true,
-                "encoding": "uint8",
-                "maximum": 1,
-                "minimum": 0,
-                "name": "caps_word_language",
-                "offset": 1721,
-                "qsid": 22,
-                "stored": true,
-                "width_bytes": 1
-              },
-              {
-                "consumer_key_filter": null,
-                "consumers": [
-                  "leader"
-                ],
-                "default": null,
-                "default_source": "exact-image-marker-required",
-                "enabled": true,
-                "encoding": "uint16-le",
-                "maximum": 1000,
-                "minimum": 1,
-                "name": "leader_timeout_ms",
-                "offset": 1724,
-                "qsid": 23,
-                "stored": true,
-                "width_bytes": 2
               }
             ],
             "record_offset": 1704,
             "record_version": 3,
+            "reset_scope": "standard-only",
+            "selector_encoding": "uint16-le",
+            "selector_offset": 2,
             "stored_record_bytes": 24,
             "wire_commands": {
               "get": 10,
               "query": 9,
               "reset": 12,
               "set": 11
-            }
+            },
+            "wire_prefix": 254
           },
           "tap_dance": {
             "codec": "ak820_extension_settings.validate_entry",
@@ -419,7 +439,7 @@
             "symbol": "_ak820_flash_stage"
           }
         ],
-        "code_bytes": 40478,
+        "code_bytes": 40454,
         "code_windows": [
           {
             "end_exclusive": 12288,
@@ -431,32 +451,36 @@
           },
           {
             "end_exclusive": 50944,
-            "highest_address": 50927,
+            "highest_address": 50903,
             "name": "main",
-            "occupied_bytes": 38596,
+            "occupied_bytes": 38572,
             "start": 12327,
-            "trailing_free_bytes": 16
+            "trailing_free_bytes": 40
           }
         ],
         "internal_ram": {
-          "initial_sp": 84,
+          "initial_sp": 85,
           "runtime_stack_bound": 166,
-          "stack_capacity": 171,
-          "stack_margin": 5,
+          "stack_capacity": 170,
+          "stack_margin": 4,
           "stack_qualified": true,
-          "static_bytes": 85
+          "static_bytes": 86
         },
         "protected_windows_clear": true,
         "xram": {
-          "bytes": 2942,
+          "bytes": 2937,
           "capacity": 3008,
-          "end_inclusive": 4029,
+          "end_inclusive": 4024,
           "physical_capacity": 3072,
           "reserved_bytes": 64,
           "start": 1088,
-          "total_bytes": 3006
+          "total_bytes": 3001
         }
       },
+      "runtime_ak820_settings": [
+        22,
+        23
+      ],
       "runtime_qmk_settings": [
         1,
         2,
@@ -465,9 +489,7 @@
         6,
         7,
         18,
-        19,
-        22,
-        23
+        19
       ],
       "settings_schema": 532483,
       "settings_writes_authorized": false,

@@ -57,8 +57,8 @@
         "ru": "../docs/ru/COMBOS.md#комбинации-двух-клавиш"
       },
       "limits": {
-        "en": "Eight slots; the matching interval defaults to 40 ms and can be changed from 1 to 1000 ms with QMK Settings. Other input and output limits are in the guide.",
-        "ru": "Восемь слотов; интервал по умолчанию — 40 мс, его можно изменить от 1 до 1000 мс с модулем QMK Settings. Ограничения входов и выходов описаны в руководстве."
+        "en": "Combo time defaults to 40 ms. Set it to 0–10,000 ms in QMK Settings. At zero, two-key Combos do not trigger.",
+        "ru": "Интервал Combo по умолчанию равен 40 мс. В QMK Settings можно задать от 0 до 10 000 мс. При нуле комбинации не срабатывают."
       }
     },
     {
@@ -77,8 +77,8 @@
         "ru": "../docs/ru/TAP-HOLD.md#mod-tap-и-layer-tap"
       },
       "limits": {
-        "en": "The decision window defaults to 200 ms and can be changed with QMK Settings; supported combinations are listed in the guide.",
-        "ru": "Окно выбора по умолчанию — 200 мс; его можно изменить через QMK Settings. Поддерживаемые сочетания описаны в руководстве."
+        "en": "Tapping Term defaults to 200 ms. Set it to 0–10,000 ms in QMK Settings. Pressing another key while the first is down selects hold.",
+        "ru": "По умолчанию Tapping Term равен 200 мс. В QMK Settings можно задать от 0 до 10 000 мс. Если нажать другую клавишу, пока первая зажата, сработает удержание."
       }
     },
     {
@@ -157,8 +157,8 @@
         "ru": "../docs/ru/CONFIGURATION.md#caps-word"
       },
       "limits": {
-        "en": "This is the board’s compact implementation; see keymap behavior.",
-        "ru": "Это компактная реализация платы; особенности описаны в документации раскладки."
+        "en": "Russian rules are the default. The AK820 language keys select Russian or English rules until restart. They do not switch the host layout.",
+        "ru": "По умолчанию действуют русские правила. Клавиши AK820 выбирают русские или английские правила до перезапуска. Раскладка компьютера при этом не меняется."
       }
     },
     {
@@ -317,8 +317,8 @@
         "ru": "../docs/ru/CONFIGURATION.md#one-shot"
       },
       "limits": {
-        "en": "No One Shot layer, timeout, locking or tap-toggle. Matrix keys and both encoder directions can arm One Shot; virtual or macro OSM uses the existing held-modifier fallback.",
-        "ru": "Нет одноразового слоя, тайм-аута, блокировки и переключения нажатием. Матрица и оба направления энкодера включают One Shot; виртуальный OSM и OSM в макросах работают как обычный удерживаемый модификатор."
+        "en": "A key or either encoder direction can arm One Shot. The timeout is 0–60,000 ms. Zero disables expiry by default. Macro actions cannot arm it. One Shot layers, locking and tap-toggle are unavailable.",
+        "ru": "One Shot можно назначить на клавишу или любое направление энкодера. Тайм-аут от 0 до 60 000 мс. При нуле, как по умолчанию, ограничения по времени нет. Макросы не ставят модификатор в очередь. Одноразовые слои, фиксация и переключение нажатием недоступны."
       }
     },
     {
@@ -349,16 +349,16 @@
         "ru": "Компактный Leader"
       },
       "summary": {
-        "en": "Press Leader, then one selector within 300 ms to run a Vial macro.",
-        "ru": "Нажмите Leader, затем в течение 300 мс клавишу выбора, чтобы запустить макрос Vial."
+        "en": "Press Leader and then 1–0 or A–F to run one of the 16 Vial macros.",
+        "ru": "Нажмите Leader, затем 1–0 или A–F, чтобы запустить один из 16 макросов Vial."
       },
       "guide": {
         "en": "../docs/COMPACT-LEADER.md",
         "ru": "../docs/ru/COMPACT-LEADER.md"
       },
       "limits": {
-        "en": "Physical prefix, then 1–0 or A–F within 300 ms selects one of 16 persistent Vial macros; no arbitrary sequence dictionary.",
-        "ru": "После физического префикса клавиша 1–0 или A–F в течение 300 мс выбирает один из 16 сохраняемых макросов Vial; произвольного словаря последовательностей нет."
+        "en": "One selector per sequence. The timeout defaults to 300 ms. Its 1–1,000 ms setting is specific to AK820 and hidden in classic Vial.",
+        "ru": "После Leader можно нажать одну клавишу выбора. Тайм-аут по умолчанию равен 300 мс. Это отдельная настройка AK820 от 1 до 1000 мс, скрытая в классическом Vial."
       }
     },
     {
@@ -389,16 +389,16 @@
         "ru": "Компактный Auto Shift"
       },
       "summary": {
-        "en": "When enabled, holding a supported key past the 175 ms timeout sends its shifted form. Disabled by default.",
-        "ru": "При включённой функции удержание поддерживаемой клавиши дольше порога 175 мс отправляет её вариант с Shift. По умолчанию выключена."
+        "en": "Hold a supported key to type it with Shift. Auto Shift starts disabled.",
+        "ru": "Удерживайте поддерживаемую клавишу, чтобы ввести символ с Shift. По умолчанию Auto Shift выключен."
       },
       "guide": {
         "en": "../docs/COMPACT_AUTOSHIFT.md",
         "ru": "../docs/ru/COMPACT_AUTOSHIFT.md"
       },
       "limits": {
-        "en": "Included in the only main profile. Enable with AS_ON or QMK Settings. Only documented physical basic keys; the default 175 ms threshold can be changed with QMK Settings. Several QMK actions are excluded.",
-        "ru": "Входит в единственный профиль main. Включается через AS_ON или QMK Settings. Только описанные физические обычные клавиши; порог по умолчанию 175 мс меняется через QMK Settings. Некоторые действия QMK исключены."
+        "en": "Use AS_ON for this session or QMK Settings to save the mode. Timeout is 0–1,000 ms, with a default of 175 ms. Combo keys and Combo outputs bypass Auto Shift. Tap Code Delay affects macro taps only.",
+        "ru": "AS_ON включает режим до перезапуска. В QMK Settings его можно сохранить. Порог от 0 до 1000 мс, по умолчанию 175 мс. Auto Shift пропускает клавиши Combo и результат комбинации. Tap Code Delay действует только на нажатия в макросах."
       }
     },
     {
@@ -549,16 +549,16 @@
         "ru": "Настройки QMK"
       },
       "summary": {
-        "en": "Change a small set of timing and behavior settings through Vial.",
-        "ru": "Меняйте небольшой набор параметров времени и поведения через Vial."
+        "en": "Change eight standard timing and behavior settings in classic Vial.",
+        "ru": "В классическом Vial доступны восемь стандартных настроек времени и поведения."
       },
       "guide": {
         "en": "../docs/QMK-SETTINGS.md",
         "ru": "../docs/ru/QMK-SETTINGS.md"
       },
       "limits": {
-        "en": "Only enumerated QSIDs are supported; extension storage schema 03.",
-        "ru": "Поддерживается только заданный набор QSIDs; схема расширенного хранения 03."
+        "en": "Caps Word language and Leader timeout use separate AK820 commands. Saving or resetting QMK Settings or importing a Vial layout leaves them unchanged. Permissive Hold and Hold On Other Key Press are unavailable.",
+        "ru": "Язык Caps Word и тайм-аут Leader задаются отдельными командами AK820. Сохранение и сброс в QMK Settings и импорт раскладки Vial их не меняют. Параметры Permissive Hold и Hold On Other Key Press недоступны."
       }
     },
     {
@@ -704,7 +704,9 @@
           6,
           7,
           18,
-          19,
+          19
+        ],
+        "runtime_ak820_settings": [
           22,
           23
         ],

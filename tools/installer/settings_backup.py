@@ -421,8 +421,8 @@ def _extensions_from_explicit_record(nvm, *, version, default_leader=None):
     record = bytes(nvm[extensions.SETTINGS_ADDR:extensions.SETTINGS_ADDR + 24])
     if version in (None, 2, 3):
         require(record not in (bytes(24), b'\xff' * 24),
-                'Settings record is erased (all zero/0xff) but the image version is 2 or 3: '
-                'refusing to invent defaults without the authenticated QSID 22 backup record')
+                'Settings record is erased (all zero or 0xff). '
+                'Cannot recover the saved Caps Word language.')
     if version == 3:
         require(record[2] == 3, 'Settings record version differs from exact v3 image')
     return extensions.from_nvm(nvm, version=version, default_leader=default_leader)
@@ -459,15 +459,20 @@ def settings_from_nvm(nvm, rgb_mode, *, combos=False, direct_capable=False, sett
     return result
 
 
+def _settings_ids(api, config):
+    """Match the public form before adding the exact image's private selectors."""
+    public = api.settings_query()
+    require(public == config['runtime_qmk_settings'], 'Settings capabilities differ')
+    return public + config.get('runtime_ak820_settings', [])
+
+
 def _check_getters(api, settings, image=None):
     if 'extensions' in settings:
         require(image is not None, 'Missing typed image metadata')
         config = _image_configuration(image)
         features = config['optional_features']
         data = settings['extensions']
-        ids = api.settings_query()
-        require(ids == config['runtime_qmk_settings'], 'Settings capabilities differ')
-        for qsid in ids:
+        for qsid in _settings_ids(api, config):
             require(api.get_setting(qsid) == data['qmk_settings'][str(qsid)], 'Settings getter differs')
         counts = api.dynamic_entry_counts()
         require(counts == (8 if 'tap-dance' in features else 0, 8,
@@ -797,7 +802,8 @@ def _plan_restore_prepared(backup, profile, target_nvm, target_schema, images, t
         for kind, feature in (('tap_dance','tap-dance'), ('key_overrides','key-overrides')):
             require(feature in target_features or extension_data[kind] == target_extensions[kind],
                     'Inactive module data differs: ' + kind)
-        writable_ids = _image_configuration(target_image)['runtime_qmk_settings']
+        config = _image_configuration(target_image)
+        writable_ids = config['runtime_qmk_settings'] + config.get('runtime_ak820_settings', [])
         for qsid in map(int, extension_data['qmk_settings']):
             require(qsid in writable_ids or extension_data['qmk_settings'][str(qsid)] ==
                     target_extensions['qmk_settings'][str(qsid)], 'Inactive QMK setting differs')
@@ -927,6 +933,24 @@ def restore_settings(api, backup, profile, before_write=None, *, target_backup=N
         api._operation_lock.release()
 
 
+def _restore_settings_fields(api, ids, values, expected, plan, write, durable):
+    version = plan['settings_record_version']
+    record = slice(extensions.SETTINGS_ADDR, extensions.SETTINGS_ADDR + 24)
+    current = extensions.decode_settings(bytes(expected[record]), version=version,
+                                         default_leader=plan['leader_default'])
+    for qsid in ids:
+        value = values[str(qsid)]
+        # Reapply a session language explicitly. Only v2 reapplies an
+        # unchanged Auto Shift setting when the entire form is saved.
+        if api.get_setting(qsid) != value or qsid == 22 or (qsid == 3 and version == 2):
+            write('setting:' + str(qsid), lambda: api.set_setting(qsid, value))
+            if current[str(qsid)] != value:
+                current[str(qsid)] = value
+                expected[record] = extensions.settings_record(current, version=version)
+            durable('setting')
+    require(current == values, 'Unexposed settings differ')
+
+
 def _restore_settings(api, backup, profile, before_write=None, *, target_backup=None):
     """Restore through existing commands; any failure leaves evidence and stops.
 
@@ -945,6 +969,9 @@ def _restore_settings(api, backup, profile, before_write=None, *, target_backup=
     plan = plan_restore(backup, profile, target_backup['nvm'])
     recheck_source(api, target_backup, profile)
     require(api.status()['vial_unlocked'], 'A fresh physical Vial unlock is required before restore')
+    if plan['extension_data'] is not None:
+        image = _profile_images(profile)[profile['ihx_sha256']]
+        ids = _settings_ids(api, _image_configuration(image))
     expected = bytearray(target_backup['nvm'])
     settings = backup['settings']
     writes = 0
@@ -1046,17 +1073,7 @@ def _restore_settings(api, backup, profile, before_write=None, *, target_backup=
                 durable('Combo ' + str(index))
     if plan['extension_data'] is not None:
         values = plan['extension_data']
-        ids = api.settings_query()
-        for qsid in ids:
-            value = values['qmk_settings'][str(qsid)]
-            if api.get_setting(qsid) != value or qsid in (3, 22):
-                write('setting:' + str(qsid), lambda: api.set_setting(qsid, value))
-                current = extensions.decode_settings(bytes(expected[0x6A8:0x6C0]), version=plan['settings_record_version'], default_leader=plan['leader_default'])
-                if current[str(qsid)] != value:
-                    current[str(qsid)] = value
-                    expected[0x6A8:0x6C0] = extensions.settings_record(current, version=plan['settings_record_version'])
-                durable('setting')
-        require(extensions.decode_settings(bytes(expected[0x6A8:0x6C0]), version=plan['settings_record_version'], default_leader=plan['leader_default']) == values['qmk_settings'], 'Unexposed settings differ')
+        _restore_settings_fields(api, ids, values['qmk_settings'], expected, plan, write, durable)
         for kind, feature in (('tap_dance','tap-dance'), ('key_overrides','key-overrides')):
             if feature not in plan['extension_features']:
                 continue

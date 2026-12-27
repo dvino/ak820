@@ -1,7 +1,7 @@
 static bool has(uint8_t code) { return is_key_pressed(keyboard_report,code); }
 static void fresh(void) {
  reset();ak820_autoshift_configure(0);ak820_caps_word_configure(0);
- assign(7,QK_AUTO_SHIFT_ON);event(7,true,1);event(7,false,2);assert(as_flags == 1);
+ assign(7,QK_AUTO_SHIFT_ON);event(7,true,1);event(7,false,2);assert(as_flags == 1);ak820_autoshift_configure(33);
  assign(0,KC_A);assign(1,KC_B);
  fixture_combos[0]=(vial_combo_entry_t){{KC_A,KC_B,0,0},KC_C};ak820_combo_reload();
 }
@@ -61,8 +61,8 @@ int main(void) {
  /* Unrelated presses interrupt or time out the owner; the other input stays suppressed. */
  for(unsigned late=0;late<2;late++) {
   fresh();assign(2,KC_D);event(0,true,100);event(1,true,101);event(2,true,101+shift-(late?0:1));
-  assert(has(KC_C)&&has(KC_D)&&get_mods()==(late?2:0));
-  event(1,false,102+shift);assert(!has(KC_C)&&has(KC_D));event(0,false,103+shift);event(2,false,104+shift);
+  assert(has(KC_C)==(late!=0)&&has(KC_D)==(late!=0)&&get_mods()==(late?2:0));
+  event(1,false,102+shift);assert(!has(KC_C)&&has(KC_D)==(late!=0));event(0,false,103+shift);event(2,false,104+shift);
   assert(!active&&!as_state&&!get_mods());
  }
  /* A new owner can start after output release while the other input remains held. */
@@ -80,7 +80,7 @@ int main(void) {
   if(mode==2) ak820_autoshift_configure(17);
   if(mode==3) event(3,true,90);
   if(mode==4) {fixture_combos[0].output=KC_ENTER;ak820_combo_reload();}
-  event(0,true,100);event(1,true,101);assert(has(mode==4?KC_ENTER:KC_C));
+  event(0,true,100);event(1,true,101);if(mode==0) assert(as_state==1&&!has(KC_C)); else assert(has(mode==4?KC_ENTER:KC_C));
   event(1,false,102);event(0,false,103);assert(!active&&!has(KC_C)&&!has(KC_ENTER));
   if(mode==0) event(2,false,104);
   if(mode==3) event(3,false,104);

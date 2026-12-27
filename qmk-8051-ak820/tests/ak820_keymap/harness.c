@@ -52,8 +52,7 @@ static uint8_t flash_image[65536];
 static unsigned erases, programs, replies;
 static unsigned fail_erase, erase_attempts;
 bool vial_unlocked, vial_unlock_in_progress;
-enum { vial_get_keyboard_id = 0, vial_get_size = 1, vial_get_def = 2,
-       vial_get_unlock_status = 5, vial_unlock_start = 6, vial_unlock_poll = 7, vial_lock = 8 };
+/* VIAL_COMMANDS */
 void eeprom_driver_init(void);
 uint8_t ak820_flash_read(uint16_t address) { return flash_image[address]; }
 bool ak820_flash_erase(uint16_t address) {

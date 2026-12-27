@@ -4,17 +4,12 @@
 
 The current image and its limits are in [Status](STATUS.md).
 
-## Standard Vial after the latency work
+## Classic Vial
 
-- Compare setting IDs, widths, units, defaults and ranges against the
-  standard Vial GUI and Vial QMK. Keep standard meanings for all shared IDs.
-- Resolve the conflict between Permissive Hold and Caps Word language at
-  ID 22. Check the Leader timeout at ID 23 and keep board-specific controls
-  separate from standard fields.
-- Exercise discovery, reading, saving the whole form, reset and layout import
-  with the standard client in an offline model. Changing one setting must
-  preserve the others. Recheck both encoder directions and feature limits.
-  Record the client versions tested and any unsupported fields.
+- Follow the [offline settings check](QMK-SETTINGS.md) with a hardware test
+  of reading, saving, reset and import in Vial. Compare the values after a
+  restart, including Caps Word language and Leader timeout.
+- Evaluate configurable hold modes while keeping ordinary key presses fast.
 
 ## Hardware
 

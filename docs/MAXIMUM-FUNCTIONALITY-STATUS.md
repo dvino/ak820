@@ -2,23 +2,23 @@
 
 # Compression results
 
-The beta.6 candidate fits all 17 selectable modules in `main`. Compared with
-the beta.5 `main` rebuilt from `61fc8c5a`, nine additional modules cost 73
+Beta.6 fits all 17 selectable modules in `main`. Compared with
+the beta.5 `main` rebuilt from `61fc8c5a`, nine additional modules cost 49
 linked CODE bytes in total after optimization. Ordinary XRAM use fell by
-21 bytes. Both builds used SDCC 4.6.0 build 16555.
+26 bytes. Both builds used SDCC 4.6.0 build 16555.
 
 | Linked image | Beta.5 main | Beta.6 main |
 | --- | ---: | ---: |
 | Selectable modules | 8 | 17 |
 | Low CODE | 1,883 | 1,882 |
-| Main CODE | 38,522 | 38,596 |
-| Occupied CODE | 40,405 | 40,478 |
-| Trailing CODE bytes, low / main | 5 / 90 | 6 / 16 |
-| Ordinary XRAM out of 3,008 | 2,963 | 2,942 |
-| Static internal RAM | 73 | 85 |
+| Main CODE | 38,522 | 38,572 |
+| Occupied CODE | 40,405 | 40,454 |
+| Trailing CODE bytes, low / main | 5 / 90 | 6 / 40 |
+| Ordinary XRAM out of 3,008 | 2,963 | 2,937 |
+| Static internal RAM | 73 | 86 |
 | Foreground + main entry + IRQs | 103 + 2 + 60 | 104 + 2 + 60 |
-| Stack bound / capacity | 165 / 183 | 166 / 171 |
-| Stack margin | 18 | 5 |
+| Stack bound / capacity | 165 / 183 | 166 / 170 |
+| Stack margin | 18 | 4 |
 
 The nine additions are Tap Dance, Mouse Keys, NKRO reports and controls,
 GUI lock, Ctrl/GUI swap, Mac/PC mode, Space Cadet and Grave Escape.
@@ -46,7 +46,10 @@ with the two qualified build directories to reproduce it.
   schema before rewriting the map, then restores it after all pages succeed.
   Combo and Key Override tables are reloaded. In the memory model, grouping
   writes by page reduced erase attempts for a populated reset from 228 to 128.
-
+- Vial and AK820 settings use separate commands and share one 24-byte record.
+  One Shot and Auto Shift repeat use the 32-bit clock. Idle ticks expire
+  the repeat window. See [QMK Settings](QMK-SETTINGS.md) for the ranges and
+  limits.
 - Auto Shift starts disabled. One Shot skips the owner scan until a modifier
   needs it. Uniform lighting modes reuse a color across a batch. Direct
   frame publication keeps the same LED slots and DMA transfer sequence.

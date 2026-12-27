@@ -48,14 +48,15 @@ def observe(t,label,address,expected,space='xram'):
     alias='_settings_fixture_'+label;t.fw.symbols[alias]=address;t.fw.symbol_spaces[alias]=space
     t.commands+=t.fw.dump(label,space,address,len(expected));t.expected.append((label,alias,list(expected)))
 
-def api(t,operation,qsid=0,data=None,expected=0,label='api'):
+def api(t,operation,qsid=0,data=None,expected=0,label='api',prefix=None):
     fw=t.fw
     opcode={'query':9,'get':10,'set':11,'reset':12}[operation]
-    packet=[0xfe,opcode,qsid&255,qsid>>8]+[0xa5]*28
+    if prefix is None: prefix=0xfd if qsid in (22,23) and operation in ('get','set') else 0xfe
+    packet=[prefix,opcode,qsid&255,qsid>>8]+[0xa5]*28
     if data is not None:packet[4:4+len(data)]=data
     t.commands+=fw.write('_raw_buffer',packet)
-    t.commands+=fw.write('_vial_handle_cmd_PARM_2',[32])
-    t.commands+=fw.call('_vial_handle_cmd',fw.address('_raw_buffer'))
+    t.commands+=fw.write('_raw_hid_receive_PARM_2',[32])
+    t.commands+=fw.call('_raw_hid_receive',fw.address('_raw_buffer'))
     if operation!='query':
         # The transport changes only status plus the width bytes of a Get.
         reply=packet[:];reply[0]=expected&255
@@ -63,7 +64,9 @@ def api(t,operation,qsid=0,data=None,expected=0,label='api'):
             positions={1:5,2:6,3:16,4:14,6:18,7:8,18:10,19:12,22:17,23:20}
             pos=positions[qsid];width=1 if qsid in (1,3,22) else 2
             reply[1:1+width]=t.settings_record[pos:pos+width]
-        if operation=='reset' and expected==0:t.settings_record=record(caps_word_language=1)
+        if operation=='reset' and expected==0:
+            old=t.settings_record
+            t.settings_record=record(caps_word_language=old[17],leader=old[20] | old[21]<<8)
         if operation=='set' and expected==0:
             positions={1:5,2:6,3:16,4:14,6:18,7:8,18:10,19:12,22:17,23:20}
             pos=positions[qsid];width=1 if qsid in (1,3,22) else 2
@@ -93,9 +96,8 @@ def cases(fw):
     t=setup(fw,'settings-packet-width-range-query')
     has_autoshift='_ak820_autoshift_process' in fw.symbols
     has_oneshot='_ak820_oneshot_process' in fw.symbols
-    ids=[1,2]+([3,4] if has_autoshift else [])+([6] if has_oneshot else [])+[7,18,19,22]
+    ids=[1,2]+([3,4] if has_autoshift else [])+([6] if has_oneshot else [])+[7,18,19]
     has_leader='_ak820_leader_process' in fw.symbols
-    if has_leader:ids += [23]
     # Exercise the public OEM conversion against the exact linked image, then
     # initialize the actual C implementation with the generated record.
     packer=tapping.packer
@@ -135,13 +137,42 @@ def cases(fw):
     for qsid in unsupported:
         api(t,'get',qsid,expected=-1,label=f'get-unsupported-{qsid}')
         api(t,'set',qsid,[40,0],expected=-1,label=f'set-unsupported-{qsid}')
+    # Direct imports and high-byte aliases must not cross the namespaces.
+    for prefix,qsid in ((0xfe,22),(0xfe,23),(0xfd,1),(0xfd,2),
+                        (0xfd,0x116),(0xfe,0x101),(0xfd,0xffff)):
+        api(t,'get',qsid,expected=-1,label=f'namespace-get-{prefix}-{qsid}',prefix=prefix)
+        api(t,'set',qsid,[1,0],expected=-1,label=f'namespace-set-{prefix}-{qsid}',prefix=prefix)
     for qsid in (1,2,21,22,0x100,0xffff):
         api(t,'query',qsid,label=f'query-after-{qsid}')
         wanted=sum(([v,0] for v in ids if v>qsid),[])
         observe(t,f'query-after-{qsid}-full-packet',fw.address('_raw_buffer'),wanted+[255]*(32-len(wanted)))
-    for qsid,data in [(1,[16]),(2,[0,0]),(3,[2]),(6,[49,117]),(7,[233,3]),(18,[101,0]),(19,[101,0]),(22,[2])]:
+    for qsid,data in [(1,[16]),(2,[17,39]),(3,[128]),(4,[233,3]),(6,[97,234]),(7,[17,39]),(18,[233,3]),(19,[233,3]),(22,[2])]:
         api(t,'set',qsid,data,expected=-1,label=f'invalid-{qsid}')
     observe(t,'no-dirty-page',fw.address('_page_dirty'),[0],fw.symbol_space('_page_dirty'));results.append(t.run())
+    t=setup(fw,'settings-private-commands-no-query-or-reset',combo=60,leader=551)
+    for operation in (9,12):
+        packet=[0xfd,operation,0,0]+[0xa5]*28
+        t.commands+=fw.write('_raw_buffer',packet)+fw.write('_raw_hid_receive_PARM_2',[32])
+        t.commands+=fw.call('_raw_hid_receive',fw.address('_raw_buffer'))
+        observe(t,f'unhandled-{operation}',fw.address('_raw_buffer'),[255]+packet[1:])
+    api(t,'get',2,label='no-private-reset')
+    if has_leader:api(t,'get',23,label='leader-still-private')
+    observe(t,'no-fault',fw.address('_storage_failed'),[0],fw.symbol_space('_storage_failed'))
+    results.append(t.run())
+    # Check the board-level command classifier and endpoint on a latched fault.
+    # A Get can report the validated RAM value. A Set must never send an ACK.
+    for prefix,qsid,field in ((0xfe,2,[60,0]),(0xfd,22,[1])):
+        for op in (10,11):
+            t=setup(fw,f'settings-usb-fault-{prefix}-{op}',combo=60,caps_word_language=1)
+            packet=[prefix,op,qsid,0]+[0]*28
+            t.commands+=fw.write('_storage_failed',[1])+fw.write('_raw_state',[2])+fw.write('_raw_buffer',packet)
+            t.commands+=[emitted.memory('xram',0x10c0,[0xa5]*32),emitted.memory('xram',0x2203,[0x12])]
+            t.commands+=fw.call('_ak820_usb_raw_task')
+            reply=[0]+field+packet[1+len(field):] if op==10 else [0xa5]*32
+            observe(t,'endpoint-after-fault',0x10c0,reply)
+            observe(t,'fault-retained',fw.address('_storage_failed'),[1],fw.symbol_space('_storage_failed'))
+            api(t,'get',qsid,label='live-unchanged')
+            results.append(t.run())
     t=setup(fw,'settings-packet-guards-and-reset',combo=60)
     for size in (0,1,3,31,33,255):
         packet=[0xfe,11,2,0,70,0]+[0xa5]*26
@@ -157,12 +188,25 @@ def cases(fw):
     t.expected.append(('foreign-packet@',alias,packet))
     # Exercise cancellation and publication without assuming a successful
     # flash operation. The cache and simulated ROM already have the target.
-    page=[0x5a]*40+record(caps_word_language=1)
+    page=[0x5a]*40+record(caps_word_language=0)
     t.commands += [emitted.memory('rom',0xc700+0x680,page)]
     t.commands+=fw.write('_page_data',page)+fw.write_scalar('_cached_page',0x6a8//64)+fw.write('_page_valid',[1])+fw.write('_batch_depth',[1])
     api(t,'reset',label='reset-packet')
-    t.check_memory('reset-cached-record','_page_data',0,[0x5a]*40+record(caps_word_language=1))
+    t.check_memory('reset-cached-record','_page_data',0,[0x5a]*40+record(caps_word_language=0))
     api(t,'get',2,label='reset-value');observe(t,'reset-combo',BUFFER,[40,0])
+    results.append(t.run())
+    t=setup(fw,'settings-classic-reset-retains-private-session',combo=60,leader=517)
+    t.map((0,0),0x7e01);t.map((0,1),0x7c73);t.map((0,2),0x2f)
+    t.event((0,0),1,100);t.event((0,0),0,110)  # RU session, EN stored
+    page=[0x5a]*40+record(leader=517)
+    t.commands += [emitted.memory('rom',0xc700+0x680,page)]
+    t.commands+=fw.write('_page_data',page)+fw.write_scalar('_cached_page',0x6a8//64)+fw.write('_page_valid',[1])
+    api(t,'reset',label='classic-only')
+    api(t,'get',22,label='saved-english')
+    if has_leader:api(t,'get',23,label='saved-leader')
+    api(t,'get',2,label='default-combo')
+    t.event((0,1),1,120);t.event((0,1),0,130);t.event((0,2),1,140)
+    t.check('session-still-russian',tapping.packet(2,0x2f));t.event((0,2),0,150)
     results.append(t.run())
     for version in (1,2):
         t=setup(fw,f'settings-reject-v{version}',version=version,combo=60)
@@ -173,9 +217,11 @@ def cases(fw):
         observe(t,'no-dirty-page',fw.address('_page_dirty'),[0],fw.symbol_space('_page_dirty'))
         results.append(t.run())
     t=setup(fw,'settings-outer-batch-flush-failure')
+    t.map((0,0),4);t.event((0,0),1,100);t.check('active-before-fault',tapping.packet(0,4))
     t.commands+=fw.write('_batch_depth',[1])+[emitted.memory('sfr',0x86,[0])]
     api(t,'set',2,[60,0],expected=-1,label='batch-flush-fault')
     observe(t,'failure-before-reply',fw.address('_storage_failed'),[1],fw.symbol_space('_storage_failed'))
+    t.check('input-cancelled-before-failed-write',tapping.packet())
     observe(t,'outer-batch-retained',fw.address('_batch_depth'),[1],fw.symbol_space('_batch_depth'))
     api(t,'get',2,label='old-runtime');observe(t,'unchanged-value',BUFFER,[40,0])
     observe(t,'unchanged-ROM',0xc700+0x6a8,record(),'rom')
@@ -254,30 +300,46 @@ def cases(fw):
         t.event((0,0),0,120);t.check('resolved-release',tapping.packet(mask))
         for index in range(len(mods),0,-1):t.event((0,index),0,130+index)
         t.check('modifiers-released',tapping.packet());results.append(t.run())
-    t=setup(fw,'settings-tapping-consumer',tapping_term=60)
-    t.map((0,0),0x2104);t.event((0,0),1,100);t.tick(159);t.check('early',tapping.packet())
-    t.tick(160);t.check('new-threshold',tapping.packet(1));t.event((0,0),0,170);t.check('released',tapping.packet());results.append(t.run())
+    # Exercise the actual consumers at both GUI endpoints and across a
+    # 16-bit event-time wrap. A zero term expires on the very next event.
+    def threshold(name, field, term, code, held, **values):
+        start=65500
+        t=setup(fw,f'settings-{name}-consumer-{term}',**{field:term},**values)
+        if field=='combo':
+            t.commands += [emitted.memory('rom',0xc700+0x658,[4,0,5,0,0x20,8,1,0,6,0])]+fw.call('_ak820_combo_reload')
+        t.map((0,0),code);t.event((0,0),1,start)
+        if term:t.tick((start+term-1)&65535);t.check('before-term',tapping.packet())
+        t.tick((start+term)&65535);t.check('at-term',held)
+        t.event((0,0),0,(start+term+1)&65535);t.check('released',tapping.packet())
+        results.append(t.run())
+    for term in (0,60,10000):
+        threshold('tapping','tapping_term',term,0x2104,tapping.packet(1))
     if '_ak820_combo_reload' in fw.symbols:
-        t=setup(fw,'settings-combo-consumer',combo=20)
-        t.commands += [emitted.memory('rom',0xc700+0x658,[4,0,5,0,0x20,8,1,0,6,0])]+fw.call('_ak820_combo_reload')
-        t.map((0,0),4);t.event((0,0),1,100);t.tick(119);t.check('combo-waiting',tapping.packet())
-        t.tick(120);t.check('combo-flush-at-setting',tapping.packet(0,4));t.event((0,0),0,130);t.check('combo-released',tapping.packet());results.append(t.run())
+        for term in (0,20,10000):
+            threshold('combo','combo',term,4,tapping.packet(0,4))
     if has_autoshift:
+        for term in (0,1000):
+            threshold('autoshift','autoshift',term,4,tapping.packet(2,4),autoshift_flags=33)
         # Seed the simulator's cache and ROM with the target page: the generic
         # C52 cannot emulate a successful physical flash transaction.
         t=setup(fw,'settings-autoshift-qsid-selection-and-reset')
         t.map((0,0),4);t.event((0,0),1,100);t.check('default-immediate',tapping.packet(0,4));t.event((0,0),0,110)
-        page=[0x5a]*40+record(autoshift_flags=1)
+        page=[0x5a]*40+record(autoshift_flags=33)
         t.commands += [emitted.memory('rom',0xc700+0x680,page)]
         t.commands += fw.write('_page_data',page)+fw.write_scalar('_cached_page',0x6a8//64)+fw.write('_page_valid',[1])+fw.write('_batch_depth',[1])
-        api(t,'set',3,[1],label='enable-qsid')
-        observe(t,'enabled-applied',fw.address('_as_flags'),[1],fw.symbol_space('_as_flags'))
+        api(t,'set',3,[33],label='enable-qsid')
+        observe(t,'enabled-applied',fw.address('_as_flags'),[33],fw.symbol_space('_as_flags'))
         t.commands += fw.call('_ak820_settings_init')
-        observe(t,'enabled-after-init',fw.address('_as_flags'),[1],fw.symbol_space('_as_flags'))
-        api(t,'set',3,[2],expected=-1,label='invalid-qsid')
-        observe(t,'invalid-keeps-selection',fw.address('_as_flags'),[1],fw.symbol_space('_as_flags'))
+        observe(t,'enabled-after-init',fw.address('_as_flags'),[33],fw.symbol_space('_as_flags'))
+        # An unchanged form save must not undo a volatile AS_OFF selection.
+        t.commands += fw.call('_ak820_autoshift_configure',0)
+        api(t,'set',3,[33],label='unchanged-session-selection')
+        observe(t,'unchanged-preserves-session',fw.address('_as_flags'),[0],fw.symbol_space('_as_flags'))
+        t.commands += fw.call('_ak820_autoshift_configure',33)
+        api(t,'set',3,[128],expected=-1,label='invalid-qsid')
+        observe(t,'invalid-keeps-selection',fw.address('_as_flags'),[33],fw.symbol_space('_as_flags'))
         t.event((0,0),1,200);t.check('enabled-defers',tapping.packet());t.tick(375);t.check('enabled-shifts',tapping.packet(2,4));t.event((0,0),0,380)
-        page=[0x5a]*40+record(caps_word_language=1)
+        page=[0x5a]*40+record(caps_word_language=0)
         t.commands += [emitted.memory('rom',0xc700+0x680,page)]
         t.commands += fw.write('_page_data',page)+fw.write_scalar('_cached_page',0x6a8//64)+fw.write('_page_valid',[1])
         api(t,'reset',label='reset-selection')
@@ -286,20 +348,32 @@ def cases(fw):
         observe(t,'reset-after-init',fw.address('_as_flags'),[0],fw.symbol_space('_as_flags'))
         t.event((0,0),1,500);t.check('reset-immediate',tapping.packet(0,4));t.event((0,0),0,510)
         results.append(t.run())
-        t=setup(fw,'settings-autoshift-qsid-write-failure',autoshift_flags=1)
+        t=setup(fw,'settings-autoshift-qsid-write-failure',autoshift_flags=33)
         t.commands += [emitted.memory('sfr',0x86,[0])]
         api(t,'set',3,[0],expected=-1,label='failed-disable')
-        observe(t,'failure-keeps-selection',fw.address('_as_flags'),[1],fw.symbol_space('_as_flags'))
+        observe(t,'failure-keeps-selection',fw.address('_as_flags'),[33],fw.symbol_space('_as_flags'))
         api(t,'reset',expected=-1,label='failed-reset')
-        observe(t,'failed-reset-keeps-selection',fw.address('_as_flags'),[1],fw.symbol_space('_as_flags'))
+        observe(t,'failed-reset-keeps-selection',fw.address('_as_flags'),[33],fw.symbol_space('_as_flags'))
         results.append(t.run())
-        t=setup(fw,'settings-autoshift-consumer',autoshift=60)
+        t=setup(fw,'settings-autoshift-consumer',autoshift=60,autoshift_flags=32)
         t.map((0,0),4);t.map((0,1),0x7c13)
         t.event((0,1),1,90);t.event((0,1),0,91)
         t.event((0,0),1,100);t.tick(159);t.check('as-early',tapping.packet())
         t.tick(160);t.check('as-new-threshold',tapping.packet(2,4))
         t.event((0,0),0,170);t.check('as-released',tapping.packet());results.append(t.run())
-        for flags,code,shifted in ((0,4,False),(1,4,True),(17,4,False),(9,0x1e,False),(5,0x2f,False)):
+        # The compact physical path deliberately skips generated tap delays.
+        samples=[]
+        for delay in (0,1000):
+            t=setup(fw,f'settings-autoshift-nonblocking-{delay}',autoshift_flags=1,tap_delay=delay)
+            t.map((0,0),4);t.event((0,0),1,100);t.check('deferred',tapping.packet())
+            t.event((0,0),0,140);t.check('released',tapping.packet())
+            sample=t.run()
+            sample['pass_'] &= sample['hid_send_trace']==[tapping.packet(0,4),tapping.packet()]
+            samples.append(sample)
+        for sample in samples:
+            sample['pass_'] &= len(sample['event_clock_samples'])==2 and sample['event_clock_samples']==samples[0]['event_clock_samples']
+        results.extend(samples)
+        for flags,code,shifted in ((0,4,False),(33,4,True),(17,4,False),(9,0x1e,False),(5,0x2f,False)):
             t=setup(fw,f'settings-autoshift-category-{flags}-{code}',autoshift=60,autoshift_flags=flags)
             t.map((0,0),code);t.event((0,0),1,100)
             t.check('admission',tapping.packet() if shifted else tapping.packet(0,code))
@@ -346,15 +420,30 @@ def cases(fw):
                 t.event((0,3),0,code_time+5)
                 results.append(t.run())
     if has_oneshot:
-        for timeout,start in ((0,100),(60,100),(60,65500)):
+        for timeout,start in ((0,100),(60,100),(60,65500),(60000,100),(60000,0xfffffff0)):
             t=setup(fw,f'settings-oneshot-timeout-{timeout}-{start}',oneshot_timeout=timeout)
             t.map((0,0),0x52a1);t.map((0,1),4)
-            t.commands+=fw.clock(start)
-            t.event((0,0),1,start);t.event((0,0),0,start)
-            t.tick((start+59)&65535);t.check('queued-before-deadline',tapping.packet(1))
-            t.tick((start+60)&65535);t.check('timeout-or-unlimited',tapping.packet(0 if timeout else 1))
-            t.event((0,1),1,(start+61)&65535);t.check('next-key',tapping.packet(0 if timeout else 1,4))
-            t.event((0,1),0,(start+62)&65535);t.check('released',tapping.packet());results.append(t.run())
+            def advance(elapsed):
+                # The event field is 16-bit. The board clock advances independently.
+                now = (start + elapsed) & 0xffffffff
+                t.commands += fw.clock(now)
+                return now & 65535
+            deadline = timeout or 60000
+            t.event((0,0),1,advance(0));t.event((0,0),0,advance(0))
+            t.tick(advance(deadline-1));t.check('queued-before-deadline',tapping.packet(1))
+            t.tick(advance(deadline));t.check('timeout-or-unlimited',tapping.packet(0 if timeout else 1))
+            t.event((0,1),1,advance(deadline+1));t.check('next-key',tapping.packet(0 if timeout else 1,4))
+            t.event((0,1),0,advance(deadline+2));t.check('released',tapping.packet());results.append(t.run())
+        # A long macro can skip the entire final window of a 16-bit timer.
+        for timeout in (0,60000):
+            t=setup(fw,f'settings-oneshot-long-gap-{timeout}',oneshot_timeout=timeout)
+            t.map((0,0),0x52a1);t.map((0,1),4)
+            t.commands+=fw.clock(100)
+            t.event((0,0),1,100);t.event((0,0),0,100);t.check('armed',tapping.packet(1))
+            t.commands+=fw.clock(66124)
+            t.event((0,1),1,66124 & 65535);t.check('next-key',tapping.packet(0 if timeout else 1,4))
+            t.event((0,1),0,66125 & 65535);t.check('released',tapping.packet())
+            results.append(t.run())
     # Check real tap_code helpers consume each delay by comparing instruction
     # clocks with otherwise identical ROM-seeded records. No hardware ms claim.
     timings=[]
@@ -374,6 +463,26 @@ def cases(fw):
         ok=samples[1]['helper_clocks']>samples[0]['helper_clocks']
         for sample in samples:sample['pass_'] &= ok
         timings.append(dict(caps=caps,zero_clocks=samples[0]['helper_clocks'],three_ms_clocks=samples[1]['helper_clocks'],pass_=ok))
+    # Exercise basic and extended Vial macros, including the different
+    # Caps Lock path. Down/Up pairs must never acquire a Tap delay.
+    for name,body,field in (
+        ('basic',[1,1,4],'tap_delay'),
+        ('caps',[1,1,0x39],'caps_delay'),
+        ('extended-caps',[1,5,0x39,2],'tap_delay'),
+        ('down-up',[1,2,4,1,3,4],None),
+    ):
+        samples=[]
+        for tap,caps in ((0,0),(3,0),(0,3)):
+            t=setup(fw,f'settings-macro-delay-{name}-{tap}-{caps}',tap_delay=tap,caps_delay=caps)
+            t.macro(body);t.check('released',tapping.packet());sample=t.run()
+            if len(sample['macro_clock_samples'])!=1:raise ValueError('Missing macro timing')
+            samples.append(sample);results.append(sample)
+        base=samples[0]['macro_clock_samples'][0]
+        if not samples[0]['hid_send_trace']:raise ValueError('Missing macro output')
+        for sample,control in zip(samples[1:],('tap_delay','caps_delay')):
+            clocks=sample['macro_clock_samples'][0]
+            sample['pass_'] &= sample['hid_send_trace']==samples[0]['hid_send_trace']
+            sample['pass_'] &= clocks>base if field==control else clocks==base
     return results,timings
 
 def main():

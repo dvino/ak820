@@ -6,19 +6,18 @@ Run from the repository root:
 python3 qmk-8051-ak820/tests/ak820_tapping/continuations.py
 ```
 
-Requires Python 3 and a host C compiler with UBSan (`CC`, default `cc`). No
-firmware build or device access occurs. Temporary executables are created beside
-this fixture and removed on exit. Nothing in production is modified.
+The diagnostic requires Python 3 with assertions enabled and a host C compiler
+with UBSan (`CC`, default `cc`). It uses the system temporary directory and
+runs offline. Profiles with both Auto Shift and Tap Dance run it as
+`tapping-continuations` during qualification.
 
 ## Configuration and extraction
 
 `config.h` enables compact tapping and Combo and disables upstream tapping.
-`rules.mk` enables Repeat; compact Auto Shift and Tap Dance are opt-in there.
-`util/ak820_profiles.py` enables both Auto Shift and Tap Dance in `typing`.
-This diagnostic enables that pair alongside the existing tapping host fixture's
-feature subset. It is **not** a full typing-profile build: Leader, One Shot,
-Dynamic Macro recording, Key Overrides and other profile components are omitted.
-No complete nesting claim for any catalog image follows.
+`rules.mk` enables Repeat. The `main` release includes compact Auto Shift and
+Tap Dance. The diagnostic adds both to the tapping host fixture. It omits
+Leader, One Shot, dynamic macro recording, Key Overrides and other components.
+The measured nesting depths apply only to the exercised host paths.
 
 The runner reuses the extraction recipe in `run.py` without executing its CLI.
 It combines actual action, preprocessing, quantum, board resolver/cache, owners,
@@ -50,8 +49,10 @@ The exercised production paths are:
 - Generated input interrupts a pending Tap Dance through the admission hooks;
   `td_wait` is cleared before dispatch and `ak820_td_invoking` guards finishing.
   Its validator permits only ordinary/modded keyboard outputs, not macros.
-- Generated input flushes pending Auto Shift through `ak820_autoshift_before`.
-  `as_state` changes before dispatch; eligible outputs are ordinary keycodes.
+- A generated layer action before the Auto Shift timeout completes a plain
+  tap. The report log must contain the press and release exactly once. The
+  physical release clears the source block without another report. Pressing
+  the key again must produce a second tap.
 
 These explain why the three extra callback engines do not establish arbitrary
 macro recursion in these traces. They are not an exhaustive enabled-route proof.

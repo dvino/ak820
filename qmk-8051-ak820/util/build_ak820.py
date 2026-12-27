@@ -32,14 +32,19 @@ from ak820_profiles_compile_policy import FEATURES as CANONICAL_FEATURES, expect
 from ak820_profiles import DEFAULT_PROFILE, PROFILES, RELEASE_PROFILES, MOUSE_DEFAULTS, MOUSE_DEFINES, configuration
 
 
-# Audited C functions only: SDCC emits their register-preserving prologues and
-# protects calls to unlisted children. Apply the same ABI list to every TU.
+# Apply the same register-preservation contract to every translation unit.
+# SDCC supplies the C prologues. The timer readers, position decoder and
+# settings word leaf preserve R0..R7 directly (core-compact-linked).
 # The AK820 startup/IRQ wrappers select register bank 0 for application C.
 AK820_CALLEE_SAVES = (
     'timer_read', 'timer_read32', 'ak820_nvm_ok', 'get_mods', 'get_weak_mods',
     'matrix_get_row', 'readPin', 'eeprom_read_byte', 'eeprom_update_byte',
     'ak820_flash_read', 'mDelaymS',
     'get_repeat_key_count',
+    'ak820_tapping_source_ptr', 'ak820_settings_combo_term',
+    'ak820_settings_tapping_term', 'ak820_settings_autoshift_timeout',
+    'ak820_settings_leader_timeout', 'ak820_settings_tap_code_delay',
+    'ak820_settings_caps_delay',
 )
 
 
