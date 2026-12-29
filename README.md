@@ -6,7 +6,7 @@
 
 This project brings QMK and Vial to the **wired AJAZZ AK820 with a VS11K28A / CH555-like 8051 controller**, USB `320F:505B`. AK820 V2, Pro and Max use different hardware and are not supported.
 
-Set up keys, layers, the encoder and macros in Vial. After that, the keyboard works without a desktop app running in the background. The port keeps the keyboard's original loader and stores settings in the keyboard.
+Set up keys, layers, the encoder and macros in [AK Configurator](https://github.com/dvino/ak-configurator/releases/tag/v0.1.0) or Vial. After that, the keyboard works without a desktop app running in the background. The port keeps the keyboard's original loader and stores settings in the keyboard.
 
 ## Hardware Compatibility
 
@@ -34,7 +34,7 @@ Keep the original recovery files and read [stock firmware recovery](docs/INSTALL
 
 ## Features
 
-The beta.7 configuration has one [main profile](docs/profiles/main.md) with
+Release 0.6.0 has one [main profile](docs/profiles/main.md) with
 all 17 modules. Tap Dance, Mouse Keys, NKRO and GUI lock can be used with Key
 Overrides, Auto Shift, Leader and VialRGB Direct in the same image.
 
@@ -78,8 +78,9 @@ project. See sections 15–17 of the [LICENSE](https://github.com/dvino/ak820/bl
 Check the hardware photos above. An incompatible image can leave the keyboard
 unusable. Keep the original OEM recovery files.
 
-Once published, download the Windows or Linux x86_64 package and its checksum from
-[beta.7](https://github.com/dvino/ak820/releases/tag/v0.6.0-beta.7).
+Download the Windows or Linux x86_64 package and its checksum from the
+[stable release 0.6.0](https://github.com/dvino/ak820/releases/tag/v0.6.0).
+If beta.7 is already installed, you do not need to flash again: the firmware is identical.
 For a build from a branch, use the
 [GitHub Actions instructions](docs/INSTALL.md#branch-builds-in-github-actions).
 Follow the [installation guide](docs/INSTALL.md) to verify and extract the
@@ -87,15 +88,12 @@ archive. Earlier settings images are unsupported. Read the
 [settings limits](docs/SETTINGS-BACKUP.md) before planning an update.
 
 See [Configuration](docs/CONFIGURATION.md) to remap the keys and encoder.
-[Status](docs/STATUS.md) records the measurements and remaining hardware checks.
+[Release information](docs/STATUS.md) identifies the firmware and its limits.
 
 ## Documentation and contributions
 
 [Documentation](https://github.com/dvino/ak820/blob/main/docs/INDEX.md) ·
 [Build](https://github.com/dvino/ak820/blob/main/docs/BUILD.md) ·
-[Testing](https://github.com/dvino/ak820/blob/main/docs/TESTING.md) ·
-[Source audit and plan](https://github.com/dvino/ak820/blob/main/docs/MAXIMUM-FUNCTIONALITY-PLAN.md) ·
-[Compression results](https://github.com/dvino/ak820/blob/main/docs/MAXIMUM-FUNCTIONALITY-STATUS.md) ·
 [Contributing](https://github.com/dvino/ak820/blob/main/CONTRIBUTING.md)
 
 The companion application is developed separately in

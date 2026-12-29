@@ -1,36 +1,20 @@
-Русский перевод: [Состояние проекта](ru/STATUS.md).
+Русский перевод: [Сведения о выпуске](ru/STATUS.md).
 
-# Project status
+# Release information
 
-The local beta.7 candidate uses one [main](profiles/main.md) image with all 17 modules for the wired
-VS11K28A board. The local SDCC 4.6.0 build 16555 produced a 105,880-byte IHX.
-Its SHA256 identifies the application. Check the downloaded archives against
-their own checksums.
+[AK820 0.6.0](https://github.com/dvino/ak820/releases/tag/v0.6.0) is the first stable release for the wired VS11K28A board. The maintainer tested the firmware together with AK Configurator on the keyboard.
 
-`f3e8c497a798fae2c953a73a880b589edf70401cd07cb5a23fcffa872cd32786`
+The single [main profile](profiles/main.md) includes all 17 modules. The firmware and its settings format are identical to beta.7. Existing beta.7 installations do not need to be flashed again.
 
-The linked image uses 44,216 CODE bytes and 3,007 of
-3,008 XRAM bytes. The stack bound is 167 of 176 bytes.
-The foreground uses at most 105 bytes, entry to main adds 2 and the three
-enabled interrupt sources add up to 60 in any order. Startup before main
-requires 2 bytes. The LED, timer and USB handlers are included.
+| Item | Value |
+| --- | --- |
+| Firmware source | [d75403b](https://github.com/dvino/ak820/commit/d75403b13830e0f1ebcf192796b8735d31d31c98) |
+| NVM schema | `0x082004`, QS v4 |
+| CODE | 44,216 bytes |
+| XRAM | 3,007 / 3,008 bytes |
+| Stack bound | 167 / 176 bytes |
+| IHX SHA-256 | `f3e8c497a798fae2c953a73a880b589edf70401cd07cb5a23fcffa872cd32786` |
 
-Input measurements cover the C52 model. [Vial settings](QMK-SETTINGS.md)
-describe the standard and board-specific fields. Schema `0x082004` uses record
-version 4. [Settings transfer](SETTINGS-BACKUP.md) between images is blocked.
+AK820 V2, Pro and Max are not supported. Updates from earlier firmware reset settings. See [installation](INSTALL.md) and [configuration](CONFIGURATION.md).
 
-The build report
-records 36 base suites and 74 profile suites. The C52 model passed 81 input
-cases, 18 storage cases, 49 Mouse Keys cases, 17 Alt Repeat cases and 15
-Key Override cases. Host models covered 20,352 simulated power cuts during
-storage updates and 25,088 during macro uploads.
-
-The source tree for this build contains the reports in
-`audits/beta7-classic-20261227`. Match `identity.ihx_sha256` in
-`configuration-report.json` against the hash above. After publication,
-use the source at tag `v0.6.0-beta.7`. The installer omits these reports.
-
-No beta.7 image was installed in these checks. USB enumeration, physical
-latency, actual switches and encoder, LEDs and storage after a real power
-loss remain unverified. The earlier alpha.3 device check applies only to
-that image.
+The build and validation reports from the original beta.7 source are retained in Git.

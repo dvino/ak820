@@ -8,7 +8,7 @@ English source of truth: [README](../../README.md).
 VS11K28A / CH555-like 8051**, USB `320F:505B`. AK820 V2, Pro и Max устроены
 иначе и не поддерживаются.
 
-Настройте клавиши, слои, энкодер и макросы в Vial. После этого клавиатура
+Настройте клавиши, слои, энкодер и макросы в [AK Configurator](https://github.com/dvino/ak-configurator/releases/tag/v0.1.0) или Vial. После этого клавиатура
 работает без фоновой программы на компьютере. Порт сохраняет исходный
 загрузчик и настройки в самой клавиатуре.
 
@@ -39,7 +39,7 @@ VS11K28A / CH555-like 8051**, USB `320F:505B`. AK820 V2, Pro и Max устрое
 
 ## Возможности
 
-В исходниках beta.7 задан один [профиль main](profiles/main.md) со всеми
+В выпуске 0.6.0 предусмотрен один [профиль main](profiles/main.md) со всеми
 17 модулями. Tap Dance, Mouse Keys, NKRO и блокировку GUI можно
 использовать вместе с Key Overrides, Auto Shift, Leader и VialRGB Direct.
 
@@ -85,24 +85,21 @@ Caps Word, тайм-аут Leader, сохранённый основной сл�
 Сверьте плату с фотографиями выше. С неподходящим образом клавиатура может
 перестать работать. Сохраните исходные файлы восстановления OEM.
 
-После публикации скачайте пакет для Windows или Linux x86_64 и контрольную сумму со страницы
-[beta.7](https://github.com/dvino/ak820/releases/tag/v0.6.0-beta.7).
+Скачайте пакет для Windows или Linux x86_64 и контрольную сумму со страницы
+[выпуска 0.6.0](https://github.com/dvino/ak820/releases/tag/v0.6.0).
+Если уже установлена beta.7, прошивать клавиатуру заново не нужно: образ микропрограммы тот же.
 Сборку из ветки можно [скачать из GitHub Actions](INSTALL.md#сборки-из-веток-в-github-actions).
 [Инструкция по установке](INSTALL.md) описывает проверку и распаковку архива.
 Настройки с прежних образов не поддерживаются. Перед обновлением прочитайте
 об [ограничениях работы с настройками](SETTINGS-BACKUP.md).
 
 В [руководстве по настройке](CONFIGURATION.md) описано переназначение клавиш
-и энкодера. В [статусе проекта](STATUS.md) приведены замеры и оставшиеся
-проверки на клавиатуре.
+и энкодера. [Сведения о выпуске](STATUS.md) описывают образ и его ограничения.
 
 ## Документация и участие в разработке
 
 [Документация](https://github.com/dvino/ak820/blob/main/docs/ru/INDEX.md) ·
 [Сборка](https://github.com/dvino/ak820/blob/main/docs/ru/BUILD.md) ·
-[Проверки](https://github.com/dvino/ak820/blob/main/docs/ru/TESTING.md) ·
-[Аудит и план](https://github.com/dvino/ak820/blob/main/docs/ru/MAXIMUM-FUNCTIONALITY-PLAN.md) ·
-[Результаты сжатия](https://github.com/dvino/ak820/blob/main/docs/ru/MAXIMUM-FUNCTIONALITY-STATUS.md) ·
 [Участие в разработке](https://github.com/dvino/ak820/blob/main/docs/ru/CONTRIBUTING.md)
 
 Приложение [AK Configurator](https://github.com/dvino/ak-configurator)

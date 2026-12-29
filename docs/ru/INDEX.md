@@ -31,18 +31,14 @@ English source of truth: [Documentation](../INDEX.md).
 | Проверки push и выпуск релизов | [CI и выпуски](CI.md) |
 | Изменения кода и участие | [Разработка](DEVELOPMENT.md) |
 | Офлайн-проверки и устройство | [Проверки](TESTING.md) |
-| Опубликованный образ и проверки устройства | [Статус](STATUS.md) |
-| Будущие функции | [Планы](ROADMAP.md) |
-| Разработка веб- и автономного конфигуратора | [ТЗ и план](../../web/docs/ru/README.md) |
+| Образ выпуска и ограничения | [Статус](STATUS.md) |
 | Назначить действия на нажатие, удержание и двойное нажатие | [Компактный Tap Dance](COMPACT-TAP-DANCE.md) |
 | Заменить клавишу при выбранных модификаторах | [Компактные Key Overrides](COMPACT-KEY-OVERRIDES.md) |
 | Изменить доступные интервалы и параметры Grave Escape | [QMK Settings](QMK-SETTINGS.md) |
 | Подключить хранение и резервные копии модулей | [Хранение модулей](MODULE-STORAGE.md) |
 | Определить возможности точного образа разработки | [Каталог разработки](DEVELOPMENT-CATALOG.md) |
-| Изучить аудит и план работ | [Аудит](MAXIMUM-FUNCTIONALITY-PLAN.md) |
-| Проверить объём кода и памяти | [Результаты сжатия](MAXIMUM-FUNCTIONALITY-STATUS.md) |
 
 Порт предназначен для проводной AJAZZ AK820 с контроллером VS11K28A и USB
 `320F:505B`. В AK820 V2, Pro и Max установлено другое оборудование.
 
-Отдельный проект [AK Configurator](https://github.com/dvino/ak-configurator) содержит [требования](https://github.com/dvino/ak-configurator/blob/main/docs/REQUIREMENTS.md) и [план разработки](https://github.com/dvino/ak-configurator/blob/main/docs/PLAN.md).
+Для настройки клавиатуры используйте [AK Configurator](https://github.com/dvino/ak-configurator/releases/tag/v0.1.0) или классический Vial.

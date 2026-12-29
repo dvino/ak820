@@ -2,15 +2,15 @@
 
 # Installation
 
-Beta.7 has one profile, `main`, with all 17 modules. Use the installer only with a wired AJAZZ AK820 with the supported VS11K28A
+Version 0.6.0 has one profile, `main`, with all 17 modules. Use the installer only with a wired AJAZZ AK820 with the supported VS11K28A
 controller and PCB revision. V2, Pro and Max are not supported. The model
 name and USB ID `320F:505B` alone do not confirm compatibility.
 
 ## Release packages
 
 For a branch build, follow the [GitHub Actions instructions](#branch-builds-in-github-actions).
-After publication, download both files for your system from the release page for
-[beta.7](https://github.com/dvino/ak820/releases/tag/v0.6.0-beta.7) into the same folder. Check the archive before extracting or
+Download both files for your system from the
+[stable release 0.6.0](https://github.com/dvino/ak820/releases/tag/v0.6.0) into the same folder. Check the archive before extracting or
 running it.
 
 | System | Python package | Checksum |
@@ -39,9 +39,9 @@ If the check fails, stop. Download both files again and repeat the check.
 The release `SHA256SUMS` lists the other 15 files uploaded by the workflow.
 You only need the matching `.sha256` file to check a single archive.
 
-If a companion catalog is provided, its archive has a matching `.sha256` file.
-A release catalog must identify the exact `main` image. It does not authorize
-settings writes or confirm hardware behavior.
+The release contains the catalog for [AK Configurator](https://github.com/dvino/ak-configurator/releases/tag/v0.1.0).
+Version 0.6.0 contains the same firmware as beta.7; do not reflash an installed beta.7 image.
+The archive includes a checksum and identifies the exact `main` image.
 
 ## Branch builds in GitHub Actions
 
@@ -110,8 +110,7 @@ The installer then unlocks the keyboard, enters its loader, writes once and
 verifies the image. Cancel before erase if the displayed identity or SHA256 is
 not the expected one. Prepare for the keyboard to stop responding during the
 operation.
-The installer checks the image readback and keyboard typing afterward. This
-does not test persistence after power loss. Stop on any error. Do not retry,
+The installer checks the image readback and asks you to check keyboard typing afterward. Stop on any error. Do not retry,
 reset, restore, or use a loader recovery route blindly.
 
 Run the commands from `AK820-Python`:
@@ -147,9 +146,7 @@ not match the expected OEM recovery.
 
 ## Settings backup and update
 
-Live settings backup/export, restore, and update with settings transfer are
-blocked for v3 and v4 settings, including NVM schema `0x082004`. Earlier
-firmware versions are unsupported as settings sources. No backward migration
-or cross-version transfer is supported. Do not run the `backup`, `restore`, or
-`update` commands. See [settings backup and restore](SETTINGS-BACKUP.md).
+Use [AK Configurator](https://github.com/dvino/ak-configurator/releases/tag/v0.1.0) for settings backup and restore on the matching 0.6.0 image.
+The Python installer does not support live settings backup/export, restore, or settings transfer.
+Updating from earlier firmware resets keyboard settings. Keep the original OEM recovery files. Do not use the Python `backup`, `restore`, or `update` commands. See [settings backup and restore](SETTINGS-BACKUP.md).
 The same guide is in `docs/SETTINGS-BACKUP.md` in the extracted package.

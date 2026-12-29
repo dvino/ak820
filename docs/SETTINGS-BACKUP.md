@@ -2,38 +2,14 @@
 
 # Settings backup and restore
 
-The beta.7 source has one profile, `main`, and targets NVM schema `0x082004`
-with a QS v4 record. Live backup, export, restore and update with settings
-transfer are disabled. The beta.7 target does not migrate settings from
-earlier AK820 versions, including beta.6. There is no backward migration or
-cross-version transfer.
+Use [AK Configurator](https://github.com/dvino/ak-configurator/releases/tag/v0.1.0) to save and restore settings for the exact 0.6.0 (beta.7) Main firmware image. The firmware uses NVM schema `0x082004` and settings record v4.
 
-If a later version allows transfer, updating will require a fresh settings
-backup and exact source and target image checks. After selecting Update,
-confirm the displayed image with a new three-second hold of Esc and left
-Control. Cancellation is available before erase. A timeout, transport failure
-or readback mismatch stops the operation without an automatic retry, restore
-or reset.
+Settings from earlier firmware cannot be transferred. Updating from beta.5 or beta.6 resets assignments, macros and lighting; save anything you need before updating. An installed beta.7 image is already the 0.6.0 firmware.
+
+The Python installer supports installation from OEM firmware and OEM recovery, not live settings backup, restore or transfer.
 
 ## OEM recovery data
 
-The initial OEM install reads and saves a fresh full OEM ROM in a personal
-installation session before it prepares the candidate image. Keep the complete
-session directory private and separate from the Python package. It is the
-recovery source for the matching keyboard. Do not use settings export or a
-settings backup as a replacement for these OEM files.
+The initial install saves a full OEM ROM in a personal recovery session. Keep the entire session private and separate from the Python package. A settings backup or Vial layout file is not a substitute for the original OEM recovery data.
 
-See [installation and OEM recovery](INSTALL.md#oem-recovery) for the package
-setup, install confirmation, and recovery steps. Recovery requires the
-keyboard to already be in its loader and is not guaranteed if the installed
-application has failed.
-
-## Exact image identity
-
-Offline settings tools require the exact source and target image identities
-and schema04/v4 records. Earlier images are unsupported. This offline check
-does not enable live backup, export, restore or update with settings transfer,
-even for a matching image.
-
-The catalog in the tagged release lists the image for installation. It does
-not authorize settings writes or establish that a restore works on hardware.
+See [installation and OEM recovery](INSTALL.md#oem-recovery). Recovery requires a keyboard already in its loader.

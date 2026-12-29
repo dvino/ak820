@@ -6,17 +6,9 @@ Use a compatible Vial client with this firmware. Close the OEM configurator
 before connecting. The old `AK820-Vial-v2` OEM adapter uses a different protocol
 and is not the configuration interface for this QMK/Vial firmware.
 
-The beta.7 source uses one `main` profile with all 17 modules. Its settings
-record is v4. Live backup, export, restore and update with settings transfer
-are disabled; settings from earlier AK820 versions are not migrated. Check
-which image is installed before changing settings.
+Release 0.6.0 uses the single `main` profile with all 17 modules and settings record v4. Configure it using [AK Configurator](https://github.com/dvino/ak-configurator/releases/tag/v0.1.0) or classic Vial. Earlier versions' settings are not migrated. See [settings backup and restore](SETTINGS-BACKUP.md).
 
-Select a key in Vial's keyboard picture and choose an action. Vial sends
-keymap and lighting changes to the keyboard as you make them. Keep the
-personal OEM recovery copy even if you have a Vial layout file. The v0.6.0-beta.7
-settings record is version 4. Transfers from v4 records are blocked. Settings
-from earlier AK820 versions are not migrated. See [settings backup and
-restore](SETTINGS-BACKUP.md).
+Select a key in Vial's keyboard picture and choose an action. Vial sends keymap and lighting changes to the keyboard as you make them. Keep the personal OEM recovery copy even if you have a Vial layout file.
 
 ## Keys, layers and encoder
 

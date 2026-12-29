@@ -30,18 +30,14 @@ difference.
 | Check pushes and publish a release | [CI and releases](CI.md) |
 | Change code and submit a contribution | [Development](DEVELOPMENT.md) |
 | Run offline tests and check a real keyboard | [Testing](TESTING.md) |
-| See the published image and device checks | [Status](STATUS.md) |
-| See planned features | [Roadmap](ROADMAP.md) |
-| Develop the web and desktop configurator | [Requirements and plan](../web/README.md) |
+| See the release image and limits | [Status](STATUS.md) |
 | Assign tap, hold and double-tap actions | [Compact Tap Dance](COMPACT-TAP-DANCE.md) |
 | Replace a key under selected modifiers | [Compact Key Overrides](COMPACT-KEY-OVERRIDES.md) |
 | Change supported timings and Grave Escape options | [QMK Settings](QMK-SETTINGS.md) |
 | Integrate module storage and backups | [Module storage](MODULE-STORAGE.md) |
 | Identify exact development image capabilities | [Development catalog](DEVELOPMENT-CATALOG.md) |
-| Review the audit findings and work plan | [Source audit](MAXIMUM-FUNCTIONALITY-PLAN.md) |
-| Compare code and memory use | [Compression results](MAXIMUM-FUNCTIONALITY-STATUS.md) |
 
 This port is for the wired AJAZZ AK820 with a VS11K28A controller and USB
 `320F:505B`. AK820 V2, Pro and Max use different hardware.
 
-The separate [AK Configurator](https://github.com/dvino/ak-configurator) project contains its [requirements](https://github.com/dvino/ak-configurator/blob/main/docs/REQUIREMENTS.md) and [development plan](https://github.com/dvino/ak-configurator/blob/main/docs/PLAN.md).
+Configure the keyboard with [AK Configurator](https://github.com/dvino/ak-configurator/releases/tag/v0.1.0) or classic Vial.
