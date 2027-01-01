@@ -454,6 +454,14 @@ def check_short_calls(report, build, image):
 
 
 _PASS30_CACHE = {}
+
+
+def main_layout_hashes():
+    """Bind the placement code and both recipes used to reproduce main."""
+    return {name: sha(QMK / 'util' / name) for name in (
+        'ak820_main_layout.py', 'ak820_register_recipe.json', 'ak820_storage_recipe.json')}
+
+
 _PASS30_TREES = (
     'obj_ajazz_ak820_vial', 'default-keymap', 'parameter-spills-metadata',
     'parameter-spills-input', 'parameter-spills-output',
@@ -667,8 +675,7 @@ def _replay_pass30(report, build, toolchain):
         dce.optimize(obj, temporary / 'dce', roots)
         main_layout = report["configuration"]["profile"] == "main" and xmod_summary is not None
         if main_layout:
-            require(report.get('main_layout') == {name:sha(QMK / 'util' / name) for name in (
-                'ak820_main_layout.py','ak820_register_recipe.json','ak820_storage_recipe.json')},
+            require(report.get('main_layout') == main_layout_hashes(),
                 'Main register or XDATA recipe differs')
             import ak820_main_layout
             ak820_main_layout.registers(temporary / "dce")

@@ -17,6 +17,10 @@ class ParallelAssemblyTests(unittest.TestCase):
         self.saved = dict(wrapper.configured._PASS30_CACHE)
         wrapper.configured._PASS30_CACHE.clear()
         self.key = (Path('/build/main'), Path('/tools'))
+        self.report = {'configuration': {'profile': 'main'}}
+        reader = patch.object(wrapper.configured, 'load_json', return_value=self.report)
+        reader.start()
+        self.addCleanup(reader.stop)
 
     def tearDown(self):
         wrapper.configured._PASS30_CACHE.clear()
@@ -33,6 +37,49 @@ class ParallelAssemblyTests(unittest.TestCase):
                 wrapper._accept(self.key, result)
         wrapper._accept(self.key, (self.key, None))
         self.assertNotIn(self.key, wrapper.configured._PASS30_CACHE)
+
+    def test_main_layout_requires_cross_module_proof_and_exact_recipes(self):
+        layout = wrapper.configured.main_layout_hashes()
+        self.report.update(tail_share_xmod={}, main_layout=layout)
+        self.assertEqual(set(layout), {'ak820_main_layout.py', 'ak820_register_recipe.json',
+                                       'ak820_storage_recipe.json'})
+        valid = entry()
+        valid[1]['reports'].update(tail_share_xmod='d' * 64, main_layout=layout.copy())
+        wrapper._accept(self.key, (self.key, valid))
+        saved = wrapper.configured._PASS30_CACHE[self.key]
+        self.assertEqual(saved, valid)
+        valid[1]['reports']['main_layout'].clear()
+        self.assertEqual(saved[1]['reports']['main_layout'], layout)
+        failures = [
+            {},
+            {'tail_share_xmod': 'd' * 64},
+            {'main_layout': layout},
+            {'tail_share_xmod': 'invalid', 'main_layout': layout},
+            {'tail_share_xmod': 'd' * 64, 'main_layout': 'b' * 64},
+            {'tail_share_xmod': 'd' * 64, 'main_layout': {}},
+            {'tail_share_xmod': 'd' * 64, 'main_layout': {**layout, 'extra': 'a' * 64}},
+        ]
+        for name in layout:
+            failures.append({'tail_share_xmod': 'd' * 64,
+                             'main_layout': {**layout, name: '0' * 64}})
+        for change in failures:
+            value = entry()
+            value[1]['reports'].update(change)
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                wrapper._accept(self.key, (self.key, value))
+            self.assertIs(wrapper.configured._PASS30_CACHE[self.key], saved)
+        self.report['main_layout'] = {}
+        with self.assertRaises(ValueError):
+            wrapper._accept(self.key, (self.key, saved))
+
+    def test_other_profile_accepts_only_flat_cross_module_digests(self):
+        self.report.update(configuration={'profile': 'other'}, tail_share_xmod={})
+        value = entry()
+        value[1]['reports']['tail_share_xmod'] = 'd' * 64
+        wrapper._accept(self.key, (self.key, value))
+        value[1]['reports']['main_layout'] = wrapper.configured.main_layout_hashes()
+        with self.assertRaises(ValueError):
+            wrapper._accept(self.key, (self.key, value))
 
     def test_worker_clears_prior_cache_and_inspects(self):
         wrapper.configured._PASS30_CACHE[self.key] = entry()

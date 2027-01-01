@@ -49,8 +49,18 @@ def _accept(expected, response):
     result = entry[1]
     fields = {'parameter_spills', 'register_saves', 'tail_share'}
     reports = result.get('reports') if isinstance(result, dict) else None
-    reports_ok = isinstance(reports, dict) and set(reports) in (
-        fields, fields | {'tail_share_xmod'}) and all(digest(value) for value in reports.values())
+    # Derive the proof set from the inspected build, never from a worker's keys.
+    build = configured.load_json(expected[0] / 'build-report.json')
+    if build.get('tail_share_xmod') is not None:
+        fields.add('tail_share_xmod')
+        if build['configuration']['profile'] == 'main':
+            layout = configured.main_layout_hashes()
+            if (not isinstance(reports, dict) or reports.get('main_layout') != layout
+                    or build.get('main_layout') != layout):
+                raise ValueError('Validation worker returned an invalid main layout')
+            reports = {k: v for k, v in reports.items() if k != 'main_layout'}
+    reports_ok = (isinstance(reports, dict) and set(reports) == fields
+                  and all(digest(value) for value in reports.values()))
     if (not isinstance(result, dict) or set(result) != {'contract', 'reports'}
             or result['contract'] != 'ak820-audited-pass30-1'
             or not reports_ok):

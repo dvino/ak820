@@ -3,14 +3,22 @@
 The [main build](configuration-report.json) has 17 modules. The linked IHX
 SHA-256 is `812c84353b2756f1739bf905368555fb204f5fa1821d396c11d1138e93cef82b`.
 The permanent CODE range `[0x2800,0xd700)` in the
-[packing record](../beta0701-frozen-20270101/packing-preflight.json) has
+[packing record](../beta0701-policy-20270101/packing-preflight.json) has
 SHA-256 `653a3e11c7df702fe675c20e0b6f3240b8e215ceb5851f3fd543b6d719164f26`.
 The separate capability hash covers only the two linked application windows.
 
-The [runtime report](../beta0701-frozen-20270101/profiles/main/runtime-summary.json)
+The [runtime report](../beta0701-policy-20270101/profiles/main/runtime-summary.json)
 bounds startup at two bytes and the main frame, foreground and interrupt
 handlers together at 170 of 176 bytes. The base run passed 36 suites with
 450 unit tests and no skips. All 74 additional profile suites passed.
+
+The initial packaging rehearsal rejected the nested placement manifest.
+The CI worker now checks the three placement hashes against the local files
+and the build report. Tests cover a missing manifest, malformed entries,
+a different profile and stale hashes. The [Vial test build](vial-build.json)
+and the requalified build produced identical IHX and linked symbols. The
+raw map files differ only in build directory names. The Vial form report
+records the map of the first build.
 
 ## Classic Vial
 
@@ -45,8 +53,8 @@ The four AK820 private settings remain outside Vial's settings form.
   release order and stop timing at 255 taps. The recording observer receives
   the first press and final release of a shared usage. A second owner cannot
   complete a tap that is still held.
-- The [settings](../beta0701-settings-20270101/settings-run.json) run passed
-  251 tests. The [transition check](../beta0701-frozen-20270101/transition-preflight.json)
+- The [settings](../beta0701-settings-final-20270101/settings-run.json) run passed
+  251 tests. The [transition check](../beta0701-policy-20270101/transition-preflight.json)
   uses only the new image. There is no import from earlier releases.
 - [NVM](nvm-powercut.log) and [macro](macro-powercut.log) power loss cases
   run in host models. The build commands are in the release workflow.
