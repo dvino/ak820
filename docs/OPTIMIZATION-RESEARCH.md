@@ -24,6 +24,12 @@ reduced CODE to 44,008 bytes. Generating the [Vial action checks](../audits/ak82
 in a separate assembly module saved another 186 bytes. The experimental
 image has 747 contiguous bytes free in the main window. The release is unchanged.
 
+[Comparing twelve pairs of generated checks](../audits/ak820-vial-selection-20270101/README.md)
+reduced CODE to 43,814 bytes. Seven bytes came from moving code sections
+and one from the checks. The main window has 755 contiguous bytes free.
+The C52 model caught a one-cycle slowdown on three codes in one of the
+alternatives. The total for the whole group had improved.
+
 The experiments below start with the 0.6.0 source (`4a8f0604`). Each
 section reports the sizes and limits of its own experimental build.
 

@@ -1,0 +1,1405 @@
+{
+  "beta": "812c84353b2756f1739bf905368555fb204f5fa1821d396c11d1138e93cef82b",
+  "binaries": {
+    "ak820-opt": "c8b3cd9fcf71212955bfd6a515169fab919b948aa8cf432834f76e841fe186a5",
+    "s51": "61b7a6a84d3f5702c7e45df5b019cf0610d13f9d74046e69820291290d1e5cdd",
+    "sdas8051": "2ae1a62eb7454d80787352fc398ffe87847b1bb048988908f2241d1a4a37d877",
+    "sdcc": "3387975f6c295af8913065804c2f7f8d54a668849237ba98b119ad9b38d27891",
+    "search": "ddf47664031ebbaeaa9966b0416753fee536249e61d03982a0cb5941d4c89996"
+  },
+  "compiler": "SDCC : mcs51/z80/z180/r2k/r2ka/r3ka/r4k/r5k/r6k/sm83/tlcs90/ez80/z80n/r800/ds390/pic16/pic14/TININative/ds400/hc08/s08/stm8/pdk13/pdk14/pdk15/mos6502/mos65c02/f8/f8l TD- 4.6.0 #16555 (Linux)",
+  "control": {
+    "before_relaxation_bytes": 44734,
+    "code": 43822,
+    "edges": 5997,
+    "foreground": 102,
+    "free_low": 27,
+    "free_main": 747,
+    "function_sha256": {
+      "ak820_key_override_valid": "4319b6c071f5cfbdc90cb14e69663182911c7c23fd077b37e03f18a88db0023b",
+      "ak820_output_valid": "3b376838fa416943952c7faea40644cf79691a8689ad37a72080c87d2d2c1c8b"
+    },
+    "functions": {
+      "ak820_key_override_valid": 54,
+      "ak820_output_valid": 122
+    },
+    "ihx": "45da8b0f96110de38864b0764741be88a2ae12dcb43cfae82f8176c1f725ef1e",
+    "irq": 60,
+    "main_entry": 2,
+    "page_measurements": {
+      "combo_and_tap_dance": {
+        "cycles": 2668225,
+        "equal": 256,
+        "faster": 0,
+        "slower": 0
+      },
+      "override_replacement": {
+        "cycles": 3429433,
+        "equal": 256,
+        "faster": 0,
+        "slower": 0
+      }
+    },
+    "probes": {
+      "cases": 6668,
+      "equal": 6668,
+      "faster": 0,
+      "max_cycles": 0,
+      "min_cycles": 0,
+      "slower": []
+    },
+    "read_cycles": 67991,
+    "reads": {
+      "cases": 24,
+      "equal": 24,
+      "faster": 0,
+      "max_cycles": 0,
+      "min_cycles": 0,
+      "slower": []
+    },
+    "short_transfers": 912,
+    "stack_bound": 164,
+    "stack_capacity": 176,
+    "startup": 2,
+    "static_iram": 80,
+    "sweep_cycles": 6097658,
+    "validator_bytes": 176,
+    "witnesses": {
+      "build-report.json": "8f10e194688b097ac65482523032edf82e7167305b9e8351a37872fd82907669",
+      "dce/ak820_vial_actions.asm": "2b8b58c02882ae98158dfe82d7200e23a95c4ef03757037d07464b2775c10b30",
+      "measurements/checks.json": "862932fe9d703cf6f9ed04da8d076a48695e39a648564efdc0c839352a2c8cf6",
+      "probes/results.json": "f9a5bc6a9565d1924a59352f8e1cc5d3d5270b6a0452ba8f19b50cd9707b39d3",
+      "safety.json": "e58bd67970c16f64da222ef0978d9a7e3fa2e5fcf74f3962b22b7ed9571dcb6c",
+      "short-calls.json": "2fb94859d0a5e405b2c1305ea462c2ba97872d005ce4fab9b37533d82a7db035"
+    },
+    "xram": 2943,
+    "xram_capacity": 3008
+  },
+  "cycles": "C52 machine cycles, including each fixture. Probe indices are zero-based.",
+  "format": "ak820-vial-selection-1",
+  "full_profile": true,
+  "graphs": {
+    "1564fc8a4510b0e0a63fb6dd58431fbee70f0958ddd9bf314112199b54478230": {
+      "layouts": 12175,
+      "order_index": 1,
+      "representative": "mask-skip",
+      "transfers": 919
+    },
+    "241ab5c83cf708231ffac0ab95376ac8bd230a2cc08775c19e1c008792eb1e1e": {
+      "layouts": 12410,
+      "order_index": 1,
+      "representative": "mask-stock",
+      "transfers": 919
+    },
+    "68d29dd1fb2e0b90eb69e29ca8b53e945eb6df8791aa1c48b36ac9126b580c5f": {
+      "layouts": 12524,
+      "order_index": 1,
+      "representative": "stock-stock",
+      "transfers": 919
+    },
+    "b8e7236d020a9a3c8bc2478ad46a54375ee6b58cbdef23d3a75405d21d7718a0": {
+      "layouts": 12175,
+      "order_index": 1,
+      "representative": "stock-skip",
+      "transfers": 919
+    }
+  },
+  "hardware_validated": false,
+  "orders": [
+    [
+      "ak820_autoshift.asm",
+      "ak820_board.asm",
+      "ak820_boot.asm",
+      "ak820_combo.asm",
+      "ak820_dynamic_macro.asm",
+      "ak820_flash.asm",
+      "ak820_indicators.asm",
+      "ak820_key_override.asm",
+      "ak820_keymap_words.asm",
+      "ak820_leader.asm",
+      "ak820_macro.asm",
+      "ak820_nvm.asm",
+      "ak820_nvm_update_block.asm",
+      "ak820_os_indicators.asm",
+      "ak820_settings.asm",
+      "ak820_tap_dance.asm",
+      "ak820_tapping.asm",
+      "ak820_timer.asm",
+      "ch555_ak820.asm",
+      "eeprom_driver.asm",
+      "keyboards/ajazz/ak820/ak820_mousekey.asm",
+      "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "matrix.asm",
+      "protocol/ch555/usb_ak820.asm",
+      "protocol/host.asm",
+      "protocol/report.asm",
+      "protocol/usb_device_state.asm",
+      "quantum/action.asm",
+      "quantum/action_layer.asm",
+      "quantum/action_util.asm",
+      "quantum/bootmagic/bootmagic_lite.asm",
+      "quantum/bootmagic/magic.asm",
+      "quantum/debounce/sym_defer_g.asm",
+      "quantum/dynamic_keymap.asm",
+      "quantum/eeconfig.asm",
+      "quantum/encoder.asm",
+      "quantum/bitwise.asm",
+      "lib/ch555/hal.asm",
+      "quantum/color.asm",
+      "quantum/keyboard.asm",
+      "quantum/keymap_introspection.asm",
+      "quantum/logging/print.asm",
+      "quantum/logging/sendchar.asm",
+      "quantum/main.asm",
+      "quantum/process_keycode/process_caps_word.asm",
+      "quantum/process_keycode/process_grave_esc.asm",
+      "quantum/process_keycode/process_repeat_key.asm",
+      "quantum/process_keycode/process_rgb.asm",
+      "platforms/mcs51/platform.asm",
+      "quantum/process_keycode/process_tri_layer.asm",
+      "quantum/quantum.asm",
+      "ak820_nvm_read_block.asm",
+      "quantum/repeat_key.asm",
+      "quantum/send_string/send_string.asm",
+      "quantum/tri_layer.asm",
+      "quantum/via.asm",
+      "quantum/vial.asm",
+      "quantum/vialrgb.asm",
+      "ak820_vial_actions.asm",
+      "quantum/keymap_common.asm"
+    ],
+    [
+      "ak820_autoshift.asm",
+      "ak820_board.asm",
+      "ak820_boot.asm",
+      "ak820_combo.asm",
+      "ak820_dynamic_macro.asm",
+      "ak820_flash.asm",
+      "ak820_indicators.asm",
+      "ak820_key_override.asm",
+      "quantum/logging/sendchar.asm",
+      "ak820_keymap_words.asm",
+      "ak820_leader.asm",
+      "ak820_macro.asm",
+      "ak820_nvm.asm",
+      "ak820_nvm_update_block.asm",
+      "ak820_os_indicators.asm",
+      "ak820_settings.asm",
+      "ak820_tap_dance.asm",
+      "ak820_tapping.asm",
+      "ak820_timer.asm",
+      "ch555_ak820.asm",
+      "eeprom_driver.asm",
+      "keyboards/ajazz/ak820/ak820_mousekey.asm",
+      "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "matrix.asm",
+      "protocol/ch555/usb_ak820.asm",
+      "protocol/host.asm",
+      "protocol/report.asm",
+      "protocol/usb_device_state.asm",
+      "quantum/action.asm",
+      "quantum/action_layer.asm",
+      "quantum/action_util.asm",
+      "quantum/bitwise.asm",
+      "quantum/bootmagic/magic.asm",
+      "quantum/debounce/sym_defer_g.asm",
+      "quantum/dynamic_keymap.asm",
+      "quantum/eeconfig.asm",
+      "quantum/encoder.asm",
+      "quantum/keymap_common.asm",
+      "quantum/bootmagic/bootmagic_lite.asm",
+      "lib/ch555/hal.asm",
+      "quantum/keyboard.asm",
+      "quantum/keymap_introspection.asm",
+      "quantum/logging/print.asm",
+      "quantum/main.asm",
+      "quantum/process_keycode/process_caps_word.asm",
+      "quantum/process_keycode/process_grave_esc.asm",
+      "quantum/process_keycode/process_repeat_key.asm",
+      "quantum/process_keycode/process_rgb.asm",
+      "platforms/mcs51/platform.asm",
+      "quantum/process_keycode/process_tri_layer.asm",
+      "ak820_nvm_read_block.asm",
+      "quantum/quantum.asm",
+      "quantum/repeat_key.asm",
+      "quantum/send_string/send_string.asm",
+      "quantum/tri_layer.asm",
+      "quantum/via.asm",
+      "quantum/vial.asm",
+      "quantum/vialrgb.asm",
+      "quantum/color.asm",
+      "ak820_vial_actions.asm"
+    ]
+  ],
+  "physical_device_commands": 0,
+  "reference": "unit",
+  "regression": {
+    "actions": {
+      "accepted_edits": 7,
+      "autoshift": 42,
+      "combo_sweep": 1470,
+      "controls": 91,
+      "hold_sweep": 1470,
+      "layer_lock": 4,
+      "oneshot": 24,
+      "overlap": 26,
+      "rejected_edits": 78,
+      "replacements": 240,
+      "rgb": 96,
+      "wrapped": 158
+    },
+    "keyboard_suites": 36,
+    "profile_suites": 74,
+    "rgb_usb": {
+      "equal": 1377,
+      "faster": 0,
+      "frames": 303,
+      "slower": [],
+      "vial_reads": {
+        "combo_0": [
+          2727,
+          2727
+        ],
+        "combo_1": [
+          2760,
+          2759
+        ],
+        "combo_2": [
+          2815,
+          2814
+        ],
+        "combo_3": [
+          2770,
+          2770
+        ],
+        "combo_4": [
+          2765,
+          2765
+        ],
+        "combo_5": [
+          2764,
+          2764
+        ],
+        "combo_6": [
+          3148,
+          3148
+        ],
+        "combo_7": [
+          3047,
+          3047
+        ],
+        "key_override_0": [
+          2613,
+          2613
+        ],
+        "key_override_1": [
+          2617,
+          2617
+        ],
+        "key_override_2": [
+          2625,
+          2625
+        ],
+        "key_override_3": [
+          2613,
+          2613
+        ],
+        "key_override_4": [
+          2617,
+          2617
+        ],
+        "key_override_5": [
+          2617,
+          2617
+        ],
+        "key_override_6": [
+          2988,
+          2987
+        ],
+        "key_override_7": [
+          2995,
+          2995
+        ],
+        "tap_dance_0": [
+          2847,
+          2847
+        ],
+        "tap_dance_1": [
+          2849,
+          2847
+        ],
+        "tap_dance_2": [
+          2920,
+          2917
+        ],
+        "tap_dance_3": [
+          2867,
+          2865
+        ],
+        "tap_dance_4": [
+          2847,
+          2847
+        ],
+        "tap_dance_5": [
+          2869,
+          2869
+        ],
+        "tap_dance_6": [
+          3074,
+          3074
+        ],
+        "tap_dance_7": [
+          3237,
+          3234
+        ]
+      }
+    },
+    "unit_tests": {
+      "run": 450,
+      "skipped": 0
+    }
+  },
+  "regression_sha256": {
+    "actions/combo.json": "0a49658e49ebb0e84595d71de75df2d28685c48f33562cf9e04ec18f2348fa78",
+    "actions/hold.json": "2cdd612918d2bf98a83be01cd82d3b7e2e67aa96c0cf2a5a8513c69891720ea8",
+    "actions/results.json": "52e6e14a4d504a316b44bf339bcc357f0ec91b5cb85b4b17dddf57ed2cd40478",
+    "configuration-report.json": "7d01eee7797c293f227662c7e458ad54b2aea157d95fa9959c860253f7787134",
+    "keyboard.json": "989c12335e6258d4652631404ec68bd19b9bd4bfe86204ac2f8c9336761e38fb",
+    "profile-tests/results.json": "bc22535e4e7986ef48f5be22231bd9ed684a07b6d291916340490a8099c68aff",
+    "rgb-usb/results.json": "c7feae35ef4180750910c14669268e4f9004ea2d04be2b3aa5119cb24e38b886"
+  },
+  "release_approved": false,
+  "repeat": {
+    "ihx": "b4b212e0e0a5854b1799eb5d627cdab4b9f55e4553e5566f00f6c2c1838dbd05",
+    "witnesses": {
+      "build-report.json": "c8244e4306daeaabfe3108219904069691a77cea0ff1955e26f7b59444bff656",
+      "dce/ak820_vial_actions.asm": "05fcfe58a7df6b0a786131e86bc18bbc72b5d6357c7c7d5bdf2aef9704e1513c",
+      "measurements/checks.json": "68be723bed6475d573df72a8659720d1e80f66a4332cb4ea052f4743040f696f",
+      "probes/results.json": "931c6c1f6b905c89995fa1fab5c2a467b1d9b6d00d77622f7985e9afcf7958bf",
+      "safety.json": "524b835232c068f9aa13ec34bf8ea79f84fd5ebf5dda2bef73d301a7c7ffaf0b",
+      "short-calls.json": "7b46fdf56f0b09f8eabcac5617e5f48fe0cd102f8ea005bb1336615425c022ce"
+    }
+  },
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "selected": "bit-borrow",
+  "selection": "Strictly smaller, stack and timings no worse. Order by CODE, read cycles, sweep cycles.",
+  "sources": {
+    "audits/ak820-actions-20270101/comparison.json": "a7504ca6a7ee1392316bb5e29c5092d4f16d8f919f0d885f1a74784242c6fdf0",
+    "audits/ak820-vial-selection-20270101/choices.py": "213e364ea65a9561de709f04dccc08eda9b2b5fc66e35e813ce2c1b33f1f26aa",
+    "audits/ak820-vial-selection-20270101/probes.py": "7fda547a2f0f6ff1db457a79795599abe542060919f78bcfdd49c2e4e77a24c6",
+    "audits/ak820-vial-selection-20270101/relax.py": "80870f31f91f92ae3ae51212ecd35ad46f06e08da8b097b211dd792418597b60",
+    "audits/ak820-vial-selection-20270101/search.rs": "e846b166f3199d55f88a9aaff361c61eeb2fa2eefdc2c893a3887fedfbfa3752",
+    "audits/ak820-vial-selection-20270101/select_actions.py": "a6c2b7b711eca0fb62ff58403afabf68ad3eb23b8a07da2bcb2139fd579935fb",
+    "audits/ak820-vial-selection-20270101/test_selection.py": "b433b0f5670b8081aa5e128fbc07464e17b31c7cf8d1002152e4db676abbbabb",
+    "qmk-8051-ak820/tests/ak820_emitted/run.py": "6ee73ec68635a612cf7b304d9a1441f673ea0ff213df2c96d515f30e6b40deb1",
+    "qmk-8051-ak820/util/ak820_shortcalls.py": "bdaaaa45e5929a19bf72e49058ca3532dcb24ca30ee9c26a4eca76bdd7f59493",
+    "tools/configure_firmware.py": "fd6da961cc34da618391ee8a1ea458c6bb89e790e2036319032ee6cc7a3fa422"
+  },
+  "variants": {
+    "bit-borrow": {
+      "before_relaxation_bytes": 44733,
+      "code": 43814,
+      "direct_saving": 1,
+      "edges": 5996,
+      "eligible": true,
+      "foreground": 102,
+      "free_low": 27,
+      "free_main": 755,
+      "function_sha256": {
+        "ak820_key_override_valid": "daace365445d7e3898768cdaa54756082980c411a45c9c1b082f9b3145527728",
+        "ak820_output_valid": "2e4f192c2dbe401ff926e95ec36a52960d5c48aa3fbb2683bb9f7d1ac437f903"
+      },
+      "functions": {
+        "ak820_key_override_valid": 54,
+        "ak820_output_valid": 121
+      },
+      "graph": "241ab5c83cf708231ffac0ab95376ac8bd230a2cc08775c19e1c008792eb1e1e",
+      "ihx": "b4b212e0e0a5854b1799eb5d627cdab4b9f55e4553e5566f00f6c2c1838dbd05",
+      "irq": 60,
+      "main_entry": 2,
+      "net_saving": 8,
+      "order_index": 1,
+      "order_scores": [
+        912,
+        919
+      ],
+      "page_measurements": {
+        "combo_and_tap_dance": {
+          "cycles": 2662821,
+          "equal": 223,
+          "faster": 33,
+          "slower": 0
+        },
+        "override_replacement": {
+          "cycles": 3369328,
+          "equal": 0,
+          "faster": 256,
+          "slower": 0
+        }
+      },
+      "probes": {
+        "cases": 6668,
+        "equal": 3384,
+        "faster": 3284,
+        "max_cycles": 0,
+        "min_cycles": -1,
+        "slower": []
+      },
+      "read_cycles": 67978,
+      "reads": {
+        "cases": 24,
+        "equal": 17,
+        "faster": 7,
+        "max_cycles": 0,
+        "min_cycles": -3,
+        "slower": []
+      },
+      "short_transfers": 919,
+      "stack_bound": 164,
+      "stack_capacity": 176,
+      "startup": 2,
+      "static_iram": 80,
+      "sweep_cycles": 6032149,
+      "validator_bytes": 175,
+      "witnesses": {
+        "build-report.json": "4ce8262187f80d44df301168019c948dababf00e886f1d1971098132fe270c3b",
+        "dce/ak820_vial_actions.asm": "05fcfe58a7df6b0a786131e86bc18bbc72b5d6357c7c7d5bdf2aef9704e1513c",
+        "measurements/checks.json": "68be723bed6475d573df72a8659720d1e80f66a4332cb4ea052f4743040f696f",
+        "probes/results.json": "931c6c1f6b905c89995fa1fab5c2a467b1d9b6d00d77622f7985e9afcf7958bf",
+        "safety.json": "a5532de7627ef7a62308acd9d8c60d8032cde9ea775fe0d33103b4744fd6153b",
+        "short-calls.json": "3e63d5378966b34a421a473355fdf63fe448c2499224dee1044c040fcad8628e"
+      },
+      "xram": 2943,
+      "xram_capacity": 3008
+    },
+    "bit-skip": {
+      "before_relaxation_bytes": 44737,
+      "code": 43818,
+      "direct_saving": -3,
+      "edges": 5997,
+      "eligible": true,
+      "foreground": 102,
+      "free_low": 27,
+      "free_main": 751,
+      "function_sha256": {
+        "ak820_key_override_valid": "996987e75b0dd1af921a1bc0ba59663cf36da0e20a32130a25d01bb386bc3b2f",
+        "ak820_output_valid": "2e4f192c2dbe401ff926e95ec36a52960d5c48aa3fbb2683bb9f7d1ac437f903"
+      },
+      "functions": {
+        "ak820_key_override_valid": 58,
+        "ak820_output_valid": 121
+      },
+      "graph": "1564fc8a4510b0e0a63fb6dd58431fbee70f0958ddd9bf314112199b54478230",
+      "ihx": "3be6bd4ddc28d078c6c6f4c3353afe915ed32fb6210335d37b2f43078fac6fcb",
+      "irq": 60,
+      "main_entry": 2,
+      "net_saving": 4,
+      "order_index": 1,
+      "order_scores": [
+        912,
+        919
+      ],
+      "page_measurements": {
+        "combo_and_tap_dance": {
+          "cycles": 2662821,
+          "equal": 223,
+          "faster": 33,
+          "slower": 0
+        },
+        "override_replacement": {
+          "cycles": 3331311,
+          "equal": 0,
+          "faster": 256,
+          "slower": 0
+        }
+      },
+      "probes": {
+        "cases": 6668,
+        "equal": 388,
+        "faster": 6280,
+        "max_cycles": 0,
+        "min_cycles": -7,
+        "slower": []
+      },
+      "read_cycles": 67929,
+      "reads": {
+        "cases": 24,
+        "equal": 10,
+        "faster": 14,
+        "max_cycles": 0,
+        "min_cycles": -7,
+        "slower": []
+      },
+      "short_transfers": 919,
+      "stack_bound": 164,
+      "stack_capacity": 176,
+      "startup": 2,
+      "static_iram": 80,
+      "sweep_cycles": 5994132,
+      "validator_bytes": 179,
+      "witnesses": {
+        "build-report.json": "22be675555953fc7299c59e76db285359aad14483c5777b0038942776931ab5a",
+        "dce/ak820_vial_actions.asm": "ce4065b0a8fbe3768de2fdc902da6b80673f2c0402734660e74e4dd76d28563b",
+        "measurements/checks.json": "02ed177adbcd44d632d7a041fb6e80aa1492220b6007402e3526f0b29105c859",
+        "probes/results.json": "616e1fc54da6774a18e4d7437b6d120a04b823d62790bf7358dbf9e06c757502",
+        "safety.json": "ee7aea5314faaaee489d78636c6e816523b2d7096cd55988be9cd4accb101c97",
+        "short-calls.json": "bb982ab372354648c87e0bd8da806582b723dd9f2e1895b5268aed8da8a2c392"
+      },
+      "xram": 2943,
+      "xram_capacity": 3008
+    },
+    "bit-stock": {
+      "before_relaxation_bytes": 44733,
+      "code": 43814,
+      "direct_saving": 1,
+      "edges": 5996,
+      "eligible": true,
+      "foreground": 102,
+      "free_low": 27,
+      "free_main": 755,
+      "function_sha256": {
+        "ak820_key_override_valid": "4319b6c071f5cfbdc90cb14e69663182911c7c23fd077b37e03f18a88db0023b",
+        "ak820_output_valid": "2e4f192c2dbe401ff926e95ec36a52960d5c48aa3fbb2683bb9f7d1ac437f903"
+      },
+      "functions": {
+        "ak820_key_override_valid": 54,
+        "ak820_output_valid": 121
+      },
+      "graph": "241ab5c83cf708231ffac0ab95376ac8bd230a2cc08775c19e1c008792eb1e1e",
+      "ihx": "261fc776c6a6b8f848d21b21954135099c55cc1273852f5d2cd7c23277499ad3",
+      "irq": 60,
+      "main_entry": 2,
+      "net_saving": 8,
+      "order_index": 1,
+      "order_scores": [
+        912,
+        919
+      ],
+      "page_measurements": {
+        "combo_and_tap_dance": {
+          "cycles": 2662821,
+          "equal": 223,
+          "faster": 33,
+          "slower": 0
+        },
+        "override_replacement": {
+          "cycles": 3429433,
+          "equal": 256,
+          "faster": 0,
+          "slower": 0
+        }
+      },
+      "probes": {
+        "cases": 6668,
+        "equal": 5520,
+        "faster": 1148,
+        "max_cycles": 0,
+        "min_cycles": -1,
+        "slower": []
+      },
+      "read_cycles": 67979,
+      "reads": {
+        "cases": 24,
+        "equal": 18,
+        "faster": 6,
+        "max_cycles": 0,
+        "min_cycles": -3,
+        "slower": []
+      },
+      "short_transfers": 919,
+      "stack_bound": 164,
+      "stack_capacity": 176,
+      "startup": 2,
+      "static_iram": 80,
+      "sweep_cycles": 6092254,
+      "validator_bytes": 175,
+      "witnesses": {
+        "build-report.json": "0a8a85ef4a2aae8c4d36728ddbdc654443f399214cbd09a0a0c1f7af55ea636c",
+        "dce/ak820_vial_actions.asm": "bd7c7ec23ec3d9acb39e7e9add3f8d3f67cca7b59bb1502bb7d728c154becb5c",
+        "measurements/checks.json": "27ee55b44550e5c4a1a1a95ea2aca08bedc9097193c70eee12ec5923ed014f3c",
+        "probes/results.json": "9dac0dada0d4beb951e78ba3cb64f4f151bce06a82caec6d7ccf2e4f35a28ae9",
+        "safety.json": "cf1435988d06a9e745572afd84cc0aaae46d8407edbf9b6de832175dd9909f4d",
+        "short-calls.json": "0ee5158ad4d498019e52628995cd10a82732c1aea5d9b6898476d1850477c14e"
+      },
+      "xram": 2943,
+      "xram_capacity": 3008
+    },
+    "carry-borrow": {
+      "before_relaxation_bytes": 44734,
+      "code": 43815,
+      "direct_saving": 0,
+      "edges": 5997,
+      "eligible": true,
+      "foreground": 102,
+      "free_low": 27,
+      "free_main": 754,
+      "function_sha256": {
+        "ak820_key_override_valid": "daace365445d7e3898768cdaa54756082980c411a45c9c1b082f9b3145527728",
+        "ak820_output_valid": "9e290351a5bffbff5da6f1133889606f24721778817e22b2a17fa2e487e8d43a"
+      },
+      "functions": {
+        "ak820_key_override_valid": 54,
+        "ak820_output_valid": 122
+      },
+      "graph": "68d29dd1fb2e0b90eb69e29ca8b53e945eb6df8791aa1c48b36ac9126b580c5f",
+      "ihx": "ecc918f29bff4b43a3d6c018fae42296eef825ea75c94fa7a8e271822830d675",
+      "irq": 60,
+      "main_entry": 2,
+      "net_saving": 7,
+      "order_index": 1,
+      "order_scores": [
+        912,
+        919
+      ],
+      "page_measurements": {
+        "combo_and_tap_dance": {
+          "cycles": 2663052,
+          "equal": 223,
+          "faster": 33,
+          "slower": 0
+        },
+        "override_replacement": {
+          "cycles": 3369328,
+          "equal": 0,
+          "faster": 256,
+          "slower": 0
+        }
+      },
+      "probes": {
+        "cases": 6668,
+        "equal": 3846,
+        "faster": 2822,
+        "max_cycles": 0,
+        "min_cycles": -1,
+        "slower": []
+      },
+      "read_cycles": 67979,
+      "reads": {
+        "cases": 24,
+        "equal": 18,
+        "faster": 6,
+        "max_cycles": 0,
+        "min_cycles": -3,
+        "slower": []
+      },
+      "short_transfers": 919,
+      "stack_bound": 164,
+      "stack_capacity": 176,
+      "startup": 2,
+      "static_iram": 80,
+      "sweep_cycles": 6032380,
+      "validator_bytes": 176,
+      "witnesses": {
+        "build-report.json": "1b1861f62f0db0ce93f7bf5c42c2b4eac5cc189af00176494543ac42e814e6f8",
+        "dce/ak820_vial_actions.asm": "77f46fecd56f5a3baf25289f2673c56eecc3acd34343b3fef43b8a3b2296fd2a",
+        "measurements/checks.json": "2ed2cd264d56fe82cc7881941dc89ab42bbcb8164c095a87f9d1db1f237209d0",
+        "probes/results.json": "049ad87a89288fb6242b484bc796f959f1ab559ec86fc5d686df71078e49bc4e",
+        "safety.json": "ae3e178d4331b8d52c6c2f7e4faf7730c39a2f964633c409cb779b67c709dd73",
+        "short-calls.json": "e1b50d4b8f1802db663a7d86139d631f6ef221c2a9f02b69458cbf72bf62bde2"
+      },
+      "xram": 2943,
+      "xram_capacity": 3008
+    },
+    "carry-skip": {
+      "before_relaxation_bytes": 44738,
+      "code": 43819,
+      "direct_saving": -4,
+      "edges": 5998,
+      "eligible": true,
+      "foreground": 102,
+      "free_low": 27,
+      "free_main": 750,
+      "function_sha256": {
+        "ak820_key_override_valid": "996987e75b0dd1af921a1bc0ba59663cf36da0e20a32130a25d01bb386bc3b2f",
+        "ak820_output_valid": "9e290351a5bffbff5da6f1133889606f24721778817e22b2a17fa2e487e8d43a"
+      },
+      "functions": {
+        "ak820_key_override_valid": 58,
+        "ak820_output_valid": 122
+      },
+      "graph": "b8e7236d020a9a3c8bc2478ad46a54375ee6b58cbdef23d3a75405d21d7718a0",
+      "ihx": "ea77a87b29a4d0c8070e6a8111ea26d3628f8b33e02b8148b1f81fd762c9a561",
+      "irq": 60,
+      "main_entry": 2,
+      "net_saving": 3,
+      "order_index": 1,
+      "order_scores": [
+        912,
+        919
+      ],
+      "page_measurements": {
+        "combo_and_tap_dance": {
+          "cycles": 2663052,
+          "equal": 223,
+          "faster": 33,
+          "slower": 0
+        },
+        "override_replacement": {
+          "cycles": 3331311,
+          "equal": 0,
+          "faster": 256,
+          "slower": 0
+        }
+      },
+      "probes": {
+        "cases": 6668,
+        "equal": 850,
+        "faster": 5818,
+        "max_cycles": 0,
+        "min_cycles": -7,
+        "slower": []
+      },
+      "read_cycles": 67930,
+      "reads": {
+        "cases": 24,
+        "equal": 11,
+        "faster": 13,
+        "max_cycles": 0,
+        "min_cycles": -7,
+        "slower": []
+      },
+      "short_transfers": 919,
+      "stack_bound": 164,
+      "stack_capacity": 176,
+      "startup": 2,
+      "static_iram": 80,
+      "sweep_cycles": 5994363,
+      "validator_bytes": 180,
+      "witnesses": {
+        "build-report.json": "474df6144f70b1e49ff7b43c1a9b4ebb8d3687d43ba78e6c6784633b106456d9",
+        "dce/ak820_vial_actions.asm": "dfb23e31f32b884cb053ed7ddff29a6a90437f4bd5f3e8ee46e4c43ed0d896cb",
+        "measurements/checks.json": "9bd2fddf125a367b3c9068a12da8754bce15fc339baf5f85895d69dce0ec10e8",
+        "probes/results.json": "86231a58d407702f6810ee726121ff54b22971bb54ebc9bd19864bd8f64dcf8c",
+        "safety.json": "9457a6d7fc798e1414d82fa078ca97de27f4fb81fc9c07e75bebeafb977ed6dd",
+        "short-calls.json": "3770e0d38d86bfa58e87c23f55c2a27ec95d940ff83efa9497fe4ad23ef8110b"
+      },
+      "xram": 2943,
+      "xram_capacity": 3008
+    },
+    "carry-stock": {
+      "before_relaxation_bytes": 44734,
+      "code": 43815,
+      "direct_saving": 0,
+      "edges": 5997,
+      "eligible": true,
+      "foreground": 102,
+      "free_low": 27,
+      "free_main": 754,
+      "function_sha256": {
+        "ak820_key_override_valid": "4319b6c071f5cfbdc90cb14e69663182911c7c23fd077b37e03f18a88db0023b",
+        "ak820_output_valid": "9e290351a5bffbff5da6f1133889606f24721778817e22b2a17fa2e487e8d43a"
+      },
+      "functions": {
+        "ak820_key_override_valid": 54,
+        "ak820_output_valid": 122
+      },
+      "graph": "68d29dd1fb2e0b90eb69e29ca8b53e945eb6df8791aa1c48b36ac9126b580c5f",
+      "ihx": "593f2c5ea3fe97ca8999e9e6cb46a998bd8993562ebdfd971bd5d83b525511bb",
+      "irq": 60,
+      "main_entry": 2,
+      "net_saving": 7,
+      "order_index": 1,
+      "order_scores": [
+        912,
+        919
+      ],
+      "page_measurements": {
+        "combo_and_tap_dance": {
+          "cycles": 2663052,
+          "equal": 223,
+          "faster": 33,
+          "slower": 0
+        },
+        "override_replacement": {
+          "cycles": 3429433,
+          "equal": 256,
+          "faster": 0,
+          "slower": 0
+        }
+      },
+      "probes": {
+        "cases": 6668,
+        "equal": 5982,
+        "faster": 686,
+        "max_cycles": 0,
+        "min_cycles": -1,
+        "slower": []
+      },
+      "read_cycles": 67980,
+      "reads": {
+        "cases": 24,
+        "equal": 19,
+        "faster": 5,
+        "max_cycles": 0,
+        "min_cycles": -3,
+        "slower": []
+      },
+      "short_transfers": 919,
+      "stack_bound": 164,
+      "stack_capacity": 176,
+      "startup": 2,
+      "static_iram": 80,
+      "sweep_cycles": 6092485,
+      "validator_bytes": 176,
+      "witnesses": {
+        "build-report.json": "d2113183cb9a01469011a5a4884c3285cba622a6a34471f108976f04898c68ab",
+        "dce/ak820_vial_actions.asm": "f20e2314b48dca79feea59717581af608029f7db85f5ca77f0761d1a3da0bf10",
+        "measurements/checks.json": "87637c0ad06ea589ad7ca9a39f8e6b0cbc67c1495a0b06dcdefe3120a9b191a0",
+        "probes/results.json": "999b0ea8291c3c47be189d3b921cf24f935ea9ee5381b72ac426d7f78c1e6b33",
+        "safety.json": "a9539e211413c96640626b222b9aa41541f9b2e81e20d5065835822d09d43b82",
+        "short-calls.json": "2b175e80be7e13ef5bbd9a4f16a3023705d14c82658965dd4e9109f103f2a333"
+      },
+      "xram": 2943,
+      "xram_capacity": 3008
+    },
+    "mask-borrow": {
+      "before_relaxation_bytes": 44733,
+      "code": 43814,
+      "direct_saving": 1,
+      "edges": 5997,
+      "eligible": false,
+      "foreground": 102,
+      "free_low": 27,
+      "free_main": 755,
+      "function_sha256": {
+        "ak820_key_override_valid": "daace365445d7e3898768cdaa54756082980c411a45c9c1b082f9b3145527728",
+        "ak820_output_valid": "6cd3a4a5594054274cfa340488bdae5000e7d326adfc65a64fc1fba59c81c71b"
+      },
+      "functions": {
+        "ak820_key_override_valid": 54,
+        "ak820_output_valid": 121
+      },
+      "graph": "241ab5c83cf708231ffac0ab95376ac8bd230a2cc08775c19e1c008792eb1e1e",
+      "ihx": "0d78552543e5f468b7a5a2bc5334afe0276f927e7974cfcc7db3ee50527d6dee",
+      "irq": 60,
+      "main_entry": 2,
+      "net_saving": 8,
+      "order_index": 1,
+      "order_scores": [
+        912,
+        919
+      ],
+      "page_measurements": {
+        "combo_and_tap_dance": {
+          "cycles": 2663057,
+          "equal": 223,
+          "faster": 33,
+          "slower": 0
+        },
+        "override_replacement": {
+          "cycles": 3369328,
+          "equal": 0,
+          "faster": 256,
+          "slower": 0
+        }
+      },
+      "probes": {
+        "cases": 6668,
+        "equal": 3846,
+        "faster": 2816,
+        "max_cycles": 1,
+        "min_cycles": -2,
+        "slower": [
+          [
+            "output_7c",
+            226,
+            1
+          ],
+          [
+            "output_7c",
+            227,
+            1
+          ],
+          [
+            "output_7c",
+            228,
+            1
+          ],
+          [
+            "output_7c",
+            229,
+            1
+          ],
+          [
+            "output_7c",
+            230,
+            1
+          ],
+          [
+            "output_7c",
+            231,
+            1
+          ]
+        ]
+      },
+      "read_cycles": 67978,
+      "reads": {
+        "cases": 24,
+        "equal": 18,
+        "faster": 6,
+        "max_cycles": 0,
+        "min_cycles": -4,
+        "slower": []
+      },
+      "short_transfers": 919,
+      "stack_bound": 164,
+      "stack_capacity": 176,
+      "startup": 2,
+      "static_iram": 80,
+      "sweep_cycles": 6032385,
+      "validator_bytes": 175,
+      "witnesses": {
+        "build-report.json": "08e6d19d5083db840ba948e82e4a9722f330af5755abb80884d315d815102fa9",
+        "dce/ak820_vial_actions.asm": "45bb4db14d0722a58e69ad34848005f766e6200761681e38d1ef53e1746456f8",
+        "measurements/checks.json": "bf2869e7f7dbad51c8d051d34bf54c5138d82c4067adfe36385726346bf63925",
+        "probes/results.json": "da4559ca855fde1708779ae3799d928571fe7667b6c43e662bc8deb09c443c69",
+        "safety.json": "936a8fa2488efcb9fbe659e7320b697dbfb658d9778c5118167c7ac62aeb2db2",
+        "short-calls.json": "986c4e60e6fbc7724073bd21efa62deac19922a5bb9dcae959f47acaf0256048"
+      },
+      "xram": 2943,
+      "xram_capacity": 3008
+    },
+    "mask-skip": {
+      "before_relaxation_bytes": 44737,
+      "code": 43818,
+      "direct_saving": -3,
+      "edges": 5998,
+      "eligible": false,
+      "foreground": 102,
+      "free_low": 27,
+      "free_main": 751,
+      "function_sha256": {
+        "ak820_key_override_valid": "996987e75b0dd1af921a1bc0ba59663cf36da0e20a32130a25d01bb386bc3b2f",
+        "ak820_output_valid": "6cd3a4a5594054274cfa340488bdae5000e7d326adfc65a64fc1fba59c81c71b"
+      },
+      "functions": {
+        "ak820_key_override_valid": 58,
+        "ak820_output_valid": 121
+      },
+      "graph": "1564fc8a4510b0e0a63fb6dd58431fbee70f0958ddd9bf314112199b54478230",
+      "ihx": "8fe48792a9b28e9d3b8bf5d2083954f7f09aae9c6eefe981430005a53bd7cce9",
+      "irq": 60,
+      "main_entry": 2,
+      "net_saving": 4,
+      "order_index": 1,
+      "order_scores": [
+        912,
+        919
+      ],
+      "page_measurements": {
+        "combo_and_tap_dance": {
+          "cycles": 2663057,
+          "equal": 223,
+          "faster": 33,
+          "slower": 0
+        },
+        "override_replacement": {
+          "cycles": 3331311,
+          "equal": 0,
+          "faster": 256,
+          "slower": 0
+        }
+      },
+      "probes": {
+        "cases": 6668,
+        "equal": 850,
+        "faster": 5812,
+        "max_cycles": 1,
+        "min_cycles": -7,
+        "slower": [
+          [
+            "output_7c",
+            226,
+            1
+          ],
+          [
+            "output_7c",
+            227,
+            1
+          ],
+          [
+            "output_7c",
+            228,
+            1
+          ],
+          [
+            "output_7c",
+            229,
+            1
+          ],
+          [
+            "output_7c",
+            230,
+            1
+          ],
+          [
+            "output_7c",
+            231,
+            1
+          ]
+        ]
+      },
+      "read_cycles": 67929,
+      "reads": {
+        "cases": 24,
+        "equal": 11,
+        "faster": 13,
+        "max_cycles": 0,
+        "min_cycles": -7,
+        "slower": []
+      },
+      "short_transfers": 919,
+      "stack_bound": 164,
+      "stack_capacity": 176,
+      "startup": 2,
+      "static_iram": 80,
+      "sweep_cycles": 5994368,
+      "validator_bytes": 179,
+      "witnesses": {
+        "build-report.json": "64b5bbdd773b9222e27528a10a6ac45f47ea617606f047d45cd0eded736b6215",
+        "dce/ak820_vial_actions.asm": "c84f719af9441e8255d4f77743b2e95fb4c6fe7b4639ecd2decf7b3b8a6a69e1",
+        "measurements/checks.json": "845ef26059339139bc37da032d28c4b202aa2ee27a2141e076e18a0602f90e0f",
+        "probes/results.json": "2374312f8bba90fe04326efc0e186841b86615fbde419fe172f03c508ee6c955",
+        "safety.json": "d0a3f5582ef4cfaa0654061de37583c548c2e6793a2de5307c0d2865c9a37c24",
+        "short-calls.json": "1302782f9d06e0a5f40e72267ed72191dc5bcdc1d93e806185687674b4074c95"
+      },
+      "xram": 2943,
+      "xram_capacity": 3008
+    },
+    "mask-stock": {
+      "before_relaxation_bytes": 44733,
+      "code": 43814,
+      "direct_saving": 1,
+      "edges": 5997,
+      "eligible": false,
+      "foreground": 102,
+      "free_low": 27,
+      "free_main": 755,
+      "function_sha256": {
+        "ak820_key_override_valid": "4319b6c071f5cfbdc90cb14e69663182911c7c23fd077b37e03f18a88db0023b",
+        "ak820_output_valid": "6cd3a4a5594054274cfa340488bdae5000e7d326adfc65a64fc1fba59c81c71b"
+      },
+      "functions": {
+        "ak820_key_override_valid": 54,
+        "ak820_output_valid": 121
+      },
+      "graph": "241ab5c83cf708231ffac0ab95376ac8bd230a2cc08775c19e1c008792eb1e1e",
+      "ihx": "4c4bab5a6a29ec70eccb0603edae25ee9e9e2383c716f87ad936690cd5ed31a7",
+      "irq": 60,
+      "main_entry": 2,
+      "net_saving": 8,
+      "order_index": 1,
+      "order_scores": [
+        912,
+        919
+      ],
+      "page_measurements": {
+        "combo_and_tap_dance": {
+          "cycles": 2663057,
+          "equal": 223,
+          "faster": 33,
+          "slower": 0
+        },
+        "override_replacement": {
+          "cycles": 3429433,
+          "equal": 256,
+          "faster": 0,
+          "slower": 0
+        }
+      },
+      "probes": {
+        "cases": 6668,
+        "equal": 5982,
+        "faster": 680,
+        "max_cycles": 1,
+        "min_cycles": -2,
+        "slower": [
+          [
+            "output_7c",
+            226,
+            1
+          ],
+          [
+            "output_7c",
+            227,
+            1
+          ],
+          [
+            "output_7c",
+            228,
+            1
+          ],
+          [
+            "output_7c",
+            229,
+            1
+          ],
+          [
+            "output_7c",
+            230,
+            1
+          ],
+          [
+            "output_7c",
+            231,
+            1
+          ]
+        ]
+      },
+      "read_cycles": 67979,
+      "reads": {
+        "cases": 24,
+        "equal": 19,
+        "faster": 5,
+        "max_cycles": 0,
+        "min_cycles": -4,
+        "slower": []
+      },
+      "short_transfers": 919,
+      "stack_bound": 164,
+      "stack_capacity": 176,
+      "startup": 2,
+      "static_iram": 80,
+      "sweep_cycles": 6092490,
+      "validator_bytes": 175,
+      "witnesses": {
+        "build-report.json": "5accfaecd397908d7a519dc6d4837db0d2e8e6f7fe353a0f618f35004633261a",
+        "dce/ak820_vial_actions.asm": "f90663f2b5d3a90fc309be7c8b3a006d67b79b0a350a91289d645d657cd1a498",
+        "measurements/checks.json": "6d36fb552dc6c856dc04ca555abcfdc884e5a15def8d0708d7bbee7c61c36f3a",
+        "probes/results.json": "489e81dc9bdbd48009424c89a6790dbc336ecac0d4a71b5260cadbc96d157126",
+        "safety.json": "fe3971685ebf5fe0562d22838e5eb96ae2a837558971cc75d0e6e199f08d3dde",
+        "short-calls.json": "68ca3b49a937a5545eac249f70ad2130726c37ef7629c6817a5b17957561e49d"
+      },
+      "xram": 2943,
+      "xram_capacity": 3008
+    },
+    "stock-borrow": {
+      "before_relaxation_bytes": 44734,
+      "code": 43815,
+      "direct_saving": 0,
+      "edges": 5997,
+      "eligible": true,
+      "foreground": 102,
+      "free_low": 27,
+      "free_main": 754,
+      "function_sha256": {
+        "ak820_key_override_valid": "daace365445d7e3898768cdaa54756082980c411a45c9c1b082f9b3145527728",
+        "ak820_output_valid": "3b376838fa416943952c7faea40644cf79691a8689ad37a72080c87d2d2c1c8b"
+      },
+      "functions": {
+        "ak820_key_override_valid": 54,
+        "ak820_output_valid": 122
+      },
+      "graph": "68d29dd1fb2e0b90eb69e29ca8b53e945eb6df8791aa1c48b36ac9126b580c5f",
+      "ihx": "294b53ebe4b91899e6c1c000bf4c511af9d7ecacdfc782e6a6c950c612657557",
+      "irq": 60,
+      "main_entry": 2,
+      "net_saving": 7,
+      "order_index": 1,
+      "order_scores": [
+        912,
+        919
+      ],
+      "page_measurements": {
+        "combo_and_tap_dance": {
+          "cycles": 2668225,
+          "equal": 256,
+          "faster": 0,
+          "slower": 0
+        },
+        "override_replacement": {
+          "cycles": 3369328,
+          "equal": 0,
+          "faster": 256,
+          "slower": 0
+        }
+      },
+      "probes": {
+        "cases": 6668,
+        "equal": 4532,
+        "faster": 2136,
+        "max_cycles": 0,
+        "min_cycles": -1,
+        "slower": []
+      },
+      "read_cycles": 67990,
+      "reads": {
+        "cases": 24,
+        "equal": 23,
+        "faster": 1,
+        "max_cycles": 0,
+        "min_cycles": -1,
+        "slower": []
+      },
+      "short_transfers": 919,
+      "stack_bound": 164,
+      "stack_capacity": 176,
+      "startup": 2,
+      "static_iram": 80,
+      "sweep_cycles": 6037553,
+      "validator_bytes": 176,
+      "witnesses": {
+        "build-report.json": "1f16ace5db49ef79c7962de31e51202b26e867a2274676e2c9ef7d31fff36152",
+        "dce/ak820_vial_actions.asm": "3b4174948c2669750e7e7549bb10a46e8798a6b1a746b63cc87902e8aac14fc5",
+        "measurements/checks.json": "97ee78864738006840c590df976dba2e907f306c2a88aecfde87fb947a39418c",
+        "probes/results.json": "3ae31fc5360f24f84d170f94b565c5d35f6e0e5f3aa4ea02ccd901dee265c7a7",
+        "safety.json": "f7a8312312b2539cd5853b18bc164975a088cde3632554d38599bc2b1880db21",
+        "short-calls.json": "93b053b80f29ec16234b730d9b10fa6f1791909bcc7d726bd15190aa2424f329"
+      },
+      "xram": 2943,
+      "xram_capacity": 3008
+    },
+    "stock-skip": {
+      "before_relaxation_bytes": 44738,
+      "code": 43819,
+      "direct_saving": -4,
+      "edges": 5998,
+      "eligible": true,
+      "foreground": 102,
+      "free_low": 27,
+      "free_main": 750,
+      "function_sha256": {
+        "ak820_key_override_valid": "996987e75b0dd1af921a1bc0ba59663cf36da0e20a32130a25d01bb386bc3b2f",
+        "ak820_output_valid": "3b376838fa416943952c7faea40644cf79691a8689ad37a72080c87d2d2c1c8b"
+      },
+      "functions": {
+        "ak820_key_override_valid": 58,
+        "ak820_output_valid": 122
+      },
+      "graph": "b8e7236d020a9a3c8bc2478ad46a54375ee6b58cbdef23d3a75405d21d7718a0",
+      "ihx": "52269a3079e5ece5ad865db99f5dd40ae5ed68596c65469ebf520c0cc0cefbe9",
+      "irq": 60,
+      "main_entry": 2,
+      "net_saving": 3,
+      "order_index": 1,
+      "order_scores": [
+        912,
+        919
+      ],
+      "page_measurements": {
+        "combo_and_tap_dance": {
+          "cycles": 2668225,
+          "equal": 256,
+          "faster": 0,
+          "slower": 0
+        },
+        "override_replacement": {
+          "cycles": 3331311,
+          "equal": 0,
+          "faster": 256,
+          "slower": 0
+        }
+      },
+      "probes": {
+        "cases": 6668,
+        "equal": 1536,
+        "faster": 5132,
+        "max_cycles": 0,
+        "min_cycles": -7,
+        "slower": []
+      },
+      "read_cycles": 67941,
+      "reads": {
+        "cases": 24,
+        "equal": 16,
+        "faster": 8,
+        "max_cycles": 0,
+        "min_cycles": -7,
+        "slower": []
+      },
+      "short_transfers": 919,
+      "stack_bound": 164,
+      "stack_capacity": 176,
+      "startup": 2,
+      "static_iram": 80,
+      "sweep_cycles": 5999536,
+      "validator_bytes": 180,
+      "witnesses": {
+        "build-report.json": "d0e44b5a7e9da3aa177212dbb673508789035dc9ed689d1437481ebad57af94a",
+        "dce/ak820_vial_actions.asm": "ab40861df2e62c39fab413a8dfcbb969bf1356c67ca9f1dc00c8b08b62a03cf4",
+        "measurements/checks.json": "90ded592c0c24577bb1bdfe251f1af64a5ec3f6d0ff82e189f0077cbcc6e32df",
+        "probes/results.json": "df16611eee10f4941b2c65a71fe8f919166a6ec52b851cecc5563ac64f1d1dbb",
+        "safety.json": "57c7544acfc42f5ca78be2f5591ccb0cd073e422c9cf53b6656aa8d3e7673e9b",
+        "short-calls.json": "f8757a737c51fc9f7b76f300612b5ce2024ae382eb21ee9504be898bc20a70f3"
+      },
+      "xram": 2943,
+      "xram_capacity": 3008
+    },
+    "stock-stock": {
+      "before_relaxation_bytes": 44734,
+      "code": 43815,
+      "direct_saving": 0,
+      "edges": 5997,
+      "eligible": true,
+      "foreground": 102,
+      "free_low": 27,
+      "free_main": 754,
+      "function_sha256": {
+        "ak820_key_override_valid": "4319b6c071f5cfbdc90cb14e69663182911c7c23fd077b37e03f18a88db0023b",
+        "ak820_output_valid": "3b376838fa416943952c7faea40644cf79691a8689ad37a72080c87d2d2c1c8b"
+      },
+      "functions": {
+        "ak820_key_override_valid": 54,
+        "ak820_output_valid": 122
+      },
+      "graph": "68d29dd1fb2e0b90eb69e29ca8b53e945eb6df8791aa1c48b36ac9126b580c5f",
+      "ihx": "53a906511e678a387141a873b3343b178dd59956f8229ed25e04aef5afaff5be",
+      "irq": 60,
+      "main_entry": 2,
+      "net_saving": 7,
+      "order_index": 1,
+      "order_scores": [
+        912,
+        919
+      ],
+      "page_measurements": {
+        "combo_and_tap_dance": {
+          "cycles": 2668225,
+          "equal": 256,
+          "faster": 0,
+          "slower": 0
+        },
+        "override_replacement": {
+          "cycles": 3429433,
+          "equal": 256,
+          "faster": 0,
+          "slower": 0
+        }
+      },
+      "probes": {
+        "cases": 6668,
+        "equal": 6668,
+        "faster": 0,
+        "max_cycles": 0,
+        "min_cycles": 0,
+        "slower": []
+      },
+      "read_cycles": 67991,
+      "reads": {
+        "cases": 24,
+        "equal": 24,
+        "faster": 0,
+        "max_cycles": 0,
+        "min_cycles": 0,
+        "slower": []
+      },
+      "short_transfers": 919,
+      "stack_bound": 164,
+      "stack_capacity": 176,
+      "startup": 2,
+      "static_iram": 80,
+      "sweep_cycles": 6097658,
+      "validator_bytes": 176,
+      "witnesses": {
+        "build-report.json": "e05a8d6736179bf5f6ef8cbcd2edf766e4a366f6dfe2df234e5c67a86e1f51d7",
+        "dce/ak820_vial_actions.asm": "2b8b58c02882ae98158dfe82d7200e23a95c4ef03757037d07464b2775c10b30",
+        "measurements/checks.json": "1902dd31d560dbb6b818cc856b42390ecc80438bb3582df262add38f782e37ad",
+        "probes/results.json": "8c57f1fef7679a1513445328e8c4958e1456b8bb39da3e175126a2a354685c80",
+        "safety.json": "eb390c7d7abfdd1a0601f5d71e05971bd3a3970b44f7aa79dd088df6b8c3a8f9",
+        "short-calls.json": "3d2b61c64006a87b5b25748f1836e35556390689e915d11b6b27e3b84248d7f3"
+      },
+      "xram": 2943,
+      "xram_capacity": 3008
+    }
+  }
+}
