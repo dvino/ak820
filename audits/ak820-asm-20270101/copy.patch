@@ -1,0 +1,43 @@
+--- a/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_board.c
++++ b/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_board.c
+@@ -544,9 +544,8 @@
+         movx a,@dptr
+         mov r5,a
+-00001$:
+-        mov dpl,r4
+-        mov dph,r5
+-        movx a,@dptr
+-        mov r7,a
++        ; Only advance when another byte remains. This also avoids the
++        ; high-byte update after the last byte on a page boundary.
++        sjmp 00001$
++00006$:
+         inc r4
+         mov a,r4
+@@ -554,4 +553,14 @@
+         inc r5
+ 00004$:
++        inc r2
++        mov a,r2
++        jnz 00005$
++        inc r3
++00005$:
++00001$:
++        mov dpl,r4
++        mov dph,r5
++        movx a,@dptr
++        mov r7,a
+         mov dpl,r2
+         mov dph,r3
+@@ -563,10 +572,5 @@
+         movx @dptr,a
+ 00002$:
+-        inc r2
+-        mov a,r2
+-        jnz 00005$
+-        inc r3
+-00005$:
+-        djnz r6,00001$
++        djnz r6,00006$
+ 00003$:
+         ret

@@ -20,6 +20,13 @@ int main(void) {
   bool actual=direct_leader((uint16_t)code,true);
   if(actual!=expected) {fprintf(stderr,"predicate mismatch code=%04x actual=%d expected=%d\\n",code,actual,expected);abort();}
   assert(leader_waiting==(code==QK_LEAD));
+  uint8_t slot=NONE;
+  if(code>=KC_1&&code<=KC_0) slot=code-KC_1;
+  if(code>=KC_A&&code<=KC_F) slot=code-KC_A+10;
+  if(code>=KC_F1&&code<=KC_F12) slot=code-KC_F1;
+  if(code>=KC_F13&&code<=KC_F16) slot=code-KC_F13+12;
+  if(code>=KC_KP_1&&code<=KC_KP_0) slot=code-KC_KP_1;
+  assert(leader_pending==slot);
   assert(direct_leader((uint16_t)code,false)==expected);
  }
  /* Boundary admission also checks selector queueing and suppression of both edges. */

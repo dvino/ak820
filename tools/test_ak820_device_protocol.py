@@ -134,12 +134,12 @@ class ProtocolTests(unittest.TestCase):
     def test_v4_combo_slots_accept_holes_and_reject_invalid_keys(self):
         import struct
         for row in ((0, 0, 0, 0, 0), (0, 4, 0, 5, 0),
-                    (4, 5, 6, 0xA4, 0x7C73), (0, 0, 0, 0, 4)):
+                    (4, 5, 6, 0xA4, 0x7C73), (0xA5, 0xC2, 0xCD, 0xDF, 4), (0, 0, 0, 0, 4)):
             data = struct.pack('<5H', *row)
             self.assertEqual(protocol.DeviceAPI.validate_combo(data, version=2), data)
             self.assertEqual(protocol.DeviceAPI.stored_combo(data, version=2), data)
         for row in ((4, 0, 4, 0, 0), (3, 0, 0, 0, 0),
-                    (0, 0, 0xA5, 0, 0), (4, 5, 0, 0, 0x2004)):
+                    (0, 0, 0xC3, 0, 0), (0, 0xCC, 0, 0, 0), (0xE0, 0, 0, 0, 0), (4, 5, 0, 0, 0x2004)):
             with self.subTest(row=row), self.assertRaises(ValueError):
                 protocol.DeviceAPI.validate_combo(struct.pack('<5H', *row), version=2)
 

@@ -1,0 +1,206 @@
+{
+  "auto_shift": "disabled-default",
+  "busy_ep1": {
+    "busy": 249,
+    "full": 818996,
+    "release": 1905,
+    "retry": 914
+  },
+  "direct_led_handler_rows": [
+    584,
+    521,
+    572,
+    521,
+    521,
+    572,
+    521,
+    521,
+    521,
+    572,
+    572,
+    572,
+    419,
+    521,
+    470,
+    484
+  ],
+  "encoder": {
+    "ccw": {
+      "first_transition": 1998,
+      "second_full_loop": 15018,
+      "second_to_ep1": 8596
+    },
+    "cw": {
+      "first_transition": 1998,
+      "second_full_loop": 15006,
+      "second_to_ep1": 8590
+    }
+  },
+  "factory_volume": {
+    "ccw": {
+      "retry_after_ready": 747,
+      "second_full_loop_busy": 12248,
+      "second_to_ep2": 7264
+    },
+    "cw": {
+      "retry_after_ready": 747,
+      "second_full_loop_busy": 12236,
+      "second_to_ep2": 7258
+    }
+  },
+  "format": "ak820-c52-input-cost-1",
+  "hardware_validated": false,
+  "helper_sha256": "6ee73ec68635a612cf7b304d9a1441f673ea0ff213df2c96d515f30e6b40deb1",
+  "ihx_sha256": "40971a100b25bd03cbc1cef05fae9015043c1d9c49ff1458ea12729277bfe245",
+  "keys": {
+    "factory_a": {
+      "down": {
+        "full_loop": 10327,
+        "to_ep1": 8422
+      },
+      "up": {
+        "full_loop": 9070,
+        "to_ep1": 7174
+      }
+    },
+    "first": {
+      "down": {
+        "full_loop": 10302,
+        "to_ep1": 8253
+      },
+      "up": {
+        "full_loop": 9053,
+        "to_ep1": 7013
+      }
+    },
+    "last": {
+      "down": {
+        "full_loop": 10333,
+        "to_ep1": 9364
+      },
+      "up": {
+        "full_loop": 9076,
+        "to_ep1": 8116
+      }
+    }
+  },
+  "led_handler_rows": [
+    186,
+    180,
+    180,
+    180,
+    180,
+    180,
+    180,
+    180,
+    180,
+    180,
+    180,
+    180,
+    180,
+    180,
+    180,
+    191
+  ],
+  "loops": {
+    "fresh_unchanged": 2522,
+    "idle": 809,
+    "tick": 1965
+  },
+  "map_sha256": "fffa4eac30ceb29f63262f564dfc9817070756c2fc65e355b5ff45484a3e158f",
+  "nvm_base": 55040,
+  "physical_device_commands": 0,
+  "profile": "main",
+  "rgb_frame_loops": {
+    "1": [
+      3693,
+      2285,
+      2285,
+      2285,
+      2285,
+      2285,
+      2285,
+      2285,
+      2285,
+      2285,
+      1278
+    ],
+    "2": [
+      3803,
+      2269,
+      2269,
+      2269,
+      2269,
+      2269,
+      2269,
+      2269,
+      2269,
+      2269,
+      1268
+    ],
+    "3": [
+      3702,
+      2294,
+      2294,
+      2294,
+      2294,
+      2294,
+      2294,
+      2294,
+      2294,
+      2294,
+      1287
+    ],
+    "4": [
+      5290,
+      3927,
+      3909,
+      3911,
+      3922,
+      3912,
+      3939,
+      3902,
+      3952,
+      3909,
+      1558
+    ],
+    "5": [
+      4441,
+      3033,
+      3033,
+      3033,
+      3033,
+      3033,
+      3033,
+      3033,
+      3033,
+      3033,
+      1324
+    ],
+    "6": [
+      7388,
+      4761,
+      4761,
+      4761,
+      4761,
+      4761,
+      4761,
+      4761,
+      4761,
+      4761,
+      1834
+    ]
+  },
+  "runner_sha256": "2270866af34a7b814f0c225c9746f4a38ffe938106feb29d82cfd9d640632041",
+  "scope": "Offline call fixture, synthetic MMIO, no asynchronous IRQ delivery or host scheduling",
+  "simulator_sha256": "61b7a6a84d3f5702c7e45df5b019cf0610d13f9d74046e69820291290d1e5cdd",
+  "unit": "C52 machine cycles (12 simulator clocks)",
+  "usb_ea_masked": {
+    "consumer": 239,
+    "keyboard": 394,
+    "mouse": 332,
+    "nkro": 1138,
+    "raw": 858,
+    "system": 239
+  }
+}

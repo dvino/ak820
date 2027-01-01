@@ -18,8 +18,9 @@
 #include "ak820_nvm.h"
 
 static uint8_t flash_image[65536], original[65536], after_cut[65536];
-static unsigned long operations, cut_at;
+static unsigned long operations, cut_at, commit_end;
 static unsigned erase_order;
+static bool replace_block;
 static jmp_buf power_loss;
 static bool inject;
 static unsigned erase_count, program_count;
@@ -51,12 +52,21 @@ bool ak820_flash_erase(uint16_t address) {
 }
 
 bool ak820_flash_program(uint16_t address, uint8_t value) {
+    uint8_t stage[AK820_FLASH_PAGE];
+    if (address != AK820_JOURNAL_HEADER || value != 0xa5 || flash_image[address]) abort();
+    memcpy(stage, flash_image + address, sizeof(stage));
+    stage[0] |= value;
+    return ak820_flash_program_page(address, stage);
+}
+
+static bool program_byte(uint16_t address, uint8_t value) {
     unsigned bit;
     if (address < AK820_NVM_BASE || address >= AK820_NVM_WRITE_END) abort();
-    ++program_count;
     if (flash_image[address] & (uint8_t)~value) abort();
     for (bit = 0; bit < 8; ++bit) {
-        flash_image[address] |= value & (uint8_t)(1u << bit);
+        uint8_t mask = (uint8_t)(1u << bit);
+        if (replace_block) flash_image[address] &= (uint8_t)~mask;
+        flash_image[address] |= value & mask;
         step();
     }
     return true;
@@ -65,11 +75,17 @@ bool ak820_flash_program(uint16_t address, uint8_t value) {
 bool ak820_flash_program_page(uint16_t address, const uint8_t *data) {
     unsigned i;
     if (address & 63) abort();
+    ++program_count;
+    if (address == AK820_JOURNAL_HEADER) {
+        if (data[0] == 0xa5) commit_end = operations + 8 * AK820_FLASH_PAGE;
+        else if (data[0]) abort();
+        for (i = 9; i < 64; ++i) if (data[i]) abort();
+    }
     /* A physical block may lose power partway through programming. Exercise
      * every byte/bit in three orders; do not treat one IAP as atomic. */
     for (i = 0; i != 64; ++i) {
         unsigned offset = erase_order == 0 ? i : erase_order == 1 ? 63 - i : (i * 17) % 64;
-        if (!ak820_flash_program(address + offset, data[offset])) return false;
+        if (!program_byte(address + offset, data[offset])) return false;
     }
     return true;
 }
@@ -91,7 +107,8 @@ static void init_fixture(void) {
 int main(void) {
     uint8_t desired[64], before[64], readback[64], cross[91];
     unsigned i, order;
-    unsigned long max_operations, cut, cases = 0;
+    unsigned long max_operations, cut;
+    volatile unsigned long cases = 0;
     const uint16_t offset = 7 * 64;
     for (i = 0; i < sizeof(desired); ++i) desired[i] = (uint8_t)(i * 7 + 41);
     for (i = 0; i < sizeof(cross); ++i) cross[i] = (uint8_t)(251 - i * 2);
@@ -102,7 +119,8 @@ int main(void) {
     init_fixture();
     memcpy(before, flash_image + AK820_NVM_BASE + offset, 64);
     eeprom_write_block(desired, (void *)(uintptr_t)offset, sizeof(desired));
-    require(ak820_nvm_ok(), "full write");
+    require(ak820_nvm_ok() && program_count == 4 && erase_count == 4 &&
+            operations == 4096 && commit_end == 2560, "four erase and four block commands");
     max_operations = operations;
     eeprom_driver_init();
     eeprom_read_block(readback, (void *)(uintptr_t)offset, sizeof(readback));
@@ -110,8 +128,8 @@ int main(void) {
 
     // Every bit operation in prepare/commit/target/cleanup, for three erase
     // orders. Recover with a fresh backend state, using the same implementation.
-    for (order = 0; order < 3; ++order) {
-        erase_order = order;
+    for (order = 0; order < 6; ++order) {
+        erase_order = order / 2; replace_block = order & 1;
         for (cut = 1; cut <= max_operations; ++cut) {
             memcpy(flash_image, original, sizeof(original));
             inject = false;
@@ -123,7 +141,11 @@ int main(void) {
             require(ak820_nvm_ok(), "recovery after power cut");
             eeprom_read_block(readback, (void *)(uintptr_t)offset, 64);
             require(!memcmp(readback, before, 64) || !memcmp(readback, desired, 64), "page is old or new, never torn");
-            require(!memcmp(flash_image, original, AK820_NVM_BASE), "code and boot unchanged");
+            require(!memcmp(flash_image, original, AK820_NVM_BASE + offset) &&
+                    !memcmp(flash_image + AK820_NVM_BASE + offset + 64, original + AK820_NVM_BASE + offset + 64,
+                            AK820_NVM_SIZE - offset - 64), "only target or journal changed");
+            if (cut <= 2048) require(!memcmp(readback, before, 64), "uncommitted page not published");
+            if (cut >= commit_end) require(!memcmp(readback, desired, 64), "committed page not lost");
             require(!memcmp(flash_image + AK820_NVM_WRITE_END, original + AK820_NVM_WRITE_END,
                             sizeof(flash_image) - AK820_NVM_WRITE_END), "manifest and tail unchanged");
             ++cases;
@@ -137,8 +159,8 @@ int main(void) {
         memcpy(before, flash_image + AK820_NVM_BASE + last, 64);
         eeprom_write_block(desired, (void *)(uintptr_t)last, 64);
         max_operations = operations;
-        for (order = 0; order < 3; ++order) {
-            erase_order = order;
+        for (order = 0; order < 6; ++order) {
+            erase_order = order / 2; replace_block = order & 1;
             for (cut = 1; cut <= max_operations; ++cut) {
                 memcpy(flash_image, original, sizeof(original));
                 inject = false; eeprom_driver_init();
@@ -157,25 +179,30 @@ int main(void) {
     }
 
     // Interrupt replay itself after a valid committed record is left behind.
-    init_fixture();
-    eeprom_write_block(desired, (void *)(uintptr_t)offset, 64);
-    max_operations = operations;
-    erase_order = 0;
-    memcpy(flash_image, original, sizeof(original));
-    eeprom_driver_init(); operations = 0; cut_at = max_operations - 800; inject = true;
-    if (!setjmp(power_loss)) eeprom_write_block(desired, (void *)(uintptr_t)offset, 64);
-    inject = false;
-    memcpy(after_cut, flash_image, sizeof(after_cut));
-    operations = 0; eeprom_driver_init(); max_operations = operations;
-    for (cut = 1; cut <= max_operations; ++cut) {
-        memcpy(flash_image, after_cut, sizeof(after_cut));
-        operations = 0; cut_at = cut; inject = true;
-        if (!setjmp(power_loss)) eeprom_driver_init();
-        inject = false; eeprom_driver_init();
-        require(ak820_nvm_ok(), "repeated recovery");
-        eeprom_read_block(readback, (void *)(uintptr_t)offset, 64);
-        require(!memcmp(readback, desired, 64), "committed journal replays new page");
-        ++cases;
+    for (order = 0; order < 6; ++order) {
+        erase_order = order / 2; replace_block = order & 1;
+        init_fixture();
+        eeprom_write_block(desired, (void *)(uintptr_t)offset, 64);
+        memcpy(flash_image, original, sizeof(original));
+        eeprom_driver_init(); operations = 0; cut_at = commit_end; inject = true;
+        if (!setjmp(power_loss)) eeprom_write_block(desired, (void *)(uintptr_t)offset, 64);
+        inject = false;
+        require(flash_image[AK820_JOURNAL_HEADER] == 0xa5 &&
+                !memcmp(flash_image + AK820_NVM_BASE + offset, original + AK820_NVM_BASE + offset, 64),
+                "actual commit boundary before target erase");
+        memcpy(after_cut, flash_image, sizeof(after_cut));
+        operations = 0; eeprom_driver_init(); max_operations = operations;
+        require(max_operations == 1536, "recovery must run");
+        for (cut = 1; cut <= max_operations; ++cut) {
+            memcpy(flash_image, after_cut, sizeof(after_cut));
+            operations = 0; cut_at = cut; inject = true;
+            if (!setjmp(power_loss)) eeprom_driver_init();
+            inject = false; eeprom_driver_init();
+            require(ak820_nvm_ok(), "repeated recovery");
+            eeprom_read_block(readback, (void *)(uintptr_t)offset, 64);
+            require(!memcmp(readback, desired, 64), "committed journal replays new page");
+            ++cases;
+        }
     }
 
     init_fixture();
@@ -183,7 +210,7 @@ int main(void) {
     for (i = 0; i < 64; ++i) eeprom_write_block(desired + i, (void *)(uintptr_t)(offset + i), 1);
     require(operations == 0, "batch coalesces bytes");
     ak820_nvm_flush();
-    require(ak820_nvm_ok() && erase_count == 4, "one journal transaction for page");
+    require(ak820_nvm_ok() && erase_count == 4 && program_count == 4, "one journal transaction for page");
     ak820_nvm_end();
     operations = 0;
     eeprom_write_block(desired, (void *)(uintptr_t)offset, 64);

@@ -1,0 +1,1676 @@
+{
+  "ak820_autoshift.asm": {
+    "after": "09a43e87b9110a49088cf6f8148543b1eb1922d1fae378a361d73870f450e440",
+    "before": "4cd58cee98609d7eca53523817a2c730dd914d2f157c4e6609d734dc7edbcab3",
+    "edits": [
+      [
+        575,
+        "_ak820_autoshift_configure_flags_10000_663:\n\t.ds 1\n",
+        ""
+      ],
+      [
+        581,
+        "_ak820_autoshift_control_code_10000_694:\n\t.ds 1\n",
+        ""
+      ],
+      [
+        643,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_ak820_autoshift_configure_flags_10000_663\n\tmovx\t@dptr,a\n\tmovx\ta,@dptr\n",
+        "\tmov\ta, dpl\n"
+      ],
+      [
+        664,
+        "\tmovx\ta,@dptr\n",
+        ""
+      ],
+      [
+        1091,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_ak820_autoshift_control_code_10000_694\n\tmovx\t@dptr,a\n",
+        "\tmov\tr7, dpl\n"
+      ],
+      [
+        1099,
+        "\tmov\tdptr,#_ak820_autoshift_control_code_10000_694\n\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ]
+    ]
+  },
+  "ak820_dynamic_macro.asm": {
+    "after": "404ad270075b1497f07f4088e4768b77ce54dfbaac00a2280093502aef4ac6b5",
+    "before": "7302393aa8e7f0084eb730e3eb0352b4b2c445ce17419f4f47c28c60b3c6128f",
+    "edits": [
+      [
+        592,
+        "_ak820_dynamic_macro_process_code_10000_685:\n\t.ds 2\n",
+        ""
+      ],
+      [
+        1100,
+        "\tmov\tr7,dph\n\tmov\ta,dpl\n\tmov\tdptr,#_ak820_dynamic_macro_process_code_10000_685\n\tmovx\t@dptr,a\n\tmov\ta,r7\n\tinc\tdptr\n\tmovx\t@dptr,a\n",
+        "\tmov\tr6, dpl\n"
+      ],
+      [
+        1108,
+        "\tmov\tdptr,#_ak820_dynamic_macro_process_code_10000_685\n\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ],
+      [
+        1112,
+        "\tcjne\tr7,#0x53,00251$\n",
+        "\tcjne\tr6,#0x53,00251$\n"
+      ],
+      [
+        1115,
+        "\tmov\ta,r7\n",
+        "\tmov\ta,r6\n"
+      ],
+      [
+        1123,
+        "\tcjne\tr7,#0x7b,00254$\n",
+        "\tcjne\tr6,#0x7b,00254$\n"
+      ],
+      [
+        1126,
+        "\tmov\tar6,r7\n\tmov\ta,r6\n",
+        "\tmov\tar7,r6\n\tmov\ta,r7\n"
+      ],
+      [
+        1138,
+        "\tmov\tdpl, r7\n",
+        "\tmov\tdpl, r6\n"
+      ],
+      [
+        1146,
+        "\tmov\ta,r6\n",
+        "\tmov\ta,r7\n"
+      ],
+      [
+        1151,
+        "\tmov\ta,r6\n",
+        "\tmov\ta,r7\n"
+      ],
+      [
+        1171,
+        "\tmov\ta,r6\n",
+        "\tmov\ta,r7\n"
+      ],
+      [
+        1177,
+        "\tmov\tdpl, r7\n",
+        "\tmov\tdpl, r6\n"
+      ],
+      [
+        1185,
+        "\tcjne\tr7,#0x70,00263$\n",
+        "\tcjne\tr6,#0x70,00263$\n"
+      ],
+      [
+        1188,
+        "\tmov\tr6,a\n",
+        "\tmov\tr7,a\n"
+      ],
+      [
+        1190,
+        "\tcjne\tr7,#0x12,00119$\n",
+        "\tcjne\tr6,#0x12,00119$\n"
+      ],
+      [
+        1199,
+        "\tpush\tar6\n",
+        "\tpush\tar7\n"
+      ],
+      [
+        1202,
+        "\tpop\tar6\n",
+        "\tpop\tar7\n"
+      ],
+      [
+        1205,
+        "\tmov\ta,r6\n",
+        "\tmov\ta,r7\n"
+      ],
+      [
+        1209,
+        "\tmov\tr6, dph\n",
+        "\tmov\tr7, dph\n"
+      ],
+      [
+        1214,
+        "\tmov\tr6, dph\n",
+        "\tmov\tr7, dph\n"
+      ],
+      [
+        1217,
+        "\tmov\tdph, r6\n",
+        "\tmov\tdph, r7\n"
+      ],
+      [
+        1222,
+        "\tmov\tdpl, r7\n",
+        "\tmov\tdpl, r6\n"
+      ],
+      [
+        1250,
+        "\tmov\ta,r7\n",
+        "\tmov\ta,r6\n"
+      ],
+      [
+        1255,
+        "\tmov\tar6,r7\n",
+        "\tmov\tar7,r6\n"
+      ],
+      [
+        1257,
+        "\tadd\ta, r6\n\tmov\tr6,a\n",
+        "\tadd\ta, r7\n\tmov\tr7,a\n"
+      ],
+      [
+        1262,
+        "\tdec\tr6\n\tmov\ta,r6\n",
+        "\tdec\tr7\n\tmov\ta,r7\n"
+      ],
+      [
+        1265,
+        "\tmov\tr6,a\n",
+        "\tmov\tr7,a\n"
+      ],
+      [
+        1272,
+        "\tmov\tdpl,r6\n",
+        "\tmov\tdpl,r7\n"
+      ],
+      [
+        1278,
+        "\tcjne\tr7,#0x56,00276$\n",
+        "\tcjne\tr6,#0x56,00276$\n"
+      ],
+      [
+        1283,
+        "\tadd\ta, r7\n\tmov\tr7,a\n",
+        "\tadd\ta, r6\n\tmov\tr6,a\n"
+      ],
+      [
+        1288,
+        "\tdec\tr7\n\tmov\ta,r7\n",
+        "\tdec\tr6\n\tmov\ta,r6\n"
+      ]
+    ]
+  },
+  "ak820_flash.asm": {
+    "after": "d95c16384ee87c046d1b123b888f664ddf8e5a6358fec4f6bafd5ae80deb966d",
+    "before": "691d036e0111a61fb148bf9420516abaf098e4249170a8043d9ae3d0291778e9",
+    "edits": [
+      [
+        560,
+        "_ak820_flash_read_address_10000_23:\n\t.ds 2\n",
+        ""
+      ],
+      [
+        576,
+        "_ak820_flash_program_address_10000_38:\n\t.ds 2\n",
+        ""
+      ],
+      [
+        579,
+        "\t.ds 2\n_ak820_flash_program_page_address_10000_44:\n",
+        ""
+      ],
+      [
+        678,
+        "\tpush\tar7\n\tpush\tar6\n\tmov\tr7,dph\n\tmov\ta,dpl\n\tmov\tdptr,#_ak820_flash_read_address_10000_23\n\tmovx\t@dptr,a\n\tmov\ta,r7\n\tinc\tdptr\n\tmovx\t@dptr,a\n",
+        ""
+      ],
+      [
+        688,
+        "\tmov\tdptr,#_ak820_flash_read_address_10000_23\n\tmovx\ta,@dptr\n\tmov\tr6,a\n\tinc\tdptr\n\tmovx\ta,@dptr\n\tmov\tr7,a\n\tmov\tdpl,r6\n\tmov\tdph,r7\n",
+        ""
+      ],
+      [
+        700,
+        "\tpop\tar6\n\tpop\tar7\n",
+        ""
+      ],
+      [
+        972,
+        "\tmov\tr7,dph\n\tmov\ta,dpl\n\tmov\tdptr,#_ak820_flash_program_address_10000_38\n\tmovx\t@dptr,a\n\tmov\ta,r7\n\tinc\tdptr\n\tmovx\t@dptr,a\n",
+        "\tmov\tr6, dpl\n\tmov\tr7, dph\n"
+      ],
+      [
+        980,
+        "\tmov\tdptr,#_ak820_flash_program_address_10000_38\n\tmovx\ta,@dptr\n\tmov\tr6,a\n\tinc\tdptr\n\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ],
+      [
+        1124,
+        "\tmov\tr7,dph\n\tmov\ta,dpl\n\tmov\tdptr,#_ak820_flash_program_page_address_10000_44\n\tmovx\t@dptr,a\n\tmov\ta,r7\n\tinc\tdptr\n\tmovx\t@dptr,a\n",
+        "\tmov\tr6, dpl\n\tmov\tr7, dph\n"
+      ],
+      [
+        1132,
+        "\tmov\tdptr,#_ak820_flash_program_page_address_10000_44\n\tmovx\ta,@dptr\n\tmov\tr6,a\n\tinc\tdptr\n\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ]
+    ]
+  },
+  "ak820_macro.asm": {
+    "after": "b8b12d86d242ee66ad8155ccb824697caa6f7664eea44e15e5c71abcc73f9fb9",
+    "before": "9fe7bcdf603820c28ddf360c93ea346cd2fb7af8679cc41dc03ef6473f7bd71a",
+    "edits": [
+      [
+        83,
+        "_macro_byte_offset_10000_69:\n\t.ds 2\n_busy_write_value_10000_71:\n\t.ds 1\n_commit_length_length_10000_73:\n\t.ds 2\n",
+        ""
+      ],
+      [
+        159,
+        "\tmov\tr7,dph\n\tmov\ta,dpl\n\tmov\tdptr,#_macro_byte_offset_10000_69\n\tmovx\t@dptr,a\n\tmov\ta,r7\n\tinc\tdptr\n\tmovx\t@dptr,a\n",
+        "\tmov\tr6, dpl\n\tmov\tr7, dph\n"
+      ],
+      [
+        167,
+        "\tmov\tdptr,#_macro_byte_offset_10000_69\n\tmovx\ta,@dptr\n\tmov\tr6,a\n\tinc\tdptr\n\tmovx\ta,@dptr\n\tadd\ta,#0x08\n",
+        "\tmov\ta,#0x08\n\tadd\ta, r7\n"
+      ],
+      [
+        190,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_busy_write_value_10000_71\n\tmovx\t@dptr,a\n",
+        "\tmov\ta, dpl\n"
+      ],
+      [
+        194,
+        "\tmovx\ta,@dptr\n",
+        ""
+      ],
+      [
+        214,
+        "\tmov\tr7,dph\n\tmov\ta,dpl\n\tmov\tdptr,#_commit_length_length_10000_73\n\tmovx\t@dptr,a\n\tmov\ta,r7\n\tinc\tdptr\n\tmovx\t@dptr,a\n",
+        "\tmov\tr6, dpl\n\tmov\tr7, dph\n"
+      ],
+      [
+        226,
+        "\tmov\tdptr,#_commit_length_length_10000_73\n\tmovx\ta,@dptr\n\tmov\tr6,a\n\tinc\tdptr\n\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ],
+      [
+        763,
+        "\tjnb\t_uploading,00369$\n\tljmp\t00132$\n00369$:\n",
+        "\tjb\t_uploading,00132$\n"
+      ],
+      [
+        773,
+        "\tmov\tdptr,#_ak820_macro_write_offset_10000_101\n\tmovx\ta,@dptr\n\tmov\tb,a\n\tinc\tdptr\n\tmovx\ta,@dptr\n\torl\ta,b\n",
+        "\torl\ta,r2\n"
+      ],
+      [
+        787,
+        "\tmov\tdptr,#_covered\n\tmovx\ta,@dptr\n\tmov\tb,a\n\tinc\tdptr\n\tmovx\ta,@dptr\n\torl\ta,b\n",
+        "\torl\ta,r0\n"
+      ]
+    ]
+  },
+  "ak820_oneshot.asm": {
+    "after": "2fe8d40382bd513d594afba89d610667b70b67d701eb747f5fe1da0b99cc683b",
+    "before": "5e1f6857a4ed6b9b821299a5f504bb6b45a675040140cd363b3624564f34bad3",
+    "edits": [
+      [
+        543,
+        "_ak820_oneshot_post_id_10000_619:\n\t.ds 1\n",
+        ""
+      ],
+      [
+        597,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_ak820_oneshot_post_id_10000_619\n\tmovx\t@dptr,a\n",
+        "\tmov\tr7, dpl\n"
+      ],
+      [
+        601,
+        "\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ]
+    ]
+  },
+  "ak820_settings.asm": {
+    "after": "6f5ca727b6eebdf356784d74bac10b05011ae44731ad7c4240d56dd4736ae221",
+    "before": "b6c9015aea4ec2ec068420e35845e9e23573906b83e8db7a9a737c2702754bd7",
+    "edits": [
+      [
+        469,
+        "\tmovx\ta,@dptr\n",
+        ""
+      ],
+      [
+        610,
+        "\tmovx\ta,@dptr\n",
+        ""
+      ],
+      [
+        1205,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_ak820_settings_reset_factory_10000_116\n\tmovx\t@dptr,a\n",
+        ""
+      ],
+      [
+        1209,
+        "\tmovx\ta,@dptr\n\tmov\tr7,a\n\tmov\tdpl,a\n",
+        "\tmov  r7,dpl\n"
+      ]
+    ]
+  },
+  "ak820_tap_dance.asm": {
+    "after": "62d632690e2694545c5342711ec3a78116db88cca499e875f8e96e9a5fc59083",
+    "before": "6896fba1fa248dd6f76b72702fa0a351b856798ac1804107f7b6a0b96da95e78",
+    "edits": [
+      [
+        571,
+        "_td_map_get_id_10000_632:\n\t.ds 1\n",
+        ""
+      ],
+      [
+        574,
+        "\t.ds 1\n_td_map_set_id_10000_634:\n",
+        ""
+      ],
+      [
+        643,
+        "",
+        ";\tkeyboards/ajazz/ak820/ak820_tap_dance.c:42: return ak820_source_state[id] >> 5;\n"
+      ],
+      [
+        644,
+        "\tmov\tdptr,#_td_map_get_id_10000_632\n\tmovx\t@dptr,a\n;\tkeyboards/ajazz/ak820/ak820_tap_dance.c:42: return ak820_source_state[id] >> 5;\n\tmovx\ta,@dptr\n",
+        ""
+      ],
+      [
+        671,
+        "",
+        ";\tkeyboards/ajazz/ak820/ak820_tap_dance.c:45: ak820_source_state[id] = (ak820_source_state[id] & AK820_SOURCE_FLAGS) | (slot << 5);\n"
+      ],
+      [
+        672,
+        "\tmov\tdptr,#_td_map_set_id_10000_634\n\tmovx\t@dptr,a\n;\tkeyboards/ajazz/ak820/ak820_tap_dance.c:45: ak820_source_state[id] = (ak820_source_state[id] & AK820_SOURCE_FLAGS) | (slot << 5);\n\tmovx\ta,@dptr\n",
+        ""
+      ]
+    ]
+  },
+  "ak820_tapping.asm": {
+    "after": "5d893a25d8e1f5031a96bc7fbd32dce94a2c56b9bfc0e3c6fab15ab6c6511a1b",
+    "before": "eff4730b3efa1855a6da6bd96947fd909f5f2b73f7f4e4240f4493dd72cf7002",
+    "edits": [
+      [
+        647,
+        "_hold_code_10000_698:\n\t.ds 2\n",
+        ""
+      ],
+      [
+        806,
+        "\tmovx\ta,@dptr\n",
+        ""
+      ],
+      [
+        1396,
+        "\tmov\tr7,dph\n\tmov\ta,dpl\n\tmov\tdptr,#_hold_code_10000_698\n\tmovx\t@dptr,a\n\tmov\ta,r7\n\tinc\tdptr\n\tmovx\t@dptr,a\n",
+        "\tmov\tr6, dpl\n\tmov\tr7, dph\n"
+      ],
+      [
+        1404,
+        "\tmov\tdptr,#_hold_code_10000_698\n\tmovx\ta,@dptr\n\tmov\tr6,a\n\tinc\tdptr\n\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ]
+    ]
+  },
+  "ch555_ak820.asm": {
+    "after": "e3ab1380734c8a27f13cf6f1833257251e0d2088d4287c3cfe1fbfd50f9c1ccc",
+    "before": "efd1bf015a7dbb94f22f42939f50029b14d88590b9076a8e32328fb64d44f625",
+    "edits": [
+      [
+        604,
+        "_publish_mask_10000_371:\n\t.ds 1\n",
+        ""
+      ],
+      [
+        623,
+        "\t.ds 1\n_ak820_usb_try_send_endpoint_10000_391:\n",
+        ""
+      ],
+      [
+        717,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_publish_mask_10000_371\n\tmovx\t@dptr,a\n",
+        "\tmov\tr7, dpl\n"
+      ],
+      [
+        729,
+        "\tmov\tdptr,#_publish_mask_10000_371\n\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ],
+      [
+        927,
+        "\tmovx\ta,@dptr\n",
+        ""
+      ],
+      [
+        1048,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_ak820_usb_try_send_endpoint_10000_391\n\tmovx\t@dptr,a\n",
+        "\tmov\tr7, dpl\n"
+      ],
+      [
+        1052,
+        "\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ]
+    ]
+  },
+  "keyboards/ajazz/ak820/ak820_rgb.asm": {
+    "after": "5402d0222acfee35441bddf6ec8c6eacbf99002f52a2c8ac27634520e9490bb3",
+    "before": "9898cb8cc84ed7074cebde571749a70b0a3fa53756e0ff1d2acc51b5730d1d86",
+    "edits": [
+      [
+        617,
+        "_rgb_matrix_set_color_all_r_10000_298:\n\t.ds 1\n_breathing_cie_value_10000_300:\n\t.ds 1\n",
+        ""
+      ],
+      [
+        638,
+        "\t.ds 1\n_ak820_rgb_adjust_action_10000_386:\n\t.ds 1\n_rgb_matrix_mode_mode_10000_442:\n",
+        ""
+      ],
+      [
+        1047,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_rgb_matrix_set_color_all_r_10000_298\n\tmovx\t@dptr,a\n",
+        "\tmov\tr7, dpl\n"
+      ],
+      [
+        1051,
+        "\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ],
+      [
+        1083,
+        "",
+        ";\tkeyboards/ajazz/ak820/ak820_rgb.c:211: uint8_t index = value >> 3;\n"
+      ],
+      [
+        1084,
+        "\tmov\tdptr,#_breathing_cie_value_10000_300\n\tmovx\t@dptr,a\n;\tkeyboards/ajazz/ak820/ak820_rgb.c:211: uint8_t index = value >> 3;\n\tmovx\ta,@dptr\n",
+        ""
+      ],
+      [
+        1817,
+        "\tmovx\ta,@dptr\n",
+        ""
+      ],
+      [
+        1966,
+        "\tmovx\ta,@dptr\n",
+        ""
+      ],
+      [
+        2138,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_ak820_rgb_adjust_action_10000_386\n\tmovx\t@dptr,a\n",
+        "\tmov\tr7, dpl\n"
+      ],
+      [
+        2142,
+        "\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ],
+      [
+        2194,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_rgb_matrix_mode_mode_10000_442\n\tmovx\t@dptr,a\n\tmovx\ta,@dptr\n\tmov\tdpl,a\n",
+        ""
+      ]
+    ]
+  },
+  "matrix.asm": {
+    "after": "af3c01854fbe816216cc331c7bde234a68f8e9f125884db563c756a16f18fdb7",
+    "before": "1cc6ba05f49b317b7c9f75de3a8041b0ed56629f722f01cb465576e9ec057cc7",
+    "edits": [
+      [
+        559,
+        "_matrix_is_on_row_10000_87:\n\t.ds 1\n_matrix_get_row_row_10000_89:\n\t.ds 1\n",
+        ""
+      ],
+      [
+        613,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_matrix_is_on_row_10000_87\n\tmovx\t@dptr,a\n",
+        "\tmov\tr7, dpl\n"
+      ],
+      [
+        617,
+        "\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ],
+      [
+        683,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_matrix_get_row_row_10000_89\n\tmovx\t@dptr,a\n",
+        "\tmov\tr7, dpl\n"
+      ],
+      [
+        687,
+        "\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ]
+    ]
+  },
+  "protocol/host.asm": {
+    "after": "9115ae04bb43f2876e3d234c25e7c9a9ec578d84a03cb486768d4a856d62cdef",
+    "before": "d22fcfc9e07136ba9de9af716f3ac94758cdd0ae7dd1b859a2a7ec09a54ad693",
+    "edits": [
+      [
+        557,
+        "_host_system_send_usage_10000_206:\n\t.ds 2\n_host_consumer_send_usage_10000_209:\n\t.ds 2\n",
+        ""
+      ],
+      [
+        782,
+        "\tmov\tr7,dph\n\tmov\ta,dpl\n\tmov\tdptr,#_host_system_send_usage_10000_206\n\tmovx\t@dptr,a\n\tmov\ta,r7\n\tinc\tdptr\n\tmovx\t@dptr,a\n",
+        "\tmov\tr6, dpl\n\tmov\tr7, dph\n"
+      ],
+      [
+        790,
+        "\tmov\tdptr,#_host_system_send_usage_10000_206\n\tmovx\ta,@dptr\n\tmov\tr6,a\n\tinc\tdptr\n\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ],
+      [
+        835,
+        "\tmov\tr7,dph\n\tmov\ta,dpl\n\tmov\tdptr,#_host_consumer_send_usage_10000_209\n\tmovx\t@dptr,a\n\tmov\ta,r7\n\tinc\tdptr\n\tmovx\t@dptr,a\n",
+        "\tmov\tr6, dpl\n\tmov\tr7, dph\n"
+      ],
+      [
+        843,
+        "\tmov\tdptr,#_host_consumer_send_usage_10000_209\n\tmovx\ta,@dptr\n\tmov\tr6,a\n\tinc\tdptr\n\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ]
+    ]
+  },
+  "protocol/report.asm": {
+    "after": "a24b621ddb291a6a8fbe32311d10a49008e644fa9c70c108c0bf2245d88db03e",
+    "before": "51a359f05f6e080924700fb56169e1fa41e6f7c855298ea153a724b7cfdf1f2a",
+    "edits": [
+      [
+        556,
+        "_KEYCODE2CONSUMER_key_10000_120:\n\t.ds 1\n",
+        ""
+      ],
+      [
+        638,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_KEYCODE2CONSUMER_key_10000_120\n\tmovx\t@dptr,a\n",
+        "\tmov\tr7, dpl\n"
+      ],
+      [
+        642,
+        "\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ]
+    ]
+  },
+  "protocol/usb_device_state.asm": {
+    "after": "ae26237811e4e524112b4baa264f1af32bec322dcc8dc04acca10d1109a76313",
+    "before": "d82b80bf4bc8e9978c1709c9c6cbca42d1af0cf5501000c2c1380d160ab3d26f",
+    "edits": [
+      [
+        549,
+        "_notify_usb_device_state_change_kb_usb_device_state_10000_47:\n\t.ds 1\n_notify_usb_device_state_change_usb_device_state_10000_52:\n\t.ds 1\n",
+        ""
+      ],
+      [
+        617,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_notify_usb_device_state_change_kb_usb_device_state_10000_47\n\tmovx\t@dptr,a\n",
+        ""
+      ],
+      [
+        621,
+        "\tmovx\ta,@dptr\n\tmov\tdpl,a\n",
+        ""
+      ],
+      [
+        646,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_notify_usb_device_state_change_usb_device_state_10000_52\n\tmovx\t@dptr,a\n",
+        ""
+      ],
+      [
+        650,
+        "\tmovx\ta,@dptr\n\tmov\tdpl,a\n",
+        ""
+      ],
+      [
+        669,
+        "\tmovx\ta,@dptr\n",
+        ""
+      ],
+      [
+        717,
+        "\tmovx\ta,@dptr\n",
+        ""
+      ]
+    ]
+  },
+  "quantum/action.asm": {
+    "after": "c37a46e0e6796a981ea61bd19ccde6bfcb384d3489af45808bd808f792dee9c4",
+    "before": "7fc3f2d7bc45f13987d8763a936a15a66407c6f78af6a46f332588f9346c997d",
+    "edits": [
+      [
+        649,
+        "_process_record_handler_key_100001_801:\n\t.ds 1\n",
+        ""
+      ],
+      [
+        661,
+        "_tap_code_delay_code_10000_894:\n\t.ds 1\n_tap_code_code_10000_901:\n\t.ds 1\n_register_mods_mods_10000_903:\n\t.ds 1\n_unregister_mods_mods_10000_907:\n\t.ds 1\n_register_weak_mods_mods_10000_911:\n\t.ds 1\n_unregister_weak_mods_mods_10000_915:\n\t.ds 1\n",
+        ""
+      ],
+      [
+        1733,
+        "\tmovx\ta,@dptr\n",
+        ""
+      ],
+      [
+        1858,
+        "\tmovx\ta,@dptr\n",
+        ""
+      ],
+      [
+        1982,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_tap_code_delay_code_10000_894\n\tmovx\t@dptr,a\n",
+        ""
+      ],
+      [
+        1986,
+        "\tmovx\ta,@dptr\n\tmov\tr7,a\n\tmov\tdpl,a\n",
+        "\tmov  r7,dpl\n"
+      ],
+      [
+        2027,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_tap_code_code_10000_901\n\tmovx\t@dptr,a\n",
+        "\tmov\tr7, dpl\n"
+      ],
+      [
+        2031,
+        "\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ],
+      [
+        2062,
+        "",
+        ";\tquantum/action.c:1437: if (mods) {\n"
+      ],
+      [
+        2063,
+        "\tmov\tdptr,#_register_mods_mods_10000_903\n\tmovx\t@dptr,a\n;\tquantum/action.c:1437: if (mods) {\n\tmovx\ta,@dptr\n\tmov\tr7,a\n\tmovx\ta,@dptr\n",
+        "\tmov\tr6,a\n"
+      ],
+      [
+        2071,
+        "\tmov\tdpl, r7\n",
+        "\tmov\tdpl, r6\n"
+      ],
+      [
+        2088,
+        "",
+        ";\tquantum/action.c:1448: if (mods) {\n"
+      ],
+      [
+        2089,
+        "\tmov\tdptr,#_unregister_mods_mods_10000_907\n\tmovx\t@dptr,a\n;\tquantum/action.c:1448: if (mods) {\n\tmovx\ta,@dptr\n\tmov\tr7,a\n\tmovx\ta,@dptr\n",
+        "\tmov\tr6,a\n"
+      ],
+      [
+        2097,
+        "\tmov\tdpl, r7\n",
+        "\tmov\tdpl, r6\n"
+      ],
+      [
+        2114,
+        "",
+        ";\tquantum/action.c:1459: if (mods) {\n"
+      ],
+      [
+        2115,
+        "\tmov\tdptr,#_register_weak_mods_mods_10000_911\n\tmovx\t@dptr,a\n;\tquantum/action.c:1459: if (mods) {\n\tmovx\ta,@dptr\n\tmov\tr7,a\n\tmovx\ta,@dptr\n",
+        "\tmov\tr6,a\n"
+      ],
+      [
+        2123,
+        "\tmov\tdpl, r7\n",
+        "\tmov\tdpl, r6\n"
+      ],
+      [
+        2140,
+        "",
+        ";\tquantum/action.c:1470: if (mods) {\n"
+      ],
+      [
+        2141,
+        "\tmov\tdptr,#_unregister_weak_mods_mods_10000_915\n\tmovx\t@dptr,a\n;\tquantum/action.c:1470: if (mods) {\n\tmovx\ta,@dptr\n\tmov\tr7,a\n\tmovx\ta,@dptr\n",
+        "\tmov\tr6,a\n"
+      ],
+      [
+        2149,
+        "\tmov\tdpl, r7\n",
+        "\tmov\tdpl, r6\n"
+      ]
+    ]
+  },
+  "quantum/action_layer.asm": {
+    "after": "da15165eea87a68f26e8dc6c7723594cfb86413daa81119dd754db4eae795178",
+    "before": "273bce566a850865e600c10dc4561191b265bc51d2d190ccaf956fc02d4b2e43",
+    "edits": [
+      [
+        567,
+        "_default_layer_state_set_user_state_10000_362:\n\t.ds 1\n_default_layer_state_set_kb_state_10000_364:\n\t.ds 1\n",
+        ""
+      ],
+      [
+        572,
+        "\t.ds 1\n_default_layer_set_state_10000_371:\n",
+        ""
+      ],
+      [
+        589,
+        "_layer_hold_on_layer_10000_384:\n\t.ds 1\n_layer_hold_off_layer_10000_388:\n\t.ds 1\n_layer_state_set_user_state_10000_395:\n\t.ds 1\n_layer_state_set_kb_state_10000_397:\n\t.ds 1\n_layer_state_set_state_10000_399:\n\t.ds 1\n_layer_or_state_10000_420:\n\t.ds 1\n_layer_and_state_10000_422:\n\t.ds 1\n_layer_xor_state_10000_424:\n\t.ds 1\n",
+        ""
+      ],
+      [
+        608,
+        "\t.ds 2\n_ak820_cache_keycode_position_10000_428:\n",
+        ""
+      ],
+      [
+        739,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_default_layer_state_set_user_state_10000_362\n\tmovx\t@dptr,a\n",
+        ""
+      ],
+      [
+        743,
+        "\tmovx\ta,@dptr\n",
+        ""
+      ],
+      [
+        745,
+        "\tmov\tdpl,a\n",
+        ""
+      ],
+      [
+        757,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_default_layer_state_set_kb_state_10000_364\n\tmovx\t@dptr,a\n",
+        ""
+      ],
+      [
+        761,
+        "\tmovx\ta,@dptr\n\tmov\tdpl,a\n",
+        ""
+      ],
+      [
+        779,
+        "\tmovx\ta,@dptr\n",
+        ""
+      ],
+      [
+        804,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_default_layer_set_state_10000_371\n\tmovx\t@dptr,a\n",
+        ""
+      ],
+      [
+        808,
+        "\tmovx\ta,@dptr\n\tmov\tdpl,a\n",
+        ""
+      ],
+      [
+        909,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_layer_hold_on_layer_10000_384\n\tmovx\t@dptr,a\n\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        "\tmov\tr7, dpl\n"
+      ],
+      [
+        959,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_layer_hold_off_layer_10000_388\n\tmovx\t@dptr,a\n\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        "\tmov\tr7, dpl\n"
+      ],
+      [
+        1037,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_layer_state_set_user_state_10000_395\n\tmovx\t@dptr,a\n",
+        ""
+      ],
+      [
+        1041,
+        "\tmovx\ta,@dptr\n",
+        ""
+      ],
+      [
+        1043,
+        "\tmov\tdpl,a\n",
+        ""
+      ],
+      [
+        1055,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_layer_state_set_kb_state_10000_397\n\tmovx\t@dptr,a\n",
+        ""
+      ],
+      [
+        1059,
+        "\tmovx\ta,@dptr\n\tmov\tdpl,a\n",
+        ""
+      ],
+      [
+        1073,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_layer_state_set_state_10000_399\n\tmovx\t@dptr,a\n",
+        "\tmov\tr7, dpl\n"
+      ],
+      [
+        1077,
+        "\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ],
+      [
+        1080,
+        "",
+        "\tmov\ta,r7\n"
+      ],
+      [
+        1113,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_layer_or_state_10000_420\n\tmovx\t@dptr,a\n",
+        "\tmov\tr7, dpl\n"
+      ],
+      [
+        1117,
+        "\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ],
+      [
+        1135,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_layer_and_state_10000_422\n\tmovx\t@dptr,a\n",
+        "\tmov\tr7, dpl\n"
+      ],
+      [
+        1141,
+        "\tmov\tr7,a\n\tmov\tdptr,#_layer_and_state_10000_422\n\tmovx\ta,@dptr\n\tanl\tar7,a\n\tmov\tdpl, r7\n",
+        "\tmov\tr6,a\n\tmov\ta,r7\n\tanl\tar6,a\n\tmov\tdpl, r6\n"
+      ],
+      [
+        1158,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_layer_xor_state_10000_424\n\tmovx\t@dptr,a\n",
+        "\tmov\tr7, dpl\n"
+      ],
+      [
+        1162,
+        "\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ],
+      [
+        1230,
+        "\tmov\tr7,dph\n\tmov\ta,dpl\n\tmov\tdptr,#_ak820_cache_keycode_position_10000_428\n\tmovx\t@dptr,a\n\tmov\ta,r7\n\tinc\tdptr\n\tmovx\t@dptr,a\n",
+        ""
+      ],
+      [
+        1238,
+        "\tmov\tdptr,#_ak820_cache_keycode_position_10000_428\n\tmovx\ta,@dptr\n\tmov\tr6,a\n\tinc\tdptr\n\tmovx\ta,@dptr\n\tmov\tr7,a\n\tmov\tdpl, r6\n\tmov\tdph, r7\n",
+        ""
+      ]
+    ]
+  },
+  "quantum/action_util.asm": {
+    "after": "485e9c47708b0bfb8295956159e40e863c60f7e93d71a19eebbbcb36058dc69d",
+    "before": "ae510b706f6c6d489cb25bbf464d9ad6d742eaa0d30c5df091de34947553a8ca",
+    "edits": [
+      [
+        612,
+        "_add_owned_mods_mods_10000_410:\n\t.ds 1\n_del_owned_mods_mods_10000_412:\n\t.ds 1\n_add_owned_weak_mods_mods_10000_414:\n\t.ds 1\n_del_owned_weak_mods_mods_10000_416:\n\t.ds 1\n",
+        ""
+      ],
+      [
+        634,
+        "_owned_usage_key_code_10000_470:\n\t.ds 1\n",
+        ""
+      ],
+      [
+        646,
+        "_add_weak_mods_mods_10000_521:\n\t.ds 1\n_del_weak_mods_mods_10000_523:\n\t.ds 1\n",
+        ""
+      ],
+      [
+        980,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_add_owned_mods_mods_10000_410\n\tmovx\t@dptr,a\n\tmovx\ta,@dptr\n\tmov\tr6,a\n\tmov\tr7,#0x00\n\torl\tar7,#0x01\n\tmov\tdpl, r6\n\tmov\tdph, r7\n",
+        "\tmov\tr7, dpl\n\tmov\tr6,#0x00\n\torl\tar6,#0x01\n\tmov\tdpl, r7\n\tmov\tdph, r6\n"
+      ],
+      [
+        1000,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_del_owned_mods_mods_10000_412\n\tmovx\t@dptr,a\n\tmovx\ta,@dptr\n\tmov\tr6,a\n\tmov\tr7,#0x00\n\tmov\tdpl, r6\n\tmov\tdph, r7\n",
+        "\tmov\tr6,#0x00\n\tmov\tdph, r6\n"
+      ],
+      [
+        1019,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_add_owned_weak_mods_mods_10000_414\n\tmovx\t@dptr,a\n\tmovx\ta,@dptr\n\tmov\tr6,a\n\tmov\tr7,#0x00\n\torl\tar7,#0x03\n\tmov\tdpl, r6\n\tmov\tdph, r7\n",
+        "\tmov\tr7, dpl\n\tmov\tr6,#0x00\n\torl\tar6,#0x03\n\tmov\tdpl, r7\n\tmov\tdph, r6\n"
+      ],
+      [
+        1039,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_del_owned_weak_mods_mods_10000_416\n\tmovx\t@dptr,a\n\tmovx\ta,@dptr\n\tmov\tr6,a\n\tmov\tr7,#0x00\n\torl\tar7,#0x02\n\tmov\tdpl, r6\n\tmov\tdph, r7\n",
+        "\tmov\tr7, dpl\n\tmov\tr6,#0x00\n\torl\tar6,#0x02\n\tmov\tdpl, r7\n\tmov\tdph, r6\n"
+      ],
+      [
+        1215,
+        "\tmovx\ta,@dptr\n",
+        ""
+      ],
+      [
+        1328,
+        "\tmovx\ta,@dptr\n",
+        ""
+      ],
+      [
+        1511,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_owned_usage_key_code_10000_470\n\tmovx\t@dptr,a\n",
+        "\tmov\tr7, dpl\n"
+      ],
+      [
+        1515,
+        "\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ],
+      [
+        2070,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_add_weak_mods_mods_10000_521\n\tmovx\t@dptr,a\n",
+        "\tmov\tr7, dpl\n"
+      ],
+      [
+        2074,
+        "\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ],
+      [
+        2092,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_del_weak_mods_mods_10000_523\n\tmovx\t@dptr,a\n",
+        "\tmov\ta, dpl\n"
+      ],
+      [
+        2096,
+        "\tmovx\ta,@dptr\n",
+        ""
+      ]
+    ]
+  },
+  "quantum/caps_word.asm": {
+    "after": "5b155a2a6f380a9093a59bec46ef76fd3720e6e8c7ea151c72d726cae6cb292f",
+    "before": "47822bd5e086aa203fc4338f52271b29dfd47b371132d150db393cfabfa4a678",
+    "edits": [
+      [
+        556,
+        "_caps_word_press_user_keycode_10000_263:\n\t.ds 2\n",
+        ""
+      ],
+      [
+        769,
+        "\tmov\tr7,dph\n\tmov\ta,dpl\n\tmov\tdptr,#_caps_word_press_user_keycode_10000_263\n\tmovx\t@dptr,a\n\tmov\ta,r7\n\tinc\tdptr\n\tmovx\t@dptr,a\n",
+        "\tmov\tr6, dpl\n\tmov\tr7, dph\n"
+      ],
+      [
+        777,
+        "\tmov\tdptr,#_caps_word_press_user_keycode_10000_263\n\tmovx\ta,@dptr\n\tmov\tr6,a\n\tinc\tdptr\n\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ]
+    ]
+  },
+  "quantum/dynamic_keymap.asm": {
+    "after": "18fc0d488be54bfb0a5603bcf34e536f35386190f0757f515c6553601d5f3580",
+    "before": "ffd222e516e71e80b7dd776dec66cfeb4a9796bf1dac14625c47592689e383e5",
+    "edits": [
+      [
+        634,
+        "_ak820_extension_valid_kind_10000_479:\n\t.ds 1\n",
+        ""
+      ],
+      [
+        637,
+        "\t.ds 1\n_ak820_extension_address_kind_10000_485:\n",
+        ""
+      ],
+      [
+        656,
+        "_dynamic_keymap_get_alt_repeat_index_10000_500:\n\t.ds 1\n",
+        ""
+      ],
+      [
+        660,
+        "_dynamic_keymap_set_alt_repeat_index_10000_502:\n\t.ds 1\n",
+        ""
+      ],
+      [
+        664,
+        "_dynamic_keymap_get_tap_dance_index_10000_504:\n\t.ds 1\n",
+        ""
+      ],
+      [
+        668,
+        "_dynamic_keymap_set_tap_dance_index_10000_506:\n\t.ds 1\n",
+        ""
+      ],
+      [
+        672,
+        "_dynamic_keymap_get_combo_index_10000_508:\n\t.ds 1\n",
+        ""
+      ],
+      [
+        676,
+        "_dynamic_keymap_set_combo_index_10000_510:\n\t.ds 1\n",
+        ""
+      ],
+      [
+        680,
+        "_dynamic_keymap_get_key_override_index_10000_512:\n\t.ds 1\n",
+        ""
+      ],
+      [
+        684,
+        "_dynamic_keymap_set_key_override_index_10000_514:\n\t.ds 1\n",
+        ""
+      ],
+      [
+        706,
+        "_dynamic_keymap_get_buffer_offset_10000_541:\n\t.ds 2\n",
+        ""
+      ],
+      [
+        722,
+        "_keycode_at_keymap_location_layer_num_10000_560:\n\t.ds 1\n",
+        ""
+      ],
+      [
+        727,
+        "\t.ds 1\n_keycode_at_encodermap_location_layer_num_10000_562:\n",
+        ""
+      ],
+      [
+        739,
+        "\t.ds 2\n_dynamic_keymap_macro_set_buffer_offset_10000_570:\n\t.ds 2\n_decode_keycode_kc_10000_574:\n",
+        ""
+      ],
+      [
+        942,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_ak820_extension_valid_kind_10000_479\n\tmovx\t@dptr,a\n",
+        "\tmov\tr7, dpl\n"
+      ],
+      [
+        946,
+        "\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ],
+      [
+        1027,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_ak820_extension_address_kind_10000_485\n\tmovx\t@dptr,a\n",
+        "\tmov\tr7, dpl\n"
+      ],
+      [
+        1031,
+        "\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ],
+      [
+        1355,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_dynamic_keymap_get_alt_repeat_index_10000_500\n\tmovx\t@dptr,a\n",
+        "\tmov\tr7, dpl\n"
+      ],
+      [
+        1359,
+        "\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ],
+      [
+        1390,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_dynamic_keymap_set_alt_repeat_index_10000_502\n\tmovx\t@dptr,a\n",
+        "\tmov\tr7, dpl\n"
+      ],
+      [
+        1394,
+        "\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ],
+      [
+        1425,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_dynamic_keymap_get_tap_dance_index_10000_504\n\tmovx\t@dptr,a\n",
+        "\tmov\tr7, dpl\n"
+      ],
+      [
+        1429,
+        "\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ],
+      [
+        1460,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_dynamic_keymap_set_tap_dance_index_10000_506\n\tmovx\t@dptr,a\n",
+        "\tmov\tr7, dpl\n"
+      ],
+      [
+        1464,
+        "\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ],
+      [
+        1495,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_dynamic_keymap_get_combo_index_10000_508\n\tmovx\t@dptr,a\n",
+        "\tmov\tr7, dpl\n"
+      ],
+      [
+        1499,
+        "\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ],
+      [
+        1530,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_dynamic_keymap_set_combo_index_10000_510\n\tmovx\t@dptr,a\n",
+        "\tmov\tr7, dpl\n"
+      ],
+      [
+        1534,
+        "\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ],
+      [
+        1565,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_dynamic_keymap_get_key_override_index_10000_512\n\tmovx\t@dptr,a\n",
+        "\tmov\tr7, dpl\n"
+      ],
+      [
+        1569,
+        "\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ],
+      [
+        1600,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_dynamic_keymap_set_key_override_index_10000_514\n\tmovx\t@dptr,a\n",
+        "\tmov\tr7, dpl\n"
+      ],
+      [
+        1604,
+        "\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ],
+      [
+        2091,
+        "\tmov\tr7,dph\n\tmov\ta,dpl\n\tmov\tdptr,#_dynamic_keymap_get_buffer_offset_10000_541\n\tmovx\t@dptr,a\n\tmov\ta,r7\n\tinc\tdptr\n\tmovx\t@dptr,a\n",
+        "\tmov\tr6, dpl\n\tmov\tr7, dph\n"
+      ],
+      [
+        2099,
+        "\tmov\tdptr,#_dynamic_keymap_get_buffer_offset_10000_541\n\tmovx\ta,@dptr\n\tmov\tr6,a\n\tinc\tdptr\n\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ],
+      [
+        2463,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_keycode_at_keymap_location_layer_num_10000_560\n\tmovx\t@dptr,a\n",
+        "\tmov\tr7, dpl\n"
+      ],
+      [
+        2467,
+        "\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ],
+      [
+        2496,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_keycode_at_encodermap_location_layer_num_10000_562\n\tmovx\t@dptr,a\n",
+        "\tmov\tr7, dpl\n"
+      ],
+      [
+        2500,
+        "\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ],
+      [
+        2621,
+        "\tmov\tr7,dph\n\tmov\ta,dpl\n\tmov\tdptr,#_dynamic_keymap_macro_set_buffer_offset_10000_570\n\tmovx\t@dptr,a\n\tmov\ta,r7\n\tinc\tdptr\n\tmovx\t@dptr,a\n",
+        "\tmov\tr6, dpl\n\tmov\tr7, dph\n"
+      ],
+      [
+        2629,
+        "\tmov\tdptr,#_dynamic_keymap_macro_set_buffer_offset_10000_570\n\tmovx\ta,@dptr\n\tmov\tr6,a\n\tinc\tdptr\n\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ],
+      [
+        2689,
+        "\tmov\tr7,dph\n\tmov\ta,dpl\n\tmov\tdptr,#_decode_keycode_kc_10000_574\n\tmovx\t@dptr,a\n\tmov\ta,r7\n\tinc\tdptr\n\tmovx\t@dptr,a\n",
+        "\tmov\tr6, dpl\n\tmov\tr7, dph\n"
+      ],
+      [
+        2697,
+        "\tmov\tdptr,#_decode_keycode_kc_10000_574\n\tmovx\ta,@dptr\n\tmov\tr6,a\n\tinc\tdptr\n\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ]
+    ]
+  },
+  "quantum/eeconfig.asm": {
+    "after": "01d4e4c38908ef3bdf028bcb83efd941322778fa963dae745d17278d6e16e441",
+    "before": "229a4ced5c2bc05a680cddc08a596a4c90bea23366973aba15d254e7ac6abde9",
+    "edits": [
+      [
+        564,
+        "_eeconfig_update_default_layer_val_10000_283:\n\t.ds 1\n",
+        ""
+      ],
+      [
+        903,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_eeconfig_update_default_layer_val_10000_283\n\tmovx\t@dptr,a\n",
+        "\tmov\ta, dpl\n"
+      ],
+      [
+        907,
+        "\tmovx\ta,@dptr\n",
+        ""
+      ]
+    ]
+  },
+  "quantum/encoder.asm": {
+    "after": "f10316ed008d0ffaa2d4feb71b6c8165c748e8728b6ae1909ce684090650348b",
+    "before": "866ae69da542f402d6e303571c8a34674668f378884094c76ad93e3686f5a6f0",
+    "edits": [
+      [
+        548,
+        "_encoder_exec_mapping_index_10000_167:\n\t.ds 1\n",
+        ""
+      ],
+      [
+        677,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_encoder_exec_mapping_index_10000_167\n\tmovx\t@dptr,a\n",
+        "\tmov\tr7, dpl\n"
+      ],
+      [
+        681,
+        "\tmovx\ta,@dptr\n",
+        ""
+      ],
+      [
+        683,
+        "",
+        "\tmov\ta,r7\n"
+      ]
+    ]
+  },
+  "quantum/keyboard.asm": {
+    "after": "7d417e603ff1381e9c1a38c977bd95a226062011d7cdb7ae808d4608810c932a",
+    "before": "87e69ea355c96daab90ad6a358f537f1ed174cfd3b1a71bd9aa0f71f866c7eec",
+    "edits": [
+      [
+        580,
+        "_switch_events_row_10000_509:\n\t.ds 1\n",
+        ""
+      ],
+      [
+        854,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_switch_events_row_10000_509\n\tmovx\t@dptr,a\n",
+        "\tmov\tr7, dpl\n"
+      ],
+      [
+        858,
+        "\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ]
+    ]
+  },
+  "quantum/keymap_introspection.asm": {
+    "after": "b91aea88821650e74e1babb1bb0bca7cf7c2e5fad9d8ecfd59e58f0a69725854",
+    "before": "6e2714287b573c2a6c97aee8aaf0bcba2ffa78ac333a72fe6f8efdd970433660",
+    "edits": [
+      [
+        553,
+        "_keycode_at_encodermap_location_raw_layer_num_10000_646:\n\t.ds 1\n",
+        ""
+      ],
+      [
+        696,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_keycode_at_encodermap_location_raw_layer_num_10000_646\n\tmovx\t@dptr,a\n",
+        "\tmov\tr7, dpl\n"
+      ],
+      [
+        700,
+        "\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ]
+    ]
+  },
+  "quantum/process_keycode/process_caps_word.asm": {
+    "after": "0b295b29c79c53c4e325a7de13c127e4604dc6d7fae28e53ac809eca11abaa1e",
+    "before": "72b07648d30bdec7d06beaf90fd385a9efa7ed4651af99d30b474b2eb1448ec6",
+    "edits": [
+      [
+        569,
+        "_ak820_caps_word_configure_ru_10000_270:\n\t.ds 1\n_ak820_caps_word_select_keycode_10000_273:\n\t.ds 2\n",
+        ""
+      ],
+      [
+        634,
+        "",
+        ";\tquantum/process_keycode/process_caps_word.c:37: if (caps_word_ru != (ru != 0)) caps_word_off();\n"
+      ],
+      [
+        635,
+        "\tmov\tdptr,#_ak820_caps_word_configure_ru_10000_270\n\tmovx\t@dptr,a\n;\tquantum/process_keycode/process_caps_word.c:37: if (caps_word_ru != (ru != 0)) caps_word_off();\n\tmovx\ta,@dptr\n",
+        ""
+      ],
+      [
+        666,
+        "\tmov\tr7,dph\n\tmov\ta,dpl\n\tmov\tdptr,#_ak820_caps_word_select_keycode_10000_273\n\tmovx\t@dptr,a\n\tmov\ta,r7\n\tinc\tdptr\n\tmovx\t@dptr,a\n",
+        "\tmov\tr6, dpl\n\tmov\tr7, dph\n"
+      ],
+      [
+        674,
+        "\tmov\tdptr,#_ak820_caps_word_select_keycode_10000_273\n\tmovx\ta,@dptr\n\tmov\tr6,a\n\tinc\tdptr\n\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ]
+    ]
+  },
+  "quantum/process_keycode/process_grave_esc.asm": {
+    "after": "6f3d243f8fce50c85ed4509d9d1104fe3800e6954f96cc477a5c22badc23db25",
+    "before": "39074f3dd7e416f029d1e0e8901655aee7c76bc5beb012505e52bc951888b7f3",
+    "edits": [
+      [
+        550,
+        "_process_grave_esc_keycode_10000_297:\n\t.ds 2\n",
+        ""
+      ],
+      [
+        608,
+        "\tmov\tr7,dph\n\tmov\ta,dpl\n\tmov\tdptr,#_process_grave_esc_keycode_10000_297\n\tmovx\t@dptr,a\n\tmov\ta,r7\n\tinc\tdptr\n\tmovx\t@dptr,a\n",
+        "\tmov\tr6, dpl\n\tmov\tr7, dph\n"
+      ],
+      [
+        616,
+        "\tmov\tdptr,#_process_grave_esc_keycode_10000_297\n\tmovx\ta,@dptr\n\tmov\tr6,a\n\tinc\tdptr\n\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ]
+    ]
+  },
+  "quantum/process_keycode/process_rgb.asm": {
+    "after": "7259a1a8d78477a213f821c0c6b60a733b198a58d50f0d3817f7be61c826d3ef",
+    "before": "ecc3b1fa93bc11a3e10003171801f9dc6d6512108f057fa539201040a4fb32c9",
+    "edits": [
+      [
+        548,
+        "_process_rgb_keycode_10000_283:\n\t.ds 2\n",
+        ""
+      ],
+      [
+        604,
+        "\tmov\tr7,dph\n\tmov\ta,dpl\n\tmov\tdptr,#_process_rgb_keycode_10000_283\n\tmovx\t@dptr,a\n\tmov\ta,r7\n\tinc\tdptr\n\tmovx\t@dptr,a\n",
+        "\tmov\tr6, dpl\n\tmov\tr7, dph\n"
+      ],
+      [
+        612,
+        "\tmov\tdptr,#_process_rgb_keycode_10000_283\n\tmovx\ta,@dptr\n\tmov\tr6,a\n\tinc\tdptr\n\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ]
+    ]
+  },
+  "quantum/process_keycode/process_tri_layer.asm": {
+    "after": "1f36be0c2857600621167432ffdafcb152695f1eda0bc7f2643dbfab331c7f9e",
+    "before": "9ef69edbb8c7b9d1c0f3541408954098146c7b4e5343f78fc120728993b07a32",
+    "edits": [
+      [
+        550,
+        "_process_tri_layer_keycode_10000_271:\n\t.ds 2\n",
+        ""
+      ],
+      [
+        627,
+        "\tmov\tr7,dph\n\tmov\ta,dpl\n\tmov\tdptr,#_process_tri_layer_keycode_10000_271\n\tmovx\t@dptr,a\n\tmov\ta,r7\n\tinc\tdptr\n\tmovx\t@dptr,a\n",
+        "\tmov\tr6, dpl\n\tmov\tr7, dph\n"
+      ],
+      [
+        635,
+        "\tmov\tdptr,#_process_tri_layer_keycode_10000_271\n\tmovx\ta,@dptr\n\tmov\tr6,a\n\tinc\tdptr\n\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ]
+    ]
+  },
+  "quantum/quantum.asm": {
+    "after": "38fd0e7ec5945c9405bf1a6fd1ae6d99d6180c8dbfaddace3e0075a79baf1f38",
+    "before": "6f24d06014c13664a1b30ed4e781be2bbd299627bc0b1063f90fbe454e160e8b",
+    "edits": [
+      [
+        596,
+        "_extract_mod_bits_code_10000_679:\n\t.ds 2\n",
+        ""
+      ],
+      [
+        611,
+        "\t.ds 2\n_process_ak820_nkro_keycode_10000_750:\n",
+        ""
+      ],
+      [
+        703,
+        "\tmov\tr7,dph\n\tmov\ta,dpl\n\tmov\tdptr,#_extract_mod_bits_code_10000_679\n\tmovx\t@dptr,a\n\tmov\ta,r7\n\tinc\tdptr\n\tmovx\t@dptr,a\n",
+        ""
+      ],
+      [
+        711,
+        "\tmov\tdptr,#_extract_mod_bits_code_10000_679\n\tmovx\ta,@dptr\n\tinc\tdptr\n\tmovx\ta,@dptr\n",
+        ""
+      ],
+      [
+        716,
+        "",
+        "\tmov\ta,dph\n"
+      ],
+      [
+        1271,
+        "\tmov\tr7,dph\n\tmov\ta,dpl\n\tmov\tdptr,#_process_ak820_nkro_keycode_10000_750\n\tmovx\t@dptr,a\n\tmov\ta,r7\n\tinc\tdptr\n\tmovx\t@dptr,a\n",
+        "\tmov\tr6, dpl\n\tmov\tr7, dph\n"
+      ],
+      [
+        1279,
+        "\tmov\tdptr,#_process_ak820_nkro_keycode_10000_750\n\tmovx\ta,@dptr\n\tmov\tr6,a\n\tinc\tdptr\n\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ]
+    ]
+  },
+  "quantum/repeat_key.asm": {
+    "after": "4c88cc4995f8e6a11d5da3bef35378be31f43638375ab98c883df1db08ab4bfb",
+    "before": "4e9fa7247ffa91cefad6286e951971cdf90473f532a6dd7726cce6d585f96b45",
+    "edits": [
+      [
+        564,
+        "_set_last_mods_mods_10000_173:\n\t.ds 1\n",
+        ""
+      ],
+      [
+        662,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_set_last_mods_mods_10000_173\n\tmovx\t@dptr,a\n",
+        "\tmov\ta, dpl\n"
+      ],
+      [
+        666,
+        "\tmovx\ta,@dptr\n",
+        ""
+      ],
+      [
+        740,
+        "\tmovx\ta,@dptr\n",
+        ""
+      ]
+    ]
+  },
+  "quantum/send_string/send_string.asm": {
+    "after": "d3c901e56fc4f3f95fa8f4876c84b072b427f17a8f44cd1f0aa6eba4f2f3de2d",
+    "before": "9ef854a25690feebbe499aec5acd15699c4959989fb03dbfc709005c6cb2e9fd",
+    "edits": [
+      [
+        549,
+        "_send_char_ascii_code_10000_244:\n\t.ds 1\n",
+        ""
+      ],
+      [
+        603,
+        "",
+        ";\tquantum/send_string/send_string.c:250: uint8_t encoded_keycode = pgm_read_byte(&ascii_to_keycode_lut[ascii_index]);\n"
+      ],
+      [
+        604,
+        "\tmov\tdptr,#_send_char_ascii_code_10000_244\n\tmovx\t@dptr,a\n;\tquantum/send_string/send_string.c:248: uint8_t ascii_index = (uint8_t)ascii_code;\n\tmovx\ta,@dptr\n;\tquantum/send_string/send_string.c:250: uint8_t encoded_keycode = pgm_read_byte(&ascii_to_keycode_lut[ascii_index]);\n",
+        ""
+      ]
+    ]
+  },
+  "quantum/tri_layer.asm": {
+    "after": "f459876918b3d8491859bc2682262803340567d9b51a5cd113672b59a0804523",
+    "before": "cf473ca5fbe6a602fab06d1a1e78ace74eeb4276ff7df6bd11ff0f1337644b5a",
+    "edits": [
+      [
+        543,
+        "_ak820_tri_layer_derived_state_10000_178:\n\t.ds 1\n",
+        ""
+      ],
+      [
+        607,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_ak820_tri_layer_derived_state_10000_178\n\tmovx\t@dptr,a\n",
+        "\tmov\tr7, dpl\n"
+      ],
+      [
+        611,
+        "\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ]
+    ]
+  },
+  "quantum/via.asm": {
+    "after": "a79a6b8db85e8882ec8c73cbaa1db83039a882ff4cfa72c12450e0f16bc720f8",
+    "before": "aa58972f9ddd129b03a34a5524d0acc4b513f64757c620029baf36c3e168e2bb",
+    "edits": [
+      [
+        692,
+        "\tmovx\ta,@dptr\n",
+        ""
+      ]
+    ]
+  },
+  "quantum/vial.asm": {
+    "after": "6b3fbd09010e512b9442bf75e53d1c425f89f8218942e4f993084ab1cd6d0188",
+    "before": "9d52c34c329dbea53ff1505d73635b24b28900ae5a2bc814a2a940bbe3674064",
+    "edits": [
+      [
+        588,
+        "_vial_keycode_firewall_in_10000_687:\n\t.ds 2\n_vial_fill_packet_value_10000_690:\n\t.ds 1\n",
+        ""
+      ],
+      [
+        606,
+        "_vial_keycode_down_keycode_10000_742:\n\t.ds 2\n_vial_keycode_up_keycode_10000_744:\n\t.ds 2\n_vial_keycode_tap_keycode_10000_746:\n\t.ds 2\n",
+        ""
+      ],
+      [
+        841,
+        "\tmov\tr7,dph\n\tmov\ta,dpl\n\tmov\tdptr,#_vial_keycode_firewall_in_10000_687\n\tmovx\t@dptr,a\n\tmov\ta,r7\n\tinc\tdptr\n\tmovx\t@dptr,a\n",
+        "\tmov\tr6, dpl\n\tmov\tr7, dph\n"
+      ],
+      [
+        849,
+        "\tmov\tdptr,#_vial_keycode_firewall_in_10000_687\n\tmovx\ta,@dptr\n\tmov\tr6,a\n\tinc\tdptr\n\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ],
+      [
+        880,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_vial_fill_packet_value_10000_690\n\tmovx\t@dptr,a\n",
+        "\tmov\tr7, dpl\n"
+      ],
+      [
+        884,
+        "\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ],
+      [
+        1892,
+        "\tmov\tr7,dph\n\tmov\ta,dpl\n\tmov\tdptr,#_vial_keycode_down_keycode_10000_742\n\tmovx\t@dptr,a\n\tmov\ta,r7\n\tinc\tdptr\n\tmovx\t@dptr,a\n\tmov\tdptr,#_vial_keycode_down_keycode_10000_742\n\tmovx\ta,@dptr\n\tmov\tr6,a\n\tinc\tdptr\n\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        "\tmov\tr6, dpl\n\tmov\tr7, dph\n"
+      ],
+      [
+        1921,
+        "\tmov\tr7,dph\n\tmov\ta,dpl\n\tmov\tdptr,#_vial_keycode_up_keycode_10000_744\n\tmovx\t@dptr,a\n\tmov\ta,r7\n\tinc\tdptr\n\tmovx\t@dptr,a\n\tmov\tdptr,#_vial_keycode_up_keycode_10000_744\n\tmovx\ta,@dptr\n\tmov\tr6,a\n\tinc\tdptr\n\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        "\tmov\tr6, dpl\n\tmov\tr7, dph\n"
+      ],
+      [
+        1951,
+        "\tmov\tr7,dph\n\tmov\ta,dpl\n\tmov\tdptr,#_vial_keycode_tap_keycode_10000_746\n\tmovx\t@dptr,a\n\tmov\ta,r7\n\tinc\tdptr\n\tmovx\t@dptr,a\n",
+        ""
+      ],
+      [
+        1959,
+        "\tmov\tdptr,#_vial_keycode_tap_keycode_10000_746\n\tmovx\ta,@dptr\n\tmov\tr6,a\n\tinc\tdptr\n\tmovx\ta,@dptr\n\tmov\tr7,a\n\tmov\tdpl, r6\n\tmov\tdph, r7\n",
+        "\tmov\tr6,dpl\n\tmov  r7,dph\n"
+      ]
+    ]
+  },
+  "quantum/vialrgb.asm": {
+    "after": "5edec4439eba2ab518a083ace7df0a83a182d0cc343ffb69e27577b09a0dd74b",
+    "before": "cfa6e474d3efdd7d4526abf377f4237e82481def3be861988e8c6427aabe5399",
+    "edits": [
+      [
+        575,
+        "_direct_generation_matches_offset_10000_269:\n\t.ds 1\n",
+        ""
+      ],
+      [
+        581,
+        "_qmk_id_to_vialrgb_id_id_10000_335:\n\t.ds 2\n_vialrgb_id_to_qmk_id_id_10000_340:\n\t.ds 2\n_set_mode_mode_10000_348:\n\t.ds 2\n",
+        ""
+      ],
+      [
+        722,
+        "",
+        "\torl\ta,r7\n\tmov\tr7,a\n\tmov\tdpl,a\n"
+      ],
+      [
+        723,
+        "\torl\tar7,a\n\tmov\tdpl, r7\n",
+        ""
+      ],
+      [
+        739,
+        "\tmov\ta,dpl\n\tmov\tdptr,#_direct_generation_matches_offset_10000_269\n\tmovx\t@dptr,a\n",
+        "\tmov\tr7, dpl\n"
+      ],
+      [
+        744,
+        "\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ],
+      [
+        1575,
+        "\tmov\tr7,dph\n\tmov\ta,dpl\n\tmov\tdptr,#_qmk_id_to_vialrgb_id_id_10000_335\n\tmovx\t@dptr,a\n\tmov\ta,r7\n\tinc\tdptr\n\tmovx\t@dptr,a\n",
+        "\tmov\tr6, dpl\n\tmov\tr7, dph\n"
+      ],
+      [
+        1583,
+        "\tmov\tdptr,#_qmk_id_to_vialrgb_id_id_10000_335\n\tmovx\ta,@dptr\n\tmov\tr6,a\n\tinc\tdptr\n\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ],
+      [
+        1644,
+        "\tmov\tr7,dph\n\tmov\ta,dpl\n\tmov\tdptr,#_vialrgb_id_to_qmk_id_id_10000_340\n\tmovx\t@dptr,a\n\tmov\ta,r7\n\tinc\tdptr\n\tmovx\t@dptr,a\n",
+        "\tmov\tr6, dpl\n\tmov\tr7, dph\n"
+      ],
+      [
+        1652,
+        "\tmov\tdptr,#_vialrgb_id_to_qmk_id_id_10000_340\n\tmovx\ta,@dptr\n\tmov\tr6,a\n\tinc\tdptr\n\tmovx\ta,@dptr\n\tmov\tr7,a\n",
+        ""
+      ],
+      [
+        1733,
+        "\tmov\tr7,dph\n\tmov\ta,dpl\n\tmov\tdptr,#_set_mode_mode_10000_348\n\tmovx\t@dptr,a\n\tmov\ta,r7\n\tinc\tdptr\n\tmovx\t@dptr,a\n",
+        "\tmov\tr6, dpl\n\tmov\tr7, dph\n"
+      ],
+      [
+        1741,
+        "\tmov\tdptr,#_set_mode_mode_10000_348\n\tmovx\ta,@dptr\n\tmov\tr6,a\n\tinc\tdptr\n\tmovx\ta,@dptr\n\tmov\tr7,a\n\tmov\tdptr,#_set_mode_mode_10000_348\n\tmovx\ta,@dptr\n\tmov\tb,a\n\tinc\tdptr\n\tmovx\ta,@dptr\n\torl\ta,b\n",
+        "\tmov\tar4,r6\n\tmov\tar5,r7\n\tmov\ta,r6\n\torl\ta,r7\n"
+      ],
+      [
+        1758,
+        "\tpush\tar7\n\tpush\tar6\n",
+        "\tpush\tar5\n\tpush\tar4\n"
+      ],
+      [
+        1761,
+        "\tpop\tar6\n\tpop\tar7\n",
+        "\tpop\tar4\n\tpop\tar5\n"
+      ],
+      [
+        1764,
+        "\tmov\tdpl, r6\n\tmov\tdph, r7\n",
+        "\tmov\tdpl, r4\n\tmov\tdph, r5\n"
+      ]
+    ]
+  }
+}

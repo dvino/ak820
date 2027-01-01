@@ -121,7 +121,14 @@ void ak820_host_send_keyboard(report_keyboard_t *report) { send_keyboard(report)
 void ak820_host_send_mouse(report_mouse_t *report) { send_mouse(report); }
 void ak820_host_send_extra(report_extra_t *report) { send_extra(report); }
 
+#if defined(__SDCC_mcs51) && defined(AK820_BOARD)
+/* In this main image host.c tests only the address. It uses direct
+ * calls and no consumer of host_get_driver is linked. Keep the type
+ * and addressable object for initialization and the offline fixtures. */
+host_driver_t ch555_usb_stack_driver;
+#else
 host_driver_t ch555_usb_stack_driver = {keyboard_leds, send_keyboard, send_mouse, send_extra};
+#endif
 
 void raw_hid_send(uint8_t *data, uint8_t length) {
     ak820_usb_raw_send(data, length);

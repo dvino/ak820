@@ -9,9 +9,10 @@ The `main` profile has eight Key Override rows in Vial. Each row uses a 16-bit l
 
 ## Supported settings
 
-A trigger is an ordinary key from `KC_A` through `KC_EXSEL`. Use an ordinary
-key as the replacement, optionally with a modifier prefix such as `LSFT(KC_A)`.
-`KC_NO` suppresses the trigger. Select one or more layers. All 16 layer bits
+A trigger is an ordinary key from `KC_A` through `KC_EXSEL`. A replacement can
+be an ordinary key or modifier key, optionally with a modifier prefix such as
+`LSFT(KC_A)` or `LCTL(RALT)`. Repeated modifier bits count once. `KC_NO`
+suppresses the trigger. Select one or more layers. All 16 layer bits
 round-trip through Vial. Only layers 0–5 exist on the keyboard. If both sides
 of a required modifier are selected, either side satisfies it.
 

@@ -29,6 +29,7 @@ static inline int ak820_settings_set(uint16_t id, const uint8_t *in, uint8_t cap
 int8_t ak820_settings_reset(bool factory);
 uint8_t ak820_settings_grave_esc(void);
 uint16_t ak820_settings_combo_term(void);
+void ak820_settings_adjust_term(uint8_t key);
 uint16_t ak820_settings_tapping_term(void);
 uint16_t ak820_settings_tap_code_delay(void);
 uint16_t ak820_settings_caps_delay(void);

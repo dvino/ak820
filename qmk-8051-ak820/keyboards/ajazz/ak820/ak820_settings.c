@@ -101,7 +101,21 @@ static bool valid_fields(void) {
 }
 /* Controls remain volatile when changed by a key. Explicit settings writes
  * and startup apply the saved selection, after successful validation/storage. */
+static uint16_t live_tapping, live_auto;
+void ak820_settings_adjust_term(uint8_t key) {
+    /* Session controls only. Never copy a changed value into the saved
+     * record or its CRC when Vial saves an unrelated field. */
+    bool tapping = key >= 0x70;
+    uint16_t term = tapping ? live_tapping : live_auto;
+    uint16_t limit = tapping ? 10000 : 1000;
+    if (key & 1) term = term > limit - 5 ? limit : term + 5;
+    else term = term < 5 ? 0 : term - 5;
+    if (tapping) live_tapping = term;
+    else live_auto = term;
+}
 static void apply_controls(uint8_t id) {
+    if (!id || id == 7 || id == 0x83) live_tapping = word(current + 8);
+    if (!id || id == 4 || id == 0x83) live_auto = word(current + 14);
 #ifdef AK820_COMPACT_AUTOSHIFT
     if (!id || id == 3 || id == 0x83) ak820_autoshift_configure(current[16]);
 #endif
@@ -134,7 +148,7 @@ static int8_t commit(uint8_t id) {
         ak820_nvm_flush();
         if (!ak820_nvm_ok()) return -1;
         publish();
-    } else if (id == 3 || id == 21) {
+    } else if (id == 3 || id == 4 || id == 7 || id == 21) {
         return 0;
     }
     apply_controls(id);
@@ -464,10 +478,10 @@ int8_t ak820_settings_reset(bool factory) {
 }
 uint8_t ak820_settings_grave_esc(void) { return current[5]; }
 uint16_t ak820_settings_combo_term(void) { return word(current + 6); }
-uint16_t ak820_settings_tapping_term(void) { return word(current + 8); }
+uint16_t ak820_settings_tapping_term(void) { return live_tapping; }
 uint16_t ak820_settings_tap_code_delay(void) { return word(current + 10); }
 uint16_t ak820_settings_caps_delay(void) { return word(current + 12); }
-uint16_t ak820_settings_autoshift_timeout(void) { return word(current + 14); }
+uint16_t ak820_settings_autoshift_timeout(void) { return live_auto; }
 uint8_t ak820_settings_autoshift_flags(void) { return current[16]; }
 uint8_t ak820_settings_caps_word_language(void) { return current[17]; }
 uint16_t ak820_settings_oneshot_timeout(void) { return word(current + 18); }

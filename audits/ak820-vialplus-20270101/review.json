@@ -1,0 +1,23 @@
+{
+  "date": "2027-01-01",
+  "scope": "Offline main experiment, firmware and model patches, evidence, replay scripts and EN/RU Vial sections",
+  "parent_ihx_sha256": "9fd8fb374ed5ba33bcc044d14e54ae9f036e1ada996bed57fce8ca0831103365",
+  "reviewed_ihx_sha256": "b783d63e1aa90b15598f4071be77895f7a3610fea2ce7768e575735118ed5c1d",
+  "independent_read_only_reviews": 3,
+  "findings": [
+    {
+      "issue": "A held modifier could change the printed digits or invoke a shortcut. A held digit could be omitted.",
+      "resolution": "Check all keyboard owners, modifiers and the active override before starting and before each digit. Decline or stop when occupied.",
+      "evidence": "final/features.json, printing-held-*"
+    },
+    {
+      "issue": "A new Ctrl press during the 10 ms down phase could combine with the digit before its delayed release.",
+      "resolution": "Wait for a free endpoint, send the digit, retire its ownership and queue its release in the same step. A subsequent press cancels remaining digits.",
+      "evidence": "final/features.json, printing-interrupt-* at 1, 10 and 11 ms, print-ctrl-1/2 and print-fifo-1/2"
+    }
+  ],
+  "disposition": "The final independent review found no remaining blocker in the inspected changes. It checked the timer corrections and selected traces, artifact identity, safety and action-domain reports, scripts and documentation.",
+  "limits": "Source and evidence review only. The reviewer did not repeat the builds or tests or audit every instruction. Physical behavior, desktop client compatibility and release approval remain outside this experiment.",
+  "hardware_validated": false,
+  "release_approved": false
+}

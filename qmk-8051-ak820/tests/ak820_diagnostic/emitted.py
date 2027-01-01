@@ -37,7 +37,7 @@ for failed in (0, 1):
     ):
         commands += fw.write(name, values)
     commands += [emitted.memory("xram", 0x2203, [0x12]), emitted.memory("sfr", 0xa8, [0])]
-    forbidden = ["_ak820_nvm_begin", "_ak820_nvm_flush", "_ak820_nvm_end", "_ak820_flash_erase", "_ak820_flash_program", "_ak820_flash_program_page"]
+    forbidden = ["_ak820_nvm_begin", "_ak820_nvm_flush", "_ak820_nvm_end", "_ak820_flash_erase", "_ak820_flash_program", "_ak820_flash_program_page", "_ak820_flash_prepare"]
     commands += [f"break {fw.address(name):#x}" for name in forbidden]
     commands += fw.call("_ak820_usb_raw_task")
     commands += fw.dump("reply", "xram", 0x10c0, 32)

@@ -1,0 +1,705 @@
+{
+  "alias_pairs": 7153,
+  "exact_graph": {
+    "dispatch": [
+      {
+        "decoder": "masked_bit_dispatch",
+        "function": "ak820_board.asm:ak820_led_irq",
+        "guard": 13705,
+        "pc": 13713,
+        "targets": [
+          [
+            13714,
+            "ak820_board.asm:ak820_led_irq"
+          ],
+          [
+            13717,
+            "ak820_board.asm:ak820_led_irq"
+          ],
+          [
+            13720,
+            "ak820_board.asm:ak820_led_irq"
+          ],
+          [
+            13723,
+            "ak820_board.asm:ak820_led_irq"
+          ],
+          [
+            13726,
+            "ak820_board.asm:ak820_led_irq"
+          ],
+          [
+            13729,
+            "ak820_board.asm:ak820_led_irq"
+          ],
+          [
+            13732,
+            "ak820_board.asm:ak820_led_irq"
+          ],
+          [
+            13735,
+            "ak820_board.asm:ak820_led_irq"
+          ],
+          [
+            13738,
+            "ak820_board.asm:ak820_led_irq"
+          ],
+          [
+            13741,
+            "ak820_board.asm:ak820_led_irq"
+          ],
+          [
+            13744,
+            "ak820_board.asm:ak820_led_irq"
+          ],
+          [
+            13747,
+            "ak820_board.asm:ak820_led_irq"
+          ],
+          [
+            13750,
+            "ak820_board.asm:ak820_led_irq"
+          ],
+          [
+            13753,
+            "ak820_board.asm:ak820_led_irq"
+          ],
+          [
+            13756,
+            "ak820_board.asm:ak820_led_irq"
+          ],
+          [
+            13759,
+            "ak820_board.asm:ak820_led_irq"
+          ]
+        ]
+      },
+      {
+        "decoder": "split_dispatch",
+        "function": "protocol/ch555/usb_ak820.asm:control_setup",
+        "guard": 33862,
+        "pc": 33891,
+        "targets": [
+          [
+            33285,
+            "protocol/ch555/usb_ak820.asm:control_stall"
+          ],
+          [
+            34408,
+            "protocol/ch555/usb_ak820.asm:control_setup"
+          ],
+          [
+            34544,
+            "protocol/ch555/usb_ak820.asm:control_setup"
+          ],
+          [
+            35192,
+            "protocol/ch555/usb_ak820.asm:control_setup"
+          ],
+          [
+            34544,
+            "protocol/ch555/usb_ak820.asm:control_setup"
+          ],
+          [
+            35246,
+            "protocol/ch555/usb_ak820.asm:control_setup"
+          ],
+          [
+            34062,
+            "protocol/ch555/usb_ak820.asm:control_setup"
+          ],
+          [
+            33916,
+            "protocol/ch555/usb_ak820.asm:control_setup"
+          ],
+          [
+            35246,
+            "protocol/ch555/usb_ak820.asm:control_setup"
+          ],
+          [
+            34240,
+            "protocol/ch555/usb_ak820.asm:control_setup"
+          ],
+          [
+            34093,
+            "protocol/ch555/usb_ak820.asm:control_setup"
+          ],
+          [
+            34280,
+            "protocol/ch555/usb_ak820.asm:control_setup"
+          ],
+          [
+            34349,
+            "protocol/ch555/usb_ak820.asm:control_setup"
+          ]
+        ]
+      },
+      {
+        "decoder": "register_dispatch",
+        "function": "quantum/vial.asm:vial_handle_cmd",
+        "guard": 50566,
+        "pc": 50585,
+        "targets": [
+          [
+            50571,
+            "quantum/vial.asm:vial_handle_cmd"
+          ],
+          [
+            50614,
+            "quantum/vial.asm:vial_handle_cmd"
+          ],
+          [
+            50670,
+            "quantum/vial.asm:vial_handle_cmd"
+          ],
+          [
+            50689,
+            "quantum/vial.asm:vial_handle_cmd"
+          ],
+          [
+            50775,
+            "quantum/vial.asm:vial_handle_cmd"
+          ],
+          [
+            50845,
+            "quantum/vial.asm:vial_handle_cmd"
+          ],
+          [
+            50915,
+            "quantum/vial.asm:vial_handle_cmd"
+          ],
+          [
+            50987,
+            "quantum/vial.asm:vial_handle_cmd"
+          ],
+          [
+            51004,
+            "quantum/vial.asm:vial_handle_cmd"
+          ],
+          [
+            51029,
+            "quantum/vial.asm:vial_handle_cmd"
+          ],
+          [
+            51036,
+            "quantum/vial.asm:vial_handle_cmd"
+          ],
+          [
+            51039,
+            "quantum/vial.asm:vial_handle_cmd"
+          ],
+          [
+            51039,
+            "quantum/vial.asm:vial_handle_cmd"
+          ],
+          [
+            51050,
+            "quantum/vial.asm:vial_handle_cmd"
+          ],
+          [
+            51059,
+            "quantum/vial.asm:vial_handle_cmd"
+          ]
+        ]
+      },
+      {
+        "decoder": "register_dispatch",
+        "function": "quantum/vial.asm:vial_handle_cmd",
+        "guard": 51063,
+        "pc": 51082,
+        "targets": [
+          [
+            51068,
+            "quantum/vial.asm:vial_handle_cmd"
+          ],
+          [
+            51101,
+            "quantum/vial.asm:vial_handle_cmd"
+          ],
+          [
+            51128,
+            "quantum/vial.asm:vial_handle_cmd"
+          ],
+          [
+            51151,
+            "quantum/vial.asm:vial_handle_cmd"
+          ],
+          [
+            51172,
+            "quantum/vial.asm:vial_handle_cmd"
+          ],
+          [
+            51195,
+            "quantum/vial.asm:vial_handle_cmd"
+          ],
+          [
+            51264,
+            "quantum/vial.asm:vial_handle_cmd"
+          ],
+          [
+            51287,
+            "quantum/vial.asm:vial_handle_cmd"
+          ],
+          [
+            51320,
+            "quantum/vial.asm:vial_handle_cmd"
+          ],
+          [
+            51356,
+            "quantum/vial.asm:vial_handle_cmd"
+          ]
+        ]
+      }
+    ],
+    "instructions": 22031,
+    "reachable": 21881,
+    "width_changes": {
+      "24576": [
+        24508,
+        "lcall",
+        "acall"
+      ],
+      "24581": [
+        24512,
+        "lcall",
+        "acall"
+      ],
+      "24626": [
+        24556,
+        "ajmp",
+        "ljmp"
+      ],
+      "24641": [
+        24572,
+        "lcall",
+        "acall"
+      ],
+      "26636": [
+        26566,
+        "lcall",
+        "acall"
+      ],
+      "26646": [
+        26575,
+        "lcall",
+        "acall"
+      ],
+      "26657": [
+        26585,
+        "lcall",
+        "acall"
+      ],
+      "26664": [
+        26591,
+        "lcall",
+        "acall"
+      ],
+      "26679": [
+        26605,
+        "lcall",
+        "acall"
+      ],
+      "26694": [
+        26619,
+        "lcall",
+        "acall"
+      ],
+      "28696": [
+        28620,
+        "lcall",
+        "acall"
+      ],
+      "32767": [
+        32687,
+        "ljmp",
+        "ajmp"
+      ],
+      "32785": [
+        32704,
+        "lcall",
+        "acall"
+      ],
+      "32795": [
+        32713,
+        "lcall",
+        "acall"
+      ],
+      "32822": [
+        32739,
+        "lcall",
+        "acall"
+      ],
+      "32836": [
+        32752,
+        "lcall",
+        "acall"
+      ],
+      "32847": [
+        32762,
+        "lcall",
+        "acall"
+      ],
+      "32865": [
+        32779,
+        "ajmp",
+        "ljmp"
+      ],
+      "32948": [
+        32863,
+        "acall",
+        "lcall"
+      ],
+      "32952": [
+        32868,
+        "acall",
+        "lcall"
+      ],
+      "32977": [
+        32894,
+        "acall",
+        "lcall"
+      ],
+      "38662": [
+        38491,
+        "ljmp",
+        "ajmp"
+      ],
+      "38675": [
+        38503,
+        "ljmp",
+        "ajmp"
+      ],
+      "38681": [
+        38508,
+        "ljmp",
+        "ajmp"
+      ],
+      "38823": [
+        38649,
+        "ljmp",
+        "ajmp"
+      ],
+      "38829": [
+        38654,
+        "ljmp",
+        "ajmp"
+      ],
+      "38928": [
+        38752,
+        "ajmp",
+        "ljmp"
+      ],
+      "38932": [
+        38757,
+        "ajmp",
+        "ljmp"
+      ],
+      "38950": [
+        38776,
+        "lcall",
+        "acall"
+      ],
+      "38992": [
+        38817,
+        "ajmp",
+        "ljmp"
+      ],
+      "39003": [
+        38829,
+        "ajmp",
+        "ljmp"
+      ],
+      "39019": [
+        38846,
+        "ajmp",
+        "ljmp"
+      ],
+      "39053": [
+        38881,
+        "lcall",
+        "acall"
+      ],
+      "39056": [
+        38883,
+        "acall",
+        "lcall"
+      ],
+      "39060": [
+        38888,
+        "lcall",
+        "acall"
+      ],
+      "39063": [
+        38890,
+        "acall",
+        "lcall"
+      ],
+      "39074": [
+        38902,
+        "ajmp",
+        "ljmp"
+      ],
+      "39183": [
+        39012,
+        "lcall",
+        "acall"
+      ],
+      "39317": [
+        39145,
+        "lcall",
+        "acall"
+      ],
+      "40962": [
+        40789,
+        "lcall",
+        "acall"
+      ],
+      "40978": [
+        40804,
+        "lcall",
+        "acall"
+      ],
+      "40997": [
+        40822,
+        "lcall",
+        "acall"
+      ],
+      "41000": [
+        40824,
+        "lcall",
+        "acall"
+      ],
+      "41006": [
+        40829,
+        "lcall",
+        "acall"
+      ],
+      "41011": [
+        40833,
+        "lcall",
+        "acall"
+      ],
+      "41039": [
+        40860,
+        "lcall",
+        "acall"
+      ],
+      "41107": [
+        40927,
+        "lcall",
+        "acall"
+      ],
+      "41113": [
+        40932,
+        "lcall",
+        "acall"
+      ],
+      "43011": [
+        42675,
+        "lcall",
+        "acall"
+      ],
+      "43017": [
+        42680,
+        "ljmp",
+        "ajmp"
+      ],
+      "43025": [
+        42687,
+        "lcall",
+        "acall"
+      ],
+      "43031": [
+        42692,
+        "ljmp",
+        "ajmp"
+      ],
+      "43039": [
+        42699,
+        "lcall",
+        "acall"
+      ],
+      "43045": [
+        42704,
+        "ljmp",
+        "ajmp"
+      ],
+      "43107": [
+        42765,
+        "lcall",
+        "acall"
+      ],
+      "43184": [
+        42841,
+        "lcall",
+        "acall"
+      ],
+      "43278": [
+        42934,
+        "lcall",
+        "acall"
+      ],
+      "43350": [
+        43005,
+        "acall",
+        "lcall"
+      ],
+      "43539": [
+        43195,
+        "lcall",
+        "acall"
+      ],
+      "45063": [
+        44896,
+        "lcall",
+        "acall"
+      ],
+      "45066": [
+        44898,
+        "lcall",
+        "acall"
+      ],
+      "45161": [
+        44992,
+        "lcall",
+        "acall"
+      ],
+      "45231": [
+        45061,
+        "acall",
+        "lcall"
+      ],
+      "45241": [
+        45072,
+        "ajmp",
+        "ljmp"
+      ],
+      "45329": [
+        45315,
+        "acall",
+        "lcall"
+      ],
+      "45629": [
+        45616,
+        "acall",
+        "lcall"
+      ],
+      "45715": [
+        44827,
+        "ljmp",
+        "ajmp"
+      ],
+      "45732": [
+        44843,
+        "ljmp",
+        "ajmp"
+      ],
+      "45748": [
+        44858,
+        "ljmp",
+        "ajmp"
+      ],
+      "48116": [
+        47991,
+        "lcall",
+        "acall"
+      ],
+      "48283": [
+        48157,
+        "acall",
+        "lcall"
+      ],
+      "49200": [
+        49075,
+        "lcall",
+        "acall"
+      ],
+      "49239": [
+        49113,
+        "ljmp",
+        "ajmp"
+      ],
+      "49263": [
+        49136,
+        "ljmp",
+        "ajmp"
+      ],
+      "53294": [
+        53166,
+        "lcall",
+        "acall"
+      ],
+      "53307": [
+        53178,
+        "lcall",
+        "acall"
+      ],
+      "53323": [
+        53193,
+        "lcall",
+        "acall"
+      ],
+      "53375": [
+        53244,
+        "ljmp",
+        "ajmp"
+      ],
+      "53385": [
+        33091,
+        "lcall",
+        "acall"
+      ],
+      "53402": [
+        33107,
+        "lcall",
+        "acall"
+      ],
+      "53408": [
+        33112,
+        "lcall",
+        "acall"
+      ]
+    }
+  },
+  "hardware_validated": false,
+  "histogram": {
+    "1": 2566,
+    "2": 3,
+    "3": 1,
+    "4": 2,
+    "5": 1,
+    "7": 2,
+    "8": 1,
+    "10": 1,
+    "13": 2,
+    "19": 1,
+    "22": 1,
+    "25": 1,
+    "31": 1,
+    "38": 2,
+    "39": 1,
+    "47": 2,
+    "53": 1
+  },
+  "identities": [
+    {
+      "ihx_sha256": "f5c628f89a7a8dd679fb1a710b6d6a733065cbc1dabb44c95f37b653762fe855",
+      "map_sha256": "7a42e453df30be3ceaa317967eec48b68bae4d94768ee0bb283ef7c7025f030f",
+      "mem_sha256": "b22a0ad52a0a8d1d9d7ff75d757f29ab3a05b4f551a2e209511d01ffe93d0e72"
+    },
+    {
+      "ihx_sha256": "0cd5985fa7b5056b15e562cb4b4c9f92623de5015cfd6b6eba7ccc4feb0f2797",
+      "map_sha256": "76d9f9d3ac451344ad253dce03a15de6e00f6504ef32a84f42141acf72074332",
+      "mem_sha256": "43df8477205fb4d00a6ee8b333f20ea0c2870d713425d38709d382c731007789"
+    },
+    {
+      "ihx_sha256": "6c6a173aeb64a9dd7126a7e81b1100a8578ece11a637bc7eabe01e51a34636a0",
+      "map_sha256": "5016d06c0275b516882c1f1c0e7a629e03d81df182e6464fb3803764c69cc2a9",
+      "mem_sha256": "0fc3fad9ab37b724067c7bed06b8ac328132885832be39abbbe34d3d2a841a2c"
+    }
+  ],
+  "negative_test": "Uninitialized or overwritten bytes [1106, 1189, 1193, 1194, 1394, 1395, 1400, 1417, 1454, 1505, 1506, 1511, 1512, 1515, 1516, 1589, 1590, 1600, 1601, 1609, 1610, 1740, 1741, 1806] at [('0x4225', [1417]), ('0xa699', [3208]), ('0x3929', [1189]), ('0x391d', [1189]), ('0x7266', [2164]), ('0x7214', [2163])]",
+  "occupied": 2589,
+  "passed": true,
+  "runner": "d9713972878dd7f19075245defba5769dafff6983710cf51fee2b7026141ec98"
+}

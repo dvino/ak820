@@ -1,0 +1,774 @@
+--- a/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_combo.c
++++ b/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_combo.c
+@@ -51,6 +51,12 @@
+ /* Combo and Tap Dance both send their outputs through process_record().
+  * Admit only actions handled in that path, without new physical tap state,
+- * recursion into a macro or device-management keycodes. */
++ * device management or NKRO report switches. M0..M15 use the existing
++ * guarded macro interpreter. Its primitive events bypass chord admission. */
+ #ifdef __SDCC_mcs51
++_Static_assert(KC_MEH == 0x0700 && KC_HYPR == 0x0f00 && QK_KEY_OVERRIDE_TOGGLE == 0x7c5d &&
++               QK_KEY_OVERRIDE_OFF == 0x7c5f, "generated modifier and override actions");
++_Static_assert(QK_MACRO == 0x7700 && KC_SYSTEM_POWER == 165 && QK_MAGIC_SWAP_CONTROL_CAPS_LOCK == 0x7000 &&
++               QK_MAGIC_NKRO_ON == 0x7011 && QK_MAGIC_TOGGLE_NKRO == 0x7013 && QK_MAGIC_TOGGLE_CTL_GUI == 0x701d,
++               "generated system, Magic and macro actions");
+ _Static_assert(KC_A == 4 && KC_EXSEL == 164 && KC_LEFT_CTRL == 224 && KC_RIGHT_GUI == 231 &&
+                KC_MS_UP == 205 && KC_MS_ACCEL2 == 223 && KC_AUDIO_MUTE == 168 && KC_LAUNCHPAD == 194 && QK_CAPS_WORD_TOGGLE == 0x7c73,
+@@ -67,6 +73,6 @@
+         mov a,dpl
+         jz 00008$
+-        add a,#-168
+-        add a,#-27
++        add a,#-165
++        add a,#-30
+         jnc 00008$
+         ; A is now the usage minus 195. Admit only bare Mouse Keys.
+@@ -79,4 +85,12 @@
+         jc 00002$
+         mov a,dpl
++        jnz 00010$
++        ; QK_MODS with KC_NO is a held modifier chord. Reject an empty
++        ; right-side prefix (0x1000). Bare zero was handled above.
++        mov a,dph
++        anl a,#15
++        jnz 00008$
++        sjmp 00009$
++    00010$:
+         add a,#-4
+         add a,#-161
+@@ -102,7 +116,28 @@
+         ret
+     00004$:
++        cjne a,#0x77,00005$
++        mov a,dpl
++        clr c
++        subb a,#16
++        ret
++    00005$:
++        cjne a,#0x70,00006$
++        mov a,dpl
++        clr c
++        subb a,#17
++        jc 00008$
++        add a,#-3
++        add a,#-10
++        jnc 00008$
++        sjmp 00009$
++    00006$:
+         cjne a,#0x7c,00009$
+         mov a,dpl
+-        cjne a,#0x73,00009$
++        cjne a,#0x73,00011$
++        sjmp 00008$
++    00011$:
++        add a,#-0x5d
++        add a,#-3
++        jc 00009$
+     00008$:
+         setb c
+@@ -176,6 +211,9 @@
+ ak820_predicate_t ak820_output_valid(uint16_t code) {
+     uint8_t lo = code;
+-    if (!code || code == 0x7c73 || (code >= 0xa8 && code <= 0xc2) || (code >= 0xcd && code <= 0xdf)) return true;
+-    if (code < 0x2000) return (lo >= 4 && lo <= 164) || (lo >= 224 && lo <= 231);
++    if (!code || code == 0x7c73 || (code >= 0xa5 && code <= 0xc2) || (code >= 0xcd && code <= 0xdf)) return true;
++    if ((code >= 0x7700 && code < 0x7710) || (code >= 0x7000 && code < 0x7011) ||
++        (code >= 0x7014 && code < 0x701e)) return true;
++    if (code >= 0x7c5d && code <= 0x7c5f) return true;
++    if (code < 0x2000) return (!lo && (code & 0x0f00)) || (lo >= 4 && lo <= 164) || (lo >= 224 && lo <= 231);
+     if (code >= 0x5000 && code < 0x50c0) return true;
+     return code >= 0x5200 && code < 0x5280 && (lo & 31) < 6;
+--- a/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_board.c
++++ b/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_board.c
+@@ -529,5 +529,7 @@
+     dst; src; count;
+     __asm
+-        ; C is sticky until return. INC, MOV, XRL, JNZ and DJNZ preserve it.
++        ; CJNE against bank-zero R7 clears carry on equality. After the
++        ; first mismatch copy the suffix without rereading destination RAM.
++        ; Buffers never overlap and contain only ordinary foreground data.
+         ; Use R7 for the current byte and bump both pointers in registers.
+         clr c
+@@ -566,12 +568,30 @@
+         mov dph,r3
+         movx a,@dptr
+-        xrl a,r7
+-        jz 00002$
++        cjne a,ar7,00007$
++        djnz r6,00006$
++00003$:
++        ret
++00008$:
++        inc r4
++        mov a,r4
++        jnz 00009$
++        inc r5
++00009$:
++        inc r2
++        mov a,r2
++        jnz 00010$
++        inc r3
++00010$:
++        mov dpl,r4
++        mov dph,r5
++        movx a,@dptr
++        mov r7,a
++        mov dpl,r2
++        mov dph,r3
++00007$:
+         setb c
+         mov a,r7
+         movx @dptr,a
+-00002$:
+-        djnz r6,00006$
+-00003$:
++        djnz r6,00008$
+         ret
+     __endasm;
+--- a/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_rgb.c
++++ b/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_rgb.c
+@@ -297,5 +297,16 @@
+                 hsv.v = frame_val;
+                 if (frame_mode == RGB_MATRIX_CYCLE_ALL) hsv.h += frame_phase;
+-                if (frame_mode == RGB_MATRIX_CYCLE_LEFT_RIGHT) hsv.h += ak820_led_points[led_index].x - frame_phase;
++                if (frame_mode == RGB_MATRIX_CYCLE_LEFT_RIGHT) {
++#ifdef __SDCC_mcs51
++                    /* Each x coordinate fits at an eight-bit CODE offset.
++                     * Avoid the general 16-bit structure index multiply. */
++                    _Static_assert(sizeof(led_point_t) == 2 && offsetof(led_point_t, x) == 0 &&
++                                   RGB_MATRIX_LED_COUNT <= 128, "packed LED coordinates");
++                    const uint8_t __code *xy = (const uint8_t __code *)&ak820_led_points;
++                    hsv.h += xy[(uint8_t)(led_index << 1)] - frame_phase;
++#else
++                    hsv.h += ak820_led_points[led_index].x - frame_phase;
++#endif
++                }
+                 if (frame_mode == RGB_MATRIX_SOLID_REACTIVE_SIMPLE) {
+                     /* Four speed bands select 2048/1024/512/256 ms. */
+--- a/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_dynamic_macro.c
++++ b/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_dynamic_macro.c
+@@ -3,32 +3,328 @@
+ #include "ak820_dynamic_macro.h"
+
+-/* Two 16-tap slots, two bytes per tap. Bit 7 marks an incomplete press;
+- * only HID keyboard usages 0x04..0x7f are recorded. No keyrecord arrays. */
++#ifdef AK820_QMK_SETTINGS
++#    include "ak820_settings.h"
++ak820_predicate_t ak820_usb_digit_ready(uint8_t nkro);
++#endif
++/* Record from opposite ends. Pending bits use logical press indices in
++ * the active slot only. The first press of each group
++ * initializes its whole byte. Releases can skip eight completed keys. */
++#define DM_CAPACITY 88
+ typedef struct { uint8_t code, mods; } dm_tap_t;
+-static dm_tap_t dm_taps[32];
++static dm_tap_t dm_taps[DM_CAPACITY];
++static uint8_t dm_pending[DM_CAPACITY / 8];
++/* Recording and replay cannot overlap. */
++static uint8_t dm_open;
++#define dm_limit dm_open
++#ifdef __SDCC_mcs51
++static const __code uint8_t dm_masks[8] = {1, 2, 4, 8, 16, 32, 64, 128};
++#    define DM_MASK(i) dm_masks[(i) & 7]
++#else
++#    define DM_MASK(i) ((uint8_t)(1u << ((i) & 7)))
++#endif
++#define DM_OPEN(i) (dm_pending[(i) >> 3] & DM_MASK(i))
++#define DM_POS(slot, i) ((slot) ? (uint8_t)(DM_CAPACITY - 1 - (i)) : (i))
+ static uint8_t dm_lengths[2];
+ static uint8_t dm_record; /* 0 idle, 1/2 recording slot */
+-static uint8_t dm_play;   /* 0 idle, 1/2 playback slot */
++uint8_t dm_play; /* 0 idle, 1/2 playback slot, 3 print digits */
+ static uint8_t dm_index, dm_down, dm_mods;
+ static uint16_t dm_time;
+ bool ak820_dynamic_macro_source;
+
++#ifdef AK820_QMK_SETTINGS
++_Static_assert(DT_PRNT == 0x7c70 && DT_UP == 0x7c71 && DT_DOWN == 0x7c72 &&
++               QK_AUTO_SHIFT_DOWN == 0x7c10 && QK_AUTO_SHIFT_UP == 0x7c11 &&
++               QK_AUTO_SHIFT_REPORT == 0x7c12 && QK_DYNAMIC_MACRO_RECORD_START_1 == 0x7c53 &&
++               QK_DYNAMIC_MACRO_PLAY_2 == 0x7c57, "session controls");
++/* Printing and recording are mutually exclusive. Recording sets every
++ * pending bit on append, so the first five bytes can hold printed digits. */
++#define dm_digits dm_pending
++_Static_assert(sizeof(dm_pending) >= 5, "decimal scratch");
++/* Use the paced playback owner. Printing cannot overwrite a recording,
++ * enter the Vial interpreter or busy-wait for an endpoint. */
++static void dm_print(uint16_t term) {
++    uint16_t place = 10000;
++    uint8_t count = 0;
++    for (uint8_t i = 0; i < 5; ++i) {
++        uint8_t digit = 0;
++        while (term >= place) { term -= place; ++digit; }
++        if (digit || count || i == 4) dm_digits[count++] = digit ? KC_1 + digit - 1 : KC_0;
++        if (!i) place = 1000;
++        else if (i == 1) place = 100;
++        else if (i == 2) place = 10;
++        else place = 1;
++    }
++    dm_time = timer_read();
++    dm_index = dm_down = 0;
++    dm_limit = count;
++    dm_play = 3;
++}
++#endif
++#ifdef __SDCC_mcs51
++_Static_assert(DM_CAPACITY == 88 && sizeof(dm_tap_t) == 2 && offsetof(dm_tap_t, mods) == 1,
++               "two opposite arrays of 88 two-byte taps");
++/* DPL is the released usage. Only examine open bits in initialized groups.
++ * R0 walks groups, R1 holds their pending bits, R2 is the logical index,
++ * R3 the slot direction, R4 the matched usage and R5 the last group.
++ * No indirect access outside dm_taps, even at the shared boundary. */
++static void dm_release(uint8_t code) __naked {
++    code;
++    __asm
++        mov b,dpl
++        mov dptr,#_dm_open
++        movx a,@dptr
++        jnz 00001$
++        ret
++    00001$:
++        push ar0
++        push ar1
++        push ar2
++        push ar3
++        push ar4
++        push ar5
++        mov r4,b
++        mov dptr,#_dm_record
++        movx a,@dptr
++        dec a
++        mov r3,a
++        mov dptr,#_dm_lengths
++        jz 00002$
++        inc dptr
++    00002$:
++        movx a,@dptr
++        dec a
++        rr a
++        rr a
++        rr a
++        anl a,#31
++        mov r5,a
++        mov r0,#0
++    00003$:
++        mov a,r0
++        add a,#_dm_pending
++        mov dpl,a
++        clr a
++        addc a,#(_dm_pending >> 8)
++        mov dph,a
++        movx a,@dptr
++        jz 00006$
++        mov r1,a
++        mov a,r0
++        rl a
++        rl a
++        rl a
++        mov r2,a
++    00004$:
++        mov a,r1
++        clr c
++        rrc a
++        mov r1,a
++        jnc 00005$
++        mov a,r3
++        jz 00008$
++        mov a,#87
++        clr c
++        subb a,r2
++        sjmp 00009$
++    00008$:
++        mov a,r2
++    00009$:
++        add a,acc
++        add a,#_dm_taps
++        mov dpl,a
++        clr a
++        addc a,#(_dm_taps >> 8)
++        mov dph,a
++        movx a,@dptr
++        cjne a,ar4,00005$
++        mov a,r2
++        anl a,#7
++        mov dptr,#_dm_masks
++        movc a,@a+dptr
++        mov b,a
++        mov a,r0
++        add a,#_dm_pending
++        mov dpl,a
++        clr a
++        addc a,#(_dm_pending >> 8)
++        mov dph,a
++        movx a,@dptr
++        xrl a,b
++        movx @dptr,a
++        mov dptr,#_dm_open
++        movx a,@dptr
++        dec a
++        movx @dptr,a
++        sjmp 00007$
++    00005$:
++        inc r2
++        mov a,r1
++        jnz 00004$
++    00006$:
++        mov a,r0
++        inc r0
++        cjne a,ar5,00003$
++    00007$:
++        pop ar5
++        pop ar4
++        pop ar3
++        pop ar2
++        pop ar1
++        pop ar0
++        ret
++    __endasm;
++}
++#else
++static void dm_release(uint8_t code) {
++    uint8_t slot = dm_record - 1;
++    for (uint8_t i = 0; i < dm_lengths[slot]; ++i) {
++        if (DM_OPEN(i) && dm_taps[DM_POS(slot, i)].code == code) {
++            dm_pending[i >> 3] &= ~DM_MASK(i);
++            --dm_open;
++            break;
++        }
++    }
++}
++#endif
++
++#ifdef __SDCC_mcs51
++/* Stop can run inside clear_keyboard. Keep compaction out of the compiler's
++ * overlay area. R0 and R1 count input and output in press order, R2 is
++ * the bounded input length, R3 selects the end and R4 holds the usage.
++ * Save the whole pair before writing. No call or shared pointer scratch. */
++static void dm_finish(void) __naked {
++    __asm
++        mov dptr,#_dm_record
++        movx a,@dptr
++        jnz 00001$
++        ret
++    00001$:
++        dec a
++        mov b,a
++        clr a
++        movx @dptr,a
++        mov dptr,#_dm_open
++        movx a,@dptr
++        jnz 00002$
++        ret
++    00002$:
++        push ar0
++        push ar1
++        push ar2
++        push ar3
++        push ar4
++        mov a,b
++        mov r3,a
++        mov dptr,#_dm_lengths
++        jz 00003$
++        inc dptr
++    00003$:
++        movx a,@dptr
++        mov r2,a
++        mov r0,#0
++        mov r1,#0
++    00004$:
++        mov a,r0
++        anl a,#7
++        mov dptr,#_dm_masks
++        movc a,@a+dptr
++        mov b,a
++        mov a,r0
++        rr a
++        rr a
++        rr a
++        anl a,#31
++        add a,#_dm_pending
++        mov dpl,a
++        clr a
++        addc a,#(_dm_pending >> 8)
++        mov dph,a
++        movx a,@dptr
++        anl a,b
++        jnz 00010$
++        mov a,r0
++        xrl a,r1
++        jz 00009$
++        mov a,r3
++        jz 00005$
++        mov a,#87
++        clr c
++        subb a,r0
++        sjmp 00006$
++    00005$:
++        mov a,r0
++    00006$:
++        add a,acc
++        add a,#_dm_taps
++        mov dpl,a
++        clr a
++        addc a,#(_dm_taps >> 8)
++        mov dph,a
++        movx a,@dptr
++        mov r4,a
++        inc dptr
++        movx a,@dptr
++        mov b,a
++        mov a,r3
++        jz 00007$
++        mov a,#87
++        clr c
++        subb a,r1
++        sjmp 00008$
++    00007$:
++        mov a,r1
++    00008$:
++        add a,acc
++        add a,#_dm_taps
++        mov dpl,a
++        clr a
++        addc a,#(_dm_taps >> 8)
++        mov dph,a
++        mov a,r4
++        movx @dptr,a
++        inc dptr
++        mov a,b
++        movx @dptr,a
++    00009$:
++        inc r1
++    00010$:
++        inc r0
++        mov a,r0
++        cjne a,ar2,00004$
++        mov dptr,#_dm_lengths
++        mov a,r3
++        jz 00011$
++        inc dptr
++    00011$:
++        mov a,r1
++        movx @dptr,a
++        pop ar4
++        pop ar3
++        pop ar2
++        pop ar1
++        pop ar0
++        ret
++    __endasm;
++}
++#else
+ static void dm_finish(void) {
+-    if (dm_record) {
+-        uint8_t slot = dm_record - 1, base = slot * 16, out = 0;
++    if (!dm_record) return;
++    if (dm_open) {
++        uint8_t slot = dm_record - 1, out = 0;
+         for (uint8_t i = 0; i < dm_lengths[slot]; ++i) {
+-            if (!(dm_taps[base + i].code & 0x80)) {
+-                /* Keep this two-byte move in XDATA. A struct assignment makes
+-                 * SDCC call generic memcpy and save its live loop registers.
+-                 * out <= i, so both self-copy and downward compaction are safe. */
+-                dm_taps[base + out].code = dm_taps[base + i].code;
+-                dm_taps[base + out].mods = dm_taps[base + i].mods;
++            if (!DM_OPEN(i)) {
++                if (out != i) {
++                    uint8_t src = DM_POS(slot, i), dst = DM_POS(slot, out);
++                    dm_taps[dst].code = dm_taps[src].code;
++                    dm_taps[dst].mods = dm_taps[src].mods;
++                }
+                 ++out;
+             }
+         }
+         dm_lengths[slot] = out;
+-        dm_record = 0;
+-    }
+-}
++    }
++    dm_record = 0;
++}
++#endif
+ void ak820_dynamic_macro_cancel(void) {
+     dm_finish();
+@@ -39,5 +335,20 @@
+ }
+ ak820_predicate_t ak820_dynamic_macro_process(uint16_t code, bool pressed) {
++#ifdef AK820_QMK_SETTINGS
++    /* This hook already excludes virtual macro primitives and encoders. */
++    if ((code >> 8) != 0x7c) return true;
++    uint8_t key = code;
++    if (key < (uint8_t)QK_DYNAMIC_MACRO_RECORD_START_1 || key > (uint8_t)QK_DYNAMIC_MACRO_PLAY_2) {
++        if ((uint8_t)(key - 0x10) > 2 && (uint8_t)(key - 0x70) > 2) return true;
++        if (!pressed || get_repeat_key_count()) return false;
++        if (key == (uint8_t)DT_PRNT || key == (uint8_t)QK_AUTO_SHIFT_REPORT) {
++            if (!dm_play && !dm_record && !ak820_print_blocked())
++                dm_print(key == (uint8_t)DT_PRNT ? ak820_settings_tapping_term() : ak820_settings_autoshift_timeout());
++        } else ak820_settings_adjust_term(key);
++        return false;
++    }
++#else
+     if (code < QK_DYNAMIC_MACRO_RECORD_START_1 || code > QK_DYNAMIC_MACRO_PLAY_2) return true;
++#endif
+     if (!pressed || get_repeat_key_count()) return false;
+     /* A playing slot cannot be overwritten or recursively invoked. Stop
+@@ -47,7 +358,8 @@
+     if (code <= QK_DYNAMIC_MACRO_RECORD_START_2) {
+         dm_record = code - QK_DYNAMIC_MACRO_RECORD_START_1 + 1;
+-        dm_lengths[dm_record - 1] = 0;
++        dm_lengths[dm_record - 1] = dm_open = 0;
+     } else if (code >= QK_DYNAMIC_MACRO_PLAY_1) {
+         dm_play = code - QK_DYNAMIC_MACRO_PLAY_1 + 1;
++        dm_limit = dm_lengths[dm_play - 1];
+         dm_index = dm_down = 0;
+         dm_time = timer_read();
+@@ -56,20 +368,15 @@
+ }
+ void ak820_dynamic_macro_observe(uint8_t code, bool pressed) {
+-    if (!dm_record || !ak820_dynamic_macro_source || code < KC_A || code >= 0x80) return;
+-    uint8_t slot = dm_record - 1, base = slot * 16;
+-    if (pressed) {
+-        uint8_t i = dm_lengths[slot];
+-        if (i == 16) return; /* Full: retain first 16; still accept releases. */
+-        dm_taps[base + i].code = code | 0x80;
+-        dm_taps[base + i].mods = get_mods() | get_weak_mods();
+-        dm_lengths[slot] = i + 1;
+-    } else {
+-        for (uint8_t i = 0; i < dm_lengths[slot]; ++i) {
+-            if (dm_taps[base + i].code == (uint8_t)(code | 0x80)) {
+-                dm_taps[base + i].code = code;
+-                break;
+-            }
+-        }
+-    }
++    if (!dm_record || !ak820_dynamic_macro_source || code < KC_A || code > KC_EXSEL) return;
++    if (!pressed) { dm_release(code); return; }
++    uint8_t slot = dm_record - 1, count = dm_lengths[slot];
++    if (count + dm_lengths[slot ^ 1] >= DM_CAPACITY) return;
++    uint8_t pos = DM_POS(slot, count);
++    dm_taps[pos].code = code;
++    dm_taps[pos].mods = get_mods() | get_weak_mods();
++    if (!(count & 7)) dm_pending[count >> 3] = 1;
++    else dm_pending[count >> 3] |= DM_MASK(count);
++    dm_lengths[slot] = count + 1;
++    ++dm_open;
+ }
+ void ak820_dynamic_macro_task(uint16_t now) {
+@@ -81,9 +388,30 @@
+         dm_down = 0;
+         send_keyboard_report();
+-    } else if (dm_index == dm_lengths[dm_play - 1]) {
+-        dm_play = 0;
+     } else {
+-        uint8_t i = (dm_play - 1) * 16 + dm_index++;
+-        uint8_t code = dm_taps[i].code;
++        if (dm_index == dm_limit) { dm_play = 0; return; }
++        uint8_t code;
++#ifdef AK820_QMK_SETTINGS
++        if (dm_play > 2) {
++            if (ak820_print_blocked()) { dm_play = 0; return; }
++#    ifdef NKRO_ENABLE
++            if (!ak820_usb_digit_ready(keymap_config.nkro)) return;
++#    else
++            if (!ak820_usb_digit_ready(0)) return;
++#    endif
++            /* Retire the digit before any other action can add a modifier.
++             * The second report can wait in the pending slot. */
++            code = dm_digits[dm_index++];
++            if (add_owned_key(code)) send_keyboard_report();
++            del_owned_key(code);
++            send_keyboard_report();
++            return;
++        } else
++#endif
++        {
++            uint8_t i = DM_POS(dm_play - 1, dm_index);
++            ++dm_index;
++            code = dm_taps[i].code;
++            dm_mods = dm_taps[i].mods;
++        }
+         /* add/del balances even an existing owner and rollover-hidden keys.
+          * An already-held usage cannot form a fresh tap; skip it. */
+@@ -93,5 +421,4 @@
+         }
+         dm_down = code;
+-        dm_mods = dm_taps[i].mods;
+         add_owned_mods(dm_mods);
+         send_keyboard_report();
+--- a/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_dynamic_macro.h
++++ b/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_dynamic_macro.h
+@@ -5,4 +5,6 @@
+ ak820_predicate_t ak820_dynamic_macro_process(uint16_t code, bool pressed);
+ void ak820_dynamic_macro_observe(uint8_t code, bool pressed);
++extern uint8_t dm_play;
++bool ak820_print_blocked(void);
+ void ak820_dynamic_macro_task(uint16_t now);
+ void ak820_dynamic_macro_cancel(void);
+--- a/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_settings.c
++++ b/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_settings.c
+@@ -102,5 +102,19 @@
+ /* Controls remain volatile when changed by a key. Explicit settings writes
+  * and startup apply the saved selection, after successful validation/storage. */
++static uint16_t live_tapping, live_auto;
++void ak820_settings_adjust_term(uint8_t key) {
++    /* Session controls only. Never copy a changed value into the saved
++     * record or its CRC when Vial saves an unrelated field. */
++    bool tapping = key >= 0x70;
++    uint16_t term = tapping ? live_tapping : live_auto;
++    uint16_t limit = tapping ? 10000 : 1000;
++    if (key & 1) term = term > limit - 5 ? limit : term + 5;
++    else term = term < 5 ? 0 : term - 5;
++    if (tapping) live_tapping = term;
++    else live_auto = term;
++}
+ static void apply_controls(uint8_t id) {
++    if (!id || id == 7 || id == 0x83) live_tapping = word(current + 8);
++    if (!id || id == 4 || id == 0x83) live_auto = word(current + 14);
+ #ifdef AK820_COMPACT_AUTOSHIFT
+     if (!id || id == 3 || id == 0x83) ak820_autoshift_configure(current[16]);
+@@ -135,5 +149,5 @@
+         if (!ak820_nvm_ok()) return -1;
+         publish();
+-    } else if (id == 3 || id == 21) {
++    } else if (id == 3 || id == 4 || id == 7 || id == 21) {
+         return 0;
+     }
+@@ -465,8 +479,8 @@
+ uint8_t ak820_settings_grave_esc(void) { return current[5]; }
+ uint16_t ak820_settings_combo_term(void) { return word(current + 6); }
+-uint16_t ak820_settings_tapping_term(void) { return word(current + 8); }
++uint16_t ak820_settings_tapping_term(void) { return live_tapping; }
+ uint16_t ak820_settings_tap_code_delay(void) { return word(current + 10); }
+ uint16_t ak820_settings_caps_delay(void) { return word(current + 12); }
+-uint16_t ak820_settings_autoshift_timeout(void) { return word(current + 14); }
++uint16_t ak820_settings_autoshift_timeout(void) { return live_auto; }
+ uint8_t ak820_settings_autoshift_flags(void) { return current[16]; }
+ uint8_t ak820_settings_caps_word_language(void) { return current[17]; }
+--- a/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_settings.h
++++ b/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_settings.h
+@@ -30,4 +30,5 @@
+ uint8_t ak820_settings_grave_esc(void);
+ uint16_t ak820_settings_combo_term(void);
++void ak820_settings_adjust_term(uint8_t key);
+ uint16_t ak820_settings_tapping_term(void);
+ uint16_t ak820_settings_tap_code_delay(void);
+--- a/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_leader.c
++++ b/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_leader.c
+@@ -51,5 +51,10 @@
+         record->event.key.col >= MATRIX_COLS || leader_running || ak820_macro_primitive || get_repeat_key_count()) return true;
+     index = record->event.key.row;
++#ifdef __SDCC_mcs51
++    static const __code uint8_t masks[] = {1, 2, 4, 8, 16, 32, 64, 128};
++    mask = masks[record->event.key.col];
++#else
+     mask = 1u << record->event.key.col;
++#endif
+     if (leader_suppressed[index] & mask) {
+         if (!record->event.pressed) leader_suppressed[index] &= ~mask;
+--- a/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_key_override.c
++++ b/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_key_override.c
+@@ -43,6 +43,8 @@
+      * readable; only a usable trigger with an active layer can own a key. */
+     if (bytes[1] || (bytes[0] && !basic_byte(bytes[0])) || (bytes[9] & 0x40)) return false;
+-    /* Replacement is KC_NO or an ordinary usage with QK_MODS prefixes. */
+-    if (bytes[2] | bytes[3]) return bytes[3] < 32 && basic_byte(bytes[2]);
++    /* Keep a standalone modifier out of the keyboard usage array. */
++    if (!bytes[3] && (bytes[2] & 0xf8) == 0xe0) return true;
++    if (bytes[2] | bytes[3])
++        return bytes[3] < 32 && (basic_byte(bytes[2]) || (!bytes[2] && (bytes[3] & 15)));
+     return true;
+ }
+@@ -405,11 +407,18 @@
+ uint8_t ak820_key_override_key(void) {
+     if (ak820_override_source == NONE || hidden) return 0;
+-    return active == NONE ? trigger : (uint8_t)entries[active].replacement;
++    if (active == NONE) return trigger;
++    uint8_t key = (uint8_t)entries[active].replacement;
++    return key < KC_LEFT_CTRL ? key : 0;
+ }
+ uint8_t ak820_key_override_mods(uint8_t mods) {
+     uint8_t replacement;
+     if (active == NONE) return mods;
+-    replacement = entries[active].replacement >> 8;
+-    if (replacement & 16) replacement = (replacement & 15) << 4;
++    uint16_t code = entries[active].replacement;
++    if ((uint8_t)code >= KC_LEFT_CTRL) {
++        replacement = 1u << (code & 7);
++    } else {
++        replacement = code >> 8;
++        if (replacement & 16) replacement = (replacement & 15) << 4;
++    }
+     return (mods & ~entries[active].suppressed_mods) | replacement;
+ }
+--- a/qmk-8051-ak820/tmk_core/protocol/ch555/usb_ak820.c
++++ b/qmk-8051-ak820/tmk_core/protocol/ch555/usb_ak820.c
+@@ -775,4 +775,12 @@
+
+ #ifdef AK820_COMPACT_DYNAMIC_MACRO
++#    ifdef AK820_QMK_SETTINGS
++/* A timer digit needs a free FIFO for its down edge. Leave the pending
++ * slot free for the release, even if the host stops polling. */
++ak820_predicate_t ak820_usb_digit_ready(uint8_t nkro) {
++    uint8_t ep = nkro && keyboard_protocol ? SHARED_IN_EPNUM : KEYBOARD_IN_EPNUM;
++    return (EP_RESPONSE(ep) & MASK_UEP_X_RES) == UEP_X_RES_NAK;
++}
++#    endif
+ ak820_predicate_t ak820_usb_keyboard_blocked(void) {
+     return !USB_EnumStatus || (USB_SleepStatus & 2) || keyboard_reset;
+--- a/qmk-8051-ak820/quantum/vialrgb.c
++++ b/qmk-8051-ak820/quantum/vialrgb.c
+@@ -116,4 +116,10 @@
+         mov b,dpl
+         mov dptr,#(_raw_buffer + 8)
++        ; Advance only between pixels. Preserve full DPTR page carry.
++        sjmp 00951$
++    00953$:
++        inc dptr
++        inc dptr
++        inc dptr
+     00951$:
+         movx a,@dptr
+@@ -123,8 +129,5 @@
+         movx @dptr,a
+     00952$:
+-        inc dptr
+-        inc dptr
+-        inc dptr
+-        djnz b,00951$
++        djnz b,00953$
+         ret
+     __endasm;
+--- a/qmk-8051-ak820/quantum/action.c
++++ b/qmk-8051-ak820/quantum/action.c
+@@ -105,5 +105,13 @@
+ #endif
+ #ifdef AK820_COMPACT_DYNAMIC_MACRO
+-    ak820_dynamic_macro_task(event.time);
++    /* No command can start playback in an interrupt. Skip time extraction
++     * and the model-large argument spill on idle physical and tick events. */
++    if (dm_play) {
++#    ifdef AK820_QMK_SETTINGS
++        if (dm_play == 3 && event.pressed) dm_play = 0;
++        else
++#    endif
++            ak820_dynamic_macro_task(event.time);
++    }
+ #endif
+ #ifdef AK820_COMPACT_COMBO
+--- a/qmk-8051-ak820/quantum/action_util.c
++++ b/qmk-8051-ak820/quantum/action_util.c
+@@ -470,4 +470,14 @@
+ static uint8_t key_refs[KC_EXSEL + 1];
+ static uint8_t distinct_keys;
++#if defined(AK820_COMPACT_DYNAMIC_MACRO) && defined(AK820_QMK_SETTINGS)
++/* Never inject a digit into a chord or borrow a held digit. Include
++ * rollover-hidden owners and modifier-only override projections. */
++bool ak820_print_blocked(void) {
++#    ifdef AK820_COMPACT_KEY_OVERRIDE
++    if (ak820_override_source != 255) return true;
++#    endif
++    return (distinct_keys | real_mods | weak_mods | owned_mods | owned_weak_mods) != 0;
++}
++#endif
+ _Static_assert(KC_EXSEL < AK820_EXTRA_BIT, "Macro key bit range");
+ void clear_owned_keys(void) {

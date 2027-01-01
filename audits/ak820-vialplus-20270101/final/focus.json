@@ -1,0 +1,477 @@
+{
+  "identities": [
+    {
+      "ihx_sha256": "9fd8fb374ed5ba33bcc044d14e54ae9f036e1ada996bed57fce8ca0831103365",
+      "map_sha256": "77e68a58b2ed0f9f9924369e1d795fee301093d2d8db98c1c6610c2701724f54",
+      "mem_sha256": "60fd59b3cb01ab749e90dc1eb8f6d00a2961aca3c5025ec00dbaa818e7678ea2"
+    },
+    {
+      "ihx_sha256": "b783d63e1aa90b15598f4071be77895f7a3610fea2ce7768e575735118ed5c1d",
+      "map_sha256": "a7dd3ccade21c24371a5330727e48d783daec17c34ab9b207b45539e4fc31913",
+      "mem_sha256": "0c3ac7688d099ee45d409b851df1d2940c2567768f6c90747c97d4f115e4fe8a"
+    }
+  ],
+  "runner": "5085fd08aa62459e86bcafe4c9981e45fc2104b8e6c0c0d087244093e37e000e",
+  "simulator": "61b7a6a84d3f5702c7e45df5b019cf0610d13f9d74046e69820291290d1e5cdd",
+  "hardware_validated": false,
+  "unit": "C52 machine cycles",
+  "reset": [
+    161871,
+    161853
+  ],
+  "reset_stream_sha256": "c05c58e30c16478abf4e1dc929bc487cfab69f23bbcb07a623f30bfb8d01f73b",
+  "ordered_updates": 1537,
+  "reset_scope": "From dynamic_keymap_reset to first encoder setter with a logging EEPROM hook",
+  "overrides": {
+    "idle_0": [
+      37,
+      37
+    ],
+    "no_source_edge_0": [
+      54,
+      54
+    ],
+    "held_0": [
+      37,
+      37
+    ],
+    "held_active_0": [
+      122,
+      122
+    ],
+    "press_0": [
+      235,
+      235
+    ],
+    "negative_release_0": [
+      243,
+      243
+    ],
+    "wrong_layer_0": [
+      322,
+      322
+    ],
+    "no_layer_edge_0": [
+      37,
+      37
+    ],
+    "drop_layer_0": [
+      132,
+      132
+    ],
+    "drop_hide_0": [
+      168,
+      168
+    ],
+    "either_side_0": [
+      235,
+      235
+    ],
+    "all_mods_0": [
+      348,
+      348
+    ],
+    "any_mod_0": [
+      227,
+      227
+    ],
+    "no_match_0": [
+      273,
+      273
+    ],
+    "idle_1": [
+      37,
+      37
+    ],
+    "no_source_edge_1": [
+      54,
+      54
+    ],
+    "held_1": [
+      37,
+      37
+    ],
+    "held_active_1": [
+      122,
+      122
+    ],
+    "press_1": [
+      252,
+      252
+    ],
+    "negative_release_1": [
+      260,
+      260
+    ],
+    "wrong_layer_1": [
+      322,
+      322
+    ],
+    "no_layer_edge_1": [
+      37,
+      37
+    ],
+    "drop_layer_1": [
+      132,
+      132
+    ],
+    "drop_hide_1": [
+      168,
+      168
+    ],
+    "either_side_1": [
+      252,
+      252
+    ],
+    "all_mods_1": [
+      348,
+      348
+    ],
+    "any_mod_1": [
+      244,
+      244
+    ],
+    "no_match_1": [
+      273,
+      273
+    ],
+    "idle_2": [
+      37,
+      37
+    ],
+    "no_source_edge_2": [
+      54,
+      54
+    ],
+    "held_2": [
+      37,
+      37
+    ],
+    "held_active_2": [
+      122,
+      122
+    ],
+    "press_2": [
+      269,
+      269
+    ],
+    "negative_release_2": [
+      277,
+      277
+    ],
+    "wrong_layer_2": [
+      322,
+      322
+    ],
+    "no_layer_edge_2": [
+      37,
+      37
+    ],
+    "drop_layer_2": [
+      132,
+      132
+    ],
+    "drop_hide_2": [
+      168,
+      168
+    ],
+    "either_side_2": [
+      269,
+      269
+    ],
+    "all_mods_2": [
+      348,
+      348
+    ],
+    "any_mod_2": [
+      261,
+      261
+    ],
+    "no_match_2": [
+      273,
+      273
+    ],
+    "idle_3": [
+      37,
+      37
+    ],
+    "no_source_edge_3": [
+      54,
+      54
+    ],
+    "held_3": [
+      37,
+      37
+    ],
+    "held_active_3": [
+      122,
+      122
+    ],
+    "press_3": [
+      286,
+      286
+    ],
+    "negative_release_3": [
+      294,
+      294
+    ],
+    "wrong_layer_3": [
+      322,
+      322
+    ],
+    "no_layer_edge_3": [
+      37,
+      37
+    ],
+    "drop_layer_3": [
+      132,
+      132
+    ],
+    "drop_hide_3": [
+      168,
+      168
+    ],
+    "either_side_3": [
+      286,
+      286
+    ],
+    "all_mods_3": [
+      348,
+      348
+    ],
+    "any_mod_3": [
+      278,
+      278
+    ],
+    "no_match_3": [
+      273,
+      273
+    ],
+    "idle_4": [
+      37,
+      37
+    ],
+    "no_source_edge_4": [
+      54,
+      54
+    ],
+    "held_4": [
+      37,
+      37
+    ],
+    "held_active_4": [
+      122,
+      122
+    ],
+    "press_4": [
+      303,
+      303
+    ],
+    "negative_release_4": [
+      311,
+      311
+    ],
+    "wrong_layer_4": [
+      322,
+      322
+    ],
+    "no_layer_edge_4": [
+      37,
+      37
+    ],
+    "drop_layer_4": [
+      132,
+      132
+    ],
+    "drop_hide_4": [
+      168,
+      168
+    ],
+    "either_side_4": [
+      303,
+      303
+    ],
+    "all_mods_4": [
+      348,
+      348
+    ],
+    "any_mod_4": [
+      295,
+      295
+    ],
+    "no_match_4": [
+      273,
+      273
+    ],
+    "idle_5": [
+      37,
+      37
+    ],
+    "no_source_edge_5": [
+      54,
+      54
+    ],
+    "held_5": [
+      37,
+      37
+    ],
+    "held_active_5": [
+      122,
+      122
+    ],
+    "press_5": [
+      320,
+      320
+    ],
+    "negative_release_5": [
+      328,
+      328
+    ],
+    "wrong_layer_5": [
+      322,
+      322
+    ],
+    "no_layer_edge_5": [
+      37,
+      37
+    ],
+    "drop_layer_5": [
+      132,
+      132
+    ],
+    "drop_hide_5": [
+      168,
+      168
+    ],
+    "either_side_5": [
+      320,
+      320
+    ],
+    "all_mods_5": [
+      348,
+      348
+    ],
+    "any_mod_5": [
+      312,
+      312
+    ],
+    "no_match_5": [
+      273,
+      273
+    ],
+    "idle_6": [
+      37,
+      37
+    ],
+    "no_source_edge_6": [
+      54,
+      54
+    ],
+    "held_6": [
+      37,
+      37
+    ],
+    "held_active_6": [
+      122,
+      122
+    ],
+    "press_6": [
+      337,
+      337
+    ],
+    "negative_release_6": [
+      345,
+      345
+    ],
+    "wrong_layer_6": [
+      322,
+      322
+    ],
+    "no_layer_edge_6": [
+      37,
+      37
+    ],
+    "drop_layer_6": [
+      132,
+      132
+    ],
+    "drop_hide_6": [
+      168,
+      168
+    ],
+    "either_side_6": [
+      337,
+      337
+    ],
+    "all_mods_6": [
+      348,
+      348
+    ],
+    "any_mod_6": [
+      329,
+      329
+    ],
+    "no_match_6": [
+      273,
+      273
+    ],
+    "idle_7": [
+      37,
+      37
+    ],
+    "no_source_edge_7": [
+      54,
+      54
+    ],
+    "held_7": [
+      37,
+      37
+    ],
+    "held_active_7": [
+      122,
+      122
+    ],
+    "press_7": [
+      354,
+      354
+    ],
+    "negative_release_7": [
+      362,
+      362
+    ],
+    "wrong_layer_7": [
+      322,
+      322
+    ],
+    "no_layer_edge_7": [
+      37,
+      37
+    ],
+    "drop_layer_7": [
+      132,
+      132
+    ],
+    "drop_hide_7": [
+      168,
+      168
+    ],
+    "either_side_7": [
+      354,
+      354
+    ],
+    "all_mods_7": [
+      348,
+      348
+    ],
+    "any_mod_7": [
+      346,
+      346
+    ],
+    "no_match_7": [
+      273,
+      273
+    ]
+  },
+  "slower": [],
+  "passed": true
+}

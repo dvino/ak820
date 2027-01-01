@@ -37,6 +37,12 @@ def cases(fw):
   t.event((0,3),0,132)
   t.check('released',tap.packet())
   yield t.result()
+ for code,slot in ([(0x3a+i,i) for i in range(12)] + [(0x68+i,i+12) for i in range(4)]
+                   + [(0x59+i,i) for i in range(10)] + [(code,255) for code in (0x39,0x46,0x58,0x63,0x67,0x6c)]):
+  t=Trace(fw,'leader-alternate-'+str(code))
+  t.map((0,1),code);t.lead();t.event((0,1),1,120);t.memory('slot','_leader_pending',[slot])
+  t.event((0,1),0,121);t.check('consumed',tap.packet());t.tick(122)
+  t.memory('idle','_leader_pending',[255]);yield t.result()
  for i in range(16):
   t=Trace(fw,'leader-selector-'+str(i));t.map((0,1),0x1e+i if i<10 else 4+i-10);t.lead();t.event((0,1),1,120);t.memory('slot','_leader_pending',[i]);t.event((0,1),0,121);t.check('consumed',tap.packet());t.tick(122);t.memory('dispatched','_leader_pending',[255]);yield t.result()
  t=Trace(fw,'leader-preheld-release');t.event((0,2),1,90);t.lead();t.event((0,2),0,110);t.check('released',tap.packet());t.memory('still-waiting','_leader_waiting',[1]);yield t.result()

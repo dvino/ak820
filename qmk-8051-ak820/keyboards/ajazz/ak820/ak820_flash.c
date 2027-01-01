@@ -4,6 +4,7 @@
 #include "ak820_predicate.h"
 #include "ch555.h"
 #include "ak820_nvm.h"
+#include "ak820_bytes.h"
 
 uint8_t AK820_XDATA ak820_flash_diagnostic[6];
 
@@ -53,7 +54,7 @@ uint8_t ak820_flash_read(uint16_t address) {
     return *((const __code uint8_t *)address);
 }
 
-static ak820_predicate_t flash_operation(uint16_t address, uint8_t value, uint8_t operation) {
+static ak820_predicate_t flash_operation(uint16_t address, uint8_t operation) {
     uint8_t previous_ie, before, status;
     if (address < AK820_NVM_BASE || address >= AK820_NVM_WRITE_END) return false;
     ak820_flash_diagnostic[0] = 1;
@@ -70,7 +71,7 @@ static ak820_predicate_t flash_operation(uint16_t address, uint8_t value, uint8_
     /* operation==0 is private to this function and selects one full block.
      * It is never written as an opcode to ROM_CTRL. */
     ROM_BUF_MOD = operation ? 0x80 : AK820_FLASH_PAGE - 1;
-    ROM_DAT_BUF = value;
+    ROM_DAT_BUF = 0;
     if (operation) {
         uint16_t states = erase_page();
         before = (uint8_t)(states >> 8);
@@ -93,7 +94,7 @@ static ak820_predicate_t flash_operation(uint16_t address, uint8_t value, uint8_
 bool ak820_flash_erase(uint16_t address) {
     uint8_t i;
     if (address & (AK820_FLASH_PAGE - 1)) return false;
-    if (!flash_operation(address, 0, 0xA6)) return false;
+    if (!flash_operation(address, 0xA6)) return false;
     /* Status success alone does not prove erase. Stop before programming if
      * any CODE byte remains set, retaining A6 as the last IAP diagnostic. */
     for (i = 0; i != AK820_FLASH_PAGE; ++i) {
@@ -116,12 +117,56 @@ bool ak820_flash_program(uint16_t address, uint8_t value) {
      * Journal metadata is still verified before the separate commit call. */
     for (i = 0; i != AK820_FLASH_PAGE; ++i) ak820_flash_stage[i] = ak820_flash_read(page + i);
     ak820_flash_stage[offset] |= value;
-    return flash_operation(page, 0, 0);
+    return flash_operation(page, 0);
+}
+
+/* DPTR points to the independently checked header. Skip its marker,
+ * copy bytes 1..8 and clear the rest of the aligned page. The flash
+ * operation below is the same guarded block operation as for data.
+ * External C ABI, no bank registers live across this call. */
+_Static_assert(AK820_HEADER_BYTES == 9 && AK820_FLASH_PAGE == 64 &&
+               AK820_JOURNAL_HEADER == 0xef40, "journal stage layout");
+bool ak820_flash_prepare(const uint8_t __xdata *header) __naked {
+    header;
+    __asm
+        inc dptr
+        mov r2,dpl
+        mov r3,dph
+        mov dptr,#_ak820_flash_stage
+        clr a
+        movx @dptr,a
+        mov r0,#1
+    00001$:
+        mov dpl,r2
+        mov dph,r3
+        movx a,@dptr
+        inc dptr
+        mov r2,dpl
+        mov r3,dph
+        mov dpl,r0
+        mov dph,#(_ak820_flash_stage >> 8)
+        movx @dptr,a
+        inc r0
+        cjne r0,#9,00001$
+        clr a
+        mov r0,#55
+    00002$:
+        inc dptr
+        movx @dptr,a
+        djnz r0,00002$
+        mov dptr,#_flash_operation_PARM_2
+        movx @dptr,a
+        mov dptr,#0xef40
+        lcall _flash_operation
+        clr a
+        rlc a
+        mov dpl,a
+        ret
+    __endasm;
 }
 
 bool ak820_flash_program_page(uint16_t address, const uint8_t __xdata *data) {
-    uint8_t i;
     if (address & (AK820_FLASH_PAGE - 1)) return false;
-    for (i = 0; i != AK820_FLASH_PAGE; ++i) ak820_flash_stage[i] = data[i];
-    return flash_operation(address, 0, 0);
+    ak820_copy_bytes(ak820_flash_stage, data, AK820_FLASH_PAGE);
+    return flash_operation(address, 0);
 }

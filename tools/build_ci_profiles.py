@@ -48,13 +48,15 @@ def build_all(builds_root: Path, bootstrap_root: Path, toolchain: Path,
         configuration = ak820_profiles.configuration(name)
         bootstrap = bootstrap_root / name
         destination = builds_root / name
-        # The diagnostic seed omits only context-dependent spill trimming.
-        # Other proven passes keep it compact; the enlarged CODE window is
-        # for IRQ closure only and cannot qualify an installable image.
+        # Generate the IRQ context before applying the final allocation and spill passes.
+        # Before XRAM allocation the compiler emits more than 3008 bytes.
+        # Link that diagnostic only in a virtual XDATA window away from
+        # DMA, FIFO and device registers. Never run or package this seed.
         subprocess.run([
             str(python), str(QMK / 'util/build_ak820.py'), '--profile', name,
             '--toolchain', str(toolchain), '--qmk-bin', str(qmk_bin),
             '--build-dir', str(bootstrap), '--code-end', '0xe000',
+            '--xram-start', '0xe000', '--xram-end', '0xf000',
             '--compress-default-keymap', '--short-calls',
             '--nvm-update-block-asm', '--nvm-read-block-asm', '--keymap-words-asm',
             '--trim-register-saves', '--tail-share', '--outline-max-helpers', '400',

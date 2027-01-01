@@ -1,0 +1,16 @@
+{
+  "pass": true,
+  "summary": "PASS breathing: 69 levels (previous 20), phase step 2 (previous 8), red full-CIE error 1, color-matrix error 1; PASS reactive slot/chord/timing/wrap/transitions/Direct; 16777216 compact HSV cases; max channel error v<=160: 8",
+  "limits": "Host production C with fixtures; no SDCC ABI, physical timing, DMA or device validation.",
+  "sha256": {
+    "keyboards/ajazz/ak820/ak820_rgb.c": "4e00d57f3f9d21d53905e95218277f6b20a0b224736e4adec4b685383823cf7d",
+    "keyboards/ajazz/ak820/ak820_bytes.h": "449f375a5baa30ecbf0ffb82458cf96ab78c238f4d4db796278f722a8977f3f6",
+    "keyboards/ajazz/ak820/ak820_rgb_shared.c": "5c20dffad55863991735c3610e3adb5b4c8dce45913b2fc626fb01922ad84464",
+    "quantum/color.c": "a84c62b09a4ebfe3d06dbe71f763dd687d9f624817c88a84fbf315865433fd51",
+    "quantum/led_tables.c": "eb8af326398aaa34e8b7b48abbbc23d61e35f40c290558001f043538789eefee",
+    "tests/ak820_optimization/fixtures/color_rc4.c": "b1b6258f1b409d47a252fc34ded4a58a6403a96f22777a704cbb456447b3ec3b",
+    "keyboards/ajazz/ak820/config.h": "51f63f24481229d462219bbf0e105666341188d772e2b9fba0d5214738510e14",
+    "tests/ak820_rgb/harness.c": "649c17095ae3fe92215651c88b5d2753fca374d075ff126a5bc0cbecf34ac5d2",
+    "tests/ak820_rgb/run.py": "580e1b9125febb035fbb4823497704a470c512f4a2cd565d19e9bb3055829eef"
+  }
+}

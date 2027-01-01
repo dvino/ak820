@@ -1,0 +1,113 @@
+diff --git a/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_board.c b/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_board.c
+index f0390435..492ade3e 100644
+--- a/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_board.c
++++ b/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_board.c
+@@ -530,3 +530,5 @@ __bit ak820_copy_bytes(void __xdata *dst, const void __xdata *src, uint8_t count
+     __asm
+-        mov r7,#0
++        ; C is sticky until return. INC, MOV, XRL, JNZ and DJNZ preserve it.
++        ; Use R7 for the current byte and bump both pointers in registers.
++        clr c
+         mov r2,dpl
+@@ -547,23 +549,24 @@ __bit ak820_copy_bytes(void __xdata *dst, const void __xdata *src, uint8_t count
+         movx a,@dptr
+-        inc dptr
+-        mov r4,dpl
+-        mov r5,dph
++        mov r7,a
++        inc r4
++        mov a,r4
++        jnz 00004$
++        inc r5
++00004$:
+         mov dpl,r2
+         mov dph,r3
+-        mov b,a
+         movx a,@dptr
+-        xrl a,b
++        xrl a,r7
+         jz 00002$
+-        mov r7,a
+-        mov a,b
++        setb c
++        mov a,r7
+         movx @dptr,a
+ 00002$:
+-        inc dptr
+-        mov r2,dpl
+-        mov r3,dph
++        inc r2
++        mov a,r2
++        jnz 00005$
++        inc r3
++00005$:
+         djnz r6,00001$
+ 00003$:
+-        clr c
+-        clr a
+-        subb a,r7
+         ret
+diff --git a/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_leader.c b/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_leader.c
+index f86d94f1..2a354290 100644
+--- a/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_leader.c
++++ b/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_leader.c
+@@ -46,3 +46,3 @@ void ak820_leader_task(uint16_t now) {
+ ak820_predicate_t ak820_leader_process(keyrecord_t AK820_STATE_MEM *record) {
+-    uint8_t id;
++    _Static_assert(MATRIX_COLS == 8, "One Leader suppression byte per row");
+     uint8_t mask, index;
+@@ -51,5 +51,4 @@ ak820_predicate_t ak820_leader_process(keyrecord_t AK820_STATE_MEM *record) {
+         record->event.key.col >= MATRIX_COLS || leader_running || ak820_macro_primitive || get_repeat_key_count()) return true;
+-    id = record->event.key.row * MATRIX_COLS + record->event.key.col;
+-    index = id >> 3;
+-    mask = 1u << (id & 7);
++    index = record->event.key.row;
++    mask = 1u << record->event.key.col;
+     if (leader_suppressed[index] & mask) {
+diff --git a/qmk-8051-ak820/tmk_core/protocol/ch555/usb_ak820.c b/qmk-8051-ak820/tmk_core/protocol/ch555/usb_ak820.c
+index 06c80e42..7cbdb52c 100644
+--- a/qmk-8051-ak820/tmk_core/protocol/ch555/usb_ak820.c
++++ b/qmk-8051-ak820/tmk_core/protocol/ch555/usb_ak820.c
+@@ -585,3 +585,2 @@ static void stage_input(uint8_t base, uint8_t offset) __naked {
+     __asm
+-        mov r5,dpl
+         mov r2,dpl
+@@ -596,3 +595,3 @@ static void stage_input(uint8_t base, uint8_t offset) __naked {
+         movx a,@dptr
+-        mov b,a
++        mov r5,a
+         mov dptr,#_ak820_usb_send_PARM_2
+@@ -607,5 +606,6 @@ static void stage_input(uint8_t base, uint8_t offset) __naked {
+         movx a,@dptr
+-        inc dptr
+-        mov r3,dpl
+-        mov r4,dph
++        inc r3
++        cjne r3,#0,00834$
++        inc r4
++00834$:
+         mov dpl,r2
+@@ -613,6 +613,8 @@ static void stage_input(uint8_t base, uint8_t offset) __naked {
+         movx @dptr,a
+-        inc r2
+-        cjne r5,#0xc0,00836$
+-        sjmp 00837$
++        ; Compare the current FIFO byte against the EP3 base. CJNE
++        ; sets carry for EP1/2, even though both paths fall through.
++        cjne r2,#0xc0,00836$
+ 00836$:
++        inc r2
++        jnc 00837$
+         mov dpl,r0
+@@ -620,7 +622,7 @@ static void stage_input(uint8_t base, uint8_t offset) __naked {
+         movx @dptr,a
+-        inc dptr
+-        mov r0,dpl
+-        mov r1,dph
++        inc r0
++        cjne r0,#0,00837$
++        inc r1
+ 00837$:
+-        djnz b,00835$
++        djnz r5,00835$
+         ret

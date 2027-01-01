@@ -115,7 +115,11 @@ int main(void) {
  /* Compare all 16-bit Tap Dance actions with the supported output ranges. */
  for(unsigned value=0;value<=0xffff;++value) {
   unsigned lo=value & 255, hi=value >> 8;
-  bool expected=value==0 || value==0x7c73 || (value>=0xa8 && value<=0xc2) || (value>=0xcd && value<=0xdf) ||
+  bool expected=value==0 || value==0x7c73 || (hi<32 && hi!=16 && ((lo>=165 && lo<=194) || (lo>=205 && lo<=223))) ||
+            (value>=0x7820 && value<0x782e) || (value>=0x7c10 && value<=0x7c15) ||
+            (value>=0x7c53 && value<=0x7c57) || (value>=0x7c70 && value<=0x7c72) || value==0x7c79 || value==0x7c7a || value==0x7c7b ||
+            (value>=0x7c5a && value<=0x7c5f) || (!lo && hi<32 && hi!=16) ||
+            (value>=0x7700 && value<=0x770f) || (value>=0x7000 && value<=0x7010) || (value>=0x7014 && value<=0x701d) ||
       (value>=0x5000 && value<0x50c0) || (value>=0x5200 && value<0x5280 && (lo&31)<6) ||
       (hi<32 && ((lo>=KC_A && lo<=KC_EXSEL) ||
                                        (lo>=KC_LEFT_CTRL && lo<=KC_RIGHT_GUI)));
@@ -130,10 +134,10 @@ int main(void) {
   bool expected=key==0 || (key>=KC_A && key<=KC_EXSEL);
   ko_bad=ko;ko_bad.trigger=key;assert(ak820_key_override_valid(&ko_bad)==expected);
   ko_bad=ko;ko_bad.replacement=key;
-  assert(ak820_key_override_valid(&ko_bad)==(key==0 || expected));
+  assert(ak820_key_override_valid(&ko_bad)==(expected || (key>=224 && key<=231)));
  }
 #endif
- const uint16_t invalid[]={1,2,3,165,204,0x01df,232,255,0x2004,0x5700,0xffff};
+ const uint16_t invalid[]={1,2,3,195,204,0x7011,0x7012,0x7013,0x701e,0x7710,0x10df,0x782e,0x7c74,232,255,0x2004,0x5700,0xffff};
  for(unsigned i=0;i<sizeof invalid/sizeof *invalid;++i) {
 #ifdef AK820_COMPACT_TAP_DANCE
   td_bad=td;td_bad.on_tap=invalid[i];reset();assert(dynamic_keymap_set_tap_dance(0,&td_bad)==-1);assert(!clears&&!writes&&!flushes);

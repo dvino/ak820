@@ -107,9 +107,10 @@ def optimize(source: Path, target: Path, external_roots=()):
                 if dst is not None:
                     roots.add(dst)
                     root_reasons.setdefault(dst, []).append({'module': path, 'line': i + 1, 'text': c.strip()})
-    # Runtime libraries can call these application entry points without a
-    # relocation in an application ASM input. Keep them if compiled.
-    for symbol in ('_main', '__sdcc_external_startup', '_putchar', '_putchar_', '_getchar'):
+    # Offline AK820 main only. This link uses just the startup library
+    # members. Check the actual map and library references after linking.
+    # Explicit ASM references to console functions still retain them.
+    for symbol in ('_main', '__sdcc_external_startup'):
         if symbol in exports:
             roots.add(exports[symbol])
             root_reasons.setdefault(exports[symbol], []).append({'runtime_root': symbol})

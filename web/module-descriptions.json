@@ -57,8 +57,8 @@
         "ru": "../docs/ru/COMBOS.md"
       },
       "limits": {
-        "en": "Inputs are distinct ordinary keys. The shared interval defaults to 40 ms and ranges from 0 to 10,000 ms. Combo and Tap Dance outputs include ordinary keys, modifier-prefixed keys, consumer keys, unmodified Mouse Keys codes 0xCD–0xDF, CW_TOGG, MO, LM, TO, TG or DF for layers 0–5. A Mouse Keys action stays active until its last owner releases it. KC_NO leaves the output empty. Macros and other special keycodes are rejected as outputs.",
-        "ru": "Входы — разные обычные клавиши. Общий интервал по умолчанию равен 40 мс и задаётся от 0 до 10 000 мс. Выходами Combo и Tap Dance могут быть обычные клавиши, клавиши с префиксом модификатора, мультимедийные клавиши, непрефиксные коды Mouse Keys 0xCD–0xDF, CW_TOGG, MO, LM, TO, TG или DF для слоёв 0–5. Действие Mouse Keys остаётся активным до отпускания последнего владельца. KC_NO оставляет выход пустым. Макросы и другие специальные коды клавиш не принимаются как выходы."
+        "en": "Use two to four distinct ordinary, system, media or Mouse Keys inputs. The shared interval defaults to 40 ms and accepts 0–10,000 ms. Combo and Tap Dance can send modified keys, switch layers, run Vial macros and control lighting. See the guide for the full list.",
+        "ru": "Выберите от двух до четырёх разных клавиш. Подойдут обычные, системные и мультимедийные клавиши, а также Mouse Keys. Общий интервал от 0 до 10 000 мс, по умолчанию 40 мс. Combo и Tap Dance могут отправлять клавиши с модификаторами, переключать слои, запускать макросы Vial и управлять подсветкой. Полный список приведён в руководстве."
       }
     },
     {
@@ -118,7 +118,7 @@
       },
       "limits": {
         "en": "Available consumer actions depend on firmware and host support.",
-        "ru": "Набор команд зависит от поддержки микропрограммы и компьютера."
+        "ru": "Набор команд зависит от поддержки прошивки и компьютера."
       }
     },
     {
@@ -197,8 +197,8 @@
         "ru": "../docs/ru/CONFIGURATION.md#repeat-и-alt-repeat"
       },
       "limits": {
-        "en": "Eight saved Vial rows define opposing keys with modifier conditions and supplement built-in pairs. An unmatched key with no built-in pair produces no output.",
-        "ru": "Восемь сохранённых строк Vial задают противоположные клавиши и условия по модификаторам, дополняя встроенные пары. Для клавиши без подходящей строки и встроенной пары ничего не отправляется."
+        "en": "Eight saved Vial rules supplement the built-in pairs. System, media and Mouse Keys actions accept modifiers. If no pair matches, nothing is sent.",
+        "ru": "Восемь правил Vial дополняют встроенные пары. Для системных и мультимедийных клавиш, а также Mouse Keys можно задать модификаторы. Если пары нет, клавиатура ничего не отправляет."
       }
     },
     {
@@ -357,8 +357,8 @@
         "ru": "../docs/ru/COMPACT-LEADER.md"
       },
       "limits": {
-        "en": "Physical selectors are 1–0 and A–F. Encoder, virtual and generated keys cannot select a macro.",
-        "ru": "Физические клавиши выбора — 1–0 и A–F. Энкодер, виртуальные и созданные события не выбирают макрос."
+        "en": "Use the number row, keypad digits, A–F or F1–F16. Encoder, virtual and generated keys cannot select a macro.",
+        "ru": "Клавиши выбора — цифры обоих блоков, A–F и F1–F16. Энкодер, виртуальные и созданные события не выбирают макрос."
       }
     },
     {
@@ -417,8 +417,8 @@
         "ru": "../docs/ru/COMPACT-DYNAMIC-MACROS.md"
       },
       "limits": {
-        "en": "Each RAM slot holds up to 16 completed taps and is cleared on restart. Only ordinary keyboard usages 0x04–0x7f and effective modifiers are recorded.",
-        "ru": "В каждом слоте RAM хранится до 16 завершённых нажатий. Слоты очищаются при перезапуске. Записываются обычные клавиши 0x04–0x7f и действующие модификаторы."
+        "en": "Both slots share 255 completed taps and clear on restart. Recording captures ordinary keyboard usages 0x04–0xA4 and effective modifiers.",
+        "ru": "В двух слотах помещается до 255 нажатий. Перезапуск очищает оба слота. Записываются обычные клавиши 0x04–0xA4 и действующие модификаторы."
       }
     },
     {
@@ -478,7 +478,7 @@
       },
       "limits": {
         "en": "The volatile state expires after 3 s. The helper is separate and firmware does not detect the OS.",
-        "ru": "Временное состояние сбрасывается через 3 с. Помощник не входит в комплект, микропрограмма не определяет ОС."
+        "ru": "Временное состояние сбрасывается через 3 с. Помощник не входит в комплект, прошивка не определяет ОС."
       }
     },
     {
@@ -517,8 +517,8 @@
         "ru": "../docs/ru/COMPACT-TAP-DANCE.md"
       },
       "limits": {
-        "en": "Default term is 200 ms. Vial accepts 0–10,000 ms and the keyboard accepts 0–32,767 ms. Outputs share the supported Combo domain, including unmodified Mouse Keys codes 0xCD–0xDF.",
-        "ru": "Интервал по умолчанию — 200 мс. Vial принимает 0–10 000 мс, клавиатура — 0–32 767 мс. Выходы используют набор Combo, включая непрефиксные коды Mouse Keys 0xCD–0xDF."
+        "en": "The default term is 200 ms. Vial accepts 0–10,000 ms and the keyboard accepts 0–32,767 ms. Actions match Combo outputs, including Mouse Keys with modifiers.",
+        "ru": "По умолчанию интервал равен 200 мс. Vial принимает от 0 до 10 000 мс, клавиатура от 0 до 32 767 мс. Доступны те же действия, что для Combo, включая Mouse Keys с модификаторами."
       }
     },
     {
@@ -537,8 +537,8 @@
         "ru": "../docs/ru/COMPACT-KEY-OVERRIDES.md"
       },
       "limits": {
-        "en": "Eight rows accept ordinary triggers and replacements, layers 0–5 and all six Vial activation options.",
-        "ru": "Восемь строк принимают обычные клавиши-триггеры и замены, слои 0–5 и все шесть вариантов включения Vial."
+        "en": "Eight rules support ordinary triggers, layers 0–5 and all six Vial activation options. A replacement can include a modifier key with additional modifiers.",
+        "ru": "Восемь правил поддерживают обычные клавиши-триггеры, слои 0–5 и все шесть вариантов активации Vial. При замене можно сочетать несколько модификаторов."
       }
     },
     {

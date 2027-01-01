@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Authorize a verified beta.7 catalog payload."""
+"""Authorize a verified beta.1 catalog payload."""
 from __future__ import annotations
 
 import argparse
@@ -14,8 +14,8 @@ import zipfile
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'qmk-8051-ak820' / 'util'))
 from ak820_profiles import RELEASE_PROFILES as PROFILES
 
-TARGET_TAG = 'v0.6.0-beta.7'
-ARCHIVE = 'AK820-Beta7-Catalog.zip'
+TARGET_TAG = 'v0.7.0-beta.1'
+ARCHIVE = 'AK820-Beta0701-Catalog.zip'
 
 
 def canonical(value: object) -> bytes:
@@ -34,7 +34,7 @@ def file_records(payload: dict[str, bytes]) -> dict[str, dict[str, object]]:
 
 def promote(directory: Path, tag: str = TARGET_TAG) -> str:
     if tag != TARGET_TAG:
-        raise ValueError('Only the exact beta.7 catalog may authorize flashing')
+        raise ValueError('Only the exact beta.1 catalog may authorize flashing')
     source_tag = tag
     archive_path = directory / ARCHIVE
     if archive_path.is_symlink() or not archive_path.is_file():
@@ -56,7 +56,8 @@ def promote(directory: Path, tag: str = TARGET_TAG) -> str:
             raise ValueError('Standalone metadata differs from its catalog archive: ' + name)
     if descriptor.get('tag') != source_tag or descriptor.get('format') != 'ak820-beta-release-catalog-1':
         raise ValueError('Source catalog tag or format differs')
-    if descriptor.get('update_policy') != {'update_protocol': 'ak820-wired-1'}:
+    if (descriptor.get('update_policy') != {'update_protocol': 'ak820-wired-1', 'settings_backward_compatible': False}
+            or descriptor['update_policy']['settings_backward_compatible'] is not False):
         raise ValueError('Source catalog update protocol differs')
     if descriptor.get('assets') != file_records({name: data for name, data in payload.items()
                                                   if name not in ('release-catalog.json',
@@ -86,7 +87,7 @@ def promote(directory: Path, tag: str = TARGET_TAG) -> str:
             raise ValueError('Missing exact image identity: ' + profile)
         if (row.get('configuration', {}).get('nvm_schema') != 0x082004
                 or identity.get('nvm_schema') != 0x082004):
-            raise ValueError('Beta.7 requires schema 04: ' + profile)
+            raise ValueError('Beta.1 requires schema 04: ' + profile)
         ihx = payload.get(f'profiles/{profile}/firmware/application.ihx')
         if ihx is None or sha(ihx) != identity.get('ihx_sha256'):
             raise ValueError('IHX does not match matrix identity: ' + profile)

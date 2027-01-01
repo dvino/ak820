@@ -118,15 +118,20 @@ ak820_predicate_t ak820_autoshift_before(const keyevent_t AK820_STATE_MEM *event
     }
     return as_end() && !release;
 }
+_Static_assert((QK_AUTO_SHIFT_ON & 1) && !(QK_AUTO_SHIFT_OFF & 1), "Auto Shift control bit");
+void ak820_autoshift_control(uint8_t code) {
+    as_last = 0;
+    if (code == (uint8_t)QK_AUTO_SHIFT_TOGGLE) as_flags ^= 1;
+    else as_flags = (as_flags & ~1) | (code & 1);
+}
+
 ak820_predicate_t ak820_autoshift_process(keyrecord_t AK820_STATE_MEM *record) {
     uint8_t code = record->keycode, high = record->keycode >> 8;
     if (record->event.key.row >= MATRIX_ROWS || record->event.key.col >= MATRIX_COLS) return true;
     if (high == (QK_AUTO_SHIFT_ON >> 8) &&
         (uint8_t)(code - (uint8_t)QK_AUTO_SHIFT_ON) <= QK_AUTO_SHIFT_TOGGLE - QK_AUTO_SHIFT_ON) {
         if (record->event.pressed) {
-            as_last = 0;
-            if (code == (uint8_t)QK_AUTO_SHIFT_TOGGLE) as_flags ^= 1;
-            else as_flags = (as_flags & ~1) | (code == (uint8_t)QK_AUTO_SHIFT_ON);
+            ak820_autoshift_control(code);
         }
         return false;
     }

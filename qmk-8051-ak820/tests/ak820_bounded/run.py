@@ -71,9 +71,14 @@ def main():
     root = args.source_root.resolve()
     paths = [root / 'keyboards/ajazz/ak820/ak820_nvm.c', root / 'quantum/dynamic_keymap.c']
     nvm, macro = (p.read_text() for p in paths)
-    header = re.search(r'static uint8_t journal_header\[9\];\s+static ak820_predicate_t journal_header_valid\(void\) \{.*?\n}', nvm, re.S)
+    nvm_header = (root / 'keyboards/ajazz/ak820/ak820_nvm.h').read_text()
+    paths.append(root / 'keyboards/ajazz/ak820/ak820_nvm.h')
+    size = re.search(r'^#define AK820_HEADER_BYTES\s+9u?\s*$', nvm_header, re.M)
+    declaration = re.search(r'^static uint8_t journal_header\[AK820_HEADER_BYTES\];', nvm, re.M)
+    matches = re.search(r'^static ak820_predicate_t header_matches\(void\) \{.*?\n}', nvm, re.M | re.S)
+    header = re.search(r'^static ak820_predicate_t journal_header_valid\(void\) \{.*?\n}', nvm, re.M | re.S)
     delay = re.search(r'                (uint16_t (?:high|ms) = .*?)\n                while \(ms--\)', macro, re.S)
-    if not header or not delay:
+    if not size or not declaration or not matches or not header or not delay:
         raise ValueError('Expected bounded production functions are absent; review extraction')
     source = '''#include <stdint.h>
 #include <stdbool.h>
@@ -81,7 +86,14 @@ def main():
 #include <stdio.h>
 #include <string.h>
 typedef bool ak820_predicate_t;
-''' + header[0] + '\nstatic uint16_t actual(uint8_t low,uint8_t high) {\n' + delay[1] + '\nreturn ms; }\nstatic uint16_t rejected(uint8_t d0,uint8_t d1) {\n' + REJECTED_DELAY + '''
+#define AK820_HEADER_BYTES 9u
+#define AK820_JOURNAL_HEADER 0xef40u
+static uint8_t flash_header[AK820_HEADER_BYTES];
+static uint8_t ak820_flash_read(unsigned address) {
+    assert(address >= AK820_JOURNAL_HEADER && address < AK820_JOURNAL_HEADER + AK820_HEADER_BYTES);
+    return flash_header[address - AK820_JOURNAL_HEADER];
+}
+''' + declaration[0] + '\n' + matches[0] + '\n' + header[0] + '\nstatic uint16_t actual(uint8_t low,uint8_t high) {\n' + delay[1] + '\nreturn ms; }\nstatic uint16_t rejected(uint8_t d0,uint8_t d1) {\n' + REJECTED_DELAY + '''
 return ms; }
 int main(void) {
 unsigned delays=0, headers=0;
@@ -96,6 +108,10 @@ for(unsigned i=0;i<9;i++) for(unsigned v=0;v<256;v++) {
 for(unsigned i=1;i<5;i++) for(unsigned a=0;a<256;a++) for(unsigned b=0;b<256;b++) {
  memcpy(h,valid,9);h[i]=a;h[i+4]=b;assert(journal_header_valid()==((a^b)==255));++headers;
 }
+for(unsigned i=0;i<9;i++) for(unsigned v=0;v<256;v++) {
+ memcpy(h,valid,9);memcpy(flash_header,valid,9);flash_header[i]=v;
+ assert(header_matches()==(v==valid[i]));
+}
 printf("PASS: %u legal delay pairs (production and rejected probe), %u journal header cases\\n",delays,headers);
 }
 '''
@@ -109,7 +125,7 @@ printf("PASS: %u legal delay pairs (production and rejected probe), %u journal h
         result = subprocess.run([str(work / 'check')], check=True, text=True, capture_output=True, env=env)
         print(result.stdout.strip())
         playback(root, args.cc, work, env)
-    report = {'pass': True, 'legal_delay_pairs': 65025, 'journal_header_cases': 264448, 'all_macro_slots': 16,
+    report = {'pass': True, 'legal_delay_pairs': 65025, 'journal_header_cases': 264448, 'header_readback_cases': 2304, 'all_macro_slots': 16,
               'playback_checks': 'zero/maximum delays, zero operands and subsequent guard release per slot; existing recursive/busy/legacy checks',
               'source_sha256': {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths},
               'rejected_delay_source': REJECTED_DELAY,

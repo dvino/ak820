@@ -56,7 +56,7 @@ parts.append('''#ifdef AK820_COMPACT_KEY_OVERRIDE
 #ifndef __SDCC_mcs51
 static vial_key_override_entry_t entries[8];
 #endif
-static uint8_t ak820_override_source, active, previous_mods, triggers[8];
+static uint8_t ak820_override_source, active, current_mods, triggers[8];
 static bool blocked, hidden;
 '''+function(ko, 'ak820_key_override_cancel')+'\n'+function(ko, 'ak820_key_override_reload')+'''
 static void reload_key_override(void) { trace(5,0,0,0); ak820_key_override_reload(); }
@@ -137,7 +137,7 @@ static void reset(unsigned command,unsigned index,const uint8_t *row,unsigned fa
 #ifndef __SDCC_mcs51
  memset(entries,0x5a,sizeof entries);
 #endif
- ak820_override_source=active=previous_mods=0x5a; blocked=hidden=true;
+ ak820_override_source=active=current_mods=0x5a; blocked=hidden=true;
 #endif
  for(unsigned i=0;i<32;++i) packet[i]=(uint8_t)(0xa0+i);
  packet[0]=0xfe; packet[1]=0x0d; packet[2]=command; packet[3]=index;
@@ -177,7 +177,7 @@ int main(void) {
 #ifndef __SDCC_mcs51
       vial_key_override_entry_t expected_entries[8]; memcpy(expected_entries,entries,sizeof entries);
 #endif
-      uint8_t es=ak820_override_source,ea=active,ep=previous_mods; bool eb=blocked,eh=hidden;
+      uint8_t es=ak820_override_source,ea=active,ep=current_mods; bool eb=blocked,eh=hidden;
 #endif
       memcpy(expected,events,sizeof events); expected_count=count; bool expected_health=healthy;
       reset(command,index,rows[row],fault,stored==0?0:stored==1?0xa5:4);
@@ -190,7 +190,7 @@ int main(void) {
 #ifndef __SDCC_mcs51
       assert(!memcmp(expected_entries,entries,sizeof entries));
 #endif
-      assert(es==ak820_override_source && ea==active && ep==previous_mods && eb==blocked && eh==hidden);
+      assert(es==ak820_override_source && ea==active && ep==current_mods && eb==blocked && eh==hidden);
 #endif
       ++runs;
      }

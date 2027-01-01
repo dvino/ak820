@@ -2,7 +2,7 @@
 
 # Module settings storage
 
-The beta.7 source defines one `main` profile with all 17 modules. Its target
+The 0.7.0-beta.1 source defines one `main` profile with all 17 modules. Its target
 NVM schema is `0x082004`. NVM occupies `[0xd700, 0xef00)`, or 6 KiB. Journal
 pages begin at `0xef00` and `0xef40`. Addresses in the tables below are
 offsets from the start of NVM.
@@ -22,17 +22,13 @@ offsets from the start of NVM.
 | Macro metadata | `0x7f0` | State and published stream length |
 | Vial macros | `0x800..0x17ff` | 4,096-byte buffer for 16 macros |
 
-Rows 0–5 in the Combo, Tap Dance and Key Override tables use
-`base + index*10`. Rows 6–7 use `base + 64 + (index-6)*10`. This keeps an
-entry within one 64-byte journal page. Reserved padding is not part of an
-entry. The six-layer map includes encoder assignments; the separate encoder
-base identifies its table.
+For all eight rows of Combo, Tap Dance and Key Override, the offset from the start of NVM is `base + index * 10`, with indices 0 through 7. The six-layer map includes encoder assignments. The separate encoder offset identifies its table.
 
 ## QMK Settings and private selectors
 
 The QS record is 52 bytes. Its marker begins `51 53 04 2d ff`. Fields use
 little-endian encoding where applicable. CRC16-CCITT starts at `0xffff`,
-covers bytes 0–49 and is stored little-endian in bytes 50–51. The beta.7
+covers bytes 0–49 and is stored little-endian in bytes 50–51. The 0.7.0-beta.1
 target requires this v4 record; blank, erased, older or malformed records are
 not treated as valid saved settings.
 
@@ -75,7 +71,8 @@ record and selectors 24 and 25 as `extensions.qmk_settings.ak820_24` and
 
 ## Entry limits
 
-Combo v2 has eight entries with two to four distinct ordinary input keys.
+Combo v2 has eight entries with two to four distinct keys. Inputs include
+ordinary, system, media and Mouse Keys keycodes.
 Tap Dance and Key Override each have eight ten-byte entries. Tap Dance outputs
 and Key Override triggers and replacements are limited to the supported
 keycodes described in [Combos](COMBOS.md) and [Key Overrides](COMPACT-KEY-OVERRIDES.md).
@@ -84,11 +81,11 @@ the user-facing input, output and timing limits.
 
 ## Initialization and transfer limits
 
-Initial OEM conversion creates the beta.7 target schema and a fresh QS v4
+Initial OEM conversion creates the 0.7.0-beta.1 target schema and a fresh QS v4
 record. It preserves the six keymap layers, encoder assignments, Combo
 entries and published macros as supported by the conversion path. This does
 not migrate saved settings from earlier AK820 firmware. Do not copy NVM from
-beta.6 or another image into the beta.7 target.
+0.6.0 or another image into the 0.7.0-beta.1 target.
 
 Live backup, export, restore and update with settings transfer are disabled.
 The offline settings tools accept only an exact schema04/v4 image identity;
@@ -96,5 +93,5 @@ this check does not enable a live device operation. Volatile Direct RGB
 palette data is outside NVM. A storage error stops the operation without
 blind retry, reset or recovery. See [settings backup limits](SETTINGS-BACKUP.md).
 
-This page describes the beta.7 source contract. It does not qualify a built
+This page describes the 0.7.0-beta.1 source contract. It does not qualify a built
 image or establish physical storage behavior.

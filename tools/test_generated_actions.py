@@ -24,7 +24,7 @@ def accepted(function, *args, **kwargs):
         return False
 
 
-def generated_domain():
+def original_domain():
     # Unmodified and modifier-wrapped keyboard usages; unwrapped consumers;
     # Caps Word; six-layer LM and TO/MO/DF/TG action encodings.
     values = {0, 0x7c73}
@@ -39,6 +39,18 @@ def generated_domain():
     return values
 
 
+
+def generated_domain():
+    values = original_domain()
+    for prefix in (*range(16), *range(17, 32)):
+        if prefix:
+            values.add(prefix * 256)
+        values.update(prefix * 256 + k for k in (*range(0xa5, 0xc3), *range(0xcd, 0xe0)))
+    for start, count in ((0x7000,17), (0x7014,10), (0x7700,16), (0x7820,14),
+                         (0x7c10,6), (0x7c53,5), (0x7c5a,6), (0x7c70,3), (0x7c79,3)):
+        values.update(range(start, start + count))
+    return values
+
 class GeneratedActions(unittest.TestCase):
     def test_encoder_tap_dance_requires_current_controls(self):
         for version in (1, 2, 3, 4):
@@ -49,7 +61,8 @@ class GeneratedActions(unittest.TestCase):
 
     def test_all_output_values_and_legacy_domain(self):
         expected = generated_domain()
-        legacy = expected - set(range(0xcd, 0xe0)) - {0} - set(range(0x5000, 0x50c0))
+        self.assertEqual(len(expected), 7255)
+        legacy = original_domain() - set(range(0xcd, 0xe0)) - {0} - set(range(0x5000, 0x50c0))
         for base in (0x5200, 0x5220, 0x5240, 0x5260):
             legacy.difference_update(range(base, base + 6))
         for value in range(65536):
@@ -67,7 +80,7 @@ class GeneratedActions(unittest.TestCase):
                 inputs[position] = value
                 row = struct.pack('<5H', *inputs, 4)
                 self.assertEqual(accepted(DeviceAPI.validate_combo, row, version=2),
-                                 value == 0 or value in range(4, 0xa5),
+                                 value == 0 or 4 <= value <= 0xc2 or 0xcd <= value <= 0xdf,
                                  (position, hex(value)))
         for inputs, valid in (((0, 0, 0, 0), True), ((4, 0, 5, 0), True),
                               ((0, 4, 0, 5), True), ((4, 0, 0, 4), False),

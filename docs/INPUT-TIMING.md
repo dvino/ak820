@@ -8,6 +8,10 @@ The LED interrupt samples one row per call. After 16 rows it marks a scan
 ready. The foreground processes the matrix, lighting and encoder. Multiple
 completed scans can share one ready flag. The USB interrupt handles transfers.
 
+The [comparison with 0.6.0](../audits/beta0701-20270101/measurements.json) covers key presses, both encoder directions and USB traffic across seven lighting modes. Of 1,377 C52 measurements, 318 used fewer cycles and 1,059 were unchanged. All 303 lighting frames matched. Physical latency was not measured.
+
+## Beta.6 and beta.7 comparison on 2026-12-27
+
 The table shows C52 machine cycles, 12 simulator clocks each. The model
 supplies time, pins and USB completions without asynchronous interrupts.
 These values do not predict physical latency.

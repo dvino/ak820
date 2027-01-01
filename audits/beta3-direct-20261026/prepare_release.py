@@ -298,7 +298,7 @@ def main():
             write(dest / 'packing-validation.json', receipt)
             required = set(host_manifest(ROOT)) | set(sources) | set(guide_files()) | {
                 '.github/workflows/windows-installer.yml', '.github/workflows/firmware-catalog.yml',
-                'ci/beta41_catalog.py', 'ci/test_beta41_catalog.py', 'ci/beta7-release-notes.md',
+                'ci/beta41_catalog.py', 'ci/test_beta41_catalog.py', 'ci/beta0701-release-notes.md',
                 'tools/ci_checks.py', 'tools/test_keyboard.py', 'tools/build_ci_release.py', 'tools/build_ci_profiles.py',
                 'qmk-8051-ak820/dependencies/lufa.json', relative(policy_dest / 'release-safety.json')}
             required |= {relative(evidence / (name + '.json')) for name in ('stack', 'startup', 'irq', 'transition')}

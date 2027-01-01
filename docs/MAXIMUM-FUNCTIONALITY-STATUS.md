@@ -3,24 +3,17 @@
 # Compression results
 
 Both `main` builds use SDCC 4.6.0 build 16555 and all 17 modules.
-The larger program leaves 4 KiB for 16 macros. No earlier settings are imported.
+The 16 saved Vial macros share 4 KiB. Installation resets settings.
 
-| Bytes | Beta.6 | Beta.7 |
+| Bytes | 0.6.0 | 0.7.0-beta.1 |
 | --- | ---: | ---: |
-| CODE | 40 454 | 44 216 |
-| Free at end of low / main CODE | 6 / 40 | 6 / 374 |
-| XRAM | 2 937 | 3 007 |
-| Static internal RAM | 86 | 80 |
-| Stack bound / capacity | 166 / 170 | 167 / 176 |
-| Macros | 8 192 | 4 096 |
+| CODE | 44 216 | 44 552 |
+| Free at end of low / main CODE | 6 / 374 | 27 / 17 |
+| XRAM | 3 007 | 2 943 |
+| Static internal RAM | 80 | 80 |
+| Stack bound / capacity | 167 / 176 | 170 / 176 |
+| Macros | 4 096 | 4 096 |
 
-The encoder sampler separates both signals from a single port read. Mouse Keys
-share one press and release routine and count owners for each action. Tap Dance
-and Key Overrides use the same position decoder as physical input. The USB
-task checks for a ready packet before entering its critical section.
-See [memory limits](RESOURCE-BUDGET.md) and [input measurements](INPUT-TIMING.md).
+Temporaries with disjoint lifetimes share 29 bytes instead of using 456. Alignment costs eight bytes. Separate storage would require 3,362 XRAM bytes. The two temporary macro slots now hold up to 255 taps in total.
 
-The 8051 lookup for built-in Alt Repeat pairs saved a further 163 CODE
-bytes and 5 XRAM bytes. Resetting the eight lighting settings bytes in two
-four-byte writes on the same page freed 8 XRAM bytes. The Tap-Hold queue
-now holds 16 events instead of 8.
+[Allocation report](../audits/beta0701-20270101/allocation.json) · [Memory limits](RESOURCE-BUDGET.md) · [Input measurements](INPUT-TIMING.md)

@@ -1,0 +1,203 @@
+--- a/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_combo.c
++++ b/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_combo.c
+@@ -64,46 +64,49 @@
+ _Static_assert(MAX_LAYER == 6 && QK_LAYER_MOD == 0x5000 && QK_TO == 0x5200 &&
+                QK_MOMENTARY == 0x5220 && QK_DEF_LAYER == 0x5240 && QK_TOGGLE_LAYER == 0x5260,
+                "generated layer action ranges");
++_Static_assert(RGB_TOG == 0x7820 && RGB_MODE_RAINBOW == 0x782d && QK_REPEAT_KEY == 0x7c79 &&
++               QK_ALT_REPEAT_KEY == 0x7c7a && QK_AUTO_SHIFT_DOWN == 0x7c10 && QK_AUTO_SHIFT_REPORT == 0x7c12 &&
++               DM_REC1 == 0x7c53 && DM_PLY2 == 0x7c57 && DT_PRNT == 0x7c70 && DT_DOWN == 0x7c72,
++               "generated RGB, timing, recording and repeat controls");
+ /* DPTR holds a keycode. Only A and carry change. */
+ ak820_predicate_t ak820_output_valid(uint16_t code) __naked {
+     code;
+     __asm
+         mov a,dph
+-        jnz 00001$
+-        mov a,dpl
+-        jz 00008$
+-        add a,#-165
++        add a,#-32
++        jc 00002$
++        mov a,dpl
++        jz 00011$
++        add a,#-4
++        add a,#-161
++        jnc 00008$
+         add a,#-30
+-        jnc 00008$
+-        ; A is now the usage minus 195. Admit only bare Mouse Keys.
++        jnc 00007$
+         add a,#-10
+         add a,#-19
+-        jnc 00008$
+-    00001$:
++        jnc 00007$
++        add a,#-8
++        jnc 00008$
++        sjmp 00009$
++    00011$:
+         mov a,dph
+-        add a,#-32
+-        jc 00002$
+-        mov a,dpl
+-        jnz 00010$
+-        ; QK_MODS with KC_NO is a held modifier chord. Reject an empty
+-        ; right-side prefix (0x1000). Bare zero was handled above.
+-        mov a,dph
++        jz 00008$
+         anl a,#15
+         jnz 00008$
+         sjmp 00009$
+-    00010$:
+-        add a,#-4
+-        add a,#-161
+-        jnc 00008$
+-        mov a,dpl
+-        anl a,#0xf8
+-        cjne a,#0xe0,00009$
+-        sjmp 00008$
++    00007$:
++        mov a,dph
++        cjne a,#16,00008$
++    00009$:
++        clr c
++        ret
++    00008$:
++        setb c
++        ret
+     00002$:
+         mov a,dph
+         cjne a,#0x50,00003$
+         mov a,dpl
+-        clr c
+         subb a,#192
+         ret
+     00003$:
+@@ -111,19 +114,16 @@
+         mov a,dpl
+         jb acc.7,00009$
+         anl a,#31
+-        clr c
+         subb a,#6
+         ret
+     00004$:
+         cjne a,#0x77,00005$
+         mov a,dpl
+-        clr c
+         subb a,#16
+         ret
+     00005$:
+         cjne a,#0x70,00006$
+         mov a,dpl
+-        clr c
+         subb a,#17
+         jc 00008$
+         add a,#-3
+@@ -131,18 +131,30 @@
+         jnc 00008$
+         sjmp 00009$
+     00006$:
++        cjne a,#0x78,00012$
++        mov a,dpl
++        add a,#-32
++        add a,#-14
++        jnc 00008$
++        sjmp 00009$
++    00012$:
+         cjne a,#0x7c,00009$
+         mov a,dpl
+-        cjne a,#0x73,00011$
+-        sjmp 00008$
+-    00011$:
+-        add a,#-0x5d
++        add a,#-0x10
+         add a,#-3
+-        jc 00009$
+-    00008$:
+-        setb c
+-        ret
+-    00009$:
++        jnc 00008$
++        add a,#-0x40
++        add a,#-5
++        jnc 00008$
++        add a,#-5
++        add a,#-3
++        jnc 00008$
++        add a,#-0x10
++        add a,#-4
++        jnc 00008$
++        add a,#-5
++        add a,#-2
++        jnc 00008$
+         clr c
+         ret
+     __endasm;
+@@ -210,7 +222,11 @@
+ #else
+ ak820_predicate_t ak820_output_valid(uint16_t code) {
+     uint8_t lo = code;
+-    if (!code || code == 0x7c73 || (code >= 0xa5 && code <= 0xc2) || (code >= 0xcd && code <= 0xdf)) return true;
++    if (!code || (code >= 0x7820 && code <= 0x782d) || (code >= 0x7c10 && code <= 0x7c12) ||
++        (code >= 0x7c53 && code <= 0x7c57) || (code >= 0x7c70 && code <= 0x7c73) ||
++        (code >= 0x7c79 && code <= 0x7c7a)) return true;
++    if (code < 0x2000 && ((lo >= 0xa5 && lo <= 0xc2) || (lo >= 0xcd && lo <= 0xdf)))
++        return (code >> 8) != 16;
+     if ((code >= 0x7700 && code < 0x7710) || (code >= 0x7000 && code < 0x7011) ||
+         (code >= 0x7014 && code < 0x701e)) return true;
+     if (code >= 0x7c5d && code <= 0x7c5f) return true;
+--- a/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_key_override.c
++++ b/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_key_override.c
+@@ -42,8 +42,8 @@
+      * no selected activations and all 16 layer bits. Keep intermediate rows
+      * readable; only a usable trigger with an active layer can own a key. */
+     if (bytes[1] || (bytes[0] && !basic_byte(bytes[0])) || (bytes[9] & 0x40)) return false;
+-    /* Keep a standalone modifier out of the keyboard usage array. */
+-    if (!bytes[3] && (bytes[2] & 0xf8) == 0xe0) return true;
++    /* A modifier usage contributes a bit alongside the optional QK_MODS prefix. */
++    if ((bytes[2] & 0xf8) == 0xe0) return bytes[3] < 32 && bytes[3] != 16;
+     if (bytes[2] | bytes[3])
+         return bytes[3] < 32 && (basic_byte(bytes[2]) || (!bytes[2] && (bytes[3] & 15)));
+     return true;
+@@ -414,12 +414,9 @@
+     uint8_t replacement;
+     if (active == NONE) return mods;
+     uint16_t code = entries[active].replacement;
+-    if ((uint8_t)code >= KC_LEFT_CTRL) {
+-        replacement = 1u << (code & 7);
+-    } else {
+-        replacement = code >> 8;
+-        if (replacement & 16) replacement = (replacement & 15) << 4;
+-    }
++    replacement = code >> 8;
++    if (replacement & 16) replacement = (replacement & 15) << 4;
++    if ((uint8_t)code >= KC_LEFT_CTRL) replacement |= 1u << (code & 7);
+     return (mods & ~entries[active].suppressed_mods) | replacement;
+ }
+ ak820_key_override_result_t ak820_key_override_enabled(void) { return enabled; }
+--- a/qmk-8051-ak820/quantum/action.c
++++ b/qmk-8051-ak820/quantum/action.c
+@@ -554,7 +554,10 @@
+     /* Resolve once for recording, One Shot and the downstream processors. */
+     uint16_t current_keycode = get_record_keycode(record, true);
+ #    ifdef AK820_COMPACT_DYNAMIC_MACRO
+-    if (record->event.key.row < MATRIX_ROWS && record->event.key.col < MATRIX_COLS && !ak820_macro_primitive &&
++    if ((current_keycode >> 8) == 0x7c &&
++        ((record->event.key.row < MATRIX_ROWS && record->event.key.col < MATRIX_COLS) ||
++         ((record->event.key.row == KEYLOC_ENCODER_CW || record->event.key.row == KEYLOC_ENCODER_CCW) &&
++          !record->event.key.col)) && !ak820_macro_primitive &&
+         !ak820_dynamic_macro_process(current_keycode, record->event.pressed)) return;
+ #    endif
+ #    ifdef __SDCC_mcs51
+--- a/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_dynamic_macro.c
++++ b/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_dynamic_macro.c
+@@ -335,7 +335,7 @@
+ }
+ ak820_predicate_t ak820_dynamic_macro_process(uint16_t code, bool pressed) {
+ #ifdef AK820_QMK_SETTINGS
+-    /* This hook already excludes virtual macro primitives and encoders. */
++    /* The caller accepts matrix keys and encoder zero, excluding macro primitives. */
+     if ((code >> 8) != 0x7c) return true;
+     uint8_t key = code;
+     if (key < (uint8_t)QK_DYNAMIC_MACRO_RECORD_START_1 || key > (uint8_t)QK_DYNAMIC_MACRO_PLAY_2) {

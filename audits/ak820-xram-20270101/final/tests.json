@@ -1,0 +1,883 @@
+{
+  "baseline": {
+    "ihx_sha256": "691d35c129aba0b7c732e6f13ed350b2b7e9f360457a269c62d61b11d41f1597",
+    "map_sha256": "c9c560743a6f0bb7239c85e242a171c16aa699ae041e657d9609a832bece64b1",
+    "mem_sha256": "6327cfe94d9fa46c8ced56d603acb6368aedd30cba81424c5c7761d2b6ff139b"
+  },
+  "build_report_sha256": "94857047e8c45c11825d3a2f09da9c0ab7d199e03c4e552e8203a5909e11112b",
+  "cycles": {
+    "busy_ep1.busy": [
+      253,
+      241
+    ],
+    "busy_ep1.full": [
+      819117,
+      818959
+    ],
+    "busy_ep1.release": [
+      2018,
+      1868
+    ],
+    "busy_ep1.retry": [
+      960,
+      906
+    ],
+    "direct_led_handler_rows[0]": [
+      584,
+      584
+    ],
+    "direct_led_handler_rows[10]": [
+      572,
+      572
+    ],
+    "direct_led_handler_rows[11]": [
+      572,
+      572
+    ],
+    "direct_led_handler_rows[12]": [
+      419,
+      419
+    ],
+    "direct_led_handler_rows[13]": [
+      521,
+      521
+    ],
+    "direct_led_handler_rows[14]": [
+      470,
+      470
+    ],
+    "direct_led_handler_rows[15]": [
+      484,
+      484
+    ],
+    "direct_led_handler_rows[1]": [
+      521,
+      521
+    ],
+    "direct_led_handler_rows[2]": [
+      572,
+      572
+    ],
+    "direct_led_handler_rows[3]": [
+      521,
+      521
+    ],
+    "direct_led_handler_rows[4]": [
+      521,
+      521
+    ],
+    "direct_led_handler_rows[5]": [
+      572,
+      572
+    ],
+    "direct_led_handler_rows[6]": [
+      521,
+      521
+    ],
+    "direct_led_handler_rows[7]": [
+      521,
+      521
+    ],
+    "direct_led_handler_rows[8]": [
+      521,
+      521
+    ],
+    "direct_led_handler_rows[9]": [
+      572,
+      572
+    ],
+    "encoder.ccw.first_transition": [
+      2029,
+      1937
+    ],
+    "encoder.ccw.second_full_loop": [
+      15579,
+      14672
+    ],
+    "encoder.ccw.second_to_ep1": [
+      8912,
+      8383
+    ],
+    "encoder.cw.first_transition": [
+      2029,
+      1937
+    ],
+    "encoder.cw.second_full_loop": [
+      15567,
+      14660
+    ],
+    "encoder.cw.second_to_ep1": [
+      8906,
+      8377
+    ],
+    "factory_volume.ccw.retry_after_ready": [
+      773,
+      739
+    ],
+    "factory_volume.ccw.second_full_loop_busy": [
+      12575,
+      11952
+    ],
+    "factory_volume.ccw.second_to_ep2": [
+      7470,
+      7073
+    ],
+    "factory_volume.cw.retry_after_ready": [
+      773,
+      739
+    ],
+    "factory_volume.cw.second_full_loop_busy": [
+      12563,
+      11940
+    ],
+    "factory_volume.cw.second_to_ep2": [
+      7464,
+      7067
+    ],
+    "keys.factory_a.down.full_loop": [
+      10696,
+      10105
+    ],
+    "keys.factory_a.down.to_ep1": [
+      8785,
+      8208
+    ],
+    "keys.factory_a.up.full_loop": [
+      9394,
+      8883
+    ],
+    "keys.factory_a.up.to_ep1": [
+      7492,
+      6995
+    ],
+    "keys.first.down.full_loop": [
+      10671,
+      10105
+    ],
+    "keys.first.down.to_ep1": [
+      8616,
+      8064
+    ],
+    "keys.first.up.full_loop": [
+      9377,
+      8883
+    ],
+    "keys.first.up.to_ep1": [
+      7331,
+      6851
+    ],
+    "keys.last.down.full_loop": [
+      10702,
+      10105
+    ],
+    "keys.last.down.to_ep1": [
+      9727,
+      9144
+    ],
+    "keys.last.up.full_loop": [
+      9400,
+      8883
+    ],
+    "keys.last.up.to_ep1": [
+      8434,
+      7931
+    ],
+    "led_handler_rows[0]": [
+      186,
+      186
+    ],
+    "led_handler_rows[10]": [
+      180,
+      180
+    ],
+    "led_handler_rows[11]": [
+      180,
+      180
+    ],
+    "led_handler_rows[12]": [
+      180,
+      180
+    ],
+    "led_handler_rows[13]": [
+      180,
+      180
+    ],
+    "led_handler_rows[14]": [
+      180,
+      180
+    ],
+    "led_handler_rows[15]": [
+      191,
+      191
+    ],
+    "led_handler_rows[1]": [
+      180,
+      180
+    ],
+    "led_handler_rows[2]": [
+      180,
+      180
+    ],
+    "led_handler_rows[3]": [
+      180,
+      180
+    ],
+    "led_handler_rows[4]": [
+      180,
+      180
+    ],
+    "led_handler_rows[5]": [
+      180,
+      180
+    ],
+    "led_handler_rows[6]": [
+      180,
+      180
+    ],
+    "led_handler_rows[7]": [
+      180,
+      180
+    ],
+    "led_handler_rows[8]": [
+      180,
+      180
+    ],
+    "led_handler_rows[9]": [
+      180,
+      180
+    ],
+    "loops.fresh_unchanged": [
+      2553,
+      2461
+    ],
+    "loops.idle": [
+      813,
+      801
+    ],
+    "loops.tick": [
+      1996,
+      1904
+    ],
+    "rgb_frame_loops.1[0]": [
+      3724,
+      3632
+    ],
+    "rgb_frame_loops.1[10]": [
+      1282,
+      1270
+    ],
+    "rgb_frame_loops.1[1]": [
+      2289,
+      2277
+    ],
+    "rgb_frame_loops.1[2]": [
+      2289,
+      2277
+    ],
+    "rgb_frame_loops.1[3]": [
+      2289,
+      2277
+    ],
+    "rgb_frame_loops.1[4]": [
+      2289,
+      2277
+    ],
+    "rgb_frame_loops.1[5]": [
+      2289,
+      2277
+    ],
+    "rgb_frame_loops.1[6]": [
+      2289,
+      2277
+    ],
+    "rgb_frame_loops.1[7]": [
+      2289,
+      2277
+    ],
+    "rgb_frame_loops.1[8]": [
+      2289,
+      2277
+    ],
+    "rgb_frame_loops.1[9]": [
+      2289,
+      2277
+    ],
+    "rgb_frame_loops.2[0]": [
+      3834,
+      3742
+    ],
+    "rgb_frame_loops.2[10]": [
+      1272,
+      1260
+    ],
+    "rgb_frame_loops.2[1]": [
+      2273,
+      2261
+    ],
+    "rgb_frame_loops.2[2]": [
+      2273,
+      2261
+    ],
+    "rgb_frame_loops.2[3]": [
+      2273,
+      2261
+    ],
+    "rgb_frame_loops.2[4]": [
+      2273,
+      2261
+    ],
+    "rgb_frame_loops.2[5]": [
+      2273,
+      2261
+    ],
+    "rgb_frame_loops.2[6]": [
+      2273,
+      2261
+    ],
+    "rgb_frame_loops.2[7]": [
+      2273,
+      2261
+    ],
+    "rgb_frame_loops.2[8]": [
+      2273,
+      2261
+    ],
+    "rgb_frame_loops.2[9]": [
+      2273,
+      2261
+    ],
+    "rgb_frame_loops.3[0]": [
+      3733,
+      3641
+    ],
+    "rgb_frame_loops.3[10]": [
+      1291,
+      1279
+    ],
+    "rgb_frame_loops.3[1]": [
+      2298,
+      2286
+    ],
+    "rgb_frame_loops.3[2]": [
+      2298,
+      2286
+    ],
+    "rgb_frame_loops.3[3]": [
+      2298,
+      2286
+    ],
+    "rgb_frame_loops.3[4]": [
+      2298,
+      2286
+    ],
+    "rgb_frame_loops.3[5]": [
+      2298,
+      2286
+    ],
+    "rgb_frame_loops.3[6]": [
+      2298,
+      2286
+    ],
+    "rgb_frame_loops.3[7]": [
+      2298,
+      2286
+    ],
+    "rgb_frame_loops.3[8]": [
+      2298,
+      2286
+    ],
+    "rgb_frame_loops.3[9]": [
+      2298,
+      2286
+    ],
+    "rgb_frame_loops.4[0]": [
+      5321,
+      5109
+    ],
+    "rgb_frame_loops.4[10]": [
+      1562,
+      1520
+    ],
+    "rgb_frame_loops.4[1]": [
+      3931,
+      3799
+    ],
+    "rgb_frame_loops.4[2]": [
+      3913,
+      3781
+    ],
+    "rgb_frame_loops.4[3]": [
+      3915,
+      3783
+    ],
+    "rgb_frame_loops.4[4]": [
+      3926,
+      3794
+    ],
+    "rgb_frame_loops.4[5]": [
+      3916,
+      3784
+    ],
+    "rgb_frame_loops.4[6]": [
+      3943,
+      3811
+    ],
+    "rgb_frame_loops.4[7]": [
+      3906,
+      3774
+    ],
+    "rgb_frame_loops.4[8]": [
+      3956,
+      3824
+    ],
+    "rgb_frame_loops.4[9]": [
+      3913,
+      3781
+    ],
+    "rgb_frame_loops.5[0]": [
+      4472,
+      4380
+    ],
+    "rgb_frame_loops.5[10]": [
+      1328,
+      1316
+    ],
+    "rgb_frame_loops.5[1]": [
+      3037,
+      3025
+    ],
+    "rgb_frame_loops.5[2]": [
+      3037,
+      3025
+    ],
+    "rgb_frame_loops.5[3]": [
+      3037,
+      3025
+    ],
+    "rgb_frame_loops.5[4]": [
+      3037,
+      3025
+    ],
+    "rgb_frame_loops.5[5]": [
+      3037,
+      3025
+    ],
+    "rgb_frame_loops.5[6]": [
+      3037,
+      3025
+    ],
+    "rgb_frame_loops.5[7]": [
+      3037,
+      3025
+    ],
+    "rgb_frame_loops.5[8]": [
+      3037,
+      3025
+    ],
+    "rgb_frame_loops.5[9]": [
+      3037,
+      3025
+    ],
+    "rgb_frame_loops.6[0]": [
+      7419,
+      7323
+    ],
+    "rgb_frame_loops.6[10]": [
+      1838,
+      1826
+    ],
+    "rgb_frame_loops.6[1]": [
+      4765,
+      4753
+    ],
+    "rgb_frame_loops.6[2]": [
+      4765,
+      4753
+    ],
+    "rgb_frame_loops.6[3]": [
+      4765,
+      4753
+    ],
+    "rgb_frame_loops.6[4]": [
+      4765,
+      4753
+    ],
+    "rgb_frame_loops.6[5]": [
+      4765,
+      4753
+    ],
+    "rgb_frame_loops.6[6]": [
+      4765,
+      4753
+    ],
+    "rgb_frame_loops.6[7]": [
+      4765,
+      4753
+    ],
+    "rgb_frame_loops.6[8]": [
+      4765,
+      4753
+    ],
+    "rgb_frame_loops.6[9]": [
+      4765,
+      4753
+    ],
+    "usb_ea_masked.consumer": [
+      252,
+      239
+    ],
+    "usb_ea_masked.keyboard": [
+      427,
+      394
+    ],
+    "usb_ea_masked.mouse": [
+      357,
+      332
+    ],
+    "usb_ea_masked.nkro": [
+      1267,
+      1138
+    ],
+    "usb_ea_masked.raw": [
+      955,
+      858
+    ],
+    "usb_ea_masked.system": [
+      252,
+      239
+    ]
+  },
+  "format": "ak820-opt-tests-1",
+  "hardware_validated": false,
+  "identity": {
+    "ihx_sha256": "6ccd3216a867916e93c1297ae03506d1e722c13ddeefcdeb009a33964dd310a9",
+    "map_sha256": "eca66404c4abfff1528dba17dc140f78f1f07e10504b24616d848d3f11f21fc3",
+    "mem_sha256": "9d34a406e240cc5f1c90f4049b6167fb6eba502a2e579bd83ff28b50b8c3ece7"
+  },
+  "passed": true,
+  "physical_device_commands": 0,
+  "simulator_sha256": "61b7a6a84d3f5702c7e45df5b019cf0610d13f9d74046e69820291290d1e5cdd",
+  "tests": {
+    "alt-repeat-cpu": {
+      "exit_code": 0,
+      "log_sha256": "8a5f9663dadeac28cef05ba1e84afa94c7a2ee30c6bc86ad7f23c08371fd5197"
+    },
+    "alt-repeat-host": {
+      "exit_code": 0,
+      "log_sha256": "2239cd4817a00ea57b6505ae71111358ce24d21b8a24302def509f40f1191f31"
+    },
+    "alt-repeat-linked": {
+      "exit_code": 0,
+      "log_sha256": "56b8e1976f0eba392e9e25f49b1740324f1f2cfb5115b62f63ffebee268314e5"
+    },
+    "ascii-sendstring-gates": {
+      "exit_code": 0,
+      "log_sha256": "4e49d428251ebff22367dab58eb281dedd221fe6a7d96b1ae614ac76baf731af"
+    },
+    "auto-shift-host": {
+      "exit_code": 0,
+      "log_sha256": "390d31a507e7f9b851c87e969b024df13afcb6d4e00e6492864dc7c00abc6359"
+    },
+    "auto-shift-linked": {
+      "exit_code": 0,
+      "log_sha256": "eb6fcf7b5ab4d0662c187559803a1cea0f08b335d2d9ddea36458a1dd1f1d588"
+    },
+    "baseline": {
+      "exit_code": 0,
+      "log_sha256": "692c62863b50cc0088ea4b30ac9912c9609699b9b2ac53d79e292a0f3e413d0e"
+    },
+    "capability-catalog-gates": {
+      "exit_code": 0,
+      "log_sha256": "c74459148fa6ad099c742595122c6f71cb3d0a6784025bb8e683da7f9042123b"
+    },
+    "catalog-bundle-gates": {
+      "exit_code": 0,
+      "log_sha256": "5364bc59c974600f54aeb8e9a535c025995eb09740598b8b3426f0ac87bb813e"
+    },
+    "checker": {
+      "exit_code": 0,
+      "log_sha256": "55df81c03b1fc09a739803668e8b10b1a1cd87ac7e716666dddb1c968f87bb76"
+    },
+    "classic-input-linked": {
+      "exit_code": 0,
+      "log_sha256": "609db8ea103c8b3479f99df8c4a5ec526597578a7587604b3640c6894b787a4e"
+    },
+    "classic-storage-linked": {
+      "exit_code": 0,
+      "log_sha256": "45fa9170667d0f70087e24760e4f5a3ee022e008c6140fd40c152e61e22f45d2"
+    },
+    "combo-adapter-host": {
+      "exit_code": 0,
+      "log_sha256": "8a666e4730dca0f175d3d16056d69116772d4a0fe077148e9926759a00f24e84"
+    },
+    "combo-host": {
+      "exit_code": 0,
+      "log_sha256": "93482783d33f4437e752e6ce090aa58ee77443e002430e3a557da601673d9647"
+    },
+    "combo-linked": {
+      "exit_code": 0,
+      "log_sha256": "ddb8a4fb2dc0cc24c43a599dc86ba8c237bf9b24f0a46ac0985d19f353c02ea4"
+    },
+    "compact-controls-gates": {
+      "exit_code": 0,
+      "log_sha256": "9a5ddbd1c51faf21b1d2c8adb9c06f2c13725aecff6006e23f063452386f71f3"
+    },
+    "core-compact-host": {
+      "exit_code": 0,
+      "log_sha256": "fef9e2eb4db58148baa9eb18393430a6362a567e89af2bbda76026d45f0e6425"
+    },
+    "core-compact-linked": {
+      "exit_code": 0,
+      "log_sha256": "b1ddcf6705a09322b2c2dc2c80bbc182fdf3c86ac4d1d735006e867fd1ab648c"
+    },
+    "ctrl-gui-flags": {
+      "exit_code": 0,
+      "log_sha256": "644892fae4626d5c1b0c53c1e1b7ac8f2dacc50374c102cea2aea5043b33efc3"
+    },
+    "ctrl-gui-host": {
+      "exit_code": 0,
+      "log_sha256": "26ad94d939130c4baafe6777630d49c0516875ff4791ca20ec5090e0913baca0"
+    },
+    "ctrl-gui-linked": {
+      "exit_code": 0,
+      "log_sha256": "92774d71c6b61457e6e914a4954af7d7c529f71d4f57880a4cc5a8c40bfd2d34"
+    },
+    "dce-gates": {
+      "exit_code": 0,
+      "log_sha256": "41cee9cc70f8e2902ff4277cf9577cbdf05c130cf7652490990fd48efa2e4859"
+    },
+    "delay-abi": {
+      "exit_code": 0,
+      "log_sha256": "ea667566704a615ffd0cf5d166466747aa62b93a4e744d4bb32536c1a23a96e0"
+    },
+    "dynamic-macro-host": {
+      "exit_code": 0,
+      "log_sha256": "42f8625dcfc77bbe34931ef7ecc6a27d45d93c000ca079df11994d47909e00be"
+    },
+    "dynamic-macro-linked": {
+      "exit_code": 0,
+      "log_sha256": "77b45cdfc6c282076f3ee1c533f176eadc97c98c7bb8c6f1af40b93efd2d800f"
+    },
+    "emitted-linked": {
+      "exit_code": 0,
+      "log_sha256": "edb851dce0e3a4e4aeb69850dab98c50d0270c3a85eac59a5aee3b579f6e23e9"
+    },
+    "extension-storage-host": {
+      "exit_code": 0,
+      "log_sha256": "78eeb152723f03d64d31ded12dcc0ca5a0972f699d42acfeaa8269fb9be4d607"
+    },
+    "firmware-matrix-gates": {
+      "exit_code": 0,
+      "log_sha256": "be386165d71d69c380716fc86de7ef36e720bd69f03088888a0615fa86731352"
+    },
+    "gates": {
+      "exit_code": 0,
+      "log_sha256": "cd4ec60ab415a3a79b482ad02d4169f8cd982c35fe12c860a1eb9279771d9658"
+    },
+    "generated-actions-cpu": {
+      "exit_code": 0,
+      "log_sha256": "899c52cc13bb48dcb751f18877901fec9128bd3efcd103d62b971c36e1a553ec"
+    },
+    "gui-lock-host": {
+      "exit_code": 0,
+      "log_sha256": "e91141813a2c99133aa9c249af21a96afa77779642703419561300e8fd7a5cdc"
+    },
+    "gui-lock-linked": {
+      "exit_code": 0,
+      "log_sha256": "ce4dd2687057339949193cc26d142d4d6266e5fa8fb6c8e48c172e8d2e035538"
+    },
+    "irq-gates": {
+      "exit_code": 0,
+      "log_sha256": "3e8357f2186bdd230050a0c605287cd9c997071ccf517dee8154f5426eff14c9"
+    },
+    "key-overrides-host": {
+      "exit_code": 0,
+      "log_sha256": "bc01de58e7f058a88edcc0439c1655f00b0ef6346040a226730a1659c77c59ba"
+    },
+    "key-overrides-linked": {
+      "exit_code": 0,
+      "log_sha256": "dae0da8ae2357f41e64570ff0394902a0353212b9196f0f0d5f4fea9eb0532b2"
+    },
+    "keymap-host": {
+      "exit_code": 0,
+      "log_sha256": "b753dbaa73fd5c02980393238679937d45ba94408bfc9bcb20dba464ddde53d6"
+    },
+    "layers-cpu": {
+      "exit_code": 0,
+      "log_sha256": "8ba1220d4ad561128fc313021a17bbbfe312e4f5eb6cd88b904ec70277e0206f"
+    },
+    "leader-host": {
+      "exit_code": 0,
+      "log_sha256": "c27372884c0a7b6511054c31aae4fb11e79b3c0f1a1f0c44ab0e7ba6ffba239f"
+    },
+    "leader-linked": {
+      "exit_code": 0,
+      "log_sha256": "10eb8ff459a450561224a37fa1d439c82b168f51e412b9f40c17ade71d3b0516"
+    },
+    "mac-pc-host": {
+      "exit_code": 0,
+      "log_sha256": "d1d85a4f318c6ea0a0d984fc8278d535c9a7692f55b658fa38ffa72641256070"
+    },
+    "mac-pc-linked": {
+      "exit_code": 0,
+      "log_sha256": "b00b64b7b97cc88b6abc9a0f10deb2d61e45a113b6b65fa74571e944de1fab54"
+    },
+    "magic-masks-linked": {
+      "exit_code": 0,
+      "log_sha256": "300c7e443bc5e51f70e432527e96bafbb6d1d921bdd9a706414d0e82185ae797"
+    },
+    "mouse-keys-config-gates": {
+      "exit_code": 0,
+      "log_sha256": "dfda3b56a13749fce0dcf2921d170f8be57be48d31b8170607e47075eab24d94"
+    },
+    "mouse-keys-host": {
+      "exit_code": 0,
+      "log_sha256": "81a641f9d571c08ebffcfbb0104db386c923e00a3d814ca405af51fab11ceda7"
+    },
+    "mouse-keys-linked": {
+      "exit_code": 0,
+      "log_sha256": "8a1484ed4fb4a2a2902c04b1062a0d6ab20718e096343429921f5a979e1b0f8f"
+    },
+    "mouse-unit-cpu": {
+      "exit_code": 0,
+      "log_sha256": "2eaf29f5e9758559933a9ddf70ffa40dae216317666ea182007236a6c93a40b6"
+    },
+    "nkro-control-host": {
+      "exit_code": 0,
+      "log_sha256": "829d3b1e2d6bf64306b2af937f8696704d2cc5ab9149c1284d1a3d9ce7234861"
+    },
+    "nkro-control-linked": {
+      "exit_code": 0,
+      "log_sha256": "30f86d988b3f9e14e306b7951f7a8ded13b1605ebcfdfa176cc6024e26ca75b1"
+    },
+    "one-shot-host": {
+      "exit_code": 0,
+      "log_sha256": "bf2455ca0e5665624e68fe87643b3fa01c4b1635a18facf3fa92ca8321a5364a"
+    },
+    "one-shot-linked": {
+      "exit_code": 0,
+      "log_sha256": "11c0ae6363d93bd57574bdfc9c0f8403447abcab501a695dd195975b2f55d0b0"
+    },
+    "optimized": {
+      "exit_code": 0,
+      "log_sha256": "35d5ead0cb7b68d2c19957ada2dd2c50934d2158551c38f3d2f82a4b5292ec98"
+    },
+    "os-indicators-host": {
+      "exit_code": 0,
+      "log_sha256": "eed380dbabc24cd1011b72cf6fbcfdb4e07ff1d43b25a01cc637d28234141c2e"
+    },
+    "os-indicators-linked": {
+      "exit_code": 0,
+      "log_sha256": "2ec7f9cfd7b1892dec9ba603a460a795d67c9eaabc8c095b7c427e2d0b63b570"
+    },
+    "outline-gates": {
+      "exit_code": 0,
+      "log_sha256": "6260f5038ba57dd425bde53cee81ed53247b6b7ab3d8b8e1272ad7d52d338379"
+    },
+    "outline-integrity": {
+      "exit_code": 0,
+      "log_sha256": "1823e68b47274868e5e79a4a85718bad6b9a3b3fe675b455152febf444fd9f8c"
+    },
+    "qmk-settings-host": {
+      "exit_code": 0,
+      "log_sha256": "fce74450d45e4886212cc3e04cbc9bfeac77adacc59bff305521e2de6a571054"
+    },
+    "qmk-settings-linked": {
+      "exit_code": 0,
+      "log_sha256": "24d3dc654a0c11f09568b3c2acaff0392083b3a81f560827bcd88dd648202e88"
+    },
+    "release-safety-gates": {
+      "exit_code": 0,
+      "log_sha256": "3650b149dd0157cd6a3e4e7c174fe4d21c80535b437948a4c716d37b557673ac"
+    },
+    "runtime-safety-gates": {
+      "exit_code": 0,
+      "log_sha256": "603db52fd0016ca5cdcf83b2588160ae92bde08c66ba4c61dfc8a2a74cdb95c9"
+    },
+    "rust": {
+      "exit_code": 0,
+      "log_sha256": "805b095c221cd4f510481acb1e15b7f07d77c71e35ea86bf937dfb68347d6e91"
+    },
+    "settings-catalog-gates": {
+      "exit_code": 0,
+      "log_sha256": "5fd74915e349470a34de4ff5555949c9885e798785b8d0f377298ddbcacb1096"
+    },
+    "short-call-gates": {
+      "exit_code": 0,
+      "log_sha256": "52cd5bfd295ac0ec74372d6ccbfc89cd67e50f1f306caf1b55bf5857169db5ef"
+    },
+    "source-cache-linked": {
+      "exit_code": 0,
+      "log_sha256": "ffd967731d7bde683263f729c2c35551f37f66f27c1b11ef60e164599671ce35"
+    },
+    "stack-gates": {
+      "exit_code": 0,
+      "log_sha256": "60d7d2ffa6081ecbbccf0ebe8ba70b07e84dbeb73805d179c4c791a495421351"
+    },
+    "startup-gates": {
+      "exit_code": 0,
+      "log_sha256": "62cfbeb2911bb226088bfb0918eb4b05008ea70b20bce854ee2ca8a564bd37a5"
+    },
+    "startup-stack": {
+      "exit_code": 0,
+      "log_sha256": "2baef7341b0a9288591a3d8a0444bb7fe6687e44f49b9824868626f04258f7c5"
+    },
+    "storage-v4": {
+      "exit_code": 0,
+      "log_sha256": "74c03fc16fde9a2dfeff03db0ec8f472a5a8dfed04e9e982a912b4b7f64faee3"
+    },
+    "stream": {
+      "exit_code": 0,
+      "log_sha256": "8c9399ec3ca6eb421266a0f3324c6c807396004dddcdcb82c74f6402a49d1c57"
+    },
+    "tail-sharing-gates": {
+      "exit_code": 0,
+      "log_sha256": "a0d0495f6493d1ccf04725ce265b4569b2a3bae319901e8b5fef690e36ef3227"
+    },
+    "tap-dance-cpu": {
+      "exit_code": 0,
+      "log_sha256": "392867e0f1b85de714a4a900354be10e0a033323c0956f8bb4ad34ac38cff31d"
+    },
+    "tap-dance-host": {
+      "exit_code": 0,
+      "log_sha256": "3a0a71c9c0372507658f0aee4b9406a99ba9120de82e4a60f72af228e569d842"
+    },
+    "tap-dance-linked": {
+      "exit_code": 0,
+      "log_sha256": "83cb39fb61dddaa65e692278c5c34b2860cbce5300e42a63a8e2ba5cac41fd00"
+    },
+    "tapping-continuations": {
+      "exit_code": 0,
+      "log_sha256": "5c8c501da38b24e2839c698a638823b9c36e69f35dd22554b08bb136fdb3baf1"
+    },
+    "tapping-flags": {
+      "exit_code": 0,
+      "log_sha256": "fd7c7667fdc8133e73eab2d01dc01f28741abb33a4985daec4a04c1bec0c8dbf"
+    },
+    "tapping-sources": {
+      "exit_code": 0,
+      "log_sha256": "187c76f61f6afadde1aace70e6efe32c4c7690460c0572b00a85689cf7fa40d6"
+    },
+    "transport-host": {
+      "exit_code": 0,
+      "log_sha256": "7f1934ebe84a835fe41a6cbf8dc994d8e69ebeb45ec8d09da5a1f23b0737656b"
+    },
+    "transport-linked": {
+      "exit_code": 0,
+      "log_sha256": "de3144309bcf0d9f44c1eae4262e94d3da22776a38185ba682916818349e69c2"
+    },
+    "vial-adapters-host": {
+      "exit_code": 0,
+      "log_sha256": "c45840f462beacebb29104db66169f48fc8178edefb4c2d2ef7a6662eefa97ca"
+    },
+    "vialrgb-linked": {
+      "exit_code": 0,
+      "log_sha256": "fd90868f0c74cdad56221b9c9ada2f8100fb7c99c23028f4f5688a79cce56ff7"
+    }
+  },
+  "versions": {
+    "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+    "python": "3.13.5",
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
+  }
+}

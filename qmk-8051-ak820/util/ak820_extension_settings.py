@@ -186,14 +186,22 @@ def alt_repeat_slice(index):
 
 
 def output_valid(value, modifiers=True):
-    return value == 0 or (0 <= value < 0x2000 and (4 <= (value & 255) <= 0xA4 or
-                              (modifiers and 0xE0 <= (value & 255) <= 0xE7)))
+    return value == 0 or (0 <= value < 0x2000 and (
+        4 <= (value & 255) <= 0xA4 or
+        ((value & 255) == 0 and value >> 8 != 16) or
+        (0xE0 <= (value & 255) <= 0xE7 and (modifiers or value >> 8 != 16))))
 
 
 def generated_output_valid(code):
     """Outputs that run without a new physical key or another macro."""
-    return (output_valid(code) or 0xA8 <= code <= 0xC2 or 0xCD <= code <= 0xDF or code == 0x7C73
-            or 0x5000 <= code < 0x50C0 or (0x5200 <= code < 0x5280 and (code & 31) < 6))
+    return (output_valid(code) or (0 <= code < 0x2000 and code >> 8 != 16 and
+            (0xA5 <= (code & 255) <= 0xC2 or 0xCD <= (code & 255) <= 0xDF))
+            or 0x5000 <= code < 0x50C0 or (0x5200 <= code < 0x5280 and (code & 31) < 6)
+            or 0x7000 <= code <= 0x7010 or 0x7014 <= code <= 0x701D
+            or 0x7700 <= code <= 0x770F or 0x7820 <= code <= 0x782D
+            or 0x7C10 <= code <= 0x7C15 or 0x7C53 <= code <= 0x7C57
+            or 0x7C5A <= code <= 0x7C5F or 0x7C70 <= code <= 0x7C73
+            or 0x7C79 <= code <= 0x7C7B)
 
 
 def validate_entry(kind, raw):
@@ -225,7 +233,9 @@ def validate_alt_repeat(raw):
     require(type(raw) is bytes and len(raw) == 6, 'Alt Repeat entry requires six bytes')
     key, alternate, mods, options = struct.unpack('<HHBB', raw)
     require(not options & 0xf0 and all(
-        code == 0 or code < 0x5000 and 4 <= (code & 255) <= 0xa4
+        code == 0 or code < 0x5000 and 4 <= (code & 255) <= 0xa4 or
+        code < 0x2000 and code >> 8 != 16 and
+        (0xa5 <= (code & 255) <= 0xc2 or 0xcd <= (code & 255) <= 0xdf)
         for code in (key, alternate)), 'Invalid Alt Repeat entry')
     return raw
 

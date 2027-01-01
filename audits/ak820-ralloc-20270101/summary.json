@@ -1,0 +1,293 @@
+{
+  "archive_sha256": "5fd6a93e5997ce01756868fe35e441095cfb637894a80c262514a634094973b6",
+  "backlog": "After timeout the second press replaces a pending release on both images.",
+  "checks": 79,
+  "classic_input_cases": 81,
+  "code_saved": 237,
+  "code_saved_from_release": 1002,
+  "compiler_sources": {
+    "peeph.def": "8864ca8de19a13e9bbed2df3498aad3af47492c279e861717bff46f8ac48313c",
+    "peeph.rul": "78e2f7a0be27ba7543e3274c4203ee1fdd0cb2e603182ad233517e5e66371429",
+    "ralloc.c": "8ca81707afb956da726463da05ad916907d4c3e74908839d64a9c3afc9dd95f3"
+  },
+  "cycles": {
+    "faster": 25,
+    "peak_mixed_endpoint_cycles": {
+      "ccw": [
+        11422,
+        11344
+      ],
+      "cw": [
+        11416,
+        11338
+      ],
+      "key": [
+        8785,
+        8712
+      ]
+    },
+    "rgb_frame_loops": {
+      "1": [
+        25607,
+        25607
+      ],
+      "2": [
+        25563,
+        25563
+      ],
+      "3": [
+        25706,
+        25706
+      ],
+      "4": [
+        42202,
+        42202
+      ],
+      "5": [
+        33133,
+        33133
+      ],
+      "6": [
+        52142,
+        52142
+      ]
+    },
+    "same": 110,
+    "slower": 0,
+    "usb_ea_masked": {
+      "consumer": 252,
+      "keyboard": 427,
+      "mouse": 357,
+      "nkro": 1267,
+      "raw": 955,
+      "system": 252
+    }
+  },
+  "evidence_sha256": {
+    "backlog.json": "2ec086cbfe0c12aa67b9feb287f1e9c279f4b249ab9754cede22cc8b4e41c8e6",
+    "backlog.py": "9d23fe1d6de887bcf53bcaab47521b42aa44b51c5da5bce8448d74796c8fff89",
+    "baseline/latency.json": "941505a65710dbef92daea782b8573f865b1712ee013139ff5d16e7db7c2197a",
+    "build-report.json": "3f789324823d766da45dbd1e745ca2858baa0c819f39148c95437640a2345f76",
+    "classic-input/results.json": "7b90ba11b3421ca70cdecea19f1f5af73db7c78f5840a2fd76c5430a1c9a45e1",
+    "control/build-report.json": "c2a56bab659b8269c29974835bd56155fec3d9ef7058bf4b3fd3bc35fad0a351",
+    "control/safety.json": "19e2fff3795e4b5e75db60f37bf7b5159b1978ef9f84f9189619371c8610469b",
+    "groups.json": "e428c104bf1be53dcdb03fce8abe8920cd158cf5b22139b05ca8052834a9a3a1",
+    "host-rgb.json": "61768803bd8100b8ac286c8c916568169bd6b9fc2ec5620c5932fb29fc56deeb",
+    "host-usb.json": "582dcea0dc12aff52022d99ef8c6c5b50420e85a38dac9d54bd68f9956a6587f",
+    "irq/results.json": "e8587cf6bf8e4d1eeed0cf1b412ca0fb0e512d2f62bede4d3e972feab001ab39",
+    "optimized/latency.json": "807dd881727f421840ab051de8cea593eb126c6950df81e590028fdd5bd28cbd",
+    "probe.json": "4b1fd64c2c880aac232b5fa69e655f276dad2d4e379795f3001b591b8c6ecf3d",
+    "rejected/build-report.json": "0507902e7893623e2a0d4ca9a897f391b4fb90b0dce404192f169c100bc2ac03",
+    "rejected/rgb-usb.json": "3e81ec3589c5b9ae14bb404c018836daba3dd334d0345ef72c1894f26a60ca53",
+    "rejected/safety.json": "fc76ddec6ed904babdf991906d864d2d12d5766f510793d417d50e485ff747fe",
+    "rgb-usb.json": "f120b057b8ba1b0a9c870b6594218b7d673c87d947f0ce5cd1e6ccf2e094ddae",
+    "rgb/results.json": "7b7b7a046c3babae8ea06eef1ced16cc12440942537c9a10db38054033a7f085",
+    "rgb_usb.py": "07556a618c9b6e1e6828a9f15a017c6e8744fb8ad6cb57c51d2bdda489cfe33c",
+    "runtime-stack.json": "d2f38cbdbd71fba57750f9d225f56b976764b0d9ae409a0e30e3cc37427a06ac",
+    "safety.json": "5f14f33f0ffd272aa0f66e232d0939262b290de8e68d8b34dcadafd9a96fb7e4",
+    "short-calls.json": "8fadc949a3e0c65602d94e307b2948ce30f534e156076002c4bf2ccf236e4454",
+    "slots.json": "9d5e1f7fa0e21326e90051dd79bc3ede3bb3c4607991c2e81a8ed6d8d72c6502",
+    "startup.json": "a675575f3bff824976af43a5b1453742ccc7a617f9a2275cc7a48a44848138c4",
+    "stream/stream.json": "54e801e3b2729e24fe14b71376f7fb0a975486b7d65ab7a618708effb7959e7f",
+    "tests.json": "2a542baad11f1606106e5131479f510e80f176d6ba87b800f92358871a60ca76",
+    "transport/results.json": "e9614c918e1829deb05a3d3e9f94c0585f15e4f68f634a33b9bdb2de2cf796c6",
+    "vialrgb/results.json": "600e622ab3df60216ff08247aa632cffb89ec45a12dcd57d91b7f1ae5a0523b0"
+  },
+  "experimental_compiler_only": true,
+  "firmware_base": "4a8f0604541f268a8df812e66f9c8fc9cabe5af1",
+  "format": "ak820-allocator-experiment-1",
+  "generator_source_sha256": "e214687a4451b2bad325fea2f2794a4a85189a4a2c6328a5ef9d3f20cbccd302",
+  "hardware_validated": false,
+  "irq_orders": 15,
+  "mixed": {
+    "dma_pairs": 303,
+    "equal": 1311,
+    "faster": 66,
+    "slower": []
+  },
+  "mixed_scenarios": 21,
+  "modules": 17,
+  "notes": [
+    "SDCC embeds its prefix. Generator binaries for the firmware and upstream tests use different directories.",
+    "Two corrected comment lines in peeph.def leave the compiled peeph.rul identical.",
+    "Mixed tests interleave calls, simulated MMIO and synthetic clocks. No physical peripheral timing."
+  ],
+  "nvm_schema": "0x082004",
+  "physical_device_commands": 0,
+  "pinned_compiler_sha256": "3387975f6c295af8913065804c2f7f8d54a668849237ba98b119ad9b38d27891",
+  "profile": "main",
+  "rebuild": {
+    "final_ihx_sha256": "debac49c582f0d6819ffa226683a316081a45a67d27d068f9027921399a22a04",
+    "rust_ihx_sha256": "2b1de275227b868f79e3428fb24fba305cd38beddba794f6f71e3832566c0d03",
+    "same_compiler": true,
+    "seed_ihx_sha256": "33e407a49b0d21c0523212c2c0fb56d38a4d21820018da422ec8b8851ccfdeba",
+    "stack_bound": 167,
+    "stack_capacity": 176
+  },
+  "reference": "generator",
+  "rejected_direct_commit": [
+    [
+      "upload-key",
+      "commit",
+      9556,
+      9560
+    ],
+    [
+      "upload-cw",
+      "commit",
+      9556,
+      9560
+    ],
+    [
+      "upload-ccw",
+      "commit",
+      9556,
+      9560
+    ]
+  ],
+  "rejected_sign_extension": {
+    "expected_hex": "005a",
+    "failures": 269,
+    "result_hex": "025a"
+  },
+  "release_approved": false,
+  "selected": "allocator",
+  "tool_inputs": {
+    "allocator.py": "c8fc1c5dda4605ca6af72c3f3fb5d0574dad9667978cd590fd640f41295fd928",
+    "allocator.sh": "13be17e1034851b1f806c4616a32c31899abe56bcaf12a7390250b90c0244112",
+    "build.sh": "9a029b832b1910976bd684333c94d72ae2ef2aaca9ef3d668fd884570c994cad",
+    "check.py": "63a68118e1c3c330cff9a247b912b9dcceacc8d8dc3687c100c07030f217ac94",
+    "forward.c": "7bd0058fab4bfabe825af74ec453b27ec06966d9be371ed824c20eda9d54de56",
+    "groups.py": "25ec1a4c1b98112c7d2e072ee319b7c17ab818a072658bfb18346f076d01a824",
+    "layout.py": "ae9d718398626b0e70b43cd643819fd46c6649ae1b51778836a56042a901148d",
+    "measure.py": "a4441be420a00c4d4456c8af37f74ede6ed8b3541dcbaf62d57bf358c25a264c",
+    "pressure.c": "a8c565b807f6c630c999f08e24cfa7cf81ad7b457bfca622944e008610f03381",
+    "probe.py": "233f5a9c909ece28f80375cf4c6230f01447f1254d06e3d009a067f5665986f6",
+    "ralloc-4.6.0.patch": "f29dbf171481706f621836bea054d628cc0b1f04915975a238eb47bce62cc561",
+    "regress.sh": "86f37a1cb4a405d30b69e1e9eb472f48518f12cb4819ed34a5fde346794ccc2d",
+    "sdcc-4.6.0.patch": "6436844c963853b888832f9f6204576bf9c4bf586dd1fca444c3aa1ed9b170b6",
+    "slots.py": "fa0c52b0605ac2c8362822a23c2177385c40c6f18dfdfa2b2ed3a5c831ee552c"
+  },
+  "transport_cases": 42,
+  "trials": {
+    "allocator": {
+      "after_rust_bytes": 43214,
+      "after_rust_ihx_sha256": "2b1de275227b868f79e3428fb24fba305cd38beddba794f6f71e3832566c0d03",
+      "before_rust_bytes": 43570,
+      "before_rust_ihx_sha256": "debac49c582f0d6819ffa226683a316081a45a67d27d068f9027921399a22a04",
+      "compiler_sha256": "52674c6db5a28928385394b309e74576d15f0d68e08135af94760060cbcb973a",
+      "compiler_version": "SDCC : mcs51 TD- 4.6.0/ak820-ra #16555 (Linux)",
+      "free_bytes": {
+        "low": 27,
+        "main": 1355
+      },
+      "irq_bound": 60,
+      "pre_main_bound": 2,
+      "stack_bound": 167,
+      "stack_capacity": 176,
+      "xram_bytes": 2888,
+      "xram_capacity": 3008
+    },
+    "generator": {
+      "after_rust_bytes": 43451,
+      "after_rust_ihx_sha256": "691d35c129aba0b7c732e6f13ed350b2b7e9f360457a269c62d61b11d41f1597",
+      "before_rust_bytes": 43815,
+      "before_rust_ihx_sha256": "f681772b90bbd46cf91ec17d8a8fe2763f4ab454cad36a61131a3cb34c363ea8",
+      "compiler_sha256": "8fe4ecaef8734a6b56ddddc1f2d2f3c20d86b2912d42eadfb54fb4dd75960c09",
+      "compiler_version": "SDCC : mcs51 TD- 4.6.0/ak820-exp #16555 (Linux)",
+      "free_bytes": {
+        "low": 27,
+        "main": 1118
+      },
+      "irq_bound": 60,
+      "pre_main_bound": 2,
+      "stack_bound": 167,
+      "stack_capacity": 176,
+      "xram_bytes": 3006,
+      "xram_capacity": 3008
+    },
+    "regressed_commit": {
+      "after_rust_bytes": 43213,
+      "after_rust_ihx_sha256": "2efae26d02e3ccde7931ca539997397f6ffba6a9ddc6cddd88380910207c9b61",
+      "before_rust_bytes": 43569,
+      "before_rust_ihx_sha256": "53ed9a7a3c43bd4f8dc5f34a485350686dcd8dedc84547694f5989569516a184",
+      "compiler_sha256": "fee4a2a86b4a21c7a0a0c6c8e70e71810b86447223d60c9a69d2770dec400eba",
+      "compiler_version": "SDCC : mcs51 TD- 4.6.0/ak820-ra #16555 (Linux)",
+      "free_bytes": {
+        "low": 27,
+        "main": 1356
+      },
+      "irq_bound": 60,
+      "pre_main_bound": 2,
+      "stack_bound": 167,
+      "stack_capacity": 176,
+      "xram_bytes": 2888,
+      "xram_capacity": 3008
+    },
+    "stock": {
+      "after_rust_bytes": 43754,
+      "after_rust_ihx_sha256": "09925ce663a7b090f641e27c211140cb2d894387aa2863ba08ac6e3bf1c1d954",
+      "before_rust_bytes": 44216,
+      "before_rust_ihx_sha256": "f3e8c497a798fae2c953a73a880b589edf70401cd07cb5a23fcffa872cd32786",
+      "compiler_sha256": "2d0313611302192bb644396047983a501ea250c692e71a2b0b50137f66337eba",
+      "compiler_version": "SDCC : mcs51 TD- 4.6.0 #16555 (Linux)",
+      "free_bytes": {
+        "low": 6,
+        "main": 836
+      },
+      "irq_bound": 60,
+      "pre_main_bound": 2,
+      "stack_bound": 167,
+      "stack_capacity": 176,
+      "xram_bytes": 3007,
+      "xram_capacity": 3008
+    }
+  },
+  "upstream": {
+    "allocator": {
+      "compiler_sha256": "52674c6db5a28928385394b309e74576d15f0d68e08135af94760060cbcb973a",
+      "s51_sha256": "61b7a6a84d3f5702c7e45df5b019cf0610d13f9d74046e69820291290d1e5cdd",
+      "summary_sha256": "ba741460c10f3cdc5f42081f45f67bd568504f15e268b039a916c7217e92cd79",
+      "totals": [
+        0,
+        30222,
+        6369,
+        14101652,
+        3292730820
+      ]
+    },
+    "faster": 2015,
+    "format": "ak820-allocator-groups-1",
+    "generator": {
+      "compiler_sha256": "eb86370fe4e0a6c97a077fd7147a8b8d453d29b33886c4dd1e78e9056c9c1d94",
+      "s51_sha256": "61b7a6a84d3f5702c7e45df5b019cf0610d13f9d74046e69820291290d1e5cdd",
+      "summary_sha256": "49d35929a762edf1d359561961402c651ed7e94572cb84c7254701270225b885",
+      "totals": [
+        0,
+        30222,
+        6369,
+        14158441,
+        3356590608
+      ]
+    },
+    "group_columns": [
+      "failures",
+      "tests",
+      "cases",
+      "generator_bytes",
+      "generator_ticks",
+      "allocator_bytes",
+      "allocator_ticks"
+    ],
+    "same": 0,
+    "slower": [],
+    "totals_columns": [
+      "failures",
+      "tests",
+      "cases",
+      "bytes",
+      "ticks"
+    ]
+  },
+  "xram_saved": 118
+}

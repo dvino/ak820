@@ -273,14 +273,17 @@ _Static_assert(sizeof(vial_alt_repeat_key_entry_t) == AK820_ALT_REPEAT_SIZE, "Al
 #    define AK820_ROW_SIZE(kind) AK820_EXTENSION_SLOT_SIZE
 #endif
 #ifdef AK820_CLASSIC_INPUT
-/* Accepted keycodes normalize to ordinary keyboard usages and optional mods;
- * generated Repeat records cannot dispatch firmware administrative actions. */
+/* Only keyboard usages allow dual-role tap aliases. Media and mouse
+ * actions use a bare usage or a nonempty QK_MODS prefix. */
 static bool alt_repeat_valid(const uint8_t AK820_STATE_MEM *p) {
     if (p[5] & 0xf0) return false;
     for (uint8_t i = 0; i < 4; i += 2) {
-        if (!(p[i] | p[i + 1])) continue;
-        if ((uint8_t)(p[i] - KC_A) > KC_EXSEL - KC_A) return false;
-        if (p[i + 1] >= 0x50) return false;
+        uint8_t lo = p[i], hi = p[i + 1];
+        if (!(lo | hi)) continue;
+        if ((uint8_t)(lo - KC_A) <= KC_EXSEL - KC_A) {
+            if (hi >= 0x50) return false;
+        } else if (hi >= 32 || hi == 16 ||
+                   ((uint8_t)(lo - 165) >= 30 && (uint8_t)(lo - 205) >= 19)) return false;
     }
     return true;
 }
@@ -444,6 +447,10 @@ static void ak820_reset_rows(uint8_t kind) {
 }
 #endif
 
+#if defined(AK820_BOARD) && defined(__SDCC_mcs51) && defined(AK820_COMPRESS_DEFAULT_KEYMAP) && defined(AK820_KEYMAP_WORDS_ASM) && !defined(AK820_DEFAULT_KEYMAP_EXTRACT)
+void ak820_reset_board_keys(void);
+#endif
+
 void dynamic_keymap_reset(void) {
 #ifdef AK820_BOARD
     /* The on-wire dimensions fit one byte. Wider signed counters otherwise
@@ -468,6 +475,9 @@ void dynamic_keymap_reset(void) {
 #endif
 
     // Reset the keymaps in EEPROM to what is in flash.
+#if defined(AK820_BOARD) && defined(__SDCC_mcs51) && defined(AK820_COMPRESS_DEFAULT_KEYMAP) && defined(AK820_KEYMAP_WORDS_ASM) && !defined(AK820_DEFAULT_KEYMAP_EXTRACT)
+    ak820_reset_board_keys();
+#else
     for (reset_index_t layer = 0; layer < DYNAMIC_KEYMAP_LAYER_COUNT; layer++) {
         for (reset_index_t row = 0; row < MATRIX_ROWS; row++) {
             for (reset_index_t column = 0; column < MATRIX_COLS; column++) {
@@ -475,6 +485,7 @@ void dynamic_keymap_reset(void) {
             }
         }
     }
+#endif
 #ifdef ENCODER_MAP_ENABLE
     /* All encoder directions share a page after the last keymap layer. */
     for (reset_index_t layer = 0; layer < DYNAMIC_KEYMAP_LAYER_COUNT; layer++) {

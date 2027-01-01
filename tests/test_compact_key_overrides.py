@@ -41,12 +41,14 @@ static void setup(uint8_t opts) {
 }
 static bool reference_valid(const vial_key_override_entry_t *e) {
     if (e->trigger > 255 || (e->trigger && (e->trigger < 4 || e->trigger > 164)) || (e->options & 64)) return false;
-    return !e->replacement || (e->replacement < 0x2000 &&
-           (uint8_t)e->replacement >= 4 && (uint8_t)e->replacement <= 164);
+    return !e->replacement || ((e->replacement >> 8) < 32 && (e->replacement >> 8) != 16 &&
+           (uint8_t)e->replacement >= 224 && (uint8_t)e->replacement <= 231) || (e->replacement < 0x2000 &&
+           (((uint8_t)e->replacement >= 4 && (uint8_t)e->replacement <= 164) ||
+            (!(uint8_t)e->replacement && e->replacement != 0x1000)));
 }
 int main(void) {
     vial_key_override_entry_t probe={4,5,63,1,0,0,135};
-    /* Exhaust each wide field and every option byte against the original
+    /* Exhaust each wide field and every option byte against the experimental
        semantic predicate, including invalid high bytes and disabled rows. */
     for (uint32_t v=0;v<65536;++v) {
         probe.trigger=v;assert(ak820_key_override_valid(&probe)==reference_valid(&probe));probe.trigger=4;

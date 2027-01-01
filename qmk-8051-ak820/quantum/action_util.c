@@ -469,6 +469,16 @@ void clear_owned_mods(void) {
  * The usage-domain bound also covers synthetic Repeat and immediate taps. */
 static uint8_t key_refs[KC_EXSEL + 1];
 static uint8_t distinct_keys;
+#if defined(AK820_COMPACT_DYNAMIC_MACRO) && defined(AK820_QMK_SETTINGS)
+/* Never inject a digit into a chord or borrow a held digit. Include
+ * rollover-hidden owners and modifier-only override projections. */
+bool ak820_print_blocked(void) {
+#    ifdef AK820_COMPACT_KEY_OVERRIDE
+    if (ak820_override_source != 255) return true;
+#    endif
+    return (distinct_keys | real_mods | weak_mods | owned_mods | owned_weak_mods) != 0;
+}
+#endif
 _Static_assert(KC_EXSEL < AK820_EXTRA_BIT, "Macro key bit range");
 void clear_owned_keys(void) {
     for (uint8_t i = 0; i <= KC_EXSEL; ++i) key_refs[i] = 0;

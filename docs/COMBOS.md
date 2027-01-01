@@ -10,7 +10,8 @@ or on release, whichever comes first.
 ## Configure in Vial
 
 Open **Combos**, choose one of eight slots and assign up to four different
-ordinary keys (`KC_A` through `KC_EXSEL`). The order and empty fields do not
+keys. Keyboard, system, media and Mouse Keys codes are supported
+(`0x04`–`0xC2` and `0xCD`–`0xDF`). The order and empty fields do not
 matter. A slot takes effect when it has at least two inputs and an output.
 Clear all fields to empty the slot. Layer actions, modifiers, macros and
 encoder turns cannot start a Combo.
@@ -27,16 +28,27 @@ unchanged. Combos start enabled.
 Combo and [Tap Dance](COMPACT-TAP-DANCE.md) accept the same actions.
 
 - An ordinary key or a modifier, optionally with a QMK modifier prefix.
-- A consumer key from `KC_AUDIO_MUTE` to `KC_LAUNCHPAD` without a prefix.
-- Any unmodified Mouse Keys keycode from `KC_MS_UP` (`0xCD`) through
+- Consumer and system usages, with or without a modifier prefix.
+- `AS_ON`, `AS_OFF` and `AS_TOGG` change Auto Shift for the session.
+- `QK_LAYER_LOCK` locks or unlocks the highest active layer.
+- `OS_ON`, `OS_OFF` and `OS_TOGG` control One Shot. The keyboard saves
+  each change. Frequent toggling causes repeated flash writes.
+- Fourteen RGB actions. They take effect on release; Shift reverses paired
+  adjustments.
+- Vial macro slots `M0`–`M15`, Dynamic Macro record, stop and play controls,
+  Repeat and Alt Repeat, the 27 session Magic commands and the three Key
+  Override controls, plus `AS_UP`, `AS_DOWN`, `AS_RPT`, `DT_UP`, `DT_DOWN` and
+  `DT_PRNT` to adjust or type the current setting values.
+- Any Mouse Keys keycode from `KC_MS_UP` (`0xCD`) through
   `KC_MS_ACCEL2` (`0xDF`), including cursor, button, wheel and acceleration
-  actions.
+  actions, with or without a modifier prefix.
 - `CW_TOGG` to toggle Caps Word.
 - `MO`, `LM`, `TO`, `TG` or `DF` for layers 0–5.
 - `KC_NO` to leave the field empty.
 
-Other special actions, including nested dances and macros, are rejected.
-Vial can show more choices than the keyboard accepts.
+Other special actions, including nested dances, are rejected. Vial can show
+more choices than the keyboard accepts. Macro playback is synchronous; a macro
+with delays can stall input, and a macro cannot start another macro.
 
 ## Key behavior
 

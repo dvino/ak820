@@ -18,11 +18,11 @@
 #include <stddef.h>
 
 #define NONE 255
-/* Only ordinary nonmodifier keyboard usages enter the delayed path.
+/* Matrix keys can also contribute system, media and Mouse Keys usages.
  * No generated record re-enters this engine. */
-#define COMBO_INPUT(code) ((code) >= KC_A && (code) <= KC_EXSEL)
+#define COMBO_INPUT(code) (((code) >= KC_A && (code) <= KC_LAUNCHPAD) || ((code) >= 0xcd && (code) <= 0xdf))
 /* Validator inputs are bytes; event keycodes must use the full-width check. */
-#define COMBO_INPUT_BYTE(code) ((uint8_t)((code) - KC_A) <= (KC_EXSEL - KC_A))
+#define COMBO_INPUT_BYTE(code) ((uint8_t)((code) - KC_A) <= (KC_LAUNCHPAD - KC_A) || (uint8_t)((code) - 0xcd) < 19)
 /* Each valid slot owns one bit. The current mask is the intersection of
  * slots containing all buffered inputs. A shorter complete match is kept
  * until its last longer alternative fails, expires or completes. */
@@ -50,46 +50,63 @@ _Static_assert(VIAL_COMBO_ENTRIES == 8 && sizeof(vial_combo_entry_t) == 10 &&
 
 /* Combo and Tap Dance both send their outputs through process_record().
  * Admit only actions handled in that path, without new physical tap state,
- * recursion into a macro or device-management keycodes. */
+ * device management or NKRO report switches. M0..M15 use the existing
+ * guarded macro interpreter. Its primitive events bypass chord admission. */
 #ifdef __SDCC_mcs51
+_Static_assert(KC_MEH == 0x0700 && KC_HYPR == 0x0f00 && QK_KEY_OVERRIDE_TOGGLE == 0x7c5d &&
+               QK_KEY_OVERRIDE_OFF == 0x7c5f, "generated modifier and override actions");
+_Static_assert(QK_MACRO == 0x7700 && KC_SYSTEM_POWER == 165 && QK_MAGIC_SWAP_CONTROL_CAPS_LOCK == 0x7000 &&
+               QK_MAGIC_NKRO_ON == 0x7011 && QK_MAGIC_TOGGLE_NKRO == 0x7013 && QK_MAGIC_TOGGLE_CTL_GUI == 0x701d,
+               "generated system, Magic and macro actions");
 _Static_assert(KC_A == 4 && KC_EXSEL == 164 && KC_LEFT_CTRL == 224 && KC_RIGHT_GUI == 231 &&
                KC_MS_UP == 205 && KC_MS_ACCEL2 == 223 && KC_AUDIO_MUTE == 168 && KC_LAUNCHPAD == 194 && QK_CAPS_WORD_TOGGLE == 0x7c73,
                "generated keyboard action ranges");
 _Static_assert(MAX_LAYER == 6 && QK_LAYER_MOD == 0x5000 && QK_TO == 0x5200 &&
                QK_MOMENTARY == 0x5220 && QK_DEF_LAYER == 0x5240 && QK_TOGGLE_LAYER == 0x5260,
                "generated layer action ranges");
+_Static_assert(RGB_TOG == 0x7820 && RGB_MODE_RAINBOW == 0x782d && QK_REPEAT_KEY == 0x7c79 &&
+               QK_ALT_REPEAT_KEY == 0x7c7a && QK_AUTO_SHIFT_DOWN == 0x7c10 && QK_AUTO_SHIFT_TOGGLE == 0x7c15 &&
+               DM_REC1 == 0x7c53 && DM_PLY2 == 0x7c57 && DT_PRNT == 0x7c70 && DT_DOWN == 0x7c72,
+               "generated RGB, timing, recording and repeat controls");
 /* DPTR holds a keycode. Only A and carry change. */
 ak820_predicate_t ak820_output_valid(uint16_t code) __naked {
     code;
     __asm
         mov a,dph
-        jnz 00001$
-        mov a,dpl
-        jz 00008$
-        add a,#-168
-        add a,#-27
-        jnc 00008$
-        ; A is now the usage minus 195. Admit only bare Mouse Keys.
-        add a,#-10
-        add a,#-19
-        jnc 00008$
-    00001$:
-        mov a,dph
         add a,#-32
         jc 00002$
         mov a,dpl
+        jz 00011$
         add a,#-4
         add a,#-161
         jnc 00008$
-        mov a,dpl
-        anl a,#0xf8
-        cjne a,#0xe0,00009$
-        sjmp 00008$
+        add a,#-30
+        jnc 00007$
+        add a,#-10
+        add a,#-19
+        jnc 00007$
+        add a,#-8
+        jnc 00008$
+        sjmp 00009$
+    00011$:
+        mov a,dph
+        jz 00008$
+        anl a,#15
+        jnz 00008$
+        sjmp 00009$
+    00007$:
+        mov a,dph
+        cjne a,#16,00008$
+    00009$:
+        clr c
+        ret
+    00008$:
+        setb c
+        ret
     00002$:
         mov a,dph
         cjne a,#0x50,00003$
         mov a,dpl
-        clr c
         subb a,#192
         ret
     00003$:
@@ -97,17 +114,47 @@ ak820_predicate_t ak820_output_valid(uint16_t code) __naked {
         mov a,dpl
         jb acc.7,00009$
         anl a,#31
-        clr c
         subb a,#6
         ret
     00004$:
+        cjne a,#0x77,00005$
+        mov a,dpl
+        subb a,#16
+        ret
+    00005$:
+        cjne a,#0x70,00006$
+        mov a,dpl
+        subb a,#17
+        jc 00008$
+        add a,#-3
+        add a,#-10
+        jnc 00008$
+        sjmp 00009$
+    00006$:
+        cjne a,#0x78,00012$
+        mov a,dpl
+        add a,#-32
+        add a,#-14
+        jnc 00008$
+        sjmp 00009$
+    00012$:
         cjne a,#0x7c,00009$
         mov a,dpl
-        cjne a,#0x73,00009$
-    00008$:
-        setb c
-        ret
-    00009$:
+        add a,#-0x10
+        add a,#-6
+        jnc 00008$
+        add a,#-0x3d
+        add a,#-5
+        jnc 00008$
+        add a,#-2
+        add a,#-6
+        jnc 00008$
+        add a,#-0x10
+        add a,#-4
+        jnc 00008$
+        add a,#-5
+        add a,#-3
+        jnc 00008$
         clr c
         ret
     __endasm;
@@ -138,8 +185,12 @@ ak820_combo_result_t ak820_combo_valid(const vial_combo_entry_t AK820_STATE_MEM 
         mov a,b
         jz 00004$
         add a,#-4
-        add a,#-161
+        add a,#-191
+        jnc 00007$
+        add a,#-10
+        add a,#-19
         jc 00005$
+    00007$:
         mov a,b
         xrl a,r1
         jz 00005$
@@ -175,8 +226,15 @@ ak820_combo_result_t ak820_combo_valid(const vial_combo_entry_t AK820_STATE_MEM 
 #else
 ak820_predicate_t ak820_output_valid(uint16_t code) {
     uint8_t lo = code;
-    if (!code || code == 0x7c73 || (code >= 0xa8 && code <= 0xc2) || (code >= 0xcd && code <= 0xdf)) return true;
-    if (code < 0x2000) return (lo >= 4 && lo <= 164) || (lo >= 224 && lo <= 231);
+    if (!code || (code >= 0x7820 && code <= 0x782d) || (code >= 0x7c10 && code <= 0x7c15) ||
+        (code >= 0x7c53 && code <= 0x7c57) || (code >= 0x7c70 && code <= 0x7c73) ||
+        (code >= 0x7c79 && code <= 0x7c7b)) return true;
+    if (code < 0x2000 && ((lo >= 0xa5 && lo <= 0xc2) || (lo >= 0xcd && lo <= 0xdf)))
+        return (code >> 8) != 16;
+    if ((code >= 0x7700 && code < 0x7710) || (code >= 0x7000 && code < 0x7011) ||
+        (code >= 0x7014 && code < 0x701e)) return true;
+    if (code >= 0x7c5a && code <= 0x7c5f) return true;
+    if (code < 0x2000) return (!lo && (code & 0x0f00)) || (lo >= 4 && lo <= 164) || (lo >= 224 && lo <= 231);
     if (code >= 0x5000 && code < 0x50c0) return true;
     return code >= 0x5200 && code < 0x5280 && (lo & 31) < 6;
 }

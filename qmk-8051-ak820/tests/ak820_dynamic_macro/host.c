@@ -18,18 +18,30 @@ int main(void) {
  fresh();ctl(DM_REC1);event(0,true,t+=20);tap(1);ctl(DM_RSTP);assert(dm_lengths[0]==1&&dm_taps[0].code==KC_B);event(0,false,t+=20);assert(dm_lengths[0]==1);
  /* A pre-held usage cannot complete a new unrelated slot. */
  fresh();event(0,true,t+=20);ctl(DM_REC1);event(0,false,t+=20);ctl(DM_RSTP);assert(!dm_lengths[0]);
- /* Fixed capacity, overwrite only selected slot, both independent slots. */
- fresh();ctl(DM_REC1);for(unsigned i=0;i<20;i++)tap(0);ctl(DM_RSTP);assert(dm_lengths[0]==16);
- ctl(DM_REC2);tap(1);ctl(DM_RSTP);assert(dm_lengths[1]==1&&dm_taps[16].code==KC_B&&dm_lengths[0]==16);
+ /* Fill from both ends, overwrite one slot, preserve the other. */
+ fresh();ctl(DM_REC1);for(unsigned i=0;i<254;i++)tap(0);ctl(DM_RSTP);assert(dm_lengths[0]==254);
+ ctl(DM_REC2);tap(1);tap(0);ctl(DM_RSTP);assert(dm_lengths[1]==1&&dm_taps[254].code==KC_B&&dm_lengths[0]==254);
  ctl(DM_REC1);tap(1);ctl(DM_RSTP);assert(dm_lengths[0]==1&&dm_taps[0].code==KC_B&&dm_lengths[1]==1);
+ /* Both directions must stop after exactly 255 taps even at the 8-bit limit.
+  * The 256th attempt cannot alias the first cell or change the length. */
+ for(unsigned slot=0;slot<2;slot++){
+  fresh();ctl(slot?DM_REC2:DM_REC1);
+  for(unsigned i=0;i<255;i++)tap(i&1);
+  tap(1);ctl(DM_RSTP);assert(dm_lengths[slot]==255&&dm_lengths[slot^1]==0);
+  ctl(slot?DM_PLY2:DM_PLY1);
+  for(unsigned i=0;i<255;i++){
+   step();assert(has(i&1?KC_B:KC_A));step();assert(!has(KC_A)&&!has(KC_B));
+  }
+  step();assert(!dm_play);
+ }
  /* Effective OSM, encoded modifiers, Caps Word and Auto Shift. */
  fresh();ctl(DM_REC1);assign(5,OSM(MOD_LSFT));tap(5);tap(0);ctl(DM_RSTP);assert(dm_taps[0].mods==2);
  ctl(DM_PLY1);step();assert(has(KC_A)&&get_mods()==2);step();assert(!get_mods());step();
  fresh();ctl(DM_REC1);assign(5,LCTL(KC_C));tap(5);ctl(DM_RSTP);assert(dm_taps[0].code==KC_C&&dm_taps[0].mods==1);
  fresh();ctl(DM_REC1);caps_word_on();tap(0);caps_word_off();ctl(DM_RSTP);assert(dm_taps[0].mods==2);
  fresh();assign(5,QK_AUTO_SHIFT_ON);tap(5);assert(as_flags==1);ctl(DM_REC1);event(0,true,t+=20);tick(t+=175);event(0,false,t+=20);ctl(DM_RSTP);assert(dm_lengths[0]==1&&dm_taps[0].mods==2);
- /* Generated Repeat, encoder, Vial macro and unsupported usage excluded. */
- fresh();ctl(DM_REC1);tap(0);assign(5,QK_REPEAT_KEY);tap(5);enc[0][0]=KC_B;encoder(false,true,t+=20);encoder(false,false,t+=20);vial_keycode_down(KC_C);vial_keycode_up(KC_C);assign(5,KC_EXSEL);tap(5);ctl(DM_RSTP);assert(dm_lengths[0]==1);
+ /* Generated Repeat, encoder, Vial macro excluded. Upper keyboard usages included. */
+ fresh();ctl(DM_REC1);tap(0);assign(5,QK_REPEAT_KEY);tap(5);enc[0][0]=KC_B;encoder(false,true,t+=20);encoder(false,false,t+=20);vial_keycode_down(KC_C);vial_keycode_up(KC_C);assign(5,KC_EXSEL);tap(5);ctl(DM_RSTP);assert(dm_lengths[0]==2&&dm_taps[1].code==KC_EXSEL);
  /* Tap-hold/Combo outputs are physical handlers; synthetic Grave Escape is excluded. */
  fresh();ctl(DM_REC1);assign(5,MT(MOD_LCTL,KC_C));tap(5);assign(5,QK_GRAVE_ESCAPE);tap(5);ctl(DM_RSTP);assert(dm_lengths[0]==1&&dm_taps[0].code==KC_C);
  fresh();fixture_combos[0].input[0]=KC_A;fixture_combos[0].input[1]=KC_B;fixture_combos[0].output=KC_C;ak820_combo_reload();ctl(DM_REC1);event(0,true,t+=20);event(1,true,t+=20);event(0,false,t+=1);event(1,false,t+=1);ctl(DM_RSTP);assert(dm_lengths[0]==1&&dm_taps[0].code==KC_C);

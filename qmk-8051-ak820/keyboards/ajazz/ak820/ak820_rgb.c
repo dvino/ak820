@@ -296,7 +296,18 @@ void rgb_matrix_task(void) {
                 hsv.s = frame_sat;
                 hsv.v = frame_val;
                 if (frame_mode == RGB_MATRIX_CYCLE_ALL) hsv.h += frame_phase;
-                if (frame_mode == RGB_MATRIX_CYCLE_LEFT_RIGHT) hsv.h += ak820_led_points[led_index].x - frame_phase;
+                if (frame_mode == RGB_MATRIX_CYCLE_LEFT_RIGHT) {
+#ifdef __SDCC_mcs51
+                    /* Each x coordinate fits at an eight-bit CODE offset.
+                     * Avoid the general 16-bit structure index multiply. */
+                    _Static_assert(sizeof(led_point_t) == 2 && offsetof(led_point_t, x) == 0 &&
+                                   RGB_MATRIX_LED_COUNT <= 128, "packed LED coordinates");
+                    const uint8_t __code *xy = (const uint8_t __code *)&ak820_led_points;
+                    hsv.h += xy[(uint8_t)(led_index << 1)] - frame_phase;
+#else
+                    hsv.h += ak820_led_points[led_index].x - frame_phase;
+#endif
+                }
                 if (frame_mode == RGB_MATRIX_SOLID_REACTIVE_SIMPLE) {
                     /* Four speed bands select 2048/1024/512/256 ms. */
                     uint8_t shift = 7 - (rgb_matrix_config.speed >> 6);

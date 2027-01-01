@@ -1,0 +1,4979 @@
+{
+  "format": "ak820-asm-survey-1",
+  "runner_sha256": "eb030c024d956876179737545b85272d866a3e4131db297c3070b9d883d9ce64",
+  "identity": {
+    "ihx_sha256": "2b1de275227b868f79e3428fb24fba305cd38beddba794f6f71e3832566c0d03",
+    "map_sha256": "6be072bcffd1c9dde5e0e0f30c386c3aef07e41dc1a88153d99a87d1504abe94",
+    "mem_sha256": "4967cb3f1979c2c4c1fdeb4489aeee5d4aacb8871f3866fac9b30db269216287"
+  },
+  "profile": "main",
+  "occupied": 43214,
+  "modules": 81,
+  "asm_sha256": {
+    ".build/ra-fast/final/obj_ajazz_ak820_vial/src/default_keyboard.asm": "e630ad417372c26e19bf2f54c6e9df8a984182314e85ee8edc15b30f45a9e33a",
+    "ak820_autoshift.asm": "f2ac959fcecb6c469ce0b2e1c3f66e7784e79cb850f1246b2c25b3b123510e45",
+    "ak820_board.asm": "f0061c9ba7057e3b3237c2b4046d7a48e5d1c67f1afe2a313d3a860da361f698",
+    "ak820_boot.asm": "6539aab4e977be388913af45e0ace048ed627db0e817608d2675191004f91031",
+    "ak820_combo.asm": "0ed557385ba61c48d64e80824b7b603a8571c46196fcb8f1f9e411e296b49711",
+    "ak820_crc.asm": "adda7ce252304890cb14d1787bb8d4f06076f336ffeea34599fca791c09e0f76",
+    "ak820_dynamic_macro.asm": "9fc0c49a8ff53c689394e69565c75b0da82a36e9cf10ad85c07bb7f164e5e350",
+    "ak820_flash.asm": "585ef403545877e31f6e16ec785ccf9f76ea2a183d48293d1d3b46e45b7580f1",
+    "ak820_indicators.asm": "0aff8917d344e186e16036dee23c48f24e22a928aed2cf7386f6f74cd91247eb",
+    "ak820_key_override.asm": "ff54a26c93fe07b6aa6817060d0be3f5ee01dbb57939216e9a9b949fd1bf41b9",
+    "ak820_keymap_words.asm": "2d2d212129329663521eda9fc337eba009f0ef4b154aeb45021cceb52002ba9f",
+    "ak820_leader.asm": "f0c053720971876798b7bf3273a807ba3598776f7c68e0a34fd6c9dd9532f630",
+    "ak820_macro.asm": "4e4a51b63d87490a40024d2e2ac29475761fdfe74f71c22b3b8f686db18e0a15",
+    "ak820_nvm.asm": "fa7765c8ce21e493a247be59200105b949ce0990baa035e9cc6c82fff77d337e",
+    "ak820_nvm_read_block.asm": "1a6fa5681b87f5d64a236f2dbb5a6ca120b4a5c81810062944e72a7a3f209821",
+    "ak820_nvm_update_block.asm": "4fa71569dac5da444d1b1cd2d228bb32e6a2428cbe5c11425bdbf8a66cf66c51",
+    "ak820_oneshot.asm": "2fe8d40382bd513d594afba89d610667b70b67d701eb747f5fe1da0b99cc683b",
+    "ak820_os_indicators.asm": "a3e87753f21b325cca0672a6f7745e7ec94b37699e1310eefa7a32601356afe5",
+    "ak820_rgb_shared.asm": "0d6c620ffcf5f4e4e244f605ca7c88bd7bbee6c866ff59e70d0daeb3ba764c61",
+    "ak820_settings.asm": "1ad784e3ba4ad45a106896c51d35244b8b2457c45f67ccc1207b164dd27545f8",
+    "ak820_startup.asm": "c0bb8bc5009b120f9a32f35c70d41ec585f738118e7ccbf3cf925e2404cd893b",
+    "ak820_tap_dance.asm": "67fd3dfb98b8fd08d140a74ddbee418b36423a8488daca35db8453965804621a",
+    "ak820_tapping.asm": "ee7d682497009de2c4a6db41389b20438a54fa966967083181d200060b4293fb",
+    "ak820_timer.asm": "5df0c259725a9458c8d5e9931caf65fc9b93c45794f463f16eacfe98c3fd8d6d",
+    "ch555_ak820.asm": "15a2d50551284514b8b47c7a1f60fc29337d27f597c87979b30104306d3070b1",
+    "eeprom_driver.asm": "cc06b22bf361698b512d2ee25243bd0a0d3af29b3f9473bda83a56147f041f10",
+    "keyboards/ajazz/ak820/ak820_mousekey.asm": "5b2e954628d39c0983a232c125e685cd2ed454c7f31ae387a69b731c9b4f0889",
+    "keyboards/ajazz/ak820/ak820_rgb.asm": "b82b0f76f1ae34e125315e46c981d837698ebc4c8f2d377f80405a5f5e6a203a",
+    "lib/ch555/gpio.asm": "8c4c1857899517205a3d56b77c393fcb76bb11f6868157f18c307bd5b83236d4",
+    "lib/ch555/hal.asm": "c711582880b0a61f1e3af9c5ee5a39bebdc7325f3a15a14ded1b79254140d417",
+    "matrix.asm": "af3c01854fbe816216cc331c7bde234a68f8e9f125884db563c756a16f18fdb7",
+    "platforms/mcs51/hardware_id.asm": "84d9698887843d5d0d98ff5f8b5714f2f4884d92d6403de03e15ba6381e58958",
+    "platforms/mcs51/platform.asm": "df52b9302aa16e9b2f2502b600cee45734ba0803875809e9ab47d4ab16845726",
+    "platforms/mcs51/suspend.asm": "f0a659d857a50e89d06b082149feb166c630c962aff54741e12718c04c989b9e",
+    "platforms/suspend.asm": "9fd427aa672074107a1378dccf04864cda285fb7864143bc0a431b612cea97ab",
+    "platforms/synchronization_util.asm": "f352d29692ee622bc59cfac1cdb1b27f231f6be2f295eaa687d25b8f2e7de10d",
+    "platforms/timer.asm": "17efaba4918563b73d115f01495169c03dc785816a64ae3072852475c452cfde",
+    "protocol/ch555/usb_ak820.asm": "ef28decb2e3ba7c7651822f6a884a93886c5d18b5544bbd2db6793868dae6789",
+    "protocol/ch555/usb_util.asm": "7f4332a082f6dc083f28f3c8e49f3009142416bac93542d3868d197c1b51343a",
+    "protocol/host.asm": "72f44dc03397b9dbce25d13a02b9d3ab430866202c768e848e86e08b8a6b30ef",
+    "protocol/report.asm": "0722322f8321b968927465dac1e191c12d782879f9e6c7b13d1c908d6e751a6a",
+    "protocol/usb_device_state.asm": "ae26237811e4e524112b4baa264f1af32bec322dcc8dc04acca10d1109a76313",
+    "protocol/usb_util.asm": "d3bc2605c8f117c7395099464b5942f6adcaf2d6c569f9370cee0f6948be7ee9",
+    "quantum/action.asm": "54a73f499767e4586d5734bc61b663e184387393e1db70110b00878fd936ee7d",
+    "quantum/action_layer.asm": "5107e90d6536073c8b66dc779588a59f893e40b7dad03be3f77b000bfe6bea64",
+    "quantum/action_tapping.asm": "717d62870db4e486212b0e3ed50efb0b05925d699bea291400d28c068ab1be90",
+    "quantum/action_util.asm": "6a92d4510b70ee10d4eab48d92f4326d7046c210fa16f6ceb7d1a74764baf555",
+    "quantum/bitwise.asm": "2ffcf348b995fa0ac116abe57638cad0767f89e768656940d97480b7c2bd665a",
+    "quantum/bootmagic/bootmagic_lite.asm": "1a1c4561bfb3e1d12b45e1112c1ccaa00b4446734809035d1770742ce6efe594",
+    "quantum/bootmagic/magic.asm": "2c17770567a79ff0d37c40d82064d0b4943de3d8da1481f9a01c72f7532e0476",
+    "quantum/caps_word.asm": "5b155a2a6f380a9093a59bec46ef76fd3720e6e8c7ea151c72d726cae6cb292f",
+    "quantum/color.asm": "bb71210b71314e439bda9afc8b24c0730ab5192579cbb7acca14a5da44e14600",
+    "quantum/debounce/sym_defer_g.asm": "817b34e2c4e65103a99f8c06c586d4fa556f8473562878541240581baa79daff",
+    "quantum/dynamic_keymap.asm": "8f28a4f981b3d41242c27d0f89b3957134545ee6463f5a97c104aaaf3dbf528f",
+    "quantum/eeconfig.asm": "58a29210423fd718255916fe26968109cdafe4932c7d1b36ad0ec12b63cb4b9a",
+    "quantum/encoder.asm": "a293c43947235ee8fafa68019894f9944029d9a80b0fee7553c129ca0ad98b38",
+    "quantum/keyboard.asm": "3b44f78a7796488df5c06fbc2ee9af438deb674b4b74e8ebcae8170ac36f3880",
+    "quantum/keycode_config.asm": "138a9eacc2a8bdd5f2ef83660e4aecf71c1f335c70de16ebd94daf3c60f87991",
+    "quantum/keymap_common.asm": "15590be548b963ab7ecdbb9b46d97bece21c831e0384739d2306bfbe0677802a",
+    "quantum/keymap_introspection.asm": "77237164d0179ec02d1fdd46c9152b701f9b0820c95154aaee5feef54662e998",
+    "quantum/led.asm": "1ea37262c126dc91801d054f56ab3cf938a598c910fa4b0282d07cc60f5b255f",
+    "quantum/led_tables.asm": "27f76ab2b89c00db0d73003d737da159f98cb865b7a4859b369ab1ff26a4218c",
+    "quantum/logging/debug.asm": "1129a949dd1444cc5d51cbfcb632b3bff51f54c6b66cc1a8e6a0069f15f32c79",
+    "quantum/logging/print.asm": "1bc41651f96f191698fccef1bd71fed768ee12a1b44fcd8f95dbd05358b171eb",
+    "quantum/logging/sendchar.asm": "0e6c6c577ae3983658377af6ade33c082611f52fc0552553419d821f75838fc7",
+    "quantum/main.asm": "00b8758ac315f20eef4f3114fdba00463340a95a0325bbbb14a8d885b57c8c02",
+    "quantum/process_keycode/process_caps_word.asm": "a6195a4d5058ccba7c72ed3647023f1ed3f1127843700ebadb9e0b3fcf478ba0",
+    "quantum/process_keycode/process_grave_esc.asm": "c888e20414d3d075a957c21c10510a4811bf5d80db9c38eb4564af016b9963de",
+    "quantum/process_keycode/process_repeat_key.asm": "c8a63a30521cec65e3591c3066923b8e4163b3d379e799187dc5b278662da479",
+    "quantum/process_keycode/process_rgb.asm": "0e8c161fa25f2000100f22e89af0907175b63e04b280722c28adb85e10756f73",
+    "quantum/process_keycode/process_tri_layer.asm": "e23f7a57d87182d4f5f246c41478a6b5100c4a2f177a1b1a232f98f00fe3f493",
+    "quantum/quantum.asm": "4351a13c2107bcc09c75a659b1460bafbc4dd06316a122086a1ad69d22475bdc",
+    "quantum/repeat_key.asm": "178cb5b68038ab2fadded7411684c44adf7a03138481daea20c8827b7cff2cf1",
+    "quantum/rgb_matrix/rgb_matrix_drivers.asm": "59e2ab4b8f657582d40035325a4434e6000df2762acc81db679784c2dfc99888",
+    "quantum/send_string/send_string.asm": "d3c901e56fc4f3f95fa8f4876c84b072b427f17a8f44cd1f0aa6eba4f2f3de2d",
+    "quantum/sync_timer.asm": "c89cd736669c012f7e4d5d9095177560eafb95cd0cc21e09c5508c6936ed11e6",
+    "quantum/tri_layer.asm": "b95c961d3813e4a85993efd98e3f85c72b02669250afa15ebe47aa1bb54b9d1c",
+    "quantum/via.asm": "c66ab45c132e4c61f0eeedc42f6af1020fc8e9f1ef049ca597e298cac94cf671",
+    "quantum/vial.asm": "579ab18637fd33c1c5bfd1b114994e4c537d93287919a20cd9f4ddc3fdecdfc0",
+    "quantum/vialrgb.asm": "ba34befadc636f0e9a312d69d84d1b4cbe15a656a05a3a70af24c33842c53fe4",
+    "usb_descriptor.asm": "6c2210b20a48204f3653a96e8a52520a96bf663d39eb2ce5682f7d5ec92e3171"
+  },
+  "instructions": 21853,
+  "instruction_bytes": 40911,
+  "opcodes": {
+    "add": 500,
+    "mov": 7837,
+    "clr": 871,
+    "addc": 224,
+    "movx": 2298,
+    "ret": 825,
+    "inc": 778,
+    "jz": 409,
+    "sjmp": 558,
+    "lcall": 1664,
+    "ljmp": 326,
+    "acall": 653,
+    "dec": 129,
+    "cjne": 863,
+    "setb": 162,
+    "jnb": 196,
+    "orl": 214,
+    "anl": 269,
+    "jnz": 276,
+    "jb": 93,
+    "push": 504,
+    "xrl": 63,
+    "pop": 503,
+    "subb": 343,
+    "jc": 274,
+    "cpl": 45,
+    "jnc": 261,
+    "rl": 32,
+    "ajmp": 240,
+    "nop": 48,
+    "jbc": 4,
+    "jmp": 4,
+    "movc": 90,
+    "djnz": 32,
+    "mul": 39,
+    "swap": 31,
+    "rr": 32,
+    "rrc": 34,
+    "rlc": 71,
+    "xch": 57,
+    "div": 1
+  },
+  "per_module": {
+    ".build/ra-fast/final/obj_ajazz_ak820_vial/src/default_keyboard.asm": {
+      "instruction_bytes": 0,
+      "functions": {}
+    },
+    "ak820_autoshift.asm": {
+      "instruction_bytes": 784,
+      "functions": {
+        "ak820_autoshift_process": 299,
+        "ak820_autoshift_before": 210,
+        "as_end": 110,
+        "as_emit": 36,
+        "ak820_autoshift_blocked_release": 36,
+        "as_owner": 22,
+        "as_mark_time": 12,
+        "ak820_outline_0014": 11,
+        "ak820_outline_0046": 8,
+        "ak820_autoshift_cancel": 8,
+        "ak820_autoshift_configure": 7,
+        "ak820_outline_0150": 6,
+        "ak820_outline_0181": 6,
+        "ak820_outline_0188": 5,
+        "ak820_outline_0207": 5,
+        "ak820_autoshift_forget": 3
+      }
+    },
+    "ak820_board.asm": {
+      "instruction_bytes": 811,
+      "functions": {
+        "ak820_led_irq": 236,
+        "ak820_board_init": 153,
+        "ak820_direct_publish_row": 83,
+        "ak820_matrix_snapshot": 67,
+        "ak820_copy_bytes": 57,
+        "ak820_set_slot_rgb": 54,
+        "ak820_rgb_set_color_all": 54,
+        "ak820_rgb_set_color": 49,
+        "ak820_clock_init": 30,
+        "ak820_zero_bytes": 21,
+        "ak820_outline_0167": 7
+      }
+    },
+    "ak820_boot.asm": {
+      "instruction_bytes": 103,
+      "functions": {
+        "bootloader_jump": 90,
+        "mcu_reset": 13
+      }
+    },
+    "ak820_combo.asm": {
+      "instruction_bytes": 1079,
+      "functions": {
+        "ak820_combo_process": 426,
+        "match": 148,
+        "settle": 81,
+        "ak820_output_valid": 80,
+        "ak820_combo_reload": 74,
+        "ak820_combo_valid": 71,
+        "release": 71,
+        "ak820_combo_tick": 48,
+        "ak820_outline_0042": 13,
+        "ak820_outline_0045": 13,
+        "ak820_outline_0114": 12,
+        "ak820_combo_cancel": 12,
+        "ak820_outline_0052": 10,
+        "ak820_outline_0076": 7,
+        "ak820_outline_0203": 7,
+        "ak820_outline_0136": 6
+      }
+    },
+    "ak820_crc.asm": {
+      "instruction_bytes": 52,
+      "functions": {
+        "ak820_crc16": 52
+      }
+    },
+    "ak820_dynamic_macro.asm": {
+      "instruction_bytes": 696,
+      "functions": {
+        "ak820_dynamic_macro_task": 200,
+        "ak820_dynamic_macro_observe": 172,
+        "ak820_dynamic_macro_process": 139,
+        "dm_finish": 111,
+        "ak820_dynamic_macro_cancel": 16,
+        "ak820_outline_0009": 15,
+        "ak820_outline_0158": 10,
+        "ak820_outline_0054": 9,
+        "ak820_outline_0116": 7,
+        "ak820_outline_0118": 7,
+        "ak820_outline_0201": 5,
+        "ak820_outline_0205": 5
+      }
+    },
+    "ak820_flash.asm": {
+      "instruction_bytes": 575,
+      "functions": {
+        "flash_operation": 218,
+        "ak820_flash_program": 131,
+        "ak820_flash_erase": 95,
+        "ak820_flash_program_page": 90,
+        "program_block": 18,
+        "erase_page": 18,
+        "ak820_flash_read": 5
+      }
+    },
+    "ak820_indicators.asm": {
+      "instruction_bytes": 392,
+      "functions": {
+        "ak820_update_indicators": 207,
+        "gui_pulse_value": 128,
+        "gui_pulse_angle": 48,
+        "gui_pulse_reset": 9
+      }
+    },
+    "ak820_key_override.asm": {
+      "instruction_bytes": 1043,
+      "functions": {
+        "ak820_key_override_process": 289,
+        "activate": 172,
+        "eligible": 116,
+        "ak820_key_override_reload": 93,
+        "ak820_key_override_valid": 86,
+        "ak820_key_override_mods": 69,
+        "ak820_key_override_key": 53,
+        "ak820_key_override_sync": 47,
+        "ak820_key_override_storage_fault": 32,
+        "deactivate": 22,
+        "ak820_key_override_cancel": 16,
+        "ak820_outline_0023": 13,
+        "ak820_outline_0036": 10,
+        "ak820_outline_0080": 10,
+        "ak820_outline_0170": 9,
+        "ak820_outline_0149": 6
+      }
+    },
+    "ak820_keymap_words.asm": {
+      "instruction_bytes": 234,
+      "functions": {
+        "ak820_keymap_word_address": 70,
+        "ak820_keymap_word_write": 41,
+        "ak820_keymap_word_read": 39,
+        "dynamic_keymap_set_keycode": 25,
+        "dynamic_keymap_set_encoder": 25,
+        "dynamic_keymap_get_keycode": 17,
+        "dynamic_keymap_get_encoder": 17
+      }
+    },
+    "ak820_leader.asm": {
+      "instruction_bytes": 443,
+      "functions": {
+        "ak820_leader_process": 321,
+        "ak820_leader_task": 78,
+        "ak820_leader_cancel": 25,
+        "ak820_outline_0047": 8,
+        "ak820_outline_0135": 6,
+        "ak820_outline_0171": 5
+      }
+    },
+    "ak820_macro.asm": {
+      "instruction_bytes": 1175,
+      "functions": {
+        "ak820_macro_write": 592,
+        "matches": 118,
+        "parse_byte": 116,
+        "ak820_macro_reset": 81,
+        "commit_length": 64,
+        "ak820_macro_init": 56,
+        "ak820_macro_ready": 49,
+        "busy_write": 18,
+        "macro_byte": 17,
+        "ak820_macro_length": 17,
+        "ak820_outline_0161": 10,
+        "ak820_outline_0062": 9,
+        "ak820_outline_0067": 6,
+        "ak820_outline_0088": 6,
+        "ak820_outline_0091": 6,
+        "ak820_outline_0198": 5,
+        "ak820_outline_0210": 5
+      }
+    },
+    "ak820_nvm.asm": {
+      "instruction_bytes": 1445,
+      "functions": {
+        "ak820_nvm_flush": 333,
+        "recover_journal": 234,
+        "ak820_eeprom_write_block_xdata": 225,
+        "load_page": 107,
+        "write_page": 98,
+        "ak820_nvm_diagnostic": 84,
+        "read_offset": 67,
+        "eeprom_driver_erase": 61,
+        "journal_header_valid": 54,
+        "ak820_nvm_end": 24,
+        "nvm_fail": 22,
+        "eeprom_driver_init": 22,
+        "ak820_nvm_begin": 21,
+        "ak820_outline_0064": 17,
+        "ak820_outline_0029": 12,
+        "page_crc": 12,
+        "ak820_outline_0140": 11,
+        "ak820_nvm_ok": 9,
+        "ak820_outline_0101": 7,
+        "ak820_outline_0176": 6,
+        "ak820_nvm_schema_fault": 6,
+        "ak820_outline_0142": 5,
+        "ak820_outline_0200": 5,
+        "eeprom_read_byte": 3
+      }
+    },
+    "ak820_nvm_read_block.asm": {
+      "instruction_bytes": 68,
+      "functions": {
+        "ak820_eeprom_read_block_xdata": 68
+      }
+    },
+    "ak820_nvm_update_block.asm": {
+      "instruction_bytes": 118,
+      "functions": {
+        "ak820_eeprom_update_block_xdata": 118
+      }
+    },
+    "ak820_oneshot.asm": {
+      "instruction_bytes": 57,
+      "functions": {
+        "ak820_oneshot_post": 42,
+        "ak820_oneshot_cancel": 15
+      }
+    },
+    "ak820_os_indicators.asm": {
+      "instruction_bytes": 154,
+      "functions": {
+        "ak820_os_indicator_value": 65,
+        "ak820_os_indicator_get": 45,
+        "ak820_os_indicator_set": 27,
+        "ak820_outline_0065": 17
+      }
+    },
+    "ak820_rgb_shared.asm": {
+      "instruction_bytes": 81,
+      "functions": {
+        "ak820_breathing_wave": 58,
+        "ak820_direct_cancel": 23
+      }
+    },
+    "ak820_settings.asm": {
+      "instruction_bytes": 1092,
+      "functions": {
+        "access_field": 197,
+        "valid_fields": 193,
+        "ak820_settings_init": 107,
+        "commit": 106,
+        "defaults": 79,
+        "apply_controls": 72,
+        "ak820_settings_access_packet": 60,
+        "ak820_settings_query_packet": 56,
+        "ak820_settings_mouse": 25,
+        "ak820_settings_reset": 23,
+        "seal": 18,
+        "publish": 16,
+        "checksum": 12,
+        "ak820_outline_0139": 11,
+        "ak820_outline_0050": 10,
+        "ak820_outline_0096": 9,
+        "ak820_outline_0190": 9,
+        "ak820_settings_grave_esc": 6,
+        "ak820_settings_combo_term": 6,
+        "ak820_settings_tapping_term": 6,
+        "ak820_settings_tap_code_delay": 6,
+        "ak820_settings_caps_delay": 6,
+        "ak820_settings_autoshift_timeout": 6,
+        "ak820_settings_oneshot_timeout": 6,
+        "ak820_settings_leader_timeout": 6,
+        "ak820_settings_quick_tap_term": 6,
+        "ak820_settings_flow_tap_term": 6,
+        "ak820_outline_0097": 5,
+        "ak820_outline_0143": 5,
+        "ak820_settings_tapping_flags": 5,
+        "ak820_settings_oneshot_toggle": 5,
+        "ak820_settings_tapping_toggle": 5,
+        "word": 4
+      }
+    },
+    "ak820_startup.asm": {
+      "instruction_bytes": 44,
+      "functions": {
+        "_mcs51_genXINIT": 44
+      }
+    },
+    "ak820_tap_dance.asm": {
+      "instruction_bytes": 1362,
+      "functions": {
+        "ak820_tap_dance_process": 398,
+        "ak820_tap_dance_before": 207,
+        "td_resolve": 150,
+        "td_finish": 130,
+        "ak820_tap_dance_valid": 108,
+        "td_prepare": 92,
+        "ak820_tap_dance_task": 60,
+        "ak820_tap_dance_cancel": 38,
+        "td_map_set": 33,
+        "ak820_outline_0049": 21,
+        "ak820_outline_0006": 15,
+        "ak820_outline_0035": 14,
+        "td_map_get": 12,
+        "ak820_outline_0012": 10,
+        "ak820_outline_0157": 10,
+        "ak820_outline_0164": 10,
+        "ak820_outline_0020": 8,
+        "ak820_outline_0055": 8,
+        "ak820_outline_0126": 8,
+        "ak820_outline_0128": 8,
+        "ak820_outline_0117": 7,
+        "ak820_outline_0165": 5,
+        "ak820_outline_0183": 5,
+        "ak820_outline_0212": 5
+      }
+    },
+    "ak820_tapping.asm": {
+      "instruction_bytes": 3908,
+      "functions": {
+        "ak820_tapping_process": 623,
+        "ak820_oneshot_process": 533,
+        "layers": 354,
+        "prepare_gesture": 354,
+        "ak820_tapping_before": 340,
+        "ak820_physical_input": 227,
+        "decision": 126,
+        "set_oneshot": 125,
+        "ak820_tapping_cancel": 109,
+        "ak820_header_setting": 103,
+        "expired": 78,
+        "ak820_tapping_discard": 77,
+        "hold": 72,
+        "decide": 69,
+        "toggle_lock": 61,
+        "ak820_oneshot_tick": 59,
+        "commit_pending": 54,
+        "ak820_source_id": 46,
+        "save_default_layer": 44,
+        "press_tap": 43,
+        "pending_within": 33,
+        "oneshot_use_held": 33,
+        "ak820_outline_0001": 18,
+        "ak820_outline_0059": 18,
+        "ak820_outline_0000": 17,
+        "ak820_outline_0003": 17,
+        "ak820_oneshot_init": 17,
+        "clear_os_layer": 15,
+        "ak820_outline_0017": 14,
+        "ak820_outline_0032": 14,
+        "ak820_outline_0033": 14,
+        "ak820_outline_0044": 13,
+        "ak820_outline_0113": 12,
+        "ak820_outline_0015": 11,
+        "ak820_outline_0027": 11,
+        "ak820_outline_0162": 10,
+        "ak820_outline_0195": 9,
+        "ak820_outline_0103": 8,
+        "ak820_outline_0127": 8,
+        "ak820_outline_0208": 8,
+        "ak820_outline_0098": 7,
+        "ak820_outline_0099": 7,
+        "ak820_outline_0121": 7,
+        "ak820_outline_0105": 6,
+        "ak820_outline_0108": 6,
+        "ak820_outline_0144": 6,
+        "ak820_outline_0152": 6,
+        "ak820_outline_0172": 6,
+        "ak820_outline_0177": 6,
+        "ak820_outline_0069": 5,
+        "ak820_outline_0125": 5,
+        "ak820_outline_0137": 5,
+        "ak820_outline_0154": 5,
+        "ak820_outline_0175": 5,
+        "ak820_outline_0186": 5,
+        "ak820_outline_0187": 5,
+        "ak820_outline_0202": 5,
+        "ak820_tapping_source_ptr": 5,
+        "ak820_outline_0002": 4,
+        "ak820_outline_0085": 3,
+        "ak820_outline_0079": 2
+      }
+    },
+    "ak820_timer.asm": {
+      "instruction_bytes": 134,
+      "functions": {
+        "timer_init": 36,
+        "timer_read32": 28,
+        "timer_elapsed32": 28,
+        "ak820_timer_irq": 26,
+        "timer_reload": 7,
+        "timer_elapsed": 6,
+        "timer_read": 3
+      }
+    },
+    "ch555_ak820.asm": {
+      "instruction_bytes": 1133,
+      "functions": {
+        "publish": 269,
+        "protocol_pre_task": 214,
+        "protocol_post_task": 166,
+        "enqueue": 81,
+        "send_keyboard": 71,
+        "ak820_usb_try_send": 52,
+        "send_extra": 52,
+        "send_mouse": 44,
+        "raw_hid_send": 44,
+        "ak820_host_send_keyboard": 36,
+        "ak820_host_send_extra": 36,
+        "ak820_keyboard_report_pending": 24,
+        "protocol_post_init": 19,
+        "protocol_pre_init": 12,
+        "keyboard_leds": 7,
+        "protocol_setup": 6
+      }
+    },
+    "eeprom_driver.asm": {
+      "instruction_bytes": 491,
+      "functions": {
+        "eeprom_update_byte": 101,
+        "eeprom_update_dword": 74,
+        "eeprom_update_word": 60,
+        "eeprom_read_dword": 53,
+        "eeprom_read_word": 49,
+        "eeprom_write_byte": 26,
+        "eeprom_write_word": 26,
+        "eeprom_write_dword": 26,
+        "ak820_outline_0008": 23,
+        "ak820_outline_0010": 15,
+        "ak820_outline_0063": 9,
+        "ak820_outline_0197": 9,
+        "ak820_outline_0031": 8,
+        "ak820_outline_0056": 7,
+        "ak820_outline_0138": 5
+      }
+    },
+    "keyboards/ajazz/ak820/ak820_mousekey.asm": {
+      "instruction_bytes": 1050,
+      "functions": {
+        "mousekey_task": 258,
+        "unit": 245,
+        "mousekey_change_8051": 194,
+        "motion": 193,
+        "mousekey_send": 105,
+        "mousekey_clear": 43,
+        "mousekey_on": 6,
+        "mousekey_off": 6
+      }
+    },
+    "keyboards/ajazz/ak820/ak820_rgb.asm": {
+      "instruction_bytes": 1505,
+      "functions": {
+        "rgb_matrix_task": 652,
+        "process_rgb_matrix": 118,
+        "adjust_component": 71,
+        "age_reactive": 64,
+        "rgb_matrix_reload_from_eeprom": 63,
+        "rgb_matrix_mode_noeeprom": 50,
+        "eeconfig_update_rgb_matrix_default": 44,
+        "rgb_matrix_set_suspend_state": 43,
+        "breathing_cie": 39,
+        "eeconfig_update_rgb_matrix": 35,
+        "ak820_rgb_adjust": 32,
+        "rgb_matrix_toggle_noeeprom": 24,
+        "clear_reactive": 23,
+        "rgb_matrix_init": 23,
+        "rgb_matrix_set_color_all": 23,
+        "rgb_matrix_step_noeeprom": 23,
+        "fade_reactive": 21,
+        "rgb_matrix_step_reverse_noeeprom": 18,
+        "ak820_outline_0075": 16,
+        "rgb_matrix_enable_noeeprom": 14,
+        "mark_dirty": 13,
+        "ak820_outline_0025": 9,
+        "ak820_outline_0192": 9,
+        "ak820_outline_0193": 9,
+        "ak820_outline_0072": 7,
+        "ak820_outline_0100": 7,
+        "ak820_outline_0120": 7,
+        "rgb_matrix_disable_noeeprom": 7,
+        "ak820_outline_0089": 6,
+        "ak820_outline_0102": 6,
+        "rgb_matrix_get_suspend_state": 6,
+        "ak820_outline_0189": 5,
+        "rgb_matrix_is_enabled": 5,
+        "rgb_matrix_get_mode": 5,
+        "rgb_matrix_toggle": 4,
+        "rgb_matrix_mode": 4
+      }
+    },
+    "lib/ch555/gpio.asm": {
+      "instruction_bytes": 0,
+      "functions": {}
+    },
+    "lib/ch555/hal.asm": {
+      "instruction_bytes": 182,
+      "functions": {
+        "mDelayuS": 68,
+        "mDelaymS": 60,
+        "putchar": 37,
+        "getchar": 17
+      }
+    },
+    "matrix.asm": {
+      "instruction_bytes": 188,
+      "functions": {
+        "matrix_is_on": 73,
+        "matrix_init": 41,
+        "matrix_scan": 41,
+        "matrix_get_row": 30,
+        "matrix_init_custom": 3
+      }
+    },
+    "platforms/mcs51/hardware_id.asm": {
+      "instruction_bytes": 0,
+      "functions": {}
+    },
+    "platforms/mcs51/platform.asm": {
+      "instruction_bytes": 1,
+      "functions": {
+        "platform_setup": 1
+      }
+    },
+    "platforms/mcs51/suspend.asm": {
+      "instruction_bytes": 0,
+      "functions": {}
+    },
+    "platforms/suspend.asm": {
+      "instruction_bytes": 0,
+      "functions": {}
+    },
+    "platforms/synchronization_util.asm": {
+      "instruction_bytes": 0,
+      "functions": {}
+    },
+    "platforms/timer.asm": {
+      "instruction_bytes": 0,
+      "functions": {}
+    },
+    "protocol/ch555/usb_ak820.asm": {
+      "instruction_bytes": 3981,
+      "functions": {
+        "control_setup": 1532,
+        "ak820_usb_raw_task": 621,
+        "ak820_usb_send": 348,
+        "descriptor_select": 288,
+        "USB_DeviceInterrupt": 218,
+        "control_out": 163,
+        "raw_request_is_nonpersistent": 153,
+        "control_next": 100,
+        "endpoints_reset": 97,
+        "USB_Device_Init": 95,
+        "stage_input": 65,
+        "ak820_usb_raw_send": 64,
+        "control_in": 62,
+        "USB_WakeUp_PC": 40,
+        "raw_abort": 38,
+        "control_stall": 27,
+        "raw_clear_from": 23,
+        "ak820_usb_keyboard_blocked": 23,
+        "raw_complete": 18,
+        "ak820_usb_take_keyboard_reset": 6
+      }
+    },
+    "protocol/ch555/usb_util.asm": {
+      "instruction_bytes": 0,
+      "functions": {}
+    },
+    "protocol/host.asm": {
+      "instruction_bytes": 215,
+      "functions": {
+        "host_keyboard_send": 88,
+        "host_extra_send": 42,
+        "host_system_send": 36,
+        "host_consumer_send": 36,
+        "host_set_driver": 9,
+        "ak820_outline_0073": 4
+      }
+    },
+    "protocol/report.asm": {
+      "instruction_bytes": 406,
+      "functions": {
+        "add_key_byte": 83,
+        "KEYCODE2CONSUMER": 65,
+        "del_key_byte": 40,
+        "del_key_bit": 37,
+        "add_key_to_report": 37,
+        "del_key_from_report": 37,
+        "add_key_bit": 36,
+        "ak820_outline_0039": 23,
+        "clear_keys_from_report": 17,
+        "ak820_outline_0070": 8,
+        "ak820_outline_0129": 8,
+        "ak820_outline_0090": 6,
+        "ak820_outline_0206": 5,
+        "ak820_outline_0084": 4
+      }
+    },
+    "protocol/usb_device_state.asm": {
+      "instruction_bytes": 79,
+      "functions": {
+        "usb_device_state_set_configuration": 24,
+        "usb_device_state_set_resume": 24,
+        "usb_device_state_set_suspend": 12,
+        "usb_device_state_init": 12,
+        "notify_usb_device_state_change_kb": 3,
+        "notify_usb_device_state_change": 3,
+        "notify_usb_device_state_change_user": 1
+      }
+    },
+    "protocol/usb_util.asm": {
+      "instruction_bytes": 0,
+      "functions": {}
+    },
+    "quantum/action.asm": {
+      "instruction_bytes": 1548,
+      "functions": {
+        "process_record_handler": 585,
+        "process_record": 234,
+        "action_exec": 151,
+        "unregister_code": 132,
+        "register_code": 126,
+        "clear_keyboard_but_mods_and_keys": 70,
+        "tap_code_delay": 35,
+        "register_mouse": 32,
+        "ak820_action_exec": 29,
+        "tap_code": 27,
+        "register_mods": 14,
+        "unregister_mods": 14,
+        "register_weak_mods": 14,
+        "unregister_weak_mods": 12,
+        "ak820_outline_0131": 8,
+        "clear_keyboard_but_mods": 8,
+        "ak820_outline_0026": 7,
+        "ak820_outline_0057": 7,
+        "ak820_outline_0087": 6,
+        "ak820_outline_0151": 6,
+        "ak820_outline_0153": 6,
+        "ak820_outline_0179": 6,
+        "ak820_outline_0081": 5,
+        "ak820_outline_0209": 5,
+        "clear_keyboard": 5,
+        "ak820_outline_0106": 4
+      }
+    },
+    "quantum/action_layer.asm": {
+      "instruction_bytes": 784,
+      "functions": {
+        "ak820_resolve_key": 131,
+        "ak820_layer_refresh": 106,
+        "ak820_layer_for_key": 105,
+        "ak820_magic_key": 89,
+        "ak820_cached_key": 58,
+        "source_keycode_cache_slot": 57,
+        "layer_hold_on": 48,
+        "layer_hold_off": 46,
+        "ak820_cache_keycode": 26,
+        "layer_hold_clear": 25,
+        "default_layer_state_set": 24,
+        "layer_state_set": 13,
+        "layer_and": 10,
+        "layer_xor": 8,
+        "ak820_outline_0173": 7,
+        "layer_or": 6,
+        "ak820_outline_0213": 5,
+        "layer_clear": 5,
+        "ak820_outline_0110": 4,
+        "ak820_outline_0124": 3,
+        "default_layer_state_set_kb": 2,
+        "default_layer_set": 2,
+        "layer_state_set_kb": 2,
+        "default_layer_state_set_user": 1,
+        "layer_state_set_user": 1
+      }
+    },
+    "quantum/action_tapping.asm": {
+      "instruction_bytes": 0,
+      "functions": {}
+    },
+    "quantum/action_util.asm": {
+      "instruction_bytes": 1419,
+      "functions": {
+        "send_keyboard_report": 342,
+        "owned_usage_key": 217,
+        "del_owned_key": 123,
+        "add_owned_key": 105,
+        "ak820_gui_process": 102,
+        "change_owned": 77,
+        "ak820_magic_configure": 63,
+        "ak820_macro_change": 56,
+        "clear_owned_mods": 49,
+        "clear_owned_usages": 39,
+        "clear_owned_keys": 35,
+        "get_mods": 17,
+        "get_weak_mods": 17,
+        "ak820_outline_0092": 14,
+        "del_weak_mods": 11,
+        "ak820_outline_0034": 10,
+        "ak820_outline_0078": 10,
+        "ak820_outline_0159": 10,
+        "ak820_outline_0194": 9,
+        "ak820_outline_0196": 9,
+        "add_owned_mods": 9,
+        "add_owned_weak_mods": 9,
+        "del_owned_weak_mods": 9,
+        "add_weak_mods": 9,
+        "ak820_outline_0122": 7,
+        "ak820_outline_0146": 6,
+        "ak820_outline_0180": 6,
+        "ak820_gui_lock_is_active": 6,
+        "del_owned_mods": 6,
+        "clear_mods": 6,
+        "clear_weak_mods": 6,
+        "ak820_outline_0156": 5,
+        "ak820_outline_0174": 5,
+        "ak820_outline_0184": 5,
+        "ak820_outline_0211": 5,
+        "ak820_outline_0071": 3,
+        "ak820_outline_0134": 2
+      }
+    },
+    "quantum/bitwise.asm": {
+      "instruction_bytes": 69,
+      "functions": {
+        "biton": 60,
+        "ak820_outline_0095": 9
+      }
+    },
+    "quantum/bootmagic/bootmagic_lite.asm": {
+      "instruction_bytes": 38,
+      "functions": {
+        "bootmagic_lite": 33,
+        "bootmagic_lite_reset_eeprom": 3,
+        "bootmagic": 2
+      }
+    },
+    "quantum/bootmagic/magic.asm": {
+      "instruction_bytes": 41,
+      "functions": {
+        "magic": 41
+      }
+    },
+    "quantum/caps_word.asm": {
+      "instruction_bytes": 230,
+      "functions": {
+        "caps_word_press_user": 112,
+        "caps_word_task": 38,
+        "caps_word_reset_idle_timer": 24,
+        "caps_word_off": 21,
+        "caps_word_on": 18,
+        "caps_word_toggle": 9,
+        "is_caps_word_on": 7,
+        "caps_word_set_user": 1
+      }
+    },
+    "quantum/color.asm": {
+      "instruction_bytes": 154,
+      "functions": {
+        "hsv_to_rgb_into": 154
+      }
+    },
+    "quantum/debounce/sym_defer_g.asm": {
+      "instruction_bytes": 103,
+      "functions": {
+        "debounce": 102,
+        "debounce_init": 1
+      }
+    },
+    "quantum/dynamic_keymap.asm": {
+      "instruction_bytes": 2500,
+      "functions": {
+        "dynamic_keymap_macro_send": 549,
+        "dynamic_keymap_set_buffer": 330,
+        "dynamic_keymap_reset": 328,
+        "ak820_dynamic_read_buffer": 160,
+        "ak820_extension_get": 154,
+        "ak820_extension_set": 152,
+        "ak820_reset_rows": 118,
+        "alt_repeat_valid": 92,
+        "ak820_extension_address": 80,
+        "ak820_extension_valid": 63,
+        "dynamic_keymap_macro_get_buffer": 63,
+        "dynamic_keymap_get_buffer": 43,
+        "dynamic_keymap_macro_set_buffer": 40,
+        "ak820_outline_0038": 24,
+        "keycode_at_keymap_location": 23,
+        "keycode_at_encodermap_location": 23,
+        "decode_keycode": 23,
+        "ak820_outline_0004": 16,
+        "ak820_outline_0005": 15,
+        "dynamic_keymap_get_alt_repeat": 12,
+        "dynamic_keymap_set_alt_repeat": 12,
+        "dynamic_keymap_get_tap_dance": 12,
+        "dynamic_keymap_set_tap_dance": 12,
+        "dynamic_keymap_get_combo": 12,
+        "dynamic_keymap_set_combo": 12,
+        "dynamic_keymap_get_key_override": 12,
+        "dynamic_keymap_set_key_override": 12,
+        "ak820_outline_0018": 10,
+        "ak820_outline_0191": 9,
+        "ak820_outline_0037": 8,
+        "ak820_outline_0061": 8,
+        "ak820_outline_0074": 6,
+        "ak820_outline_0083": 6,
+        "ak820_outline_0104": 6,
+        "ak820_outline_0107": 6,
+        "ak820_outline_0119": 6,
+        "ak820_outline_0133": 6,
+        "ak820_outline_0155": 5,
+        "ak820_outline_0166": 5,
+        "ak820_outline_0182": 5,
+        "ak820_outline_0145": 4,
+        "dynamic_keymap_get_layer_count": 4,
+        "dynamic_keymap_macro_get_count": 4,
+        "dynamic_keymap_macro_get_buffer_size": 4,
+        "ak820_outline_0123": 3,
+        "dynamic_keymap_macro_reset": 3
+      }
+    },
+    "quantum/eeconfig.asm": {
+      "instruction_bytes": 346,
+      "functions": {
+        "eeconfig_init_quantum": 176,
+        "eeconfig_is_enabled": 41,
+        "eeconfig_disable": 16,
+        "eeconfig_update_default_layer": 15,
+        "eeconfig_update_kb": 13,
+        "eeconfig_update_user": 13,
+        "ak820_outline_0115": 12,
+        "ak820_outline_0030": 11,
+        "eeconfig_read_debug": 9,
+        "eeconfig_read_default_layer": 9,
+        "ak820_outline_0168": 7,
+        "ak820_outline_0109": 6,
+        "ak820_outline_0169": 6,
+        "eeconfig_init_kb": 6,
+        "eeconfig_init_user": 4,
+        "eeconfig_init": 2
+      }
+    },
+    "quantum/encoder.asm": {
+      "instruction_bytes": 211,
+      "functions": {
+        "encoder_exec_mapping": 84,
+        "encoder_read": 81,
+        "encoder_init": 18,
+        "encoder_wait_pullup_charge": 15,
+        "ak820_encoder_sample": 13
+      }
+    },
+    "quantum/keyboard.asm": {
+      "instruction_bytes": 416,
+      "functions": {
+        "matrix_task": 250,
+        "keyboard_task": 24,
+        "switch_events": 23,
+        "ak820_outline_0204": 19,
+        "last_matrix_activity_trigger": 17,
+        "last_encoder_activity_trigger": 17,
+        "keyboard_init": 15,
+        "ak820_outline_0011": 12,
+        "keyboard_setup": 12,
+        "ak820_outline_0141": 11,
+        "quantum_init": 6,
+        "quantum_task": 6,
+        "keyboard_post_init_kb": 3,
+        "housekeeping_task": 1
+      }
+    },
+    "quantum/keycode_config.asm": {
+      "instruction_bytes": 0,
+      "functions": {}
+    },
+    "quantum/keymap_common.asm": {
+      "instruction_bytes": 116,
+      "functions": {
+        "ak820_keycode_at": 102,
+        "ak820_outline_0093": 14
+      }
+    },
+    "quantum/keymap_introspection.asm": {
+      "instruction_bytes": 242,
+      "functions": {
+        "keycode_at_keymap_location_raw": 165,
+        "keycode_at_encodermap_location_raw": 76,
+        "keyboard_post_init_user": 1
+      }
+    },
+    "quantum/led.asm": {
+      "instruction_bytes": 5,
+      "functions": {
+        "<unattributed>": 5
+      }
+    },
+    "quantum/led_tables.asm": {
+      "instruction_bytes": 0,
+      "functions": {}
+    },
+    "quantum/logging/debug.asm": {
+      "instruction_bytes": 0,
+      "functions": {}
+    },
+    "quantum/logging/print.asm": {
+      "instruction_bytes": 29,
+      "functions": {
+        "putchar_": 16,
+        "print_set_sendchar": 10,
+        "null_sendchar_func": 3
+      }
+    },
+    "quantum/logging/sendchar.asm": {
+      "instruction_bytes": 2,
+      "functions": {
+        "sendchar": 2
+      }
+    },
+    "quantum/main.asm": {
+      "instruction_bytes": 111,
+      "functions": {
+        "<unattributed>": 76,
+        "main": 17,
+        "protocol_init": 9,
+        "protocol_task": 9
+      }
+    },
+    "quantum/process_keycode/process_caps_word.asm": {
+      "instruction_bytes": 649,
+      "functions": {
+        "process_caps_word": 529,
+        "ak820_caps_word_select": 34,
+        "caps_word_shift_task": 34,
+        "ak820_caps_word_configure": 24,
+        "ak820_outline_0022": 13,
+        "ak820_outline_0043": 12,
+        "caps_word_shift_cancel": 3
+      }
+    },
+    "quantum/process_keycode/process_grave_esc.asm": {
+      "instruction_bytes": 211,
+      "functions": {
+        "process_grave_esc": 201,
+        "ak820_outline_0007": 10
+      }
+    },
+    "quantum/process_keycode/process_repeat_key.asm": {
+      "instruction_bytes": 215,
+      "functions": {
+        "process_last_key": 212,
+        "remember_last_key_user": 3
+      }
+    },
+    "quantum/process_keycode/process_rgb.asm": {
+      "instruction_bytes": 111,
+      "functions": {
+        "process_rgb": 111
+      }
+    },
+    "quantum/process_keycode/process_tri_layer.asm": {
+      "instruction_bytes": 216,
+      "functions": {
+        "process_tri_layer": 206,
+        "clear_macro_tri_layer": 10
+      }
+    },
+    "quantum/quantum.asm": {
+      "instruction_bytes": 1050,
+      "functions": {
+        "process_record_quantum_helper": 399,
+        "pre_process_record_quantum": 165,
+        "process_ak820_override": 90,
+        "process_ak820_nkro": 89,
+        "unregister_code16": 76,
+        "register_code16": 72,
+        "get_record_keycode": 65,
+        "extract_mod_bits": 28,
+        "ak820_outline_0053": 21,
+        "shutdown_quantum": 21,
+        "ak820_outline_0019": 8,
+        "ak820_outline_0024": 5,
+        "reset_keyboard": 5,
+        "soft_reset_keyboard": 5,
+        "shutdown_user": 1
+      }
+    },
+    "quantum/repeat_key.asm": {
+      "instruction_bytes": 920,
+      "functions": {
+        "ak820_alt_repeat": 270,
+        "repeat_invoke": 247,
+        "get_alt_repeat_key_keycode": 107,
+        "alt_builtin": 96,
+        "update_last_repeat_count": 72,
+        "set_last_record": 41,
+        "repeat_key_invoke": 24,
+        "alt_repeat_key_invoke": 23,
+        "ak820_outline_0066": 17,
+        "repeat_key_cancel": 7,
+        "set_last_mods": 7,
+        "get_repeat_key_count": 6,
+        "get_alt_repeat_key_keycode_user": 3
+      }
+    },
+    "quantum/rgb_matrix/rgb_matrix_drivers.asm": {
+      "instruction_bytes": 0,
+      "functions": {}
+    },
+    "quantum/send_string/send_string.asm": {
+      "instruction_bytes": 54,
+      "functions": {
+        "send_char": 54
+      }
+    },
+    "quantum/sync_timer.asm": {
+      "instruction_bytes": 0,
+      "functions": {}
+    },
+    "quantum/tri_layer.asm": {
+      "instruction_bytes": 34,
+      "functions": {
+        "ak820_tri_layer_derived": 23,
+        "get_tri_layer_lower_layer": 6,
+        "get_tri_layer_upper_layer": 5
+      }
+    },
+    "quantum/via.asm": {
+      "instruction_bytes": 1042,
+      "functions": {
+        "raw_hid_receive": 742,
+        "via_eeprom_set_valid": 77,
+        "via_eeprom_is_valid": 53,
+        "via_set_layout_options": 30,
+        "via_get_layout_options": 23,
+        "eeconfig_init_via": 21,
+        "raw_hid_receive_kb": 18,
+        "ak820_is_raw_packet": 18,
+        "ak820_outline_0086": 15,
+        "via_init": 14,
+        "ak820_outline_0013": 13,
+        "ak820_outline_0016": 9,
+        "ak820_outline_0130": 8,
+        "via_set_layout_options_kb": 1
+      }
+    },
+    "quantum/vial.asm": {
+      "instruction_bytes": 1279,
+      "functions": {
+        "vial_handle_cmd": 800,
+        "vial_unlock_task": 126,
+        "vial_keycode_event": 126,
+        "vial_keycode_tap": 42,
+        "vial_fill_packet": 24,
+        "vial_keycode_firewall": 19,
+        "ak820_outline_0028": 15,
+        "ak820_outline_0163": 14,
+        "vial_keycode_up": 13,
+        "ak820_outline_0041": 12,
+        "ak820_outline_0060": 11,
+        "ak820_outline_0111": 11,
+        "vial_keycode_down": 11,
+        "ak820_outline_0112": 10,
+        "ak820_outline_0094": 9,
+        "vial_init": 9,
+        "ak820_outline_0048": 8,
+        "ak820_outline_0148": 6,
+        "vial_release_held_state": 6,
+        "ak820_outline_0132": 5,
+        "ak820_outline_0068": 2
+      }
+    },
+    "quantum/vialrgb.asm": {
+      "instruction_bytes": 1685,
+      "functions": {
+        "direct_set": 413,
+        "direct_get": 225,
+        "vialrgb_get_value": 204,
+        "fast_set_leds": 163,
+        "vialrgb_set_value": 113,
+        "get_supported_fixed": 83,
+        "ak820_direct_request": 80,
+        "direct_flags": 52,
+        "direct_generation_matches": 43,
+        "qmk_id_to_vialrgb_id": 37,
+        "vialrgb_id_to_qmk_id": 37,
+        "ak820_outline_0021": 32,
+        "set_mode": 29,
+        "ak820_direct_tick": 28,
+        "ak820_outline_0040": 23,
+        "direct_clamp_values": 23,
+        "get_mode": 20,
+        "ak820_outline_0058": 18,
+        "ak820_outline_0051": 10,
+        "ak820_outline_0082": 10,
+        "ak820_outline_0160": 10,
+        "ak820_outline_0077": 7,
+        "ak820_outline_0147": 6,
+        "ak820_outline_0178": 6,
+        "ak820_outline_0185": 5,
+        "ak820_outline_0199": 5,
+        "vialrgb_save": 3
+      }
+    },
+    "usb_descriptor.asm": {
+      "instruction_bytes": 0,
+      "functions": {}
+    }
+  },
+  "unclassified_bytes": 2303,
+  "unclassified_half_open_ranges": [
+    [
+      10567,
+      10575
+    ],
+    [
+      10828,
+      12261
+    ],
+    [
+      12405,
+      12418
+    ],
+    [
+      12462,
+      12504
+    ],
+    [
+      33512,
+      33536
+    ],
+    [
+      50278,
+      50306
+    ],
+    [
+      50777,
+      50795
+    ],
+    [
+      52948,
+      53685
+    ]
+  ],
+  "call_sites": [
+    {
+      "target": 41686,
+      "sites": 48,
+      "function": "ak820_outline_0123"
+    },
+    {
+      "target": 39009,
+      "sites": 47,
+      "function": "ak820_outline_0124"
+    },
+    {
+      "target": 18721,
+      "sites": 46,
+      "function": "ak820_outline_0067"
+    },
+    {
+      "target": 24340,
+      "sites": 44,
+      "function": "ak820_outline_0125"
+    },
+    {
+      "target": 50020,
+      "sites": 38,
+      "function": "ak820_outline_0132"
+    },
+    {
+      "target": 36757,
+      "sites": 33,
+      "function": "ak820_outline_0073"
+    },
+    {
+      "target": 41656,
+      "sites": 32,
+      "function": "ak820_outline_0074"
+    },
+    {
+      "target": 22779,
+      "sites": 30,
+      "function": "ak820_outline_0012"
+    },
+    {
+      "target": 20476,
+      "sites": 29,
+      "function": "ak820_nvm_ok"
+    },
+    {
+      "target": 24353,
+      "sites": 24,
+      "function": "ak820_outline_0137"
+    },
+    {
+      "target": 28128,
+      "sites": 23,
+      "function": "timer_read"
+    },
+    {
+      "target": 29360,
+      "sites": 23,
+      "function": "ak820_outline_0138"
+    },
+    {
+      "target": 21043,
+      "sites": 22,
+      "function": "eeprom_read_byte"
+    },
+    {
+      "target": 41662,
+      "sites": 21,
+      "function": "ak820_outline_0083"
+    },
+    {
+      "target": 24284,
+      "sites": 20,
+      "function": "ak820_outline_0085"
+    },
+    {
+      "target": 37003,
+      "sites": 20,
+      "function": "ak820_outline_0084"
+    },
+    {
+      "target": 14071,
+      "sites": 18,
+      "function": "ak820_copy_bytes"
+    },
+    {
+      "target": 19934,
+      "sites": 17,
+      "function": "ak820_outline_0142"
+    },
+    {
+      "target": 29554,
+      "sites": 17,
+      "function": "eeprom_update_byte"
+    },
+    {
+      "target": 29336,
+      "sites": 17,
+      "function": "ak820_outline_0031"
+    },
+    {
+      "target": 21707,
+      "sites": 16,
+      "function": "ak820_outline_0143"
+    },
+    {
+      "target": 20491,
+      "sites": 15,
+      "function": "ak820_nvm_flush"
+    },
+    {
+      "target": 29344,
+      "sites": 15,
+      "function": "ak820_outline_0056"
+    },
+    {
+      "target": 18727,
+      "sites": 14,
+      "function": "ak820_outline_0088"
+    },
+    {
+      "target": 24370,
+      "sites": 14,
+      "function": "ak820_outline_0154"
+    },
+    {
+      "target": 30871,
+      "sites": 13,
+      "function": "ak820_outline_0089"
+    },
+    {
+      "target": 24161,
+      "sites": 12,
+      "function": "ak820_outline_0002"
+    },
+    {
+      "target": 37464,
+      "sites": 12,
+      "function": "ak820_outline_0057"
+    },
+    {
+      "target": 48036,
+      "sites": 12,
+      "function": "get_repeat_key_count"
+    },
+    {
+      "target": 37007,
+      "sites": 12,
+      "function": "ak820_outline_0090"
+    },
+    {
+      "target": 18733,
+      "sites": 12,
+      "function": "ak820_outline_0091"
+    },
+    {
+      "target": 37697,
+      "sites": 11,
+      "function": "process_record"
+    },
+    {
+      "target": 41699,
+      "sites": 11,
+      "function": "ak820_outline_0155"
+    },
+    {
+      "target": 39841,
+      "sites": 11,
+      "function": "ak820_outline_0156"
+    },
+    {
+      "target": 30839,
+      "sites": 11,
+      "function": "ak820_outline_0025"
+    },
+    {
+      "target": 41704,
+      "sites": 10,
+      "function": "ak820_outline_0166"
+    },
+    {
+      "target": 22883,
+      "sites": 10,
+      "function": "ak820_outline_0165"
+    },
+    {
+      "target": 37457,
+      "sites": 10,
+      "function": "ak820_outline_0026"
+    },
+    {
+      "target": 48913,
+      "sites": 10,
+      "function": "ak820_outline_0016"
+    },
+    {
+      "target": 28100,
+      "sites": 9,
+      "function": "timer_read32"
+    },
+    {
+      "target": 12565,
+      "sites": 9,
+      "function": "ak820_outline_0046"
+    },
+    {
+      "target": 44632,
+      "sites": 9,
+      "function": "ak820_outline_0011"
+    },
+    {
+      "target": 40800,
+      "sites": 9,
+      "function": "send_keyboard_report"
+    },
+    {
+      "target": 39856,
+      "sites": 9,
+      "function": "ak820_outline_0174"
+    },
+    {
+      "target": 30884,
+      "sites": 9,
+      "function": "ak820_outline_0102"
+    },
+    {
+      "target": 16061,
+      "sites": 9,
+      "function": "ak820_flash_read"
+    },
+    {
+      "target": 41606,
+      "sites": 9,
+      "function": "ak820_outline_0018"
+    },
+    {
+      "target": 24391,
+      "sites": 9,
+      "function": "ak820_outline_0175"
+    },
+    {
+      "target": 12585,
+      "sites": 8,
+      "function": "ak820_outline_0188"
+    },
+    {
+      "target": 12554,
+      "sites": 8,
+      "function": "ak820_outline_0014"
+    },
+    {
+      "target": 41142,
+      "sites": 8,
+      "function": "get_mods"
+    },
+    {
+      "target": 14703,
+      "sites": 8,
+      "function": "settle"
+    },
+    {
+      "target": 22789,
+      "sites": 8,
+      "function": "ak820_outline_0020"
+    },
+    {
+      "target": 18269,
+      "sites": 8,
+      "function": "ak820_outline_0047"
+    },
+    {
+      "target": 41709,
+      "sites": 8,
+      "function": "ak820_outline_0182"
+    },
+    {
+      "target": 25196,
+      "sites": 8,
+      "function": "ak820_tapping_source_ptr"
+    },
+    {
+      "target": 30897,
+      "sites": 8,
+      "function": "ak820_outline_0189"
+    },
+    {
+      "target": 41668,
+      "sites": 8,
+      "function": "ak820_outline_0104"
+    },
+    {
+      "target": 37482,
+      "sites": 8,
+      "function": "ak820_outline_0106"
+    },
+    {
+      "target": 41674,
+      "sites": 8,
+      "function": "ak820_outline_0107"
+    },
+    {
+      "target": 39867,
+      "sites": 8,
+      "function": "ak820_outline_0184"
+    },
+    {
+      "target": 22888,
+      "sites": 8,
+      "function": "ak820_outline_0183"
+    },
+    {
+      "target": 24402,
+      "sites": 8,
+      "function": "ak820_outline_0186"
+    },
+    {
+      "target": 24407,
+      "sites": 8,
+      "function": "ak820_outline_0187"
+    },
+    {
+      "target": 24315,
+      "sites": 8,
+      "function": "ak820_outline_0108"
+    },
+    {
+      "target": 24309,
+      "sites": 8,
+      "function": "ak820_outline_0105"
+    },
+    {
+      "target": 14128,
+      "sites": 8,
+      "function": "ak820_zero_bytes"
+    },
+    {
+      "target": 30848,
+      "sites": 8,
+      "function": "ak820_outline_0072"
+    },
+    {
+      "target": 46857,
+      "sites": 8,
+      "function": "ak820_outline_0019"
+    },
+    {
+      "target": 49969,
+      "sites": 8,
+      "function": "ak820_outline_0048"
+    },
+    {
+      "target": 51385,
+      "sites": 8,
+      "function": "ak820_outline_0185"
+    },
+    {
+      "target": 40199,
+      "sites": 7,
+      "function": "add_owned_mods"
+    },
+    {
+      "target": 14313,
+      "sites": 7,
+      "function": "ak820_outline_0203"
+    },
+    {
+      "target": 39005,
+      "sites": 7,
+      "function": "ak820_outline_0110"
+    },
+    {
+      "target": 18749,
+      "sites": 7,
+      "function": "ak820_outline_0198"
+    },
+    {
+      "target": 14288,
+      "sites": 7,
+      "function": "ak820_outline_0076"
+    },
+    {
+      "target": 46865,
+      "sites": 7,
+      "function": "ak820_outline_0024"
+    },
+    {
+      "target": 38922,
+      "sites": 7,
+      "function": "clear_keyboard"
+    },
+    {
+      "target": 15377,
+      "sites": 7,
+      "function": "ak820_outline_0201"
+    },
+    {
+      "target": 19945,
+      "sites": 7,
+      "function": "ak820_outline_0200"
+    },
+    {
+      "target": 22832,
+      "sites": 7,
+      "function": "ak820_outline_0055"
+    },
+    {
+      "target": 24182,
+      "sites": 7,
+      "function": "ak820_outline_0015"
+    },
+    {
+      "target": 24421,
+      "sites": 7,
+      "function": "ak820_outline_0202"
+    },
+    {
+      "target": 51390,
+      "sites": 7,
+      "function": "ak820_outline_0199"
+    },
+    {
+      "target": 32412,
+      "sites": 7,
+      "function": "mDelaymS"
+    },
+    {
+      "target": 44086,
+      "sites": 7,
+      "function": "ak820_outline_0109"
+    },
+    {
+      "target": 51346,
+      "sites": 7,
+      "function": "ak820_outline_0077"
+    },
+    {
+      "target": 12590,
+      "sites": 6,
+      "function": "ak820_outline_0207"
+    },
+    {
+      "target": 40208,
+      "sites": 6,
+      "function": "del_owned_mods"
+    },
+    {
+      "target": 24126,
+      "sites": 6,
+      "function": "ak820_outline_0000"
+    },
+    {
+      "target": 14307,
+      "sites": 6,
+      "function": "ak820_outline_0136"
+    },
+    {
+      "target": 15382,
+      "sites": 6,
+      "function": "ak820_outline_0205"
+    },
+    {
+      "target": 39019,
+      "sites": 6,
+      "function": "ak820_outline_0213"
+    },
+    {
+      "target": 39833,
+      "sites": 6,
+      "function": "ak820_outline_0134"
+    },
+    {
+      "target": 18277,
+      "sites": 6,
+      "function": "ak820_outline_0135"
+    },
+    {
+      "target": 18754,
+      "sites": 6,
+      "function": "ak820_outline_0210"
+    },
+    {
+      "target": 41689,
+      "sites": 6,
+      "function": "ak820_outline_0133"
+    },
+    {
+      "target": 37021,
+      "sites": 6,
+      "function": "ak820_outline_0206"
+    },
+    {
+      "target": 38882,
+      "sites": 6,
+      "function": "unregister_mods"
+    },
+    {
+      "target": 21332,
+      "sites": 6,
+      "function": "ak820_eeprom_read_block_xdata"
+    },
+    {
+      "target": 22893,
+      "sites": 6,
+      "function": "ak820_outline_0212"
+    },
+    {
+      "target": 24448,
+      "sites": 6,
+      "function": "clear_os_layer"
+    },
+    {
+      "target": 24426,
+      "sites": 6,
+      "function": "ak820_outline_0208"
+    },
+    {
+      "target": 28159,
+      "sites": 6,
+      "function": "timer_elapsed"
+    },
+    {
+      "target": 37476,
+      "sites": 6,
+      "function": "ak820_outline_0087"
+    },
+    {
+      "target": 37512,
+      "sites": 6,
+      "function": "ak820_outline_0209"
+    },
+    {
+      "target": 39890,
+      "sites": 6,
+      "function": "ak820_outline_0211"
+    },
+    {
+      "target": 44655,
+      "sites": 6,
+      "function": "ak820_outline_0204"
+    },
+    {
+      "target": 39835,
+      "sites": 5,
+      "function": "ak820_outline_0146"
+    },
+    {
+      "target": 12573,
+      "sites": 5,
+      "function": "ak820_outline_0150"
+    },
+    {
+      "target": 24143,
+      "sites": 5,
+      "function": "ak820_outline_0001"
+    },
+    {
+      "target": 22764,
+      "sites": 5,
+      "function": "ak820_outline_0006"
+    },
+    {
+      "target": 41165,
+      "sites": 5,
+      "function": "get_weak_mods"
+    },
+    {
+      "target": 24207,
+      "sites": 5,
+      "function": "ak820_outline_0027"
+    },
+    {
+      "target": 14318,
+      "sites": 5,
+      "function": "ak820_output_valid"
+    },
+    {
+      "target": 49988,
+      "sites": 5,
+      "function": "ak820_outline_0068"
+    },
+    {
+      "target": 19916,
+      "sites": 5,
+      "function": "ak820_outline_0101"
+    },
+    {
+      "target": 15329,
+      "sites": 5,
+      "function": "ak820_outline_0009"
+    },
+    {
+      "target": 15344,
+      "sites": 5,
+      "function": "ak820_outline_0054"
+    },
+    {
+      "target": 17005,
+      "sites": 5,
+      "function": "ak820_outline_0036"
+    },
+    {
+      "target": 17025,
+      "sites": 5,
+      "function": "ak820_outline_0149"
+    },
+    {
+      "target": 20845,
+      "sites": 5,
+      "function": "ak820_nvm_end"
+    },
+    {
+      "target": 24287,
+      "sites": 5,
+      "function": "ak820_outline_0098"
+    },
+    {
+      "target": 21691,
+      "sites": 5,
+      "function": "ak820_outline_0097"
+    },
+    {
+      "target": 46870,
+      "sites": 5,
+      "function": "ak820_outline_0053"
+    },
+    {
+      "target": 24294,
+      "sites": 5,
+      "function": "ak820_outline_0099"
+    },
+    {
+      "target": 24364,
+      "sites": 5,
+      "function": "ak820_outline_0152"
+    },
+    {
+      "target": 41616,
+      "sites": 5,
+      "function": "ak820_outline_0037"
+    },
+    {
+      "target": 36995,
+      "sites": 5,
+      "function": "ak820_outline_0070"
+    },
+    {
+      "target": 24277,
+      "sites": 5,
+      "function": "ak820_outline_0069"
+    },
+    {
+      "target": 41695,
+      "sites": 5,
+      "function": "ak820_outline_0145"
+    },
+    {
+      "target": 24358,
+      "sites": 5,
+      "function": "ak820_outline_0144"
+    },
+    {
+      "target": 29321,
+      "sites": 5,
+      "function": "ak820_outline_0010"
+    },
+    {
+      "target": 22739,
+      "sites": 5,
+      "function": "ak820_settings_mouse"
+    },
+    {
+      "target": 30877,
+      "sites": 5,
+      "function": "ak820_outline_0100"
+    },
+    {
+      "target": 39799,
+      "sites": 5,
+      "function": "ak820_outline_0071"
+    },
+    {
+      "target": 37494,
+      "sites": 5,
+      "function": "ak820_outline_0151"
+    },
+    {
+      "target": 37500,
+      "sites": 5,
+      "function": "ak820_outline_0153"
+    },
+    {
+      "target": 40066,
+      "sites": 5,
+      "function": "ak820_macro_change"
+    },
+    {
+      "target": 50025,
+      "sites": 5,
+      "function": "ak820_outline_0148"
+    },
+    {
+      "target": 51363,
+      "sites": 5,
+      "function": "ak820_outline_0147"
+    },
+    {
+      "target": 12579,
+      "sites": 4,
+      "function": "ak820_outline_0181"
+    },
+    {
+      "target": 28131,
+      "sites": 4,
+      "function": "timer_elapsed32"
+    },
+    {
+      "target": 22676,
+      "sites": 4,
+      "function": "ak820_settings_tapping_term"
+    },
+    {
+      "target": 14278,
+      "sites": 4,
+      "function": "ak820_outline_0052"
+    },
+    {
+      "target": 15353,
+      "sites": 4,
+      "function": "ak820_outline_0116"
+    },
+    {
+      "target": 15360,
+      "sites": 4,
+      "function": "ak820_outline_0118"
+    },
+    {
+      "target": 16992,
+      "sites": 4,
+      "function": "ak820_outline_0023"
+    },
+    {
+      "target": 45456,
+      "sites": 4,
+      "function": "ak820_outline_0022"
+    },
+    {
+      "target": 18712,
+      "sites": 4,
+      "function": "ak820_outline_0062"
+    },
+    {
+      "target": 20824,
+      "sites": 4,
+      "function": "ak820_nvm_begin"
+    },
+    {
+      "target": 19939,
+      "sites": 4,
+      "function": "ak820_outline_0176"
+    },
+    {
+      "target": 16284,
+      "sites": 4,
+      "function": "ak820_flash_erase"
+    },
+    {
+      "target": 19887,
+      "sites": 4,
+      "function": "ak820_outline_0029"
+    },
+    {
+      "target": 21672,
+      "sites": 4,
+      "function": "ak820_outline_0050"
+    },
+    {
+      "target": 21721,
+      "sites": 4,
+      "function": "word"
+    },
+    {
+      "target": 24333,
+      "sites": 4,
+      "function": "ak820_outline_0121"
+    },
+    {
+      "target": 22840,
+      "sites": 4,
+      "function": "ak820_outline_0117"
+    },
+    {
+      "target": 23293,
+      "sites": 4,
+      "function": "td_finish"
+    },
+    {
+      "target": 25670,
+      "sites": 4,
+      "function": "pending_within"
+    },
+    {
+      "target": 24193,
+      "sites": 4,
+      "function": "ak820_outline_0017"
+    },
+    {
+      "target": 24165,
+      "sites": 4,
+      "function": "ak820_outline_0003"
+    },
+    {
+      "target": 41648,
+      "sites": 4,
+      "function": "ak820_outline_0061"
+    },
+    {
+      "target": 24396,
+      "sites": 4,
+      "function": "ak820_outline_0177"
+    },
+    {
+      "target": 39826,
+      "sites": 4,
+      "function": "ak820_outline_0122"
+    },
+    {
+      "target": 29351,
+      "sites": 4,
+      "function": "ak820_outline_0063"
+    },
+    {
+      "target": 30890,
+      "sites": 4,
+      "function": "ak820_outline_0120"
+    },
+    {
+      "target": 38674,
+      "sites": 4,
+      "function": "unregister_code"
+    },
+    {
+      "target": 37506,
+      "sites": 4,
+      "function": "ak820_outline_0179"
+    },
+    {
+      "target": 38548,
+      "sites": 4,
+      "function": "register_code"
+    },
+    {
+      "target": 39861,
+      "sites": 4,
+      "function": "ak820_outline_0180"
+    },
+    {
+      "target": 41575,
+      "sites": 4,
+      "function": "ak820_outline_0004"
+    },
+    {
+      "target": 41591,
+      "sites": 4,
+      "function": "ak820_outline_0005"
+    },
+    {
+      "target": 41680,
+      "sites": 4,
+      "function": "ak820_outline_0119"
+    },
+    {
+      "target": 42364,
+      "sites": 4,
+      "function": "ak820_reset_rows"
+    },
+    {
+      "target": 44075,
+      "sites": 4,
+      "function": "ak820_outline_0030"
+    },
+    {
+      "target": 29715,
+      "sites": 4,
+      "function": "eeprom_update_dword"
+    },
+    {
+      "target": 46103,
+      "sites": 4,
+      "function": "ak820_outline_0007"
+    },
+    {
+      "target": 49164,
+      "sites": 4,
+      "function": "raw_hid_receive_kb"
+    },
+    {
+      "target": 48900,
+      "sites": 4,
+      "function": "ak820_outline_0013"
+    },
+    {
+      "target": 51318,
+      "sites": 4,
+      "function": "ak820_outline_0051"
+    },
+    {
+      "target": 51379,
+      "sites": 4,
+      "function": "ak820_outline_0178"
+    },
+    {
+      "target": 13338,
+      "sites": 3,
+      "function": "ak820_outline_0167"
+    },
+    {
+      "target": 13968,
+      "sites": 3,
+      "function": "ak820_rgb_set_color"
+    },
+    {
+      "target": 14265,
+      "sites": 3,
+      "function": "ak820_outline_0045"
+    },
+    {
+      "target": 14252,
+      "sites": 3,
+      "function": "ak820_outline_0042"
+    },
+    {
+      "target": 16066,
+      "sites": 3,
+      "function": "flash_operation"
+    },
+    {
+      "target": 16600,
+      "sites": 3,
+      "function": "gui_pulse_reset"
+    },
+    {
+      "target": 22855,
+      "sites": 3,
+      "function": "ak820_outline_0128"
+    },
+    {
+      "target": 17031,
+      "sites": 3,
+      "function": "ak820_outline_0170"
+    },
+    {
+      "target": 17015,
+      "sites": 3,
+      "function": "ak820_outline_0080"
+    },
+    {
+      "target": 17262,
+      "sites": 3,
+      "function": "ak820_key_override_cancel"
+    },
+    {
+      "target": 17240,
+      "sites": 3,
+      "function": "deactivate"
+    },
+    {
+      "target": 18283,
+      "sites": 3,
+      "function": "ak820_outline_0171"
+    },
+    {
+      "target": 43526,
+      "sites": 3,
+      "function": "dynamic_keymap_macro_send"
+    },
+    {
+      "target": 21682,
+      "sites": 3,
+      "function": "ak820_outline_0096"
+    },
+    {
+      "target": 21046,
+      "sites": 3,
+      "function": "ak820_eeprom_write_block_xdata"
+    },
+    {
+      "target": 19148,
+      "sites": 3,
+      "function": "ak820_macro_ready"
+    },
+    {
+      "target": 20068,
+      "sites": 3,
+      "function": "write_page"
+    },
+    {
+      "target": 21400,
+      "sites": 3,
+      "function": "ak820_eeprom_update_block_xdata"
+    },
+    {
+      "target": 22797,
+      "sites": 3,
+      "function": "ak820_outline_0035"
+    },
+    {
+      "target": 22847,
+      "sites": 3,
+      "function": "ak820_outline_0126"
+    },
+    {
+      "target": 27465,
+      "sites": 3,
+      "function": "oneshot_use_held"
+    },
+    {
+      "target": 41217,
+      "sites": 3,
+      "function": "biton"
+    },
+    {
+      "target": 24282,
+      "sites": 3,
+      "function": "ak820_outline_0079"
+    },
+    {
+      "target": 24232,
+      "sites": 3,
+      "function": "ak820_outline_0033"
+    },
+    {
+      "target": 24218,
+      "sites": 3,
+      "function": "ak820_outline_0032"
+    },
+    {
+      "target": 24246,
+      "sites": 3,
+      "function": "ak820_outline_0044"
+    },
+    {
+      "target": 24385,
+      "sites": 3,
+      "function": "ak820_outline_0172"
+    },
+    {
+      "target": 24345,
+      "sites": 3,
+      "function": "ak820_outline_0127"
+    },
+    {
+      "target": 48937,
+      "sites": 3,
+      "function": "ak820_outline_0130"
+    },
+    {
+      "target": 35454,
+      "sites": 3,
+      "function": "ak820_usb_send"
+    },
+    {
+      "target": 28196,
+      "sites": 3,
+      "function": "publish"
+    },
+    {
+      "target": 29298,
+      "sites": 3,
+      "function": "ak820_outline_0008"
+    },
+    {
+      "target": 30920,
+      "sites": 3,
+      "function": "clear_reactive"
+    },
+    {
+      "target": 32344,
+      "sites": 3,
+      "function": "mDelayuS"
+    },
+    {
+      "target": 32808,
+      "sites": 3,
+      "function": "endpoints_reset"
+    },
+    {
+      "target": 36084,
+      "sites": 3,
+      "function": "raw_clear_from"
+    },
+    {
+      "target": 37013,
+      "sites": 3,
+      "function": "ak820_outline_0129"
+    },
+    {
+      "target": 41202,
+      "sites": 3,
+      "function": "clear_weak_mods"
+    },
+    {
+      "target": 37486,
+      "sites": 3,
+      "function": "ak820_outline_0131"
+    },
+    {
+      "target": 37471,
+      "sites": 3,
+      "function": "ak820_outline_0081"
+    },
+    {
+      "target": 37361,
+      "sites": 3,
+      "function": "clear_keys_from_report"
+    },
+    {
+      "target": 39012,
+      "sites": 3,
+      "function": "ak820_outline_0173"
+    },
+    {
+      "target": 39412,
+      "sites": 3,
+      "function": "source_keycode_cache_slot"
+    },
+    {
+      "target": 39789,
+      "sites": 3,
+      "function": "ak820_outline_0034"
+    },
+    {
+      "target": 37287,
+      "sites": 3,
+      "function": "add_key_to_report"
+    },
+    {
+      "target": 39802,
+      "sites": 3,
+      "function": "ak820_outline_0078"
+    },
+    {
+      "target": 41208,
+      "sites": 3,
+      "function": "ak820_outline_0095"
+    },
+    {
+      "target": 32673,
+      "sites": 3,
+      "function": "matrix_scan"
+    },
+    {
+      "target": 41882,
+      "sites": 3,
+      "function": "ak820_extension_address"
+    },
+    {
+      "target": 44104,
+      "sites": 3,
+      "function": "ak820_outline_0168"
+    },
+    {
+      "target": 44111,
+      "sites": 3,
+      "function": "ak820_outline_0169"
+    },
+    {
+      "target": 25898,
+      "sites": 3,
+      "function": "ak820_physical_input"
+    },
+    {
+      "target": 45469,
+      "sites": 3,
+      "function": "ak820_outline_0043"
+    },
+    {
+      "target": 50195,
+      "sites": 3,
+      "function": "vial_fill_packet"
+    },
+    {
+      "target": 49977,
+      "sites": 3,
+      "function": "ak820_outline_0060"
+    },
+    {
+      "target": 49942,
+      "sites": 3,
+      "function": "ak820_outline_0028"
+    },
+    {
+      "target": 49957,
+      "sites": 3,
+      "function": "ak820_outline_0041"
+    },
+    {
+      "target": 49990,
+      "sites": 3,
+      "function": "ak820_outline_0094"
+    },
+    {
+      "target": 51423,
+      "sites": 3,
+      "function": "direct_flags"
+    },
+    {
+      "target": 51353,
+      "sites": 3,
+      "function": "ak820_outline_0082"
+    },
+    {
+      "target": 12760,
+      "sites": 2,
+      "function": "as_owner"
+    },
+    {
+      "target": 12602,
+      "sites": 2,
+      "function": "as_emit"
+    },
+    {
+      "target": 42316,
+      "sites": 2,
+      "function": "dynamic_keymap_get_combo"
+    },
+    {
+      "target": 14295,
+      "sites": 2,
+      "function": "ak820_outline_0114"
+    },
+    {
+      "target": 22670,
+      "sites": 2,
+      "function": "ak820_settings_combo_term"
+    },
+    {
+      "target": 14555,
+      "sites": 2,
+      "function": "match"
+    },
+    {
+      "target": 15387,
+      "sites": 2,
+      "function": "dm_finish"
+    },
+    {
+      "target": 15367,
+      "sites": 2,
+      "function": "ak820_outline_0158"
+    },
+    {
+      "target": 40421,
+      "sites": 2,
+      "function": "del_owned_key"
+    },
+    {
+      "target": 40316,
+      "sites": 2,
+      "function": "add_owned_key"
+    },
+    {
+      "target": 10708,
+      "sites": 2,
+      "function": "is_caps_word_on"
+    },
+    {
+      "target": 42340,
+      "sites": 2,
+      "function": "dynamic_keymap_get_key_override"
+    },
+    {
+      "target": 17124,
+      "sites": 2,
+      "function": "eligible"
+    },
+    {
+      "target": 17403,
+      "sites": 2,
+      "function": "activate"
+    },
+    {
+      "target": 17575,
+      "sites": 2,
+      "function": "ak820_key_override_sync"
+    },
+    {
+      "target": 18117,
+      "sites": 2,
+      "function": "ak820_keymap_word_address"
+    },
+    {
+      "target": 22706,
+      "sites": 2,
+      "function": "ak820_settings_leader_timeout"
+    },
+    {
+      "target": 18759,
+      "sites": 2,
+      "function": "macro_byte"
+    },
+    {
+      "target": 18739,
+      "sites": 2,
+      "function": "ak820_outline_0161"
+    },
+    {
+      "target": 18858,
+      "sites": 2,
+      "function": "parse_byte"
+    },
+    {
+      "target": 18776,
+      "sites": 2,
+      "function": "busy_write"
+    },
+    {
+      "target": 18794,
+      "sites": 2,
+      "function": "commit_length"
+    },
+    {
+      "target": 19923,
+      "sites": 2,
+      "function": "ak820_outline_0140"
+    },
+    {
+      "target": 20056,
+      "sites": 2,
+      "function": "page_crc"
+    },
+    {
+      "target": 19899,
+      "sites": 2,
+      "function": "ak820_outline_0064"
+    },
+    {
+      "target": 16379,
+      "sites": 2,
+      "function": "ak820_flash_program"
+    },
+    {
+      "target": 20869,
+      "sites": 2,
+      "function": "load_page"
+    },
+    {
+      "target": 21562,
+      "sites": 2,
+      "function": "ak820_os_indicator_get"
+    },
+    {
+      "target": 21518,
+      "sites": 2,
+      "function": "ak820_outline_0065"
+    },
+    {
+      "target": 21725,
+      "sites": 2,
+      "function": "checksum"
+    },
+    {
+      "target": 21712,
+      "sites": 2,
+      "function": "ak820_outline_0190"
+    },
+    {
+      "target": 21696,
+      "sites": 2,
+      "function": "ak820_outline_0139"
+    },
+    {
+      "target": 21737,
+      "sites": 2,
+      "function": "seal"
+    },
+    {
+      "target": 22099,
+      "sites": 2,
+      "function": "publish"
+    },
+    {
+      "target": 21834,
+      "sites": 2,
+      "function": "valid_fields"
+    },
+    {
+      "target": 20485,
+      "sites": 2,
+      "function": "ak820_nvm_schema_fault"
+    },
+    {
+      "target": 21755,
+      "sites": 2,
+      "function": "defaults"
+    },
+    {
+      "target": 22863,
+      "sites": 2,
+      "function": "ak820_outline_0157"
+    },
+    {
+      "target": 23051,
+      "sites": 2,
+      "function": "td_prepare"
+    },
+    {
+      "target": 22873,
+      "sites": 2,
+      "function": "ak820_outline_0164"
+    },
+    {
+      "target": 22811,
+      "sites": 2,
+      "function": "ak820_outline_0049"
+    },
+    {
+      "target": 22898,
+      "sites": 2,
+      "function": "td_map_get"
+    },
+    {
+      "target": 42292,
+      "sites": 2,
+      "function": "dynamic_keymap_get_tap_dance"
+    },
+    {
+      "target": 44380,
+      "sites": 2,
+      "function": "eeconfig_update_default_layer"
+    },
+    {
+      "target": 24463,
+      "sites": 2,
+      "function": "set_oneshot"
+    },
+    {
+      "target": 44371,
+      "sites": 2,
+      "function": "eeconfig_read_default_layer"
+    },
+    {
+      "target": 24588,
+      "sites": 2,
+      "function": "save_default_layer"
+    },
+    {
+      "target": 22717,
+      "sites": 2,
+      "function": "ak820_settings_oneshot_toggle"
+    },
+    {
+      "target": 22712,
+      "sites": 2,
+      "function": "ak820_settings_tapping_flags"
+    },
+    {
+      "target": 25627,
+      "sites": 2,
+      "function": "press_tap"
+    },
+    {
+      "target": 26125,
+      "sites": 2,
+      "function": "commit_pending"
+    },
+    {
+      "target": 24259,
+      "sites": 2,
+      "function": "ak820_outline_0059"
+    },
+    {
+      "target": 24301,
+      "sites": 2,
+      "function": "ak820_outline_0103"
+    },
+    {
+      "target": 24412,
+      "sites": 2,
+      "function": "ak820_outline_0195"
+    },
+    {
+      "target": 24375,
+      "sites": 2,
+      "function": "ak820_outline_0162"
+    },
+    {
+      "target": 24321,
+      "sites": 2,
+      "function": "ak820_outline_0113"
+    },
+    {
+      "target": 27328,
+      "sites": 2,
+      "function": "expired"
+    },
+    {
+      "target": 39895,
+      "sites": 2,
+      "function": "ak820_gui_process"
+    },
+    {
+      "target": 38868,
+      "sites": 2,
+      "function": "register_mods"
+    },
+    {
+      "target": 28031,
+      "sites": 2,
+      "function": "timer_reload"
+    },
+    {
+      "target": 10575,
+      "sites": 2,
+      "function": "ak820_direct_cancel"
+    },
+    {
+      "target": 29365,
+      "sites": 2,
+      "function": "ak820_outline_0197"
+    },
+    {
+      "target": 29374,
+      "sites": 2,
+      "function": "eeprom_read_word"
+    },
+    {
+      "target": 30902,
+      "sites": 2,
+      "function": "ak820_outline_0192"
+    },
+    {
+      "target": 30964,
+      "sites": 2,
+      "function": "age_reactive"
+    },
+    {
+      "target": 51395,
+      "sites": 2,
+      "function": "ak820_direct_tick"
+    },
+    {
+      "target": 30855,
+      "sites": 2,
+      "function": "ak820_outline_0075"
+    },
+    {
+      "target": 41318,
+      "sites": 2,
+      "function": "hsv_to_rgb_into"
+    },
+    {
+      "target": 30911,
+      "sites": 2,
+      "function": "ak820_outline_0193"
+    },
+    {
+      "target": 32790,
+      "sites": 2,
+      "function": "raw_complete"
+    },
+    {
+      "target": 36972,
+      "sites": 2,
+      "function": "ak820_outline_0039"
+    },
+    {
+      "target": 14784,
+      "sites": 2,
+      "function": "ak820_combo_tick"
+    },
+    {
+      "target": 12782,
+      "sites": 2,
+      "function": "ak820_autoshift_before"
+    },
+    {
+      "target": 47083,
+      "sites": 2,
+      "function": "get_record_keycode"
+    },
+    {
+      "target": 37026,
+      "sites": 2,
+      "function": "KEYCODE2CONSUMER"
+    },
+    {
+      "target": 39248,
+      "sites": 2,
+      "function": "layer_hold_on"
+    },
+    {
+      "target": 40214,
+      "sites": 2,
+      "function": "add_owned_weak_mods"
+    },
+    {
+      "target": 40223,
+      "sites": 2,
+      "function": "del_owned_weak_mods"
+    },
+    {
+      "target": 15653,
+      "sites": 2,
+      "function": "ak820_dynamic_macro_observe"
+    },
+    {
+      "target": 22682,
+      "sites": 2,
+      "function": "ak820_settings_tap_code_delay"
+    },
+    {
+      "target": 41159,
+      "sites": 2,
+      "function": "clear_mods"
+    },
+    {
+      "target": 47909,
+      "sites": 2,
+      "function": "repeat_key_cancel"
+    },
+    {
+      "target": 39684,
+      "sites": 2,
+      "function": "ak820_layer_for_key"
+    },
+    {
+      "target": 45048,
+      "sites": 2,
+      "function": "ak820_keycode_at"
+    },
+    {
+      "target": 39812,
+      "sites": 2,
+      "function": "ak820_outline_0092"
+    },
+    {
+      "target": 39872,
+      "sites": 2,
+      "function": "ak820_outline_0194"
+    },
+    {
+      "target": 37324,
+      "sites": 2,
+      "function": "del_key_from_report"
+    },
+    {
+      "target": 39846,
+      "sites": 2,
+      "function": "ak820_outline_0159"
+    },
+    {
+      "target": 39881,
+      "sites": 2,
+      "function": "ak820_outline_0196"
+    },
+    {
+      "target": 32599,
+      "sites": 2,
+      "function": "matrix_get_row"
+    },
+    {
+      "target": 24431,
+      "sites": 2,
+      "function": "ak820_oneshot_init"
+    },
+    {
+      "target": 39140,
+      "sites": 2,
+      "function": "default_layer_set"
+    },
+    {
+      "target": 10636,
+      "sites": 2,
+      "function": "caps_word_reset_idle_timer"
+    },
+    {
+      "target": 41819,
+      "sites": 2,
+      "function": "ak820_extension_valid"
+    },
+    {
+      "target": 18050,
+      "sites": 2,
+      "function": "dynamic_keymap_set_keycode"
+    },
+    {
+      "target": 22641,
+      "sites": 2,
+      "function": "ak820_settings_reset"
+    },
+    {
+      "target": 14481,
+      "sites": 2,
+      "function": "ak820_combo_reload"
+    },
+    {
+      "target": 19197,
+      "sites": 2,
+      "function": "ak820_macro_length"
+    },
+    {
+      "target": 41624,
+      "sites": 2,
+      "function": "ak820_outline_0038"
+    },
+    {
+      "target": 41714,
+      "sites": 2,
+      "function": "ak820_outline_0191"
+    },
+    {
+      "target": 38841,
+      "sites": 2,
+      "function": "tap_code"
+    },
+    {
+      "target": 51197,
+      "sites": 2,
+      "function": "vial_keycode_down"
+    },
+    {
+      "target": 21271,
+      "sites": 2,
+      "function": "eeprom_driver_erase"
+    },
+    {
+      "target": 29655,
+      "sites": 2,
+      "function": "eeprom_update_word"
+    },
+    {
+      "target": 48998,
+      "sites": 2,
+      "function": "via_eeprom_set_valid"
+    },
+    {
+      "target": 48945,
+      "sites": 2,
+      "function": "via_eeprom_is_valid"
+    },
+    {
+      "target": 44092,
+      "sites": 2,
+      "function": "ak820_outline_0115"
+    },
+    {
+      "target": 44421,
+      "sites": 2,
+      "function": "ak820_encoder_sample"
+    },
+    {
+      "target": 44644,
+      "sites": 2,
+      "function": "ak820_outline_0141"
+    },
+    {
+      "target": 45034,
+      "sites": 2,
+      "function": "ak820_outline_0093"
+    },
+    {
+      "target": 10678,
+      "sites": 2,
+      "function": "caps_word_off"
+    },
+    {
+      "target": 10660,
+      "sites": 2,
+      "function": "caps_word_on"
+    },
+    {
+      "target": 39469,
+      "sites": 2,
+      "function": "ak820_cache_keycode"
+    },
+    {
+      "target": 46876,
+      "sites": 2,
+      "function": "extract_mod_bits"
+    },
+    {
+      "target": 38896,
+      "sites": 2,
+      "function": "register_weak_mods"
+    },
+    {
+      "target": 47052,
+      "sites": 2,
+      "function": "shutdown_quantum"
+    },
+    {
+      "target": 47078,
+      "sites": 2,
+      "function": "soft_reset_keyboard"
+    },
+    {
+      "target": 47892,
+      "sites": 2,
+      "function": "ak820_outline_0066"
+    },
+    {
+      "target": 49110,
+      "sites": 2,
+      "function": "via_get_layout_options"
+    },
+    {
+      "target": 49134,
+      "sites": 2,
+      "function": "via_set_layout_options"
+    },
+    {
+      "target": 42482,
+      "sites": 2,
+      "function": "dynamic_keymap_reset"
+    },
+    {
+      "target": 43500,
+      "sites": 2,
+      "function": "dynamic_keymap_macro_reset"
+    },
+    {
+      "target": 49182,
+      "sites": 2,
+      "function": "ak820_is_raw_packet"
+    },
+    {
+      "target": 48922,
+      "sites": 2,
+      "function": "ak820_outline_0086"
+    },
+    {
+      "target": 50010,
+      "sites": 2,
+      "function": "ak820_outline_0112"
+    },
+    {
+      "target": 49999,
+      "sites": 2,
+      "function": "ak820_outline_0111"
+    },
+    {
+      "target": 50031,
+      "sites": 2,
+      "function": "ak820_outline_0163"
+    },
+    {
+      "target": 18075,
+      "sites": 2,
+      "function": "dynamic_keymap_get_encoder"
+    },
+    {
+      "target": 50176,
+      "sites": 2,
+      "function": "vial_keycode_firewall"
+    },
+    {
+      "target": 51475,
+      "sites": 2,
+      "function": "direct_generation_matches"
+    },
+    {
+      "target": 51295,
+      "sites": 2,
+      "function": "ak820_outline_0040"
+    },
+    {
+      "target": 51328,
+      "sites": 2,
+      "function": "ak820_outline_0058"
+    },
+    {
+      "target": 51369,
+      "sites": 2,
+      "function": "ak820_outline_0160"
+    },
+    {
+      "target": 51263,
+      "sites": 2,
+      "function": "ak820_outline_0021"
+    },
+    {
+      "target": 12638,
+      "sites": 1,
+      "function": "as_mark_time"
+    },
+    {
+      "target": 22694,
+      "sites": 1,
+      "function": "ak820_settings_autoshift_timeout"
+    },
+    {
+      "target": 12650,
+      "sites": 1,
+      "function": "as_end"
+    },
+    {
+      "target": 13764,
+      "sites": 1,
+      "function": "ak820_direct_publish_row"
+    },
+    {
+      "target": 13653,
+      "sites": 1,
+      "function": "ak820_led_irq"
+    },
+    {
+      "target": 14832,
+      "sites": 1,
+      "function": "release"
+    },
+    {
+      "target": 13291,
+      "sites": 1,
+      "function": "ak820_autoshift_forget"
+    },
+    {
+      "target": 28165,
+      "sites": 1,
+      "function": "ak820_keyboard_report_pending"
+    },
+    {
+      "target": 16043,
+      "sites": 1,
+      "function": "erase_page"
+    },
+    {
+      "target": 16025,
+      "sites": 1,
+      "function": "program_block"
+    },
+    {
+      "target": 16609,
+      "sites": 1,
+      "function": "gui_pulse_angle"
+    },
+    {
+      "target": 39997,
+      "sites": 1,
+      "function": "ak820_gui_lock_is_active"
+    },
+    {
+      "target": 16657,
+      "sites": 1,
+      "function": "gui_pulse_value"
+    },
+    {
+      "target": 21607,
+      "sites": 1,
+      "function": "ak820_os_indicator_value"
+    },
+    {
+      "target": 18974,
+      "sites": 1,
+      "function": "matches"
+    },
+    {
+      "target": 19092,
+      "sites": 1,
+      "function": "ak820_macro_init"
+    },
+    {
+      "target": 16510,
+      "sites": 1,
+      "function": "ak820_flash_program_page"
+    },
+    {
+      "target": 20166,
+      "sites": 1,
+      "function": "journal_header_valid"
+    },
+    {
+      "target": 20220,
+      "sites": 1,
+      "function": "recover_journal"
+    },
+    {
+      "target": 12595,
+      "sites": 1,
+      "function": "ak820_autoshift_configure"
+    },
+    {
+      "target": 45479,
+      "sites": 1,
+      "function": "ak820_caps_word_configure"
+    },
+    {
+      "target": 22027,
+      "sites": 1,
+      "function": "apply_controls"
+    },
+    {
+      "target": 22384,
+      "sites": 1,
+      "function": "access_field"
+    },
+    {
+      "target": 23143,
+      "sites": 1,
+      "function": "td_resolve"
+    },
+    {
+      "target": 23423,
+      "sites": 1,
+      "function": "ak820_tap_dance_task"
+    },
+    {
+      "target": 22910,
+      "sites": 1,
+      "function": "td_map_set"
+    },
+    {
+      "target": 24735,
+      "sites": 1,
+      "function": "toggle_lock"
+    },
+    {
+      "target": 22722,
+      "sites": 1,
+      "function": "ak820_settings_tapping_toggle"
+    },
+    {
+      "target": 39404,
+      "sites": 1,
+      "function": "layer_xor"
+    },
+    {
+      "target": 39142,
+      "sites": 1,
+      "function": "ak820_layer_refresh"
+    },
+    {
+      "target": 22733,
+      "sites": 1,
+      "function": "ak820_settings_flow_tap_term"
+    },
+    {
+      "target": 22727,
+      "sites": 1,
+      "function": "ak820_settings_quick_tap_term"
+    },
+    {
+      "target": 25703,
+      "sites": 1,
+      "function": "decision"
+    },
+    {
+      "target": 25829,
+      "sites": 1,
+      "function": "decide"
+    },
+    {
+      "target": 37668,
+      "sites": 1,
+      "function": "ak820_action_exec"
+    },
+    {
+      "target": 13294,
+      "sites": 1,
+      "function": "ak820_autoshift_blocked_release"
+    },
+    {
+      "target": 25273,
+      "sites": 1,
+      "function": "prepare_gesture"
+    },
+    {
+      "target": 24796,
+      "sites": 1,
+      "function": "layers"
+    },
+    {
+      "target": 25201,
+      "sites": 1,
+      "function": "hold"
+    },
+    {
+      "target": 26179,
+      "sites": 1,
+      "function": "ak820_tapping_discard"
+    },
+    {
+      "target": 22700,
+      "sites": 1,
+      "function": "ak820_settings_oneshot_timeout"
+    },
+    {
+      "target": 36728,
+      "sites": 1,
+      "function": "ak820_usb_keyboard_blocked"
+    },
+    {
+      "target": 13345,
+      "sites": 1,
+      "function": "ak820_clock_init"
+    },
+    {
+      "target": 36761,
+      "sites": 1,
+      "function": "host_set_driver"
+    },
+    {
+      "target": 37409,
+      "sites": 1,
+      "function": "usb_device_state_set_suspend"
+    },
+    {
+      "target": 37421,
+      "sites": 1,
+      "function": "usb_device_state_set_resume"
+    },
+    {
+      "target": 37385,
+      "sites": 1,
+      "function": "usb_device_state_set_configuration"
+    },
+    {
+      "target": 32038,
+      "sites": 1,
+      "function": "rgb_matrix_set_suspend_state"
+    },
+    {
+      "target": 36751,
+      "sites": 1,
+      "function": "ak820_usb_take_keyboard_reset"
+    },
+    {
+      "target": 36107,
+      "sites": 1,
+      "function": "ak820_usb_raw_task"
+    },
+    {
+      "target": 29476,
+      "sites": 1,
+      "function": "eeprom_write_byte"
+    },
+    {
+      "target": 29423,
+      "sites": 1,
+      "function": "eeprom_read_dword"
+    },
+    {
+      "target": 29789,
+      "sites": 1,
+      "function": "unit"
+    },
+    {
+      "target": 30240,
+      "sites": 1,
+      "function": "motion"
+    },
+    {
+      "target": 28617,
+      "sites": 1,
+      "function": "ak820_usb_try_send"
+    },
+    {
+      "target": 31076,
+      "sites": 1,
+      "function": "eeconfig_update_rgb_matrix_default"
+    },
+    {
+      "target": 31120,
+      "sites": 1,
+      "function": "rgb_matrix_reload_from_eeprom"
+    },
+    {
+      "target": 31041,
+      "sites": 1,
+      "function": "eeconfig_update_rgb_matrix"
+    },
+    {
+      "target": 10509,
+      "sites": 1,
+      "function": "ak820_breathing_wave"
+    },
+    {
+      "target": 31229,
+      "sites": 1,
+      "function": "breathing_cie"
+    },
+    {
+      "target": 32215,
+      "sites": 1,
+      "function": "rgb_matrix_step_reverse_noeeprom"
+    },
+    {
+      "target": 32192,
+      "sites": 1,
+      "function": "rgb_matrix_step_noeeprom"
+    },
+    {
+      "target": 32233,
+      "sites": 1,
+      "function": "adjust_component"
+    },
+    {
+      "target": 32097,
+      "sites": 1,
+      "function": "rgb_matrix_toggle_noeeprom"
+    },
+    {
+      "target": 32142,
+      "sites": 1,
+      "function": "rgb_matrix_mode_noeeprom"
+    },
+    {
+      "target": 41472,
+      "sites": 1,
+      "function": "debounce_init"
+    },
+    {
+      "target": 13847,
+      "sites": 1,
+      "function": "ak820_matrix_snapshot"
+    },
+    {
+      "target": 33032,
+      "sites": 1,
+      "function": "descriptor_select"
+    },
+    {
+      "target": 34876,
+      "sites": 1,
+      "function": "control_out"
+    },
+    {
+      "target": 35039,
+      "sites": 1,
+      "function": "control_in"
+    },
+    {
+      "target": 33320,
+      "sites": 1,
+      "function": "control_setup"
+    },
+    {
+      "target": 35414,
+      "sites": 1,
+      "function": "USB_WakeUp_PC"
+    },
+    {
+      "target": 35802,
+      "sites": 1,
+      "function": "stage_input"
+    },
+    {
+      "target": 52179,
+      "sites": 1,
+      "function": "ak820_direct_request"
+    },
+    {
+      "target": 19972,
+      "sites": 1,
+      "function": "ak820_nvm_diagnostic"
+    },
+    {
+      "target": 21535,
+      "sites": 1,
+      "function": "ak820_os_indicator_set"
+    },
+    {
+      "target": 35867,
+      "sites": 1,
+      "function": "raw_request_is_nonpersistent"
+    },
+    {
+      "target": 49200,
+      "sites": 1,
+      "function": "raw_hid_receive"
+    },
+    {
+      "target": 28765,
+      "sites": 1,
+      "function": "ak820_host_send_keyboard"
+    },
+    {
+      "target": 27406,
+      "sites": 1,
+      "function": "ak820_oneshot_tick"
+    },
+    {
+      "target": 15825,
+      "sites": 1,
+      "function": "ak820_dynamic_macro_task"
+    },
+    {
+      "target": 26256,
+      "sites": 1,
+      "function": "ak820_tapping_before"
+    },
+    {
+      "target": 23483,
+      "sites": 1,
+      "function": "ak820_tap_dance_before"
+    },
+    {
+      "target": 47148,
+      "sites": 1,
+      "function": "pre_process_record_quantum"
+    },
+    {
+      "target": 26596,
+      "sites": 1,
+      "function": "ak820_tapping_process"
+    },
+    {
+      "target": 12992,
+      "sites": 1,
+      "function": "ak820_autoshift_process"
+    },
+    {
+      "target": 15514,
+      "sites": 1,
+      "function": "ak820_dynamic_macro_process"
+    },
+    {
+      "target": 27498,
+      "sites": 1,
+      "function": "ak820_oneshot_process"
+    },
+    {
+      "target": 47492,
+      "sites": 1,
+      "function": "process_record_quantum_helper"
+    },
+    {
+      "target": 37931,
+      "sites": 1,
+      "function": "process_record_handler"
+    },
+    {
+      "target": 39553,
+      "sites": 1,
+      "function": "ak820_resolve_key"
+    },
+    {
+      "target": 30228,
+      "sites": 1,
+      "function": "mousekey_on"
+    },
+    {
+      "target": 30234,
+      "sites": 1,
+      "function": "mousekey_off"
+    },
+    {
+      "target": 22688,
+      "sites": 1,
+      "function": "ak820_settings_caps_delay"
+    },
+    {
+      "target": 27219,
+      "sites": 1,
+      "function": "ak820_tapping_cancel"
+    },
+    {
+      "target": 45537,
+      "sites": 1,
+      "function": "caps_word_shift_cancel"
+    },
+    {
+      "target": 24088,
+      "sites": 1,
+      "function": "ak820_tap_dance_cancel"
+    },
+    {
+      "target": 18288,
+      "sites": 1,
+      "function": "ak820_leader_cancel"
+    },
+    {
+      "target": 15498,
+      "sites": 1,
+      "function": "ak820_dynamic_macro_cancel"
+    },
+    {
+      "target": 13330,
+      "sites": 1,
+      "function": "ak820_autoshift_cancel"
+    },
+    {
+      "target": 10494,
+      "sites": 1,
+      "function": "ak820_oneshot_cancel"
+    },
+    {
+      "target": 14469,
+      "sites": 1,
+      "function": "ak820_combo_cancel"
+    },
+    {
+      "target": 40232,
+      "sites": 1,
+      "function": "clear_owned_mods"
+    },
+    {
+      "target": 40281,
+      "sites": 1,
+      "function": "clear_owned_keys"
+    },
+    {
+      "target": 40544,
+      "sites": 1,
+      "function": "clear_owned_usages"
+    },
+    {
+      "target": 39342,
+      "sites": 1,
+      "function": "layer_hold_clear"
+    },
+    {
+      "target": 46640,
+      "sites": 1,
+      "function": "clear_macro_tri_layer"
+    },
+    {
+      "target": 36900,
+      "sites": 1,
+      "function": "host_system_send"
+    },
+    {
+      "target": 36936,
+      "sites": 1,
+      "function": "host_consumer_send"
+    },
+    {
+      "target": 30796,
+      "sites": 1,
+      "function": "mousekey_clear"
+    },
+    {
+      "target": 39114,
+      "sites": 1,
+      "function": "default_layer_state_set_kb"
+    },
+    {
+      "target": 48866,
+      "sites": 1,
+      "function": "ak820_tri_layer_derived"
+    },
+    {
+      "target": 39368,
+      "sites": 1,
+      "function": "layer_state_set_kb"
+    },
+    {
+      "target": 39024,
+      "sites": 1,
+      "function": "ak820_magic_key"
+    },
+    {
+      "target": 40003,
+      "sites": 1,
+      "function": "ak820_magic_configure"
+    },
+    {
+      "target": 17964,
+      "sites": 1,
+      "function": "ak820_key_override_mods"
+    },
+    {
+      "target": 17911,
+      "sites": 1,
+      "function": "ak820_key_override_key"
+    },
+    {
+      "target": 32714,
+      "sites": 1,
+      "function": "bootmagic_lite_reset_eeprom"
+    },
+    {
+      "target": 44321,
+      "sites": 1,
+      "function": "eeconfig_is_enabled"
+    },
+    {
+      "target": 44303,
+      "sites": 1,
+      "function": "eeconfig_init"
+    },
+    {
+      "target": 44362,
+      "sites": 1,
+      "function": "eeconfig_read_debug"
+    },
+    {
+      "target": 32750,
+      "sites": 1,
+      "function": "bootmagic"
+    },
+    {
+      "target": 41191,
+      "sites": 1,
+      "function": "del_weak_mods"
+    },
+    {
+      "target": 41182,
+      "sites": 1,
+      "function": "add_weak_mods"
+    },
+    {
+      "target": 22943,
+      "sites": 1,
+      "function": "ak820_tap_dance_valid"
+    },
+    {
+      "target": 17038,
+      "sites": 1,
+      "function": "ak820_key_override_valid"
+    },
+    {
+      "target": 14398,
+      "sites": 1,
+      "function": "ak820_combo_valid"
+    },
+    {
+      "target": 45151,
+      "sites": 1,
+      "function": "keycode_at_keymap_location_raw"
+    },
+    {
+      "target": 45316,
+      "sites": 1,
+      "function": "keycode_at_encodermap_location_raw"
+    },
+    {
+      "target": 18092,
+      "sites": 1,
+      "function": "dynamic_keymap_set_encoder"
+    },
+    {
+      "target": 39383,
+      "sites": 1,
+      "function": "layer_clear"
+    },
+    {
+      "target": 19214,
+      "sites": 1,
+      "function": "ak820_macro_write"
+    },
+    {
+      "target": 48812,
+      "sites": 1,
+      "function": "send_char"
+    },
+    {
+      "target": 43503,
+      "sites": 1,
+      "function": "decode_keycode"
+    },
+    {
+      "target": 51221,
+      "sites": 1,
+      "function": "vial_keycode_tap"
+    },
+    {
+      "target": 51208,
+      "sites": 1,
+      "function": "vial_keycode_up"
+    },
+    {
+      "target": 44395,
+      "sites": 1,
+      "function": "eeconfig_update_kb"
+    },
+    {
+      "target": 49089,
+      "sites": 1,
+      "function": "eeconfig_init_via"
+    },
+    {
+      "target": 44434,
+      "sites": 1,
+      "function": "encoder_wait_pullup_charge"
+    },
+    {
+      "target": 44467,
+      "sites": 1,
+      "function": "encoder_exec_mapping"
+    },
+    {
+      "target": 45395,
+      "sites": 1,
+      "function": "print_set_sendchar"
+    },
+    {
+      "target": 20454,
+      "sites": 1,
+      "function": "eeprom_driver_init"
+    },
+    {
+      "target": 41277,
+      "sites": 1,
+      "function": "magic"
+    },
+    {
+      "target": 28038,
+      "sites": 1,
+      "function": "timer_init"
+    },
+    {
+      "target": 49075,
+      "sites": 1,
+      "function": "via_init"
+    },
+    {
+      "target": 44449,
+      "sites": 1,
+      "function": "encoder_init"
+    },
+    {
+      "target": 32632,
+      "sites": 1,
+      "function": "matrix_init"
+    },
+    {
+      "target": 44710,
+      "sites": 1,
+      "function": "quantum_init"
+    },
+    {
+      "target": 50041,
+      "sites": 1,
+      "function": "vial_unlock_task"
+    },
+    {
+      "target": 44731,
+      "sites": 1,
+      "function": "switch_events"
+    },
+    {
+      "target": 10598,
+      "sites": 1,
+      "function": "caps_word_task"
+    },
+    {
+      "target": 44754,
+      "sites": 1,
+      "function": "matrix_task"
+    },
+    {
+      "target": 44660,
+      "sites": 1,
+      "function": "last_matrix_activity_trigger"
+    },
+    {
+      "target": 45004,
+      "sites": 1,
+      "function": "quantum_task"
+    },
+    {
+      "target": 31268,
+      "sites": 1,
+      "function": "rgb_matrix_task"
+    },
+    {
+      "target": 44551,
+      "sites": 1,
+      "function": "encoder_read"
+    },
+    {
+      "target": 44677,
+      "sites": 1,
+      "function": "last_encoder_activity_trigger"
+    },
+    {
+      "target": 45439,
+      "sites": 1,
+      "function": "main"
+    },
+    {
+      "target": 28887,
+      "sites": 1,
+      "function": "protocol_pre_init"
+    },
+    {
+      "target": 44716,
+      "sites": 1,
+      "function": "keyboard_init"
+    },
+    {
+      "target": 28918,
+      "sites": 1,
+      "function": "protocol_pre_task"
+    },
+    {
+      "target": 45010,
+      "sites": 1,
+      "function": "keyboard_task"
+    },
+    {
+      "target": 46856,
+      "sites": 1,
+      "function": "platform_setup"
+    },
+    {
+      "target": 28881,
+      "sites": 1,
+      "function": "protocol_setup"
+    },
+    {
+      "target": 44697,
+      "sites": 1,
+      "function": "keyboard_setup"
+    },
+    {
+      "target": 45421,
+      "sites": 1,
+      "function": "protocol_init"
+    },
+    {
+      "target": 45430,
+      "sites": 1,
+      "function": "protocol_task"
+    },
+    {
+      "target": 44709,
+      "sites": 1,
+      "function": "housekeeping_task"
+    },
+    {
+      "target": 45503,
+      "sites": 1,
+      "function": "ak820_caps_word_select"
+    },
+    {
+      "target": 10699,
+      "sites": 1,
+      "function": "caps_word_toggle"
+    },
+    {
+      "target": 45540,
+      "sites": 1,
+      "function": "caps_word_shift_task"
+    },
+    {
+      "target": 10716,
+      "sites": 1,
+      "function": "caps_word_press_user"
+    },
+    {
+      "target": 22664,
+      "sites": 1,
+      "function": "ak820_settings_grave_esc"
+    },
+    {
+      "target": 46314,
+      "sites": 1,
+      "function": "remember_last_key_user"
+    },
+    {
+      "target": 47923,
+      "sites": 1,
+      "function": "set_last_record"
+    },
+    {
+      "target": 47916,
+      "sites": 1,
+      "function": "set_last_mods"
+    },
+    {
+      "target": 32336,
+      "sites": 1,
+      "function": "rgb_matrix_toggle"
+    },
+    {
+      "target": 32304,
+      "sites": 1,
+      "function": "ak820_rgb_adjust"
+    },
+    {
+      "target": 32340,
+      "sites": 1,
+      "function": "rgb_matrix_mode"
+    },
+    {
+      "target": 48889,
+      "sites": 1,
+      "function": "get_tri_layer_lower_layer"
+    },
+    {
+      "target": 48895,
+      "sites": 1,
+      "function": "get_tri_layer_upper_layer"
+    },
+    {
+      "target": 39296,
+      "sites": 1,
+      "function": "layer_hold_off"
+    },
+    {
+      "target": 47891,
+      "sites": 1,
+      "function": "shutdown_user"
+    },
+    {
+      "target": 18391,
+      "sites": 1,
+      "function": "ak820_leader_process"
+    },
+    {
+      "target": 23690,
+      "sites": 1,
+      "function": "ak820_tap_dance_process"
+    },
+    {
+      "target": 14903,
+      "sites": 1,
+      "function": "ak820_combo_process"
+    },
+    {
+      "target": 17622,
+      "sites": 1,
+      "function": "ak820_key_override_process"
+    },
+    {
+      "target": 47403,
+      "sites": 1,
+      "function": "process_ak820_nkro"
+    },
+    {
+      "target": 46317,
+      "sites": 1,
+      "function": "process_last_key"
+    },
+    {
+      "target": 48289,
+      "sites": 1,
+      "function": "repeat_key_invoke"
+    },
+    {
+      "target": 48786,
+      "sites": 1,
+      "function": "alt_repeat_key_invoke"
+    },
+    {
+      "target": 45574,
+      "sites": 1,
+      "function": "process_caps_word"
+    },
+    {
+      "target": 47313,
+      "sites": 1,
+      "function": "process_ak820_override"
+    },
+    {
+      "target": 46113,
+      "sites": 1,
+      "function": "process_grave_esc"
+    },
+    {
+      "target": 46529,
+      "sites": 1,
+      "function": "process_rgb"
+    },
+    {
+      "target": 46650,
+      "sites": 1,
+      "function": "process_tri_layer"
+    },
+    {
+      "target": 47073,
+      "sites": 1,
+      "function": "reset_keyboard"
+    },
+    {
+      "target": 44305,
+      "sites": 1,
+      "function": "eeconfig_disable"
+    },
+    {
+      "target": 48679,
+      "sites": 1,
+      "function": "get_alt_repeat_key_keycode"
+    },
+    {
+      "target": 47964,
+      "sites": 1,
+      "function": "update_last_repeat_count"
+    },
+    {
+      "target": 38910,
+      "sites": 1,
+      "function": "unregister_weak_mods"
+    },
+    {
+      "target": 48809,
+      "sites": 1,
+      "function": "get_alt_repeat_key_keycode_user"
+    },
+    {
+      "target": 48409,
+      "sites": 1,
+      "function": "ak820_alt_repeat"
+    },
+    {
+      "target": 49133,
+      "sites": 1,
+      "function": "via_set_layout_options_kb"
+    },
+    {
+      "target": 18033,
+      "sites": 1,
+      "function": "dynamic_keymap_get_keycode"
+    },
+    {
+      "target": 52832,
+      "sites": 1,
+      "function": "vialrgb_set_value"
+    },
+    {
+      "target": 52628,
+      "sites": 1,
+      "function": "vialrgb_get_value"
+    },
+    {
+      "target": 52945,
+      "sites": 1,
+      "function": "vialrgb_save"
+    },
+    {
+      "target": 43389,
+      "sites": 1,
+      "function": "dynamic_keymap_macro_get_count"
+    },
+    {
+      "target": 43393,
+      "sites": 1,
+      "function": "dynamic_keymap_macro_get_buffer_size"
+    },
+    {
+      "target": 43397,
+      "sites": 1,
+      "function": "dynamic_keymap_macro_get_buffer"
+    },
+    {
+      "target": 43460,
+      "sites": 1,
+      "function": "dynamic_keymap_macro_set_buffer"
+    },
+    {
+      "target": 42970,
+      "sites": 1,
+      "function": "dynamic_keymap_get_buffer"
+    },
+    {
+      "target": 43013,
+      "sites": 1,
+      "function": "dynamic_keymap_set_buffer"
+    },
+    {
+      "target": 41723,
+      "sites": 1,
+      "function": "dynamic_keymap_get_layer_count"
+    },
+    {
+      "target": 28837,
+      "sites": 1,
+      "function": "raw_hid_send"
+    },
+    {
+      "target": 14162,
+      "sites": 1,
+      "function": "bootloader_jump"
+    },
+    {
+      "target": 50225,
+      "sites": 1,
+      "function": "vial_handle_cmd"
+    },
+    {
+      "target": 32526,
+      "sites": 1,
+      "function": "matrix_is_on"
+    },
+    {
+      "target": 22221,
+      "sites": 1,
+      "function": "ak820_settings_init"
+    },
+    {
+      "target": 50219,
+      "sites": 1,
+      "function": "vial_release_held_state"
+    },
+    {
+      "target": 22581,
+      "sites": 1,
+      "function": "ak820_settings_access_packet"
+    },
+    {
+      "target": 42304,
+      "sites": 1,
+      "function": "dynamic_keymap_set_tap_dance"
+    },
+    {
+      "target": 42328,
+      "sites": 1,
+      "function": "dynamic_keymap_set_combo"
+    },
+    {
+      "target": 42352,
+      "sites": 1,
+      "function": "dynamic_keymap_set_key_override"
+    },
+    {
+      "target": 42268,
+      "sites": 1,
+      "function": "dynamic_keymap_get_alt_repeat"
+    },
+    {
+      "target": 42280,
+      "sites": 1,
+      "function": "dynamic_keymap_set_alt_repeat"
+    },
+    {
+      "target": 32081,
+      "sites": 1,
+      "function": "rgb_matrix_get_suspend_state"
+    },
+    {
+      "target": 51743,
+      "sites": 1,
+      "function": "direct_clamp_values"
+    },
+    {
+      "target": 51518,
+      "sites": 1,
+      "function": "direct_get"
+    },
+    {
+      "target": 51766,
+      "sites": 1,
+      "function": "direct_set"
+    },
+    {
+      "target": 32087,
+      "sites": 1,
+      "function": "rgb_matrix_is_enabled"
+    },
+    {
+      "target": 32092,
+      "sites": 1,
+      "function": "rgb_matrix_get_mode"
+    },
+    {
+      "target": 32121,
+      "sites": 1,
+      "function": "rgb_matrix_enable_noeeprom"
+    },
+    {
+      "target": 52379,
+      "sites": 1,
+      "function": "vialrgb_id_to_qmk_id"
+    },
+    {
+      "target": 52416,
+      "sites": 1,
+      "function": "get_mode"
+    },
+    {
+      "target": 52436,
+      "sites": 1,
+      "function": "set_mode"
+    }
+  ],
+  "tail_count": 53,
+  "tail_shortlist": 34,
+  "tails": [
+    {
+      "module": "ak820_autoshift.asm",
+      "function": "as_mark_time",
+      "line": 744,
+      "pc": 12646,
+      "opcode": "lcall",
+      "target": 44632,
+      "helper": "_ak820_outline_0011",
+      "return_pc": 12649,
+      "exclusions": []
+    },
+    {
+      "module": "ak820_autoshift.asm",
+      "function": "ak820_autoshift_forget",
+      "line": 1262,
+      "pc": 13291,
+      "opcode": "acall",
+      "target": 12573,
+      "helper": "_ak820_outline_0150",
+      "return_pc": 13293,
+      "exclusions": []
+    },
+    {
+      "module": "ak820_indicators.asm",
+      "function": "gui_pulse_reset",
+      "line": 613,
+      "pc": 16605,
+      "opcode": "lcall",
+      "target": 22883,
+      "helper": "_ak820_outline_0165",
+      "return_pc": 16608,
+      "exclusions": []
+    },
+    {
+      "module": "ak820_key_override.asm",
+      "function": "deactivate",
+      "line": 905,
+      "pc": 17259,
+      "opcode": "acall",
+      "target": 17031,
+      "helper": "_ak820_outline_0170",
+      "return_pc": 17261,
+      "exclusions": []
+    },
+    {
+      "module": "ak820_key_override.asm",
+      "function": "ak820_key_override_mods",
+      "line": 1533,
+      "pc": 18029,
+      "opcode": "lcall",
+      "target": 39019,
+      "helper": "_ak820_outline_0213",
+      "return_pc": 18032,
+      "exclusions": []
+    },
+    {
+      "module": "ak820_macro.asm",
+      "function": "commit_length",
+      "line": 297,
+      "pc": 18854,
+      "opcode": "lcall",
+      "target": 36757,
+      "helper": "_ak820_outline_0073",
+      "return_pc": 18857,
+      "exclusions": [
+        "return_has_entry",
+        "not_simple_leaf"
+      ]
+    },
+    {
+      "module": "ak820_macro.asm",
+      "function": "ak820_macro_length",
+      "line": 596,
+      "pc": 19210,
+      "opcode": "lcall",
+      "target": 39009,
+      "helper": "_ak820_outline_0124",
+      "return_pc": 19213,
+      "exclusions": [
+        "not_simple_leaf"
+      ]
+    },
+    {
+      "module": "ak820_nvm.asm",
+      "function": "ak820_nvm_ok",
+      "line": 656,
+      "pc": 20481,
+      "opcode": "lcall",
+      "target": 41699,
+      "helper": "_ak820_outline_0155",
+      "return_pc": 20484,
+      "exclusions": [
+        "module_or_section"
+      ]
+    },
+    {
+      "module": "ak820_settings.asm",
+      "function": "word",
+      "line": 203,
+      "pc": 21721,
+      "opcode": "lcall",
+      "target": 24207,
+      "helper": "_ak820_outline_0027",
+      "return_pc": 21724,
+      "exclusions": []
+    },
+    {
+      "module": "ak820_tap_dance.asm",
+      "function": "td_prepare",
+      "line": 996,
+      "pc": 23140,
+      "opcode": "acall",
+      "target": 24333,
+      "helper": "_ak820_outline_0121",
+      "return_pc": 23142,
+      "exclusions": []
+    },
+    {
+      "module": "eeprom_driver.asm",
+      "function": "eeprom_read_word",
+      "line": 281,
+      "pc": 29419,
+      "opcode": "lcall",
+      "target": 29365,
+      "helper": "_ak820_outline_0197",
+      "return_pc": 29422,
+      "exclusions": [
+        "module_or_section"
+      ]
+    },
+    {
+      "module": "eeprom_driver.asm",
+      "function": "eeprom_read_dword",
+      "line": 318,
+      "pc": 29472,
+      "opcode": "lcall",
+      "target": 24126,
+      "helper": "_ak820_outline_0000",
+      "return_pc": 29475,
+      "exclusions": [
+        "module_or_section"
+      ]
+    },
+    {
+      "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "function": "clear_reactive",
+      "line": 791,
+      "pc": 30940,
+      "opcode": "acall",
+      "target": 30884,
+      "helper": "_ak820_outline_0102",
+      "return_pc": 30942,
+      "exclusions": []
+    },
+    {
+      "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "function": "mark_dirty",
+      "line": 897,
+      "pc": 31038,
+      "opcode": "acall",
+      "target": 30884,
+      "helper": "_ak820_outline_0102",
+      "return_pc": 31040,
+      "exclusions": []
+    },
+    {
+      "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "function": "rgb_matrix_init",
+      "line": 1053,
+      "pc": 31202,
+      "opcode": "lcall",
+      "target": 36757,
+      "helper": "_ak820_outline_0073",
+      "return_pc": 31205,
+      "exclusions": [
+        "not_simple_leaf"
+      ]
+    },
+    {
+      "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "function": "rgb_matrix_get_suspend_state",
+      "line": 1766,
+      "pc": 32083,
+      "opcode": "lcall",
+      "target": 41699,
+      "helper": "_ak820_outline_0155",
+      "return_pc": 32086,
+      "exclusions": []
+    },
+    {
+      "module": "protocol/host.asm",
+      "function": "host_set_driver",
+      "line": 622,
+      "pc": 36767,
+      "opcode": "acall",
+      "target": 36757,
+      "helper": "_ak820_outline_0073",
+      "return_pc": 36769,
+      "exclusions": [
+        "not_simple_leaf"
+      ]
+    },
+    {
+      "module": "quantum/action_layer.asm",
+      "function": "ak820_cached_key",
+      "line": 1204,
+      "pc": 39525,
+      "opcode": "lcall",
+      "target": 22789,
+      "helper": "_ak820_outline_0020",
+      "return_pc": 39528,
+      "exclusions": [
+        "not_simple_leaf"
+      ]
+    },
+    {
+      "module": "quantum/action_layer.asm",
+      "function": "ak820_cached_key",
+      "line": 1221,
+      "pc": 39550,
+      "opcode": "acall",
+      "target": 39009,
+      "helper": "_ak820_outline_0124",
+      "return_pc": 39552,
+      "exclusions": [
+        "not_simple_leaf"
+      ]
+    },
+    {
+      "module": "quantum/action_layer.asm",
+      "function": "ak820_resolve_key",
+      "line": 1297,
+      "pc": 39673,
+      "opcode": "acall",
+      "target": 39009,
+      "helper": "_ak820_outline_0124",
+      "return_pc": 39675,
+      "exclusions": [
+        "not_simple_leaf"
+      ]
+    },
+    {
+      "module": "quantum/action_util.asm",
+      "function": "ak820_gui_lock_is_active",
+      "line": 897,
+      "pc": 39999,
+      "opcode": "lcall",
+      "target": 41699,
+      "helper": "_ak820_outline_0155",
+      "return_pc": 40002,
+      "exclusions": []
+    },
+    {
+      "module": "quantum/dynamic_keymap.asm",
+      "function": "ak820_extension_valid",
+      "line": 1064,
+      "pc": 41844,
+      "opcode": "acall",
+      "target": 41699,
+      "helper": "_ak820_outline_0155",
+      "return_pc": 41846,
+      "exclusions": []
+    },
+    {
+      "module": "quantum/dynamic_keymap.asm",
+      "function": "ak820_extension_valid",
+      "line": 1073,
+      "pc": 41860,
+      "opcode": "acall",
+      "target": 41699,
+      "helper": "_ak820_outline_0155",
+      "return_pc": 41862,
+      "exclusions": []
+    },
+    {
+      "module": "quantum/dynamic_keymap.asm",
+      "function": "ak820_extension_valid",
+      "line": 1082,
+      "pc": 41877,
+      "opcode": "acall",
+      "target": 41699,
+      "helper": "_ak820_outline_0155",
+      "return_pc": 41879,
+      "exclusions": []
+    },
+    {
+      "module": "quantum/dynamic_keymap.asm",
+      "function": "ak820_extension_address",
+      "line": 1114,
+      "pc": 41906,
+      "opcode": "lcall",
+      "target": 39867,
+      "helper": "_ak820_outline_0184",
+      "return_pc": 41909,
+      "exclusions": []
+    },
+    {
+      "module": "quantum/dynamic_keymap.asm",
+      "function": "ak820_extension_address",
+      "line": 1132,
+      "pc": 41933,
+      "opcode": "lcall",
+      "target": 14307,
+      "helper": "_ak820_outline_0136",
+      "return_pc": 41936,
+      "exclusions": []
+    },
+    {
+      "module": "quantum/dynamic_keymap.asm",
+      "function": "ak820_extension_set",
+      "line": 1364,
+      "pc": 42264,
+      "opcode": "lcall",
+      "target": 39009,
+      "helper": "_ak820_outline_0124",
+      "return_pc": 42267,
+      "exclusions": [
+        "not_simple_leaf"
+      ]
+    },
+    {
+      "module": "quantum/dynamic_keymap.asm",
+      "function": "dynamic_keymap_macro_set_buffer",
+      "line": 2402,
+      "pc": 43496,
+      "opcode": "lcall",
+      "target": 41699,
+      "helper": "_ak820_outline_0155",
+      "return_pc": 43499,
+      "exclusions": []
+    },
+    {
+      "module": "quantum/dynamic_keymap.asm",
+      "function": "decode_keycode",
+      "line": 2438,
+      "pc": 43518,
+      "opcode": "lcall",
+      "target": 19934,
+      "helper": "_ak820_outline_0142",
+      "return_pc": 43521,
+      "exclusions": []
+    },
+    {
+      "module": "quantum/dynamic_keymap.asm",
+      "function": "decode_keycode",
+      "line": 2442,
+      "pc": 43522,
+      "opcode": "lcall",
+      "target": 39009,
+      "helper": "_ak820_outline_0124",
+      "return_pc": 43525,
+      "exclusions": [
+        "not_simple_leaf"
+      ]
+    },
+    {
+      "module": "quantum/keyboard.asm",
+      "function": "last_matrix_activity_trigger",
+      "line": 737,
+      "pc": 44674,
+      "opcode": "acall",
+      "target": 44632,
+      "helper": "_ak820_outline_0011",
+      "return_pc": 44676,
+      "exclusions": []
+    },
+    {
+      "module": "quantum/keyboard.asm",
+      "function": "last_encoder_activity_trigger",
+      "line": 754,
+      "pc": 44691,
+      "opcode": "acall",
+      "target": 44632,
+      "helper": "_ak820_outline_0011",
+      "return_pc": 44693,
+      "exclusions": []
+    },
+    {
+      "module": "quantum/keymap_common.asm",
+      "function": "ak820_keycode_at",
+      "line": 637,
+      "pc": 45081,
+      "opcode": "lcall",
+      "target": 22888,
+      "helper": "_ak820_outline_0183",
+      "return_pc": 45084,
+      "exclusions": []
+    },
+    {
+      "module": "quantum/keymap_introspection.asm",
+      "function": "keycode_at_keymap_location_raw",
+      "line": 716,
+      "pc": 45265,
+      "opcode": "lcall",
+      "target": 39009,
+      "helper": "_ak820_outline_0124",
+      "return_pc": 45268,
+      "exclusions": [
+        "not_simple_leaf"
+      ]
+    },
+    {
+      "module": "quantum/keymap_introspection.asm",
+      "function": "keycode_at_keymap_location_raw",
+      "line": 748,
+      "pc": 45312,
+      "opcode": "lcall",
+      "target": 29365,
+      "helper": "_ak820_outline_0197",
+      "return_pc": 45315,
+      "exclusions": []
+    },
+    {
+      "module": "quantum/keymap_introspection.asm",
+      "function": "keycode_at_encodermap_location_raw",
+      "line": 811,
+      "pc": 45386,
+      "opcode": "lcall",
+      "target": 39009,
+      "helper": "_ak820_outline_0124",
+      "return_pc": 45389,
+      "exclusions": [
+        "not_simple_leaf"
+      ]
+    },
+    {
+      "module": "quantum/logging/print.asm",
+      "function": "print_set_sendchar",
+      "line": 126,
+      "pc": 45401,
+      "opcode": "lcall",
+      "target": 36757,
+      "helper": "_ak820_outline_0073",
+      "return_pc": 45404,
+      "exclusions": [
+        "not_simple_leaf"
+      ]
+    },
+    {
+      "module": "quantum/quantum.asm",
+      "function": "get_record_keycode",
+      "line": 939,
+      "pc": 47097,
+      "opcode": "lcall",
+      "target": 19934,
+      "helper": "_ak820_outline_0142",
+      "return_pc": 47100,
+      "exclusions": []
+    },
+    {
+      "module": "quantum/quantum.asm",
+      "function": "pre_process_record_quantum",
+      "line": 1072,
+      "pc": 47309,
+      "opcode": "lcall",
+      "target": 41699,
+      "helper": "_ak820_outline_0155",
+      "return_pc": 47312,
+      "exclusions": []
+    },
+    {
+      "module": "quantum/repeat_key.asm",
+      "function": "repeat_key_cancel",
+      "line": 664,
+      "pc": 47912,
+      "opcode": "lcall",
+      "target": 22883,
+      "helper": "_ak820_outline_0165",
+      "return_pc": 47915,
+      "exclusions": []
+    },
+    {
+      "module": "quantum/repeat_key.asm",
+      "function": "repeat_invoke",
+      "line": 962,
+      "pc": 48285,
+      "opcode": "lcall",
+      "target": 22883,
+      "helper": "_ak820_outline_0165",
+      "return_pc": 48288,
+      "exclusions": [
+        "return_has_entry"
+      ]
+    },
+    {
+      "module": "quantum/repeat_key.asm",
+      "function": "get_alt_repeat_key_keycode",
+      "line": 1329,
+      "pc": 48770,
+      "opcode": "lcall",
+      "target": 19934,
+      "helper": "_ak820_outline_0142",
+      "return_pc": 48773,
+      "exclusions": []
+    },
+    {
+      "module": "quantum/via.asm",
+      "function": "via_eeprom_is_valid",
+      "line": 712,
+      "pc": 48994,
+      "opcode": "lcall",
+      "target": 41699,
+      "helper": "_ak820_outline_0155",
+      "return_pc": 48997,
+      "exclusions": []
+    },
+    {
+      "module": "quantum/vial.asm",
+      "function": "vial_keycode_firewall",
+      "line": 912,
+      "pc": 50191,
+      "opcode": "lcall",
+      "target": 39009,
+      "helper": "_ak820_outline_0124",
+      "return_pc": 50194,
+      "exclusions": [
+        "not_simple_leaf"
+      ]
+    },
+    {
+      "module": "quantum/vial.asm",
+      "function": "vial_handle_cmd",
+      "line": 1468,
+      "pc": 50842,
+      "opcode": "lcall",
+      "target": 49969,
+      "helper": "_ak820_outline_0048",
+      "return_pc": 50845,
+      "exclusions": []
+    },
+    {
+      "module": "quantum/vial.asm",
+      "function": "vial_handle_cmd",
+      "line": 1482,
+      "pc": 50863,
+      "opcode": "lcall",
+      "target": 49969,
+      "helper": "_ak820_outline_0048",
+      "return_pc": 50866,
+      "exclusions": []
+    },
+    {
+      "module": "quantum/vial.asm",
+      "function": "vial_handle_cmd",
+      "line": 1497,
+      "pc": 50886,
+      "opcode": "lcall",
+      "target": 49969,
+      "helper": "_ak820_outline_0048",
+      "return_pc": 50889,
+      "exclusions": []
+    },
+    {
+      "module": "quantum/vial.asm",
+      "function": "vial_handle_cmd",
+      "line": 1549,
+      "pc": 50978,
+      "opcode": "lcall",
+      "target": 49969,
+      "helper": "_ak820_outline_0048",
+      "return_pc": 50981,
+      "exclusions": []
+    },
+    {
+      "module": "quantum/vial.asm",
+      "function": "vial_handle_cmd",
+      "line": 1591,
+      "pc": 51047,
+      "opcode": "lcall",
+      "target": 49969,
+      "helper": "_ak820_outline_0048",
+      "return_pc": 51050,
+      "exclusions": []
+    },
+    {
+      "module": "quantum/vial.asm",
+      "function": "vial_handle_cmd",
+      "line": 1603,
+      "pc": 51067,
+      "opcode": "lcall",
+      "target": 49969,
+      "helper": "_ak820_outline_0048",
+      "return_pc": 51070,
+      "exclusions": [
+        "return_has_entry"
+      ]
+    },
+    {
+      "module": "quantum/vialrgb.asm",
+      "function": "ak820_direct_tick",
+      "line": 791,
+      "pc": 51420,
+      "opcode": "acall",
+      "target": 51346,
+      "helper": "_ak820_outline_0077",
+      "return_pc": 51422,
+      "exclusions": [
+        "return_has_entry"
+      ]
+    },
+    {
+      "module": "quantum/vialrgb.asm",
+      "function": "qmk_id_to_vialrgb_id",
+      "line": 1608,
+      "pc": 52369,
+      "opcode": "acall",
+      "target": 51369,
+      "helper": "_ak820_outline_0160",
+      "return_pc": 52371,
+      "exclusions": []
+    },
+    {
+      "module": "quantum/vialrgb.asm",
+      "function": "vialrgb_id_to_qmk_id",
+      "line": 1650,
+      "pc": 52406,
+      "opcode": "acall",
+      "target": 51369,
+      "helper": "_ak820_outline_0160",
+      "return_pc": 52408,
+      "exclusions": []
+    }
+  ],
+  "limits": [
+    "Static call sites, not execution frequencies. Source headings group listing rows.",
+    "Unclassified bytes may include constants, tables and library or startup code.",
+    "A tail candidate still needs control-flow, stack, relocation and timing checks."
+  ]
+}

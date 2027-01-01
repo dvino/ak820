@@ -1,0 +1,92 @@
+{
+  "identities": [
+    {
+      "ihx_sha256": "6ccd3216a867916e93c1297ae03506d1e722c13ddeefcdeb009a33964dd310a9",
+      "map_sha256": "eca66404c4abfff1528dba17dc140f78f1f07e10504b24616d848d3f11f21fc3",
+      "mem_sha256": "9d34a406e240cc5f1c90f4049b6167fb6eba502a2e579bd83ff28b50b8c3ece7"
+    },
+    {
+      "ihx_sha256": "6c6a173aeb64a9dd7126a7e81b1100a8578ece11a637bc7eabe01e51a34636a0",
+      "map_sha256": "454f8897790169bda9afe2483f7c62e53eb270c9f6d354bdca76727d415db08a",
+      "mem_sha256": "0fc3fad9ab37b724067c7bed06b8ac328132885832be39abbbe34d3d2a841a2c"
+    }
+  ],
+  "groups": {
+    "profile": {
+      "total": 135,
+      "faster": 20,
+      "equal": 115,
+      "slower": 0,
+      "saved_cycles_histogram": {
+        "0": 115,
+        "15": 4,
+        "30": 4,
+        "103": 12
+      }
+    },
+    "mixed": {
+      "total": 1377,
+      "faster": 42,
+      "equal": 1335,
+      "slower": 0,
+      "saved_cycles_histogram": {
+        "0": 1335,
+        "15": 28,
+        "103": 14
+      }
+    },
+    "backlog": {
+      "total": 4,
+      "faster": 0,
+      "equal": 4,
+      "slower": 0,
+      "saved_cycles_histogram": {
+        "0": 4
+      }
+    },
+    "physical": {
+      "total": 94,
+      "faster": 68,
+      "equal": 26,
+      "slower": 0,
+      "saved_cycles_histogram": {
+        "0": 26,
+        "103": 64,
+        "105": 4
+      }
+    },
+    "recording": {
+      "total": 422,
+      "faster": 192,
+      "equal": 230,
+      "slower": 0,
+      "saved_cycles_histogram": {
+        "0": 230,
+        "103": 192
+      }
+    },
+    "paths": {
+      "total": 3366,
+      "faster": 0,
+      "equal": 3366,
+      "slower": 0,
+      "saved_cycles_histogram": {
+        "0": 3366
+      }
+    },
+    "override": {
+      "total": 112,
+      "faster": 0,
+      "equal": 112,
+      "slower": 0,
+      "saved_cycles_histogram": {
+        "0": 112
+      }
+    }
+  },
+  "runner": "d0189388e1e2373c5851a03ca8134cc6bdd9cc8611e9c2b3a531d3340f1e8a53",
+  "scope": "Samples across suites may cover the same event. C52 cycles, no device access.",
+  "hardware_validated": false,
+  "release_approved": false,
+  "passed": true
+}

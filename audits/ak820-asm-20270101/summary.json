@@ -1,0 +1,508 @@
+{
+  "allocator": {
+    "ihx_sha256": "2b1de275227b868f79e3428fb24fba305cd38beddba794f6f71e3832566c0d03",
+    "map_sha256": "6be072bcffd1c9dde5e0e0f30c386c3aef07e41dc1a88153d99a87d1504abe94",
+    "mem_sha256": "4967cb3f1979c2c4c1fdeb4489aeee5d4aacb8871f3866fac9b30db269216287"
+  },
+  "baseline": {
+    "ihx_sha256": "691d35c129aba0b7c732e6f13ed350b2b7e9f360457a269c62d61b11d41f1597",
+    "map_sha256": "c9c560743a6f0bb7239c85e242a171c16aa699ae041e657d9609a832bece64b1",
+    "mem_sha256": "6327cfe94d9fa46c8ced56d603acb6368aedd30cba81424c5c7761d2b6ff139b"
+  },
+  "compact_repeat_ihx_sha256": "40971a100b25bd03cbc1cef05fae9015043c1d9c49ff1458ea12729277bfe245",
+  "controls": {
+    "linked-angle": "tails",
+    "mixed": "generator",
+    "paths": "allocator",
+    "profile": "generator"
+  },
+  "copy_repeat_ihx_sha256": "a9ffd3a925e89084feba3443eb6db7b867c58b87a81c449501dadc687707c2f0",
+  "final_repeat_ihx_sha256": "085bced2e6aec4086b1fa062e141c4f692296f68749ebf602878f0ae33dc256b",
+  "format": "ak820-asm-1",
+  "hardware_validated": false,
+  "limits": [
+    "C52 and host checks only. No physical keyboard operations.",
+    "Same input can replace a pending release under a prolonged endpoint stall.",
+    "Timing samples overlap across suites and are not an execution-time bound."
+  ],
+  "modules": 17,
+  "physical_device_commands": 0,
+  "profile": "main",
+  "reads_per_image": {
+    "deactivation": 16,
+    "offset_0": 6147,
+    "offset_8": 6147,
+    "rules": 480
+  },
+  "release_approved": false,
+  "scripts_and_patches": {
+    "angle.asm": "be01c9c1ebc8f09700e9c065c480cef6d2ee7b0c1c33ac8a1b94876e2c473d40",
+    "angle.py": "b6ddb8b5db040a0720fde58fb7d2d9e9b1cee854fc1d12b95597a58d9fd6d682",
+    "compact.py": "365edcd393340d0b4378cd46b5ad4593d3c8cb448d0ce51a12becb33c3d641a0",
+    "copy.patch": "f313fd236a89a2d57f396465fd979bb7b773dc16eb8cd1621f80767437be002b",
+    "foreground.patch": "d45680749c736f31ee9e5391c61926bc6256d133de4ebcd18ed09def6708f250",
+    "helpers.py": "81d7b5326f05a1e6f8ee8905ac1d303b0ad2ed94728e995f9a53595499f8c2f1",
+    "last-check.patch": "9c5b7784454044d8eec86a33f65c37dfa8b1156d625b7f48775da8b8bcf3768b",
+    "ledger.py": "bac643755f62321a48f889bfe2aa3a487472b7b3c8585fe70175a0c8fe8f0f47",
+    "light.patch": "fcf22e2a4a55e84fc8099af49c790a4b7aba295bb3b4ff35a7c7a52e44bd1b45",
+    "linked-angle.py": "17bf00540129d7a9479c1cc7fef732e672cfaffc739a7d48dc0221bc396a78e2",
+    "paths.py": "3cf460055ffba257ab3af7415135d6e403352db6769d717ae35002940aba8d85",
+    "reads.py": "de28efd12f0d61809504d23c3ae24787dde6e4be35eb207f6d35dc82f5a8ef52",
+    "roots.py": "68a3dc2413befc8dbe97f3fb7d0ede51ca563875b941143ab5a8fafbf1f8909a",
+    "save-check.patch": "798609dcc49e492fc1b104df7d8666b078ccf2b10840c767858abb713c02ece1",
+    "saves.py": "2cd58d068a6735e14c4e9774f3cd769ba7eabbbca05b7bc2276600b6ed43bfb0",
+    "survey.py": "eb030c024d956876179737545b85272d866a3e4131db297c3070b9d883d9ce64",
+    "tail-check.patch": "16e033837c07542bd9d1accbc8d936bac112ef3595c9592b2beb0f510a6c07a4",
+    "tails.py": "441c7e24049e3c0d943ad8e4dcd98e6ca27fe49f85d684c0cfea588fd6bbf3d5",
+    "tight-check.patch": "8310a2b539f16ab00f7cd8447cefa4c4a198f43418889bd33b009bc4165b22a2",
+    "trim.py": "7a4d9157ade5a988d673bbcc6f09c9382a12a437fba4ceae6be16db78193f61c"
+  },
+  "sequence": [
+    "foreground",
+    "tails",
+    "compact",
+    "copy-fixed",
+    "final"
+  ],
+  "settings_schema": "0x082004",
+  "unit": "C52 machine cycles",
+  "variants": {
+    "compact": {
+      "before_main": 2,
+      "code": 43063,
+      "edges": 5851,
+      "free": {
+        "low": 27,
+        "main": 1506
+      },
+      "helpers": 214,
+      "identity": {
+        "ihx_sha256": "40971a100b25bd03cbc1cef05fae9015043c1d9c49ff1458ea12729277bfe245",
+        "map_sha256": "fffa4eac30ceb29f63262f564dfc9817070756c2fc65e355b5ff45484a3e158f",
+        "mem_sha256": "937bf2d63b13533d89edd5a86392c29d9ff918d5e11056c11c3be47a98d2e993"
+      },
+      "irq": 60,
+      "short_transfers": 848,
+      "stack": 167,
+      "tail_savings": 12,
+      "tails": 29,
+      "tests": 79,
+      "timings": {
+        "mixed": {
+          "equal": 1011,
+          "faster": 366,
+          "slower": [],
+          "vs_previous": {
+            "equal": 1363,
+            "faster": 0,
+            "slower": [
+              [
+                "solid-key.to_usb",
+                8421,
+                8422
+              ],
+              [
+                "solid-key.poll_5",
+                10127,
+                10128
+              ],
+              [
+                "breathing-key.to_usb",
+                8421,
+                8422
+              ],
+              [
+                "breathing-key.poll_5",
+                10119,
+                10120
+              ],
+              [
+                "cycle-key.to_usb",
+                8421,
+                8422
+              ],
+              [
+                "cycle-key.poll_5",
+                10150,
+                10151
+              ],
+              [
+                "horizontal-key.to_usb",
+                8421,
+                8422
+              ],
+              [
+                "horizontal-key.poll_5",
+                11784,
+                11785
+              ],
+              [
+                "direct-key.to_usb",
+                8421,
+                8422
+              ],
+              [
+                "direct-key.poll_5",
+                11470,
+                11471
+              ],
+              [
+                "reactive-key.to_usb",
+                8421,
+                8422
+              ],
+              [
+                "reactive-key.poll_5",
+                12531,
+                12532
+              ],
+              [
+                "upload-key.to_usb",
+                8421,
+                8422
+              ],
+              [
+                "upload-key.poll_5",
+                10838,
+                10839
+              ]
+            ]
+          }
+        },
+        "paths": {
+          "equal": 156,
+          "faster": 1076,
+          "slower": [],
+          "vs_previous": {
+            "equal": 1232,
+            "faster": 0,
+            "slower": []
+          }
+        },
+        "profile": {
+          "equal": 32,
+          "faster": 103,
+          "slower": [],
+          "vs_previous": {
+            "equal": 123,
+            "faster": 0,
+            "slower": [
+              [
+                "keys.factory_a.down.full_loop",
+                10326,
+                10327
+              ],
+              [
+                "keys.factory_a.down.to_ep1",
+                8421,
+                8422
+              ],
+              [
+                "keys.factory_a.up.full_loop",
+                9069,
+                9070
+              ],
+              [
+                "keys.factory_a.up.to_ep1",
+                7173,
+                7174
+              ],
+              [
+                "keys.first.down.full_loop",
+                10301,
+                10302
+              ],
+              [
+                "keys.first.down.to_ep1",
+                8252,
+                8253
+              ],
+              [
+                "keys.first.up.full_loop",
+                9052,
+                9053
+              ],
+              [
+                "keys.first.up.to_ep1",
+                7012,
+                7013
+              ],
+              [
+                "keys.last.down.full_loop",
+                10332,
+                10333
+              ],
+              [
+                "keys.last.down.to_ep1",
+                9363,
+                9364
+              ],
+              [
+                "keys.last.up.full_loop",
+                9075,
+                9076
+              ],
+              [
+                "keys.last.up.to_ep1",
+                8115,
+                8116
+              ]
+            ]
+          }
+        }
+      },
+      "verified_replacements": 1481,
+      "xram": 2883,
+      "xram_free": 125
+    },
+    "copy-fixed": {
+      "before_main": 2,
+      "code": 43065,
+      "edges": 5852,
+      "free": {
+        "low": 27,
+        "main": 1504
+      },
+      "helpers": 214,
+      "identity": {
+        "ihx_sha256": "a9ffd3a925e89084feba3443eb6db7b867c58b87a81c449501dadc687707c2f0",
+        "map_sha256": "7b9481bf943b0378ee1771c1e5ca2cef2bd24017f8972965ecceed133e11e4fa",
+        "mem_sha256": "baf8d2a3f08d731991552011b1fb9699a00ebc1681fc545414e9978aaa1c2856"
+      },
+      "irq": 60,
+      "short_transfers": 848,
+      "stack": 167,
+      "tail_savings": 10,
+      "tails": 29,
+      "tests": 79,
+      "timings": {
+        "mixed": {
+          "equal": 1011,
+          "faster": 366,
+          "slower": [],
+          "vs_previous": {
+            "equal": 1114,
+            "faster": 263,
+            "slower": []
+          },
+          "vs_tails": {
+            "equal": 1114,
+            "faster": 263,
+            "slower": []
+          }
+        },
+        "paths": {
+          "equal": 156,
+          "faster": 1076,
+          "slower": [],
+          "vs_previous": {
+            "equal": 722,
+            "faster": 510,
+            "slower": []
+          },
+          "vs_tails": {
+            "equal": 722,
+            "faster": 510,
+            "slower": []
+          }
+        },
+        "profile": {
+          "equal": 32,
+          "faster": 103,
+          "slower": [],
+          "vs_previous": {
+            "equal": 103,
+            "faster": 32,
+            "slower": []
+          },
+          "vs_tails": {
+            "equal": 103,
+            "faster": 32,
+            "slower": []
+          }
+        }
+      },
+      "verified_replacements": 1481,
+      "xram": 2883,
+      "xram_free": 125
+    },
+    "final": {
+      "before_main": 2,
+      "caller_saved_bytes": 85,
+      "caller_saves": 39,
+      "code": 42980,
+      "edges": 5852,
+      "free": {
+        "low": 27,
+        "main": 1589
+      },
+      "helpers": 214,
+      "identity": {
+        "ihx_sha256": "085bced2e6aec4086b1fa062e141c4f692296f68749ebf602878f0ae33dc256b",
+        "map_sha256": "297681199a2f10d2589e305ccfa3cc016424addc37f2ecf9b90f0b685c06ae6f",
+        "mem_sha256": "12b40ded29802f277e525eedd663e1774c9c634edc27b50ef32c996a719ec86f"
+      },
+      "irq": 60,
+      "short_transfers": 777,
+      "stack": 167,
+      "tail_savings": 10,
+      "tails": 29,
+      "tests": 79,
+      "timings": {
+        "mixed": {
+          "equal": 1011,
+          "faster": 366,
+          "slower": [],
+          "vs_previous": {
+            "equal": 1092,
+            "faster": 285,
+            "slower": []
+          },
+          "vs_tails": {
+            "equal": 1035,
+            "faster": 342,
+            "slower": []
+          }
+        },
+        "paths": {
+          "equal": 156,
+          "faster": 1076,
+          "slower": [],
+          "vs_previous": {
+            "equal": 1232,
+            "faster": 0,
+            "slower": []
+          },
+          "vs_tails": {
+            "equal": 722,
+            "faster": 510,
+            "slower": []
+          }
+        },
+        "profile": {
+          "equal": 32,
+          "faster": 103,
+          "slower": [],
+          "vs_previous": {
+            "equal": 50,
+            "faster": 85,
+            "slower": []
+          },
+          "vs_tails": {
+            "equal": 38,
+            "faster": 97,
+            "slower": []
+          }
+        }
+      },
+      "verified_replacements": 1481,
+      "xram": 2883,
+      "xram_free": 125
+    },
+    "foreground": {
+      "before_main": 2,
+      "code": 43181,
+      "edges": 5855,
+      "free": {
+        "low": 27,
+        "main": 1388
+      },
+      "helpers": 214,
+      "identity": {
+        "ihx_sha256": "f639114543861b6badc482cfde6bb511eb0cb239e097e762f39cdfe8183da3ab",
+        "map_sha256": "d50c8d88116539909d911b4bbff626176056cae0bf8243b202ca2cb7b5fbfd73",
+        "mem_sha256": "ab3dd956dc65bdb53a27e6989b4b71bf297a9da5918c2e143ace276a831fc7ee"
+      },
+      "irq": 60,
+      "short_transfers": 894,
+      "stack": 167,
+      "tests": 79,
+      "timings": {
+        "mixed": {
+          "equal": 1069,
+          "faster": 308,
+          "slower": [],
+          "vs_previous": {
+            "equal": 1069,
+            "faster": 308,
+            "slower": []
+          }
+        },
+        "paths": {
+          "equal": 156,
+          "faster": 1076,
+          "slower": []
+        },
+        "profile": {
+          "equal": 94,
+          "faster": 41,
+          "slower": [],
+          "vs_previous": {
+            "equal": 94,
+            "faster": 41,
+            "slower": []
+          }
+        }
+      },
+      "verified_replacements": 1481,
+      "xram": 2888,
+      "xram_free": 120
+    },
+    "tails": {
+      "before_main": 2,
+      "code": 43148,
+      "edges": 5855,
+      "free": {
+        "low": 27,
+        "main": 1421
+      },
+      "helpers": 214,
+      "identity": {
+        "ihx_sha256": "90601b25ee90cdb472cccc185f544ba89d95bb8b4351781863a363da8eb63299",
+        "map_sha256": "804b46cc8b096f029469901116c614d3e60073cd03e18d22c81c8e41a895d392",
+        "mem_sha256": "7845c8a9505ab5cdb50dc89ebdfd72eed4af2bf06cea49fb6b1f289c3f3367e1"
+      },
+      "irq": 60,
+      "short_transfers": 898,
+      "stack": 167,
+      "tail_savings": 33,
+      "tails": 29,
+      "tests": 79,
+      "timings": {
+        "mixed": {
+          "equal": 1011,
+          "faster": 366,
+          "slower": [],
+          "vs_previous": {
+            "equal": 1068,
+            "faster": 309,
+            "slower": []
+          }
+        },
+        "paths": {
+          "equal": 156,
+          "faster": 1076,
+          "slower": [],
+          "vs_previous": {
+            "equal": 1232,
+            "faster": 0,
+            "slower": []
+          }
+        },
+        "profile": {
+          "equal": 32,
+          "faster": 103,
+          "slower": [],
+          "vs_previous": {
+            "equal": 40,
+            "faster": 95,
+            "slower": []
+          }
+        }
+      },
+      "verified_replacements": 1481,
+      "xram": 2888,
+      "xram_free": 120
+    }
+  }
+}

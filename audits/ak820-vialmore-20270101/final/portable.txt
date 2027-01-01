@@ -1,0 +1,32 @@
+compact combo production engine: 30 fixture resets (not control cases); configuration validation PASS (host C/UBSan; no hardware)
+compact combo production storage: bounds/native rows/validation/fault/verified-flush PASS (host model; no flash hardware)
+Enabled: TAP_DANCE, KEY_OVERRIDE
+compact TD/KO production storage: 8 contiguous slots, neighbors, validation, sanitization and NVM failure PASS (host model; no hardware durability)
+Enabled: TAP_DANCE
+compact TD/KO production storage: 8 contiguous slots, neighbors, validation, sanitization and NVM failure PASS (host model; no hardware durability)
+Enabled: KEY_OVERRIDE
+compact TD/KO production storage: 8 contiguous slots, neighbors, validation, sanitization and NVM failure PASS (host model; no hardware durability)
+PASS compact Key Overrides host engine model
+compact Tap Dance host cases passed
+Enabled: TAP_DANCE, KEY_OVERRIDE
+compact TD/KO production storage: 8 contiguous slots, neighbors, validation, sanitization and NVM failure PASS (host model; no hardware durability)
+Enabled: TAP_DANCE
+compact TD/KO production storage: 8 contiguous slots, neighbors, validation, sanitization and NVM failure PASS (host model; no hardware durability)
+Enabled: KEY_OVERRIDE
+compact TD/KO production storage: 8 contiguous slots, neighbors, validation, sanitization and NVM failure PASS (host model; no hardware durability)
+compact Tap Dance SDCC mcs51 compile passed (isolated ABI fixture)
+Dynamic Macro production host cases passed
+{
+  "pass": true,
+  "level": "Host production C with UBSan; hardware hooks stubbed",
+  "hardware_validated": false,
+  "negative_controls": [
+    "nested-primitive",
+    "discard-incomplete",
+    "effective-mods",
+    "transport-gate",
+    "balanced-duplicate",
+    "cancel"
+  ],
+  "production_engine_sha256": "b5d4518e4a229039f65027e7cb83494be8141102644ab9740f4b6f943c926f89"
+}

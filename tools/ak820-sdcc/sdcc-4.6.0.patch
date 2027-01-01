@@ -1,0 +1,202 @@
+--- a/src/mcs51/gen.c
++++ b/src/mcs51/gen.c
+@@ -1578,6 +1578,55 @@
+     }
+ }
+
++/* Only forward explicitly named integral objects in ordinary large-model
++   XDATA. Never infer the address space from an assembler operand. */
++static bool
++plainXdata (operand *op, unsigned size)
++{
++  if (!optimize.codeSize || options.nopeep || options.model != MODEL_LARGE ||
++      !IS_TRUE_SYMOP (op) || isOperandVolatile (op, false))
++    return false;
++
++  symbol *sym = OP_SYMBOL (op);
++  memmap *space = SPEC_OCLS (sym->etype);
++  return (space == xdata || space == xidata) && !SPEC_ABSA (sym->etype) && !SPEC_ATOMIC (sym->etype) &&
++    !IS_VOLATILE (sym->type) && IS_INTEGRAL (sym->type) && getSize (sym->type) == size;
++}
++
++/* Comments are transparent. Labels, inline assembly, debug boundaries and
++   any instruction from a different iCode terminate the match. */
++static const lineNode *
++previousInstruction (const lineNode *line, const iCode *owner)
++{
++  while (line && line->isComment && !line->isInline && !line->isDebug && !line->isLabel)
++    line = line->prev;
++  return line && line->ic == owner && !line->isInline && !line->isDebug &&
++    !line->isLabel && line->line ? line : NULL;
++}
++
++/* MOVX @DPTR,A leaves A and DPTR intact. Forward the byte only when
++   both adjacent iCodes refer to exactly the same nonvolatile object. */
++static bool
++storedXdataByte (const asmop *aop)
++{
++  iCode *ic = genLine.lineElement.ic;
++  if (!ic || !ic->prev || aop->aop_is_volatile || aop->size != 1)
++    return false;
++  iCode *prev = ic->prev;
++  if (prev->op != RECEIVE && (prev->op != '=' || POINTER_SET (prev)))
++    return false;
++  if (ic->op != IFX && ic->op != CAST && (ic->op != '=' || POINTER_SET (ic)))
++    return false;
++
++  operand *read = ic->op == IFX ? IC_COND (ic) : IC_RIGHT (ic);
++  operand *write = IC_RESULT (prev);
++  if (!plainXdata (read, 1) || !plainXdata (write, 1) || read->aop != aop ||
++      OP_SYMBOL (read) != OP_SYMBOL (write))
++    return false;
++  const lineNode *store = previousInstruction (genLine.lineCurr, prev);
++  return store && !strcmp (store->line, "movx\t@dptr,a");
++}
++
+ /*-------------------------------------------------------------------*/
+ /* aopGet - for fetching value of the aop                            */
+ /*-------------------------------------------------------------------*/
+@@ -1660,7 +1709,7 @@
+                   emitcode ("clr", "a");
+                   emitcode ("movc", "a,@a+dptr");
+                 }
+-              else
++              else if (offset != 0 || !storedXdataByte (aop))
+                 {
+                   emitcode ("movx", "a,@dptr");
+                 }
+@@ -12058,6 +12107,48 @@
+     }
+ }
+
++/* For a 16-bit nonvolatile XDATA read immediately followed by a truth
++   test of that object, the high byte is still in A. Check the actual
++   emitted tail of the assignment in addition to the iCode identity. */
++static bool
++testLoadedXdataWord (iCode *ic)
++{
++  operand *cond = IC_COND (ic);
++  iCode *prev = ic->prev;
++  if (!prev || prev->op != '=' || POINTER_SET (prev) || !plainXdata (cond, 2))
++    return false;
++  operand *src = IC_RIGHT (prev);
++  operand *dst = IC_RESULT (prev);
++  if (!plainXdata (src, 2) || OP_SYMBOL (src) != OP_SYMBOL (cond) ||
++      !IS_ITEMP (dst) || !IS_INT (OP_SYMBOL (cond)->type))
++    return false;
++
++  const lineNode *line = genLine.lineCurr;
++  const char *pattern[] = {"mov\tr?,a", "movx\ta,@dptr", "inc\tdptr",
++                           "mov\tr?,a", "movx\ta,@dptr"};
++  char reg[2];
++  for (unsigned i = 0; i < 5; ++i)
++    {
++      line = previousInstruction (line, prev);
++      if (!line)
++        return false;
++      if (i == 0 || i == 3)
++        {
++          if (strncmp (line->line, "mov\tr", 5) || line->line[5] < '0' ||
++              line->line[5] > '7' || strcmp (line->line + 6, ",a"))
++            return false;
++          reg[i / 3] = line->line[5];
++        }
++      else if (strcmp (line->line, pattern[i]))
++        return false;
++      line = line->prev;
++    }
++  if (reg[0] == reg[1])
++    return false;
++  emitcode ("orl", "a,r%c", reg[1]);
++  return true;
++}
++
+ /*-----------------------------------------------------------------*/
+ /* genIfx - generate code for Ifx statement                        */
+ /*-----------------------------------------------------------------*/
+@@ -12070,6 +12161,13 @@
+
+   D (emitcode (";", "genIfx"));
+
++  if (!popIc && testLoadedXdataWord (ic))
++    {
++      genIfxJump (ic, "a", NULL, NULL, NULL, NULL);
++      ic->generated = 1;
++      return;
++    }
++
+   aopOp (cond, ic, FALSE);
+
+   /* get the value into acc */
+@@ -12727,6 +12825,62 @@
+   return 1;
+ }
+
++/* A named, unescaped first argument is sometimes copied straight back
++   into a temporary. If the copy is its only use, receive the argument
++   into that temporary directly. No new registers are allocated here. */
++static bool
++receiveRegisterCopy (iCode *ic, asmop *arg, int size)
++{
++  operand *formal = IC_RESULT (ic);
++  iCode *use = ic->next;
++  if (!arg || ic->argreg != 1 || (size != 1 && size != 2) ||
++      !aopInReg (arg, 0, DPL_IDX) || (size == 2 && !aopInReg (arg, 1, DPH_IDX)) ||
++      !plainXdata (formal, size) || !IS_PARM (formal) || OP_SYMBOL (formal)->addrtaken ||
++      !use || use->generated || use->op != '=' || POINTER_SET (use) ||
++      !plainXdata (IC_RIGHT (use), size) || OP_SYMBOL (IC_RIGHT (use)) != OP_SYMBOL (formal) ||
++      !IS_ITEMP (IC_RESULT (use)))
++    return false;
++
++  operand *dst = IC_RESULT (use);
++  symbol *temp = OP_SYMBOL (dst);
++  sym_link *type = OP_SYMBOL (formal)->type;
++  if (temp->remat || temp->ruonly || temp->regType == REG_CND || !IS_SPEC (temp->type) ||
++      (!IS_CHAR (type) && !IS_INT (type) && !IS_BOOL (type)) || getSize (temp->type) != size ||
++      SPEC_NOUN (temp->type) != SPEC_NOUN (type) || SPEC_USIGN (temp->type) != SPEC_USIGN (type) ||
++      isOperandVolatile (dst, false) || SPEC_ATOMIC (temp->type))
++    return false;
++  if (temp->isspilt || !temp->nRegs)
++    {
++      if (size != 1 || !temp->accuse)
++        return false;
++    }
++  else
++    {
++      if (temp->nRegs != size)
++        return false;
++      for (int i = 0; i < size; i++)
++        if (!temp->regs[i] || temp->regs[i]->rIdx < R7_IDX || temp->regs[i]->rIdx > R0_IDX)
++          return false;
++    }
++
++  for (iCode *cur = use->next; cur; cur = cur->next)
++    {
++      if (cur->op == INLINEASM)
++        return false;
++      operand *ops[] = {IC_LEFT (cur), IC_RIGHT (cur), IC_RESULT (cur)};
++      for (int i = 0; i < 3; i++)
++        if (IS_SYMOP (ops[i]) && (isOperandEqual (ops[i], formal) ||
++            (IS_ITEMP (ops[i]) && SPIL_LOC (ops[i]) == OP_SYMBOL (formal))))
++          return false;
++    }
++
++  aopOp (dst, use, true);
++  genMove (dst->aop, arg, true);
++  freeAsmop (dst, NULL, use, true);
++  use->generated = 1;
++  return true;
++}
++
+ /*-----------------------------------------------------------------*/
+ /* genReceive - generate code for a receive iCode                  */
+ /*-----------------------------------------------------------------*/
+@@ -12743,6 +12897,8 @@
+   if (ic->argreg <= 1000)
+     {
+       asmop *argaop = aopArg (currFunc->type, ic->argreg);
++      if (receiveRegisterCopy (ic, argaop, size))
++        return;
+
+       if ((isOperandInFarSpace (IC_RESULT (ic)) ||
+            isOperandInPagedSpace (IC_RESULT (ic))) && (OP_SYMBOL (IC_RESULT (ic))->isspilt || IS_TRUE_SYMOP (IC_RESULT (ic))))

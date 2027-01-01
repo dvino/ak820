@@ -40,7 +40,7 @@ with tempfile.TemporaryDirectory(prefix='ak820-dynamic-macro-') as temp:
     subprocess.run(cmd,check=True)
     subprocess.run([str(work/'test')],check=True)
     controls=[]
-    mutations=[('nested-primitive','!dm_play || ak820_macro_primitive ||','!dm_play ||'),('discard-incomplete','if (!(dm_taps[base + i].code & 0x80))','if (true)'),('effective-mods','dm_taps[base + i].mods = get_mods() | get_weak_mods();','dm_taps[base + i].mods = 0;'),('transport-gate','!dm_play || ak820_macro_primitive || ak820_keyboard_report_pending() ||','!dm_play || ak820_macro_primitive ||'),('balanced-duplicate','if (!add_owned_key(code)) {\n            del_owned_key(code);','if (!add_owned_key(code)) {'),('cancel','dm_play = dm_down = 0;','dm_down = 0;')]
+    mutations=[('nested-primitive','!dm_play || ak820_macro_primitive ||','!dm_play ||'),('discard-incomplete','if (!DM_OPEN(i))','if (true)'),('effective-mods','dm_taps[pos].mods = get_mods() | get_weak_mods();','dm_taps[pos].mods = 0;'),('transport-gate','!dm_play || ak820_macro_primitive || ak820_keyboard_report_pending() ||','!dm_play || ak820_macro_primitive ||'),('balanced-duplicate','if (!add_owned_key(code)) {\n            del_owned_key(code);','if (!add_owned_key(code)) {'),('cancel','dm_play = dm_down = 0;','dm_down = 0;')]
     for name,old,new in mutations:
         assert old in src,name
         (work/'test.c').write_text(src.replace(old,new))

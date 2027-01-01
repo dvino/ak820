@@ -1,0 +1,87 @@
+--- a/qmk-8051-ak820/tests/ak820_combo/harness.c
++++ b/qmk-8051-ak820/tests/ak820_combo/harness.c
+@@ -46,5 +46,7 @@
+     for(unsigned v=0;v<=0xffff;++v) {
+         unsigned lo=v&255,hi=v>>8;
+-        bool expected=!v || v==QK_CAPS_WORD_TOGGLE || (!hi && lo>=KC_AUDIO_MUTE && lo<=KC_LAUNCHPAD) ||
++        bool expected=!v || v==QK_CAPS_WORD_TOGGLE || (v>=165 && v<=194) ||
++            (v>=0x7c5d && v<=0x7c5f) || (!lo && hi<32 && hi!=16) ||
++            (v>=0x7700 && v<=0x770f) || (v>=0x7000 && v<=0x7010) || (v>=0x7014 && v<=0x701d) ||
+             (v>=0xcd && v<=0xdf) ||
+             (v>=0x5000 && v<0x50c0) || (v>=0x5200 && v<0x5280 && (lo&31)<6) ||
+--- a/qmk-8051-ak820/tests/ak820_extensions/storage.py
++++ b/qmk-8051-ak820/tests/ak820_extensions/storage.py
+@@ -116,5 +116,7 @@
+  for(unsigned value=0;value<=0xffff;++value) {
+   unsigned lo=value & 255, hi=value >> 8;
+-  bool expected=value==0 || value==0x7c73 || (value>=0xa8 && value<=0xc2) || (value>=0xcd && value<=0xdf) ||
++  bool expected=value==0 || value==0x7c73 || (value>=165 && value<=194) ||
++            (value>=0x7c5d && value<=0x7c5f) || (!lo && hi<32 && hi!=16) ||
++            (value>=0x7700 && value<=0x770f) || (value>=0x7000 && value<=0x7010) || (value>=0x7014 && value<=0x701d) || (value>=0xcd && value<=0xdf) ||
+       (value>=0x5000 && value<0x50c0) || (value>=0x5200 && value<0x5280 && (lo&31)<6) ||
+       (hi<32 && ((lo>=KC_A && lo<=KC_EXSEL) ||
+@@ -131,8 +133,8 @@
+   ko_bad=ko;ko_bad.trigger=key;assert(ak820_key_override_valid(&ko_bad)==expected);
+   ko_bad=ko;ko_bad.replacement=key;
+-  assert(ak820_key_override_valid(&ko_bad)==(key==0 || expected));
++  assert(ak820_key_override_valid(&ko_bad)==(expected || (key>=224 && key<=231)));
+  }
+ #endif
+- const uint16_t invalid[]={1,2,3,165,204,0x01df,232,255,0x2004,0x5700,0xffff};
++ const uint16_t invalid[]={1,2,3,195,204,0x7011,0x7012,0x7013,0x701e,0x7710,0x01df,232,255,0x2004,0x5700,0xffff};
+  for(unsigned i=0;i<sizeof invalid/sizeof *invalid;++i) {
+ #ifdef AK820_COMPACT_TAP_DANCE
+--- a/qmk-8051-ak820/tests/ak820_dynamic_macro/host.c
++++ b/qmk-8051-ak820/tests/ak820_dynamic_macro/host.c
+@@ -19,7 +19,7 @@
+  /* A pre-held usage cannot complete a new unrelated slot. */
+  fresh();event(0,true,t+=20);ctl(DM_REC1);event(0,false,t+=20);ctl(DM_RSTP);assert(!dm_lengths[0]);
+- /* Fixed capacity, overwrite only selected slot, both independent slots. */
+- fresh();ctl(DM_REC1);for(unsigned i=0;i<20;i++)tap(0);ctl(DM_RSTP);assert(dm_lengths[0]==16);
+- ctl(DM_REC2);tap(1);ctl(DM_RSTP);assert(dm_lengths[1]==1&&dm_taps[16].code==KC_B&&dm_lengths[0]==16);
++ /* Fill from both ends, overwrite one slot, preserve the other. */
++ fresh();ctl(DM_REC1);for(unsigned i=0;i<87;i++)tap(0);ctl(DM_RSTP);assert(dm_lengths[0]==87);
++ ctl(DM_REC2);tap(1);tap(0);ctl(DM_RSTP);assert(dm_lengths[1]==1&&dm_taps[87].code==KC_B&&dm_lengths[0]==87);
+  ctl(DM_REC1);tap(1);ctl(DM_RSTP);assert(dm_lengths[0]==1&&dm_taps[0].code==KC_B&&dm_lengths[1]==1);
+  /* Effective OSM, encoded modifiers, Caps Word and Auto Shift. */
+@@ -29,6 +29,6 @@
+  fresh();ctl(DM_REC1);caps_word_on();tap(0);caps_word_off();ctl(DM_RSTP);assert(dm_taps[0].mods==2);
+  fresh();assign(5,QK_AUTO_SHIFT_ON);tap(5);assert(as_flags==1);ctl(DM_REC1);event(0,true,t+=20);tick(t+=175);event(0,false,t+=20);ctl(DM_RSTP);assert(dm_lengths[0]==1&&dm_taps[0].mods==2);
+- /* Generated Repeat, encoder, Vial macro and unsupported usage excluded. */
+- fresh();ctl(DM_REC1);tap(0);assign(5,QK_REPEAT_KEY);tap(5);enc[0][0]=KC_B;encoder(false,true,t+=20);encoder(false,false,t+=20);vial_keycode_down(KC_C);vial_keycode_up(KC_C);assign(5,KC_EXSEL);tap(5);ctl(DM_RSTP);assert(dm_lengths[0]==1);
++ /* Generated Repeat, encoder, Vial macro excluded. Upper keyboard usages included. */
++ fresh();ctl(DM_REC1);tap(0);assign(5,QK_REPEAT_KEY);tap(5);enc[0][0]=KC_B;encoder(false,true,t+=20);encoder(false,false,t+=20);vial_keycode_down(KC_C);vial_keycode_up(KC_C);assign(5,KC_EXSEL);tap(5);ctl(DM_RSTP);assert(dm_lengths[0]==2&&dm_taps[1].code==KC_EXSEL);
+  /* Tap-hold/Combo outputs are physical handlers; synthetic Grave Escape is excluded. */
+  fresh();ctl(DM_REC1);assign(5,MT(MOD_LCTL,KC_C));tap(5);assign(5,QK_GRAVE_ESCAPE);tap(5);ctl(DM_RSTP);assert(dm_lengths[0]==1&&dm_taps[0].code==KC_C);
+--- a/qmk-8051-ak820/tests/ak820_dynamic_macro/host.py
++++ b/qmk-8051-ak820/tests/ak820_dynamic_macro/host.py
+@@ -41,5 +41,5 @@
+     subprocess.run([str(work/'test')],check=True)
+     controls=[]
+-    mutations=[('nested-primitive','!dm_play || ak820_macro_primitive ||','!dm_play ||'),('discard-incomplete','if (!(dm_taps[base + i].code & 0x80))','if (true)'),('effective-mods','dm_taps[base + i].mods = get_mods() | get_weak_mods();','dm_taps[base + i].mods = 0;'),('transport-gate','!dm_play || ak820_macro_primitive || ak820_keyboard_report_pending() ||','!dm_play || ak820_macro_primitive ||'),('balanced-duplicate','if (!add_owned_key(code)) {\n            del_owned_key(code);','if (!add_owned_key(code)) {'),('cancel','dm_play = dm_down = 0;','dm_down = 0;')]
++    mutations=[('nested-primitive','!dm_play || ak820_macro_primitive ||','!dm_play ||'),('discard-incomplete','if (!DM_OPEN(i))','if (true)'),('effective-mods','dm_taps[pos].mods = get_mods() | get_weak_mods();','dm_taps[pos].mods = 0;'),('transport-gate','!dm_play || ak820_macro_primitive || ak820_keyboard_report_pending() ||','!dm_play || ak820_macro_primitive ||'),('balanced-duplicate','if (!add_owned_key(code)) {\n            del_owned_key(code);','if (!add_owned_key(code)) {'),('cancel','dm_play = dm_down = 0;','dm_down = 0;')]
+     for name,old,new in mutations:
+         assert old in src,name
+--- a/qmk-8051-ak820/tests/ak820_dynamic_macro/linked.py
++++ b/qmk-8051-ak820/tests/ak820_dynamic_macro/linked.py
+@@ -36,6 +36,6 @@
+  t=Trace(fw,'dm-preheld-not-recorded');t.press((0,0));t.ctl(0x7c53);t.release((0,0));t.ctl(0x7c55);t.memory('empty','_dm_lengths',[0,0]);yield t.result()
+  t=Trace(fw,'dm-capacity-overwrite-slots');t.ctl(0x7c53)
+- for i in range(20):t.tap((0,0))
+- t.ctl(0x7c55);t.memory('full','_dm_lengths',[16,0]);t.ctl(0x7c54);t.tap((0,1));t.ctl(0x7c55);t.memory('two-slots','_dm_lengths',[16,1]);t.ctl(0x7c53);t.tap((0,1));t.ctl(0x7c55);t.memory('overwritten','_dm_lengths',[1,1]);t.memory('second-slot','_dm_taps',[5,0]);t.ctl(0x7c57);t.step();t.check('slot2-down',packet(0,5));yield t.result()
++ for i in range(87):t.tap((0,0))
++ t.ctl(0x7c55);t.memory('full','_dm_lengths',[87,0]);t.ctl(0x7c54);t.tap((0,1));t.tap((0,0));t.ctl(0x7c55);t.memory('two-slots','_dm_lengths',[87,1]);t.ctl(0x7c53);t.tap((0,1));t.ctl(0x7c55);t.memory('overwritten','_dm_lengths',[1,1]);t.check_memory('second-slot','_dm_taps',174,[5,0]);t.ctl(0x7c57);t.step();t.check('slot2-down',packet(0,5));yield t.result()
+  for first in (False,True):
+   t=Trace(fw,'dm-shift-ownership-'+str(int(first)));t.seed(2);t.ctl(0x7c56);t.step();t.check('macro-shift',packet(2,4));t.time+=1;t.event((0,3),1,t.time)
+--- a/tests/test_compact_key_overrides.py
++++ b/tests/test_compact_key_overrides.py
+@@ -42,6 +42,7 @@
+ static bool reference_valid(const vial_key_override_entry_t *e) {
+     if (e->trigger > 255 || (e->trigger && (e->trigger < 4 || e->trigger > 164)) || (e->options & 64)) return false;
+-    return !e->replacement || (e->replacement < 0x2000 &&
+-           (uint8_t)e->replacement >= 4 && (uint8_t)e->replacement <= 164);
++    return !e->replacement || (e->replacement >= 224 && e->replacement <= 231) || (e->replacement < 0x2000 &&
++           (((uint8_t)e->replacement >= 4 && (uint8_t)e->replacement <= 164) ||
++            (!(uint8_t)e->replacement && e->replacement != 0x1000)));
+ }
+ int main(void) {

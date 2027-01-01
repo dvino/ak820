@@ -24,7 +24,8 @@ becomes two taps. If the last press is still down, the last output stays
 down until release.
 
 The [available outputs](COMBOS.md#outputs) are shared with Combo, including
-Mouse Keys codes `0xCD`–`0xDF`.
+modifier-prefixed system, consumer and Mouse Keys actions, RGB actions and
+the supported macro and session controls.
 For example, set Tap to Space and Hold to `MO(1)` for a temporary layer.
 To use the Mod-Tap and Layer-Tap interruption settings instead, assign
 [Layer-Tap](TAP-HOLD.md) directly.

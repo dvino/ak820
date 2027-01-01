@@ -1,0 +1,186 @@
+{
+  "archive": "https://downloads.sourceforge.net/project/sdcc/sdcc/4.6.0/sdcc-src-4.6.0.tar.bz2",
+  "archive_sha256": "5fd6a93e5997ce01756868fe35e441095cfb637894a80c262514a634094973b6",
+  "checks": 79,
+  "classic_input_cases": 81,
+  "evidence_sha256": {
+    "baseline/latency.json": "56e05e5a647bbd602c870624cc8a20bec9e187922d6d1ec25d9e8b36e0b8b8a2",
+    "build-report.json": "7676c39c129b8e94ac1dbb9f0c032061a7a38ee02f2f42ad3fc672c0d4688541",
+    "classic-input/results.json": "716346017fe8a33e3ca5e4e9169654bbe33bd5ad7f2b9d89fb8306e24334dd1f",
+    "control/build-report.json": "d8135f971ef113cb64eb029a45f9e55805b75c29b610d965a4daefac3a4fe3fe",
+    "control/safety.json": "81e7f66a86dc11984419c60c38483ddb5e2a1554760c2685c43e6452841c881f",
+    "groups.json": "5bbe423335ecfd2da4551c1302df54eb98d68e4a2db9eb03bb1f92b5433dd459",
+    "irq/results.json": "484b488593178cbf84a00c401a8b6a73e81db9d7f8115340a36cdbc44c8c321a",
+    "layout.json": "a23a99e1cc76e8450d2fce31cc957f5267caa02e57a937ad4d72a79a0be7b8ff",
+    "optimized/latency.json": "0c90c5b64e69238325bcf296d470cfaf3983a32fd53080f1f0a62d7ffdbb727b",
+    "probe.json": "54716cc7f3f455213a2a53eca92c62ae12e37d49a05e2ae7d88de54eae5b820f",
+    "runtime-stack.json": "f71b01ec829abfd8ca5493c6285207b4933d5cc3be2cf921d730bb7d35cf99e1",
+    "safety.json": "ee99151a160bdfdde609f139a645204ecef608b7eeded1e95e12e41a59c82895",
+    "short-calls.json": "179fbfcfc6b23e45253c2c897938605119daf8185b0eb5b8a8d465715499d0c9",
+    "startup.json": "2ba3bc1027296d09500e7849ff12c91bbb034edf0186d6718e1490da93aa5dd9",
+    "stream/stream.json": "1180c3ca684062f471ea9376009cf6caf51d693d005770807e36352e9623cb69",
+    "tests.json": "dfa5cf97b03e6f5b4d7d892ece30a75e1d9cc8b294d870be56ae8ec228484c33"
+  },
+  "experiment_inputs": {
+    "build.sh": "9a029b832b1910976bd684333c94d72ae2ef2aaca9ef3d668fd884570c994cad",
+    "check.py": "4f3abede2d97b746f32fd14a6f695d2dce61ca9890b7f695754f78bf7b2a50e0",
+    "forward.c": "7bd0058fab4bfabe825af74ec453b27ec06966d9be371ed824c20eda9d54de56",
+    "groups.py": "c824dbe80a8b522563fa49e56006f7c9c67bfb3a774a43fc1d38285ce764b404",
+    "layout.py": "ae9d718398626b0e70b43cd643819fd46c6649ae1b51778836a56042a901148d",
+    "measure.py": "a4441be420a00c4d4456c8af37f74ede6ed8b3541dcbaf62d57bf358c25a264c",
+    "probe.py": "a134e85cd75d012d9c7f04dcf14002bba60b669ae9b7dd3dfbefb5ae8cab44ef",
+    "regress.sh": "3f3b5245eb10ac70b5cc60703129b3640e94b0f9d8b6d2d01692f66bb2134f3e",
+    "sdcc-4.6.0.patch": "6436844c963853b888832f9f6204576bf9c4bf586dd1fca444c3aa1ed9b170b6"
+  },
+  "faster": 88,
+  "firmware_base": "4a8f0604541f268a8df812e66f9c8fc9cabe5af1",
+  "fixture_layout_change": "Upstream test objects only. No padding added to firmware.",
+  "format": "ak820-mcs51-experiment-1",
+  "generator_after_sha256": "e214687a4451b2bad325fea2f2794a4a85189a4a2c6328a5ef9d3f20cbccd302",
+  "generator_before_sha256": "d26dc9587e227f09606ca1223cc9cae76f8b314642883a5b58de3f8637453ded",
+  "hardware_validated": false,
+  "modules": 17,
+  "patch_as_built_sha256": "906b08a7917ea2941a4a55c89856b4f614860840d521ca36abb5223ef49b9549",
+  "patch_context_normalization": "Removed single space markers on empty context lines. git apply --check and patch --fuzz=0 passed. Resulting gen.c is byte-identical.",
+  "physical_device_commands": 0,
+  "pinned_compiler_sha256": "3387975f6c295af8913065804c2f7f8d54a668849237ba98b119ad9b38d27891",
+  "profile": "main",
+  "rebuild": {
+    "patched": {
+      "compiler_sha256": "0c26fded0b7c2ae6708d54483b8fceb2108ebfe3bb29b28f563325323b06a13e",
+      "final_ihx_sha256": "f681772b90bbd46cf91ec17d8a8fe2763f4ab454cad36a61131a3cb34c363ea8",
+      "rust_ihx_sha256": "691d35c129aba0b7c732e6f13ed350b2b7e9f360457a269c62d61b11d41f1597",
+      "seed_ihx_sha256": "90ffb5fbcf2a8a128e62637a0c98954327c8f79c4be557c527b91e0780d7a569",
+      "stack_bound": 167,
+      "tested_against": "p4"
+    },
+    "stock": {
+      "compiler_sha256": "08a87d45be73dad9790092e3ef1fc2e236e751855af7ea954154b6fd794cb538",
+      "final_ihx_sha256": "f3e8c497a798fae2c953a73a880b589edf70401cd07cb5a23fcffa872cd32786",
+      "rust_ihx_sha256": "09925ce663a7b090f641e27c211140cb2d894387aa2863ba08ac6e3bf1c1d954",
+      "seed_ihx_sha256": "52bbfd008f1c8c8ab82a60f286996e8075027558a4dec374c529ba7e7731a00d",
+      "stack_bound": 167,
+      "tested_against": "stock"
+    }
+  },
+  "reference": "stock",
+  "release_approved": false,
+  "same": 47,
+  "savings": {
+    "after_rust_bytes": 303,
+    "before_rust_bytes": 401,
+    "total_bytes": 765
+  },
+  "selected": "p4",
+  "slower": 0,
+  "trials": {
+    "p1": {
+      "after_rust_bytes": 43776,
+      "after_rust_ihx_sha256": "ed4ae1b335900c0fd55204024dbc716f9449e5cf390d4a01066c8248bd4f435b",
+      "before_rust_bytes": 44232,
+      "before_rust_ihx_sha256": "423b39b145c1181f251287598e91e822807e31ff36718ba8915f720df2785745",
+      "compiler_sha256": "1802d0d434a0aa0b5fc477071d432681158ad590550efd073771fc0eabdfe60b",
+      "compiler_version": "SDCC : mcs51 TD- 4.6.0/ak820-exp #16555 (Linux)",
+      "free_bytes": {
+        "low": 7,
+        "main": 813
+      },
+      "parameter_stores_trimmed": 29,
+      "stack_bound": 167,
+      "stack_capacity": 176,
+      "xram_bytes": 3007
+    },
+    "p2": {
+      "after_rust_bytes": 43743,
+      "after_rust_ihx_sha256": "0f00b10053c8f1ca3edb051a63236712a3a82e6968d2ef5f28a68c43ba6306f1",
+      "before_rust_bytes": 44204,
+      "before_rust_ihx_sha256": "e05aed910bf63ed42155df621ca6a3024eec21b38b22a2f6e6e63848ede9ad72",
+      "compiler_sha256": "1a88cca288788bcbbc6642813689d6180f86fc5d739bbd443126714dcb25c070",
+      "compiler_version": "SDCC : mcs51 TD- 4.6.0/ak820-exp #16555 (Linux)",
+      "free_bytes": {
+        "low": 6,
+        "main": 847
+      },
+      "parameter_stores_trimmed": 49,
+      "stack_bound": 167,
+      "stack_capacity": 176,
+      "xram_bytes": 3007
+    },
+    "p4": {
+      "after_rust_bytes": 43451,
+      "after_rust_ihx_sha256": "691d35c129aba0b7c732e6f13ed350b2b7e9f360457a269c62d61b11d41f1597",
+      "before_rust_bytes": 43815,
+      "before_rust_ihx_sha256": "f681772b90bbd46cf91ec17d8a8fe2763f4ab454cad36a61131a3cb34c363ea8",
+      "compiler_sha256": "878897c520abea3e948408c8fe9c65cac13513739ba09ce47463f03ed10f4234",
+      "compiler_version": "SDCC : mcs51 TD- 4.6.0/ak820-exp #16555 (Linux)",
+      "free_bytes": {
+        "low": 27,
+        "main": 1118
+      },
+      "parameter_stores_trimmed": 17,
+      "stack_bound": 167,
+      "stack_capacity": 176,
+      "xram_bytes": 3006
+    },
+    "stock": {
+      "after_rust_bytes": 43754,
+      "after_rust_ihx_sha256": "09925ce663a7b090f641e27c211140cb2d894387aa2863ba08ac6e3bf1c1d954",
+      "before_rust_bytes": 44216,
+      "before_rust_ihx_sha256": "f3e8c497a798fae2c953a73a880b589edf70401cd07cb5a23fcffa872cd32786",
+      "compiler_sha256": "893eb7d66a80e65b8ae5707d7872d3d4c660644313af5cb569b32c608f03d2e5",
+      "compiler_version": "SDCC : mcs51 TD- 4.6.0 #16555 (Linux)",
+      "free_bytes": {
+        "low": 6,
+        "main": 836
+      },
+      "parameter_stores_trimmed": 49,
+      "stack_bound": 167,
+      "stack_capacity": 176,
+      "xram_bytes": 3007
+    }
+  },
+  "upstream": {
+    "cases": 6369,
+    "compiler_options": [
+      "--model-large",
+      "--opt-code-size"
+    ],
+    "control": "Summary for 'mcs51-large': 0 failures, 30222 tests, 6369 test cases, 14175531 bytes, 3360573720 ticks",
+    "control_compiler_sha256": "08a87d45be73dad9790092e3ef1fc2e236e751855af7ea954154b6fd794cb538",
+    "failures": 0,
+    "first_run_compilers": [
+      "08a87d45be73dad9790092e3ef1fc2e236e751855af7ea954154b6fd794cb538",
+      "878897c520abea3e948408c8fe9c65cac13513739ba09ce47463f03ed10f4234"
+    ],
+    "group_count": 2015,
+    "identical_group_results_after_rebuild": true,
+    "layout_control_ticks_equal": 5,
+    "patched": "Summary for 'mcs51-large': 0 failures, 30222 tests, 6369 test cases, 14158441 bytes, 3356590608 ticks",
+    "patched_compiler_sha256": "0c26fded0b7c2ae6708d54483b8fceb2108ebfe3bb29b28f563325323b06a13e",
+    "source_tests": 30222,
+    "ticks_decreased": 331,
+    "ticks_increased": {
+      "funcptrcmp": [
+        477552,
+        477564
+      ],
+      "gte_980526-2": [
+        193692,
+        193704
+      ],
+      "tst_bug1115321": [
+        562176,
+        562248
+      ],
+      "tst_falcon-ntt": [
+        1148244,
+        1148256
+      ],
+      "tst_p99-conformance": [
+        166512,
+        166524
+      ]
+    },
+    "ticks_unchanged": 1679
+  }
+}

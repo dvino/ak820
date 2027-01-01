@@ -63,7 +63,7 @@ shared profile name or NVM schema does not establish compatibility.
 
 The workflow names its required jobs `Linux syntax and shared host checks`,
 `Qualify firmware (main)`, `Revalidate and assemble release profiles` and
-`Package fresh beta.7 artifacts`.
+`Package fresh beta.1 artifacts`.
 Only the separate exact-tag and `main` ancestry check allows the tagged
 publication step. Manual artifact reuse is limited to a completed successful
 qualification run with matching source ancestry and allowed changes.

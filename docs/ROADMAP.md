@@ -2,4 +2,6 @@
 
 # Roadmap
 
-Version 0.6.0 is the first stable release. New features are not planned for this release. See [release information](STATUS.md) and [AK Configurator](https://github.com/dvino/ak-configurator).
+Before the stable 0.7.0 release, check Combo, Tap Dance and Auto Shift
+together on a keyboard, fill both temporary macro slots and test USB
+traffic during lighting updates. See [release information](STATUS.md).

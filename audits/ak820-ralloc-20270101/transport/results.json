@@ -1,0 +1,7936 @@
+{
+  "result": "PASS",
+  "hardware_validated": false,
+  "level": "linked SDCC C52; simulated endpoint completion/reset/suspend",
+  "ihx_sha256": "2b1de275227b868f79e3428fb24fba305cd38beddba794f6f71e3832566c0d03",
+  "map_sha256": "6be072bcffd1c9dde5e0e0f30c386c3aef07e41dc1a88153d99a87d1504abe94",
+  "runner_sha256": "4aaf8bcb618fc0d8387c3dce4cc07d5156017788b7f2e047edc0845d16e446b2",
+  "emitted_helper_sha256": "6ee73ec68635a612cf7b304d9a1441f673ea0ff213df2c96d515f30e6b40deb1",
+  "within_release_code_windows": true,
+  "initial_sp": 79,
+  "stack_capacity": 176,
+  "tests": [
+    {
+      "name": "reset-latch",
+      "pass": true,
+      "observations": [
+        {
+          "label": "latch-0-0-0-carry",
+          "address": 208,
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-0-0-0-byte",
+          "address": 39,
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-0-0-0-enabled",
+          "address": 168,
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-0-0-1-carry",
+          "address": 208,
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-0-0-1-byte",
+          "address": 39,
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-0-0-1-enabled",
+          "address": 168,
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-0-4-0-carry",
+          "address": 208,
+          "expected": [
+            1
+          ],
+          "actual": [
+            1
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-0-4-0-byte",
+          "address": 39,
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-0-4-0-enabled",
+          "address": 168,
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-0-4-1-carry",
+          "address": 208,
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-0-4-1-byte",
+          "address": 39,
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-0-4-1-enabled",
+          "address": 168,
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-0-251-0-carry",
+          "address": 208,
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-0-251-0-byte",
+          "address": 39,
+          "expected": [
+            251
+          ],
+          "actual": [
+            251
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-0-251-0-enabled",
+          "address": 168,
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-0-251-1-carry",
+          "address": 208,
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-0-251-1-byte",
+          "address": 39,
+          "expected": [
+            251
+          ],
+          "actual": [
+            251
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-0-251-1-enabled",
+          "address": 168,
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-0-255-0-carry",
+          "address": 208,
+          "expected": [
+            1
+          ],
+          "actual": [
+            1
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-0-255-0-byte",
+          "address": 39,
+          "expected": [
+            251
+          ],
+          "actual": [
+            251
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-0-255-0-enabled",
+          "address": 168,
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-0-255-1-carry",
+          "address": 208,
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-0-255-1-byte",
+          "address": 39,
+          "expected": [
+            251
+          ],
+          "actual": [
+            251
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-0-255-1-enabled",
+          "address": 168,
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-1-0-0-carry",
+          "address": 208,
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-1-0-0-byte",
+          "address": 39,
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-1-0-0-enabled",
+          "address": 168,
+          "expected": [
+            128
+          ],
+          "actual": [
+            128
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-1-0-1-carry",
+          "address": 208,
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-1-0-1-byte",
+          "address": 39,
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-1-0-1-enabled",
+          "address": 168,
+          "expected": [
+            128
+          ],
+          "actual": [
+            128
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-1-4-0-carry",
+          "address": 208,
+          "expected": [
+            1
+          ],
+          "actual": [
+            1
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-1-4-0-byte",
+          "address": 39,
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-1-4-0-enabled",
+          "address": 168,
+          "expected": [
+            128
+          ],
+          "actual": [
+            128
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-1-4-1-carry",
+          "address": 208,
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-1-4-1-byte",
+          "address": 39,
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-1-4-1-enabled",
+          "address": 168,
+          "expected": [
+            128
+          ],
+          "actual": [
+            128
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-1-251-0-carry",
+          "address": 208,
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-1-251-0-byte",
+          "address": 39,
+          "expected": [
+            251
+          ],
+          "actual": [
+            251
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-1-251-0-enabled",
+          "address": 168,
+          "expected": [
+            128
+          ],
+          "actual": [
+            128
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-1-251-1-carry",
+          "address": 208,
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-1-251-1-byte",
+          "address": 39,
+          "expected": [
+            251
+          ],
+          "actual": [
+            251
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-1-251-1-enabled",
+          "address": 168,
+          "expected": [
+            128
+          ],
+          "actual": [
+            128
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-1-255-0-carry",
+          "address": 208,
+          "expected": [
+            1
+          ],
+          "actual": [
+            1
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-1-255-0-byte",
+          "address": 39,
+          "expected": [
+            251
+          ],
+          "actual": [
+            251
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-1-255-0-enabled",
+          "address": 168,
+          "expected": [
+            128
+          ],
+          "actual": [
+            128
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-1-255-1-carry",
+          "address": 208,
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-1-255-1-byte",
+          "address": 39,
+          "expected": [
+            251
+          ],
+          "actual": [
+            251
+          ],
+          "pass": true
+        },
+        {
+          "label": "latch-1-255-1-enabled",
+          "address": 168,
+          "expected": [
+            128
+          ],
+          "actual": [
+            128
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 87,
+      "tested_stack_bytes": 8,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "stage-keyboard-ie0",
+      "pass": true,
+      "observations": [
+        {
+          "label": "fifo_with_guards",
+          "address": 4159,
+          "space": "xram",
+          "expected": [
+            165,
+            0,
+            241,
+            16,
+            47,
+            78,
+            109,
+            140,
+            171,
+            165
+          ],
+          "actual": [
+            165,
+            0,
+            241,
+            16,
+            47,
+            78,
+            109,
+            140,
+            171,
+            165
+          ],
+          "pass": true
+        },
+        {
+          "label": "accepted_snapshots",
+          "address": 2343,
+          "space": "xram",
+          "expected": [
+            0,
+            241,
+            16,
+            47,
+            78,
+            109,
+            140,
+            171,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155
+          ],
+          "actual": [
+            0,
+            241,
+            16,
+            47,
+            78,
+            109,
+            140,
+            171,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155
+          ],
+          "pass": true
+        },
+        {
+          "label": "lengths",
+          "address": 8713,
+          "space": "xram",
+          "expected": [
+            8,
+            65,
+            65
+          ],
+          "actual": [
+            8,
+            65,
+            65
+          ],
+          "pass": true
+        },
+        {
+          "label": "responses",
+          "address": 8705,
+          "space": "xram",
+          "expected": [
+            16,
+            18,
+            18
+          ],
+          "actual": [
+            16,
+            18,
+            18
+          ],
+          "pass": true
+        },
+        {
+          "label": "raw_state",
+          "address": 58,
+          "space": "iram",
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "interrupt_state",
+          "address": 168,
+          "space": "sfr",
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 89,
+      "tested_stack_bytes": 10,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "stage-keyboard-ie128",
+      "pass": true,
+      "observations": [
+        {
+          "label": "fifo_with_guards",
+          "address": 4159,
+          "space": "xram",
+          "expected": [
+            165,
+            0,
+            241,
+            16,
+            47,
+            78,
+            109,
+            140,
+            171,
+            165
+          ],
+          "actual": [
+            165,
+            0,
+            241,
+            16,
+            47,
+            78,
+            109,
+            140,
+            171,
+            165
+          ],
+          "pass": true
+        },
+        {
+          "label": "accepted_snapshots",
+          "address": 2343,
+          "space": "xram",
+          "expected": [
+            0,
+            241,
+            16,
+            47,
+            78,
+            109,
+            140,
+            171,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155
+          ],
+          "actual": [
+            0,
+            241,
+            16,
+            47,
+            78,
+            109,
+            140,
+            171,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155
+          ],
+          "pass": true
+        },
+        {
+          "label": "lengths",
+          "address": 8713,
+          "space": "xram",
+          "expected": [
+            8,
+            65,
+            65
+          ],
+          "actual": [
+            8,
+            65,
+            65
+          ],
+          "pass": true
+        },
+        {
+          "label": "responses",
+          "address": 8705,
+          "space": "xram",
+          "expected": [
+            16,
+            18,
+            18
+          ],
+          "actual": [
+            16,
+            18,
+            18
+          ],
+          "pass": true
+        },
+        {
+          "label": "raw_state",
+          "address": 58,
+          "space": "iram",
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "interrupt_state",
+          "address": 168,
+          "space": "sfr",
+          "expected": [
+            128
+          ],
+          "actual": [
+            128
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 89,
+      "tested_stack_bytes": 10,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "stage-raw-ie0",
+      "pass": true,
+      "observations": [
+        {
+          "label": "fifo_with_guards",
+          "address": 4287,
+          "space": "xram",
+          "expected": [
+            165,
+            0,
+            241,
+            16,
+            47,
+            78,
+            109,
+            140,
+            171,
+            202,
+            233,
+            8,
+            39,
+            70,
+            101,
+            132,
+            163,
+            194,
+            225,
+            0,
+            31,
+            62,
+            93,
+            124,
+            155,
+            186,
+            217,
+            248,
+            23,
+            54,
+            85,
+            116,
+            147,
+            165
+          ],
+          "actual": [
+            165,
+            0,
+            241,
+            16,
+            47,
+            78,
+            109,
+            140,
+            171,
+            202,
+            233,
+            8,
+            39,
+            70,
+            101,
+            132,
+            163,
+            194,
+            225,
+            0,
+            31,
+            62,
+            93,
+            124,
+            155,
+            186,
+            217,
+            248,
+            23,
+            54,
+            85,
+            116,
+            147,
+            165
+          ],
+          "pass": true
+        },
+        {
+          "label": "accepted_snapshots",
+          "address": 2343,
+          "space": "xram",
+          "expected": [
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155
+          ],
+          "actual": [
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155
+          ],
+          "pass": true
+        },
+        {
+          "label": "lengths",
+          "address": 8713,
+          "space": "xram",
+          "expected": [
+            65,
+            65,
+            32
+          ],
+          "actual": [
+            65,
+            65,
+            32
+          ],
+          "pass": true
+        },
+        {
+          "label": "responses",
+          "address": 8705,
+          "space": "xram",
+          "expected": [
+            18,
+            18,
+            16
+          ],
+          "actual": [
+            18,
+            18,
+            16
+          ],
+          "pass": true
+        },
+        {
+          "label": "raw_state",
+          "address": 58,
+          "space": "iram",
+          "expected": [
+            4
+          ],
+          "actual": [
+            4
+          ],
+          "pass": true
+        },
+        {
+          "label": "interrupt_state",
+          "address": 168,
+          "space": "sfr",
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 89,
+      "tested_stack_bytes": 10,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "stage-raw-ie128",
+      "pass": true,
+      "observations": [
+        {
+          "label": "fifo_with_guards",
+          "address": 4287,
+          "space": "xram",
+          "expected": [
+            165,
+            0,
+            241,
+            16,
+            47,
+            78,
+            109,
+            140,
+            171,
+            202,
+            233,
+            8,
+            39,
+            70,
+            101,
+            132,
+            163,
+            194,
+            225,
+            0,
+            31,
+            62,
+            93,
+            124,
+            155,
+            186,
+            217,
+            248,
+            23,
+            54,
+            85,
+            116,
+            147,
+            165
+          ],
+          "actual": [
+            165,
+            0,
+            241,
+            16,
+            47,
+            78,
+            109,
+            140,
+            171,
+            202,
+            233,
+            8,
+            39,
+            70,
+            101,
+            132,
+            163,
+            194,
+            225,
+            0,
+            31,
+            62,
+            93,
+            124,
+            155,
+            186,
+            217,
+            248,
+            23,
+            54,
+            85,
+            116,
+            147,
+            165
+          ],
+          "pass": true
+        },
+        {
+          "label": "accepted_snapshots",
+          "address": 2343,
+          "space": "xram",
+          "expected": [
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155
+          ],
+          "actual": [
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155
+          ],
+          "pass": true
+        },
+        {
+          "label": "lengths",
+          "address": 8713,
+          "space": "xram",
+          "expected": [
+            65,
+            65,
+            32
+          ],
+          "actual": [
+            65,
+            65,
+            32
+          ],
+          "pass": true
+        },
+        {
+          "label": "responses",
+          "address": 8705,
+          "space": "xram",
+          "expected": [
+            18,
+            18,
+            16
+          ],
+          "actual": [
+            18,
+            18,
+            16
+          ],
+          "pass": true
+        },
+        {
+          "label": "raw_state",
+          "address": 58,
+          "space": "iram",
+          "expected": [
+            4
+          ],
+          "actual": [
+            4
+          ],
+          "pass": true
+        },
+        {
+          "label": "interrupt_state",
+          "address": 168,
+          "space": "sfr",
+          "expected": [
+            128
+          ],
+          "actual": [
+            128
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 89,
+      "tested_stack_bytes": 10,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "stage-nkro-ie0",
+      "pass": true,
+      "observations": [
+        {
+          "label": "fifo_with_guards",
+          "address": 4223,
+          "space": "xram",
+          "expected": [
+            165,
+            6,
+            241,
+            16,
+            47,
+            78,
+            109,
+            140,
+            171,
+            202,
+            233,
+            8,
+            39,
+            70,
+            101,
+            132,
+            163,
+            194,
+            225,
+            0,
+            31,
+            62,
+            93,
+            124,
+            155,
+            186,
+            217,
+            248,
+            23,
+            54,
+            85,
+            116,
+            147,
+            165
+          ],
+          "actual": [
+            165,
+            6,
+            241,
+            16,
+            47,
+            78,
+            109,
+            140,
+            171,
+            202,
+            233,
+            8,
+            39,
+            70,
+            101,
+            132,
+            163,
+            194,
+            225,
+            0,
+            31,
+            62,
+            93,
+            124,
+            155,
+            186,
+            217,
+            248,
+            23,
+            54,
+            85,
+            116,
+            147,
+            165
+          ],
+          "pass": true
+        },
+        {
+          "label": "accepted_snapshots",
+          "address": 2343,
+          "space": "xram",
+          "expected": [
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            6,
+            241,
+            16,
+            47,
+            78,
+            109,
+            140,
+            171,
+            202,
+            233,
+            8,
+            39,
+            70,
+            101,
+            132,
+            163,
+            194,
+            225,
+            0,
+            31,
+            62,
+            93,
+            124,
+            155,
+            186,
+            217,
+            248,
+            23,
+            54,
+            85,
+            116,
+            147,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155
+          ],
+          "actual": [
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            6,
+            241,
+            16,
+            47,
+            78,
+            109,
+            140,
+            171,
+            202,
+            233,
+            8,
+            39,
+            70,
+            101,
+            132,
+            163,
+            194,
+            225,
+            0,
+            31,
+            62,
+            93,
+            124,
+            155,
+            186,
+            217,
+            248,
+            23,
+            54,
+            85,
+            116,
+            147,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155
+          ],
+          "pass": true
+        },
+        {
+          "label": "lengths",
+          "address": 8713,
+          "space": "xram",
+          "expected": [
+            65,
+            32,
+            65
+          ],
+          "actual": [
+            65,
+            32,
+            65
+          ],
+          "pass": true
+        },
+        {
+          "label": "responses",
+          "address": 8705,
+          "space": "xram",
+          "expected": [
+            18,
+            16,
+            18
+          ],
+          "actual": [
+            18,
+            16,
+            18
+          ],
+          "pass": true
+        },
+        {
+          "label": "raw_state",
+          "address": 58,
+          "space": "iram",
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "interrupt_state",
+          "address": 168,
+          "space": "sfr",
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 89,
+      "tested_stack_bytes": 10,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "stage-nkro-ie128",
+      "pass": true,
+      "observations": [
+        {
+          "label": "fifo_with_guards",
+          "address": 4223,
+          "space": "xram",
+          "expected": [
+            165,
+            6,
+            241,
+            16,
+            47,
+            78,
+            109,
+            140,
+            171,
+            202,
+            233,
+            8,
+            39,
+            70,
+            101,
+            132,
+            163,
+            194,
+            225,
+            0,
+            31,
+            62,
+            93,
+            124,
+            155,
+            186,
+            217,
+            248,
+            23,
+            54,
+            85,
+            116,
+            147,
+            165
+          ],
+          "actual": [
+            165,
+            6,
+            241,
+            16,
+            47,
+            78,
+            109,
+            140,
+            171,
+            202,
+            233,
+            8,
+            39,
+            70,
+            101,
+            132,
+            163,
+            194,
+            225,
+            0,
+            31,
+            62,
+            93,
+            124,
+            155,
+            186,
+            217,
+            248,
+            23,
+            54,
+            85,
+            116,
+            147,
+            165
+          ],
+          "pass": true
+        },
+        {
+          "label": "accepted_snapshots",
+          "address": 2343,
+          "space": "xram",
+          "expected": [
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            6,
+            241,
+            16,
+            47,
+            78,
+            109,
+            140,
+            171,
+            202,
+            233,
+            8,
+            39,
+            70,
+            101,
+            132,
+            163,
+            194,
+            225,
+            0,
+            31,
+            62,
+            93,
+            124,
+            155,
+            186,
+            217,
+            248,
+            23,
+            54,
+            85,
+            116,
+            147,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155
+          ],
+          "actual": [
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            6,
+            241,
+            16,
+            47,
+            78,
+            109,
+            140,
+            171,
+            202,
+            233,
+            8,
+            39,
+            70,
+            101,
+            132,
+            163,
+            194,
+            225,
+            0,
+            31,
+            62,
+            93,
+            124,
+            155,
+            186,
+            217,
+            248,
+            23,
+            54,
+            85,
+            116,
+            147,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155
+          ],
+          "pass": true
+        },
+        {
+          "label": "lengths",
+          "address": 8713,
+          "space": "xram",
+          "expected": [
+            65,
+            32,
+            65
+          ],
+          "actual": [
+            65,
+            32,
+            65
+          ],
+          "pass": true
+        },
+        {
+          "label": "responses",
+          "address": 8705,
+          "space": "xram",
+          "expected": [
+            18,
+            16,
+            18
+          ],
+          "actual": [
+            18,
+            16,
+            18
+          ],
+          "pass": true
+        },
+        {
+          "label": "raw_state",
+          "address": 58,
+          "space": "iram",
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "interrupt_state",
+          "address": 168,
+          "space": "sfr",
+          "expected": [
+            128
+          ],
+          "actual": [
+            128
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 89,
+      "tested_stack_bytes": 10,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "stage-mouse-ie0",
+      "pass": true,
+      "observations": [
+        {
+          "label": "fifo_with_guards",
+          "address": 4223,
+          "space": "xram",
+          "expected": [
+            165,
+            2,
+            241,
+            16,
+            47,
+            78,
+            109,
+            165
+          ],
+          "actual": [
+            165,
+            2,
+            241,
+            16,
+            47,
+            78,
+            109,
+            165
+          ],
+          "pass": true
+        },
+        {
+          "label": "accepted_snapshots",
+          "address": 2343,
+          "space": "xram",
+          "expected": [
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            2,
+            241,
+            16,
+            47,
+            78,
+            109,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155
+          ],
+          "actual": [
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            2,
+            241,
+            16,
+            47,
+            78,
+            109,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155
+          ],
+          "pass": true
+        },
+        {
+          "label": "lengths",
+          "address": 8713,
+          "space": "xram",
+          "expected": [
+            65,
+            6,
+            65
+          ],
+          "actual": [
+            65,
+            6,
+            65
+          ],
+          "pass": true
+        },
+        {
+          "label": "responses",
+          "address": 8705,
+          "space": "xram",
+          "expected": [
+            18,
+            16,
+            18
+          ],
+          "actual": [
+            18,
+            16,
+            18
+          ],
+          "pass": true
+        },
+        {
+          "label": "raw_state",
+          "address": 58,
+          "space": "iram",
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "interrupt_state",
+          "address": 168,
+          "space": "sfr",
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 89,
+      "tested_stack_bytes": 10,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "stage-mouse-ie128",
+      "pass": true,
+      "observations": [
+        {
+          "label": "fifo_with_guards",
+          "address": 4223,
+          "space": "xram",
+          "expected": [
+            165,
+            2,
+            241,
+            16,
+            47,
+            78,
+            109,
+            165
+          ],
+          "actual": [
+            165,
+            2,
+            241,
+            16,
+            47,
+            78,
+            109,
+            165
+          ],
+          "pass": true
+        },
+        {
+          "label": "accepted_snapshots",
+          "address": 2343,
+          "space": "xram",
+          "expected": [
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            2,
+            241,
+            16,
+            47,
+            78,
+            109,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155
+          ],
+          "actual": [
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            2,
+            241,
+            16,
+            47,
+            78,
+            109,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155
+          ],
+          "pass": true
+        },
+        {
+          "label": "lengths",
+          "address": 8713,
+          "space": "xram",
+          "expected": [
+            65,
+            6,
+            65
+          ],
+          "actual": [
+            65,
+            6,
+            65
+          ],
+          "pass": true
+        },
+        {
+          "label": "responses",
+          "address": 8705,
+          "space": "xram",
+          "expected": [
+            18,
+            16,
+            18
+          ],
+          "actual": [
+            18,
+            16,
+            18
+          ],
+          "pass": true
+        },
+        {
+          "label": "raw_state",
+          "address": 58,
+          "space": "iram",
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "interrupt_state",
+          "address": 168,
+          "space": "sfr",
+          "expected": [
+            128
+          ],
+          "actual": [
+            128
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 89,
+      "tested_stack_bytes": 10,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "stage-system-ie0",
+      "pass": true,
+      "observations": [
+        {
+          "label": "fifo_with_guards",
+          "address": 4223,
+          "space": "xram",
+          "expected": [
+            165,
+            3,
+            241,
+            16,
+            165
+          ],
+          "actual": [
+            165,
+            3,
+            241,
+            16,
+            165
+          ],
+          "pass": true
+        },
+        {
+          "label": "accepted_snapshots",
+          "address": 2343,
+          "space": "xram",
+          "expected": [
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            3,
+            241,
+            16,
+            155,
+            155,
+            155
+          ],
+          "actual": [
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            3,
+            241,
+            16,
+            155,
+            155,
+            155
+          ],
+          "pass": true
+        },
+        {
+          "label": "lengths",
+          "address": 8713,
+          "space": "xram",
+          "expected": [
+            65,
+            3,
+            65
+          ],
+          "actual": [
+            65,
+            3,
+            65
+          ],
+          "pass": true
+        },
+        {
+          "label": "responses",
+          "address": 8705,
+          "space": "xram",
+          "expected": [
+            18,
+            16,
+            18
+          ],
+          "actual": [
+            18,
+            16,
+            18
+          ],
+          "pass": true
+        },
+        {
+          "label": "raw_state",
+          "address": 58,
+          "space": "iram",
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "interrupt_state",
+          "address": 168,
+          "space": "sfr",
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 89,
+      "tested_stack_bytes": 10,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "stage-system-ie128",
+      "pass": true,
+      "observations": [
+        {
+          "label": "fifo_with_guards",
+          "address": 4223,
+          "space": "xram",
+          "expected": [
+            165,
+            3,
+            241,
+            16,
+            165
+          ],
+          "actual": [
+            165,
+            3,
+            241,
+            16,
+            165
+          ],
+          "pass": true
+        },
+        {
+          "label": "accepted_snapshots",
+          "address": 2343,
+          "space": "xram",
+          "expected": [
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            3,
+            241,
+            16,
+            155,
+            155,
+            155
+          ],
+          "actual": [
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            3,
+            241,
+            16,
+            155,
+            155,
+            155
+          ],
+          "pass": true
+        },
+        {
+          "label": "lengths",
+          "address": 8713,
+          "space": "xram",
+          "expected": [
+            65,
+            3,
+            65
+          ],
+          "actual": [
+            65,
+            3,
+            65
+          ],
+          "pass": true
+        },
+        {
+          "label": "responses",
+          "address": 8705,
+          "space": "xram",
+          "expected": [
+            18,
+            16,
+            18
+          ],
+          "actual": [
+            18,
+            16,
+            18
+          ],
+          "pass": true
+        },
+        {
+          "label": "raw_state",
+          "address": 58,
+          "space": "iram",
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "interrupt_state",
+          "address": 168,
+          "space": "sfr",
+          "expected": [
+            128
+          ],
+          "actual": [
+            128
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 89,
+      "tested_stack_bytes": 10,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "stage-consumer-ie0",
+      "pass": true,
+      "observations": [
+        {
+          "label": "fifo_with_guards",
+          "address": 4223,
+          "space": "xram",
+          "expected": [
+            165,
+            4,
+            241,
+            16,
+            165
+          ],
+          "actual": [
+            165,
+            4,
+            241,
+            16,
+            165
+          ],
+          "pass": true
+        },
+        {
+          "label": "accepted_snapshots",
+          "address": 2343,
+          "space": "xram",
+          "expected": [
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            4,
+            241,
+            16
+          ],
+          "actual": [
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            4,
+            241,
+            16
+          ],
+          "pass": true
+        },
+        {
+          "label": "lengths",
+          "address": 8713,
+          "space": "xram",
+          "expected": [
+            65,
+            3,
+            65
+          ],
+          "actual": [
+            65,
+            3,
+            65
+          ],
+          "pass": true
+        },
+        {
+          "label": "responses",
+          "address": 8705,
+          "space": "xram",
+          "expected": [
+            18,
+            16,
+            18
+          ],
+          "actual": [
+            18,
+            16,
+            18
+          ],
+          "pass": true
+        },
+        {
+          "label": "raw_state",
+          "address": 58,
+          "space": "iram",
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "interrupt_state",
+          "address": 168,
+          "space": "sfr",
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 89,
+      "tested_stack_bytes": 10,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "stage-consumer-ie128",
+      "pass": true,
+      "observations": [
+        {
+          "label": "fifo_with_guards",
+          "address": 4223,
+          "space": "xram",
+          "expected": [
+            165,
+            4,
+            241,
+            16,
+            165
+          ],
+          "actual": [
+            165,
+            4,
+            241,
+            16,
+            165
+          ],
+          "pass": true
+        },
+        {
+          "label": "accepted_snapshots",
+          "address": 2343,
+          "space": "xram",
+          "expected": [
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            4,
+            241,
+            16
+          ],
+          "actual": [
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            155,
+            4,
+            241,
+            16
+          ],
+          "pass": true
+        },
+        {
+          "label": "lengths",
+          "address": 8713,
+          "space": "xram",
+          "expected": [
+            65,
+            3,
+            65
+          ],
+          "actual": [
+            65,
+            3,
+            65
+          ],
+          "pass": true
+        },
+        {
+          "label": "responses",
+          "address": 8705,
+          "space": "xram",
+          "expected": [
+            18,
+            16,
+            18
+          ],
+          "actual": [
+            18,
+            16,
+            18
+          ],
+          "pass": true
+        },
+        {
+          "label": "raw_state",
+          "address": 58,
+          "space": "iram",
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "interrupt_state",
+          "address": 168,
+          "space": "sfr",
+          "expected": [
+            128
+          ],
+          "actual": [
+            128
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 89,
+      "tested_stack_bytes": 10,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "keyboard-release-after-busy",
+      "pass": true,
+      "observations": [
+        {
+          "label": "busy_keeps_accepted_down",
+          "address": 4160,
+          "space": "xram",
+          "expected": [
+            0,
+            0,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            0,
+            0,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "current_is_released",
+          "address": 3900,
+          "space": "xram",
+          "expected": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "late_in_publishes_release",
+          "address": 4160,
+          "space": "xram",
+          "expected": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "release_queued",
+          "address": 8705,
+          "space": "xram",
+          "expected": [
+            16
+          ],
+          "actual": [
+            16
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 95,
+      "tested_stack_bytes": 16,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "keyboard-latest-pending-wins",
+      "pass": true,
+      "observations": [
+        {
+          "label": "intermediate_not_published",
+          "address": 4160,
+          "space": "xram",
+          "expected": [
+            0,
+            0,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            0,
+            0,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "latest_b_published",
+          "address": 4160,
+          "space": "xram",
+          "expected": [
+            0,
+            0,
+            0,
+            5,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            0,
+            0,
+            0,
+            5,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 95,
+      "tested_stack_bytes": 16,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "consumer-release-after-busy",
+      "pass": true,
+      "observations": [
+        {
+          "label": "busy_keeps_accepted_down",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            4,
+            233,
+            0
+          ],
+          "actual": [
+            4,
+            233,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "late_in_publishes_release",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            4,
+            0,
+            0
+          ],
+          "actual": [
+            4,
+            0,
+            0
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 95,
+      "tested_stack_bytes": 16,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "consumer-ordered-backlog",
+      "pass": true,
+      "observations": [
+        {
+          "label": "held",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            4,
+            233,
+            0
+          ],
+          "actual": [
+            4,
+            233,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "release_first",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            4,
+            0,
+            0
+          ],
+          "actual": [
+            4,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "new_press",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            4,
+            234,
+            0
+          ],
+          "actual": [
+            4,
+            234,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "released",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            4,
+            0,
+            0
+          ],
+          "actual": [
+            4,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "done",
+          "address": 26,
+          "space": "iram",
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 95,
+      "tested_stack_bytes": 16,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "consumer-reset-before-retry",
+      "pass": true,
+      "observations": [
+        {
+          "label": "old_fifo",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            4,
+            233,
+            0
+          ],
+          "actual": [
+            4,
+            233,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "still_empty",
+          "address": 8706,
+          "space": "xram",
+          "expected": [
+            18
+          ],
+          "actual": [
+            18
+          ],
+          "pass": true
+        },
+        {
+          "label": "released",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            4,
+            0,
+            0
+          ],
+          "actual": [
+            4,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "done",
+          "address": 26,
+          "space": "iram",
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 95,
+      "tested_stack_bytes": 16,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "system-release-after-busy",
+      "pass": true,
+      "observations": [
+        {
+          "label": "busy_keeps_accepted_down",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            3,
+            129,
+            0
+          ],
+          "actual": [
+            3,
+            129,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "late_in_publishes_release",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            3,
+            0,
+            0
+          ],
+          "actual": [
+            3,
+            0,
+            0
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 95,
+      "tested_stack_bytes": 16,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "system-ordered-backlog",
+      "pass": true,
+      "observations": [
+        {
+          "label": "held",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            3,
+            129,
+            0
+          ],
+          "actual": [
+            3,
+            129,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "release_first",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            3,
+            0,
+            0
+          ],
+          "actual": [
+            3,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "new_press",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            3,
+            130,
+            0
+          ],
+          "actual": [
+            3,
+            130,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "released",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            3,
+            0,
+            0
+          ],
+          "actual": [
+            3,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "done",
+          "address": 26,
+          "space": "iram",
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 95,
+      "tested_stack_bytes": 16,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "system-reset-before-retry",
+      "pass": true,
+      "observations": [
+        {
+          "label": "old_fifo",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            3,
+            129,
+            0
+          ],
+          "actual": [
+            3,
+            129,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "still_empty",
+          "address": 8706,
+          "space": "xram",
+          "expected": [
+            18
+          ],
+          "actual": [
+            18
+          ],
+          "pass": true
+        },
+        {
+          "label": "released",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            3,
+            0,
+            0
+          ],
+          "actual": [
+            3,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "done",
+          "address": 26,
+          "space": "iram",
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 95,
+      "tested_stack_bytes": 16,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "shared-independent-pending-releases",
+      "pass": true,
+      "observations": [
+        {
+          "label": "both_releases_wait",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            3,
+            129,
+            0
+          ],
+          "actual": [
+            3,
+            129,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "system_release",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            3,
+            0,
+            0
+          ],
+          "actual": [
+            3,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "consumer_release_next",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            4,
+            0,
+            0
+          ],
+          "actual": [
+            4,
+            0,
+            0
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 95,
+      "tested_stack_bytes": 16,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "consumer-latest-pending-wins",
+      "pass": true,
+      "observations": [
+        {
+          "label": "only_latest_usage_retried",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            4,
+            234,
+            0
+          ],
+          "actual": [
+            4,
+            234,
+            0
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 95,
+      "tested_stack_bytes": 16,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "ordered-backlog-ep1",
+      "pass": true,
+      "observations": [
+        {
+          "label": "press_in_fifo",
+          "address": 4160,
+          "space": "xram",
+          "expected": [
+            0,
+            0,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            0,
+            0,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "first_release_queued",
+          "address": 26,
+          "space": "iram",
+          "expected": [
+            1
+          ],
+          "actual": [
+            1
+          ],
+          "pass": true
+        },
+        {
+          "label": "release_before_new_press",
+          "address": 4160,
+          "space": "xram",
+          "expected": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "press_still_queued",
+          "address": 26,
+          "space": "iram",
+          "expected": [
+            1
+          ],
+          "actual": [
+            1
+          ],
+          "pass": true
+        },
+        {
+          "label": "new_press",
+          "address": 4160,
+          "space": "xram",
+          "expected": [
+            0,
+            0,
+            5,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            0,
+            0,
+            5,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "new_release",
+          "address": 4160,
+          "space": "xram",
+          "expected": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "both_sent",
+          "address": 26,
+          "space": "iram",
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 97,
+      "tested_stack_bytes": 18,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "ordered-backlog-ep2",
+      "pass": true,
+      "observations": [
+        {
+          "label": "press_in_fifo",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            6,
+            0,
+            16,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            6,
+            0,
+            16,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "first_release_queued",
+          "address": 26,
+          "space": "iram",
+          "expected": [
+            2
+          ],
+          "actual": [
+            2
+          ],
+          "pass": true
+        },
+        {
+          "label": "release_before_new_press",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            6,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            6,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "press_still_queued",
+          "address": 26,
+          "space": "iram",
+          "expected": [
+            2
+          ],
+          "actual": [
+            2
+          ],
+          "pass": true
+        },
+        {
+          "label": "new_press",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            6,
+            0,
+            32,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            6,
+            0,
+            32,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "new_release",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            6,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            6,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "both_sent",
+          "address": 26,
+          "space": "iram",
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 97,
+      "tested_stack_bytes": 18,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "mode-toggle-busy-ep1",
+      "pass": true,
+      "observations": [
+        {
+          "label": "accepted_before_toggle",
+          "address": 4160,
+          "space": "xram",
+          "expected": [
+            0,
+            0,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            0,
+            0,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "mode_changed",
+          "address": 3057,
+          "space": "xram",
+          "expected": [
+            128,
+            0
+          ],
+          "actual": [
+            128,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "busy_still_down",
+          "address": 4160,
+          "space": "xram",
+          "expected": [
+            0,
+            0,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            0,
+            0,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "wrong_endpoint_untouched",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165
+          ],
+          "actual": [
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165
+          ],
+          "pass": true
+        },
+        {
+          "label": "release_on_original_endpoint",
+          "address": 4160,
+          "space": "xram",
+          "expected": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "original_endpoint_published",
+          "address": 8705,
+          "space": "xram",
+          "expected": [
+            16
+          ],
+          "actual": [
+            16
+          ],
+          "pass": true
+        },
+        {
+          "label": "other_endpoint_ready",
+          "address": 8706,
+          "space": "xram",
+          "expected": [
+            18
+          ],
+          "actual": [
+            18
+          ],
+          "pass": true
+        },
+        {
+          "label": "pending_cleared",
+          "address": 26,
+          "space": "iram",
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 118,
+      "tested_stack_bytes": 39,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "mode-toggle-busy-ep2",
+      "pass": true,
+      "observations": [
+        {
+          "label": "accepted_before_toggle",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            6,
+            0,
+            16,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            6,
+            0,
+            16,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "mode_changed",
+          "address": 3057,
+          "space": "xram",
+          "expected": [
+            0,
+            0
+          ],
+          "actual": [
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "busy_still_down",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            6,
+            0,
+            16,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            6,
+            0,
+            16,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "wrong_endpoint_untouched",
+          "address": 4160,
+          "space": "xram",
+          "expected": [
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165
+          ],
+          "actual": [
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165,
+            165
+          ],
+          "pass": true
+        },
+        {
+          "label": "release_on_original_endpoint",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            6,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            6,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "original_endpoint_published",
+          "address": 8706,
+          "space": "xram",
+          "expected": [
+            16
+          ],
+          "actual": [
+            16
+          ],
+          "pass": true
+        },
+        {
+          "label": "other_endpoint_ready",
+          "address": 8705,
+          "space": "xram",
+          "expected": [
+            18
+          ],
+          "actual": [
+            18
+          ],
+          "pass": true
+        },
+        {
+          "label": "pending_cleared",
+          "address": 26,
+          "space": "iram",
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 118,
+      "tested_stack_bytes": 39,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "set-protocol-ep1-held",
+      "pass": true,
+      "observations": [
+        {
+          "label": "down_in_fifo",
+          "address": 4160,
+          "space": "xram",
+          "expected": [
+            0,
+            0,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            0,
+            0,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "protocol_changed",
+          "address": 3881,
+          "space": "xram",
+          "expected": [
+            1
+          ],
+          "actual": [
+            1
+          ],
+          "pass": true
+        },
+        {
+          "label": "no_early_publish",
+          "address": 4160,
+          "space": "xram",
+          "expected": [
+            0,
+            0,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            0,
+            0,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "still_busy",
+          "address": 4160,
+          "space": "xram",
+          "expected": [
+            0,
+            0,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            0,
+            0,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "release_after_completion",
+          "address": 4160,
+          "space": "xram",
+          "expected": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "both_reports_done",
+          "address": 26,
+          "space": "iram",
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "bitmap_cleared",
+          "address": 3900,
+          "space": "xram",
+          "expected": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 95,
+      "tested_stack_bytes": 16,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "set-protocol-ep1-pending",
+      "pass": true,
+      "observations": [
+        {
+          "label": "down_in_fifo",
+          "address": 4160,
+          "space": "xram",
+          "expected": [
+            0,
+            0,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            0,
+            0,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "protocol_changed",
+          "address": 3881,
+          "space": "xram",
+          "expected": [
+            1
+          ],
+          "actual": [
+            1
+          ],
+          "pass": true
+        },
+        {
+          "label": "no_early_publish",
+          "address": 4160,
+          "space": "xram",
+          "expected": [
+            0,
+            0,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            0,
+            0,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "still_busy",
+          "address": 4160,
+          "space": "xram",
+          "expected": [
+            0,
+            0,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            0,
+            0,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "release_after_completion",
+          "address": 4160,
+          "space": "xram",
+          "expected": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "both_reports_done",
+          "address": 26,
+          "space": "iram",
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "bitmap_cleared",
+          "address": 3900,
+          "space": "xram",
+          "expected": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 95,
+      "tested_stack_bytes": 16,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "set-protocol-ep2-held",
+      "pass": true,
+      "observations": [
+        {
+          "label": "down_in_fifo",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            6,
+            0,
+            16,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            6,
+            0,
+            16,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "protocol_changed",
+          "address": 3881,
+          "space": "xram",
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "no_early_publish",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            6,
+            0,
+            16,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            6,
+            0,
+            16,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "still_busy",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            6,
+            0,
+            16,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            6,
+            0,
+            16,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "release_after_completion",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            6,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            6,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "both_reports_done",
+          "address": 26,
+          "space": "iram",
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "bitmap_cleared",
+          "address": 3900,
+          "space": "xram",
+          "expected": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 95,
+      "tested_stack_bytes": 16,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "set-protocol-ep2-pending",
+      "pass": true,
+      "observations": [
+        {
+          "label": "down_in_fifo",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            6,
+            0,
+            16,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            6,
+            0,
+            16,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "protocol_changed",
+          "address": 3881,
+          "space": "xram",
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "no_early_publish",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            6,
+            0,
+            16,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            6,
+            0,
+            16,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "still_busy",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            6,
+            0,
+            16,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            6,
+            0,
+            16,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "release_after_completion",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            6,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            6,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "both_reports_done",
+          "address": 26,
+          "space": "iram",
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "bitmap_cleared",
+          "address": 3900,
+          "space": "xram",
+          "expected": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 95,
+      "tested_stack_bytes": 16,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "nkro-before-system",
+      "pass": true,
+      "observations": [
+        {
+          "label": "ctrl_accepted",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            6,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            6,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "ctrl_released",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            6,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            6,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "extra_accepted",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            3,
+            129,
+            0
+          ],
+          "actual": [
+            3,
+            129,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "extra_released",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            3,
+            0,
+            0
+          ],
+          "actual": [
+            3,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "done",
+          "address": 26,
+          "space": "iram",
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 95,
+      "tested_stack_bytes": 16,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "nkro-before-consumer",
+      "pass": true,
+      "observations": [
+        {
+          "label": "ctrl_accepted",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            6,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            6,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "ctrl_released",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            6,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            6,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "extra_accepted",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            4,
+            233,
+            0
+          ],
+          "actual": [
+            4,
+            233,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "extra_released",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            4,
+            0,
+            0
+          ],
+          "actual": [
+            4,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "done",
+          "address": 26,
+          "space": "iram",
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 95,
+      "tested_stack_bytes": 16,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "nkro-before-mouse",
+      "pass": true,
+      "observations": [
+        {
+          "label": "ctrl_accepted",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            6,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            6,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "button_deferred",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            6,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            6,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "ctrl_released",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            6,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            6,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "button_accepted",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            2,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            2,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "button_released",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "done",
+          "address": 26,
+          "space": "iram",
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 95,
+      "tested_stack_bytes": 16,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "mouse-release-behind-system",
+      "pass": true,
+      "observations": [
+        {
+          "label": "button_held",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            2,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            2,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "button_deferred",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            2,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            2,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "other_accepted",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            3,
+            129,
+            0
+          ],
+          "actual": [
+            3,
+            129,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "still_busy",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            3,
+            129,
+            0
+          ],
+          "actual": [
+            3,
+            129,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "button_released",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "other_released",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            3,
+            0,
+            0
+          ],
+          "actual": [
+            3,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "done",
+          "address": 26,
+          "space": "iram",
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 95,
+      "tested_stack_bytes": 16,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "mouse-release-behind-consumer",
+      "pass": true,
+      "observations": [
+        {
+          "label": "button_held",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            2,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            2,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "button_deferred",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            2,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            2,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "other_accepted",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            4,
+            233,
+            0
+          ],
+          "actual": [
+            4,
+            233,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "still_busy",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            4,
+            233,
+            0
+          ],
+          "actual": [
+            4,
+            233,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "button_released",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "other_released",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            4,
+            0,
+            0
+          ],
+          "actual": [
+            4,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "done",
+          "address": 26,
+          "space": "iram",
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 95,
+      "tested_stack_bytes": 16,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "mouse-release-behind-nkro",
+      "pass": true,
+      "observations": [
+        {
+          "label": "button_held",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            2,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            2,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "button_deferred",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            2,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            2,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "other_accepted",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            6,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            6,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "still_busy",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            6,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            6,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "button_released",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "other_released",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            6,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            6,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "done",
+          "address": 26,
+          "space": "iram",
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 95,
+      "tested_stack_bytes": 16,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "resume-releases-nkro",
+      "pass": true,
+      "observations": [
+        {
+          "label": "suspended",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            6,
+            0,
+            16,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            6,
+            0,
+            16,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "waiting_for_reset",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            6,
+            0,
+            16,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            6,
+            0,
+            16,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "zero_bitmap",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            6,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            6,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "completed",
+          "address": 26,
+          "space": "iram",
+          "expected": [
+            0
+          ],
+          "actual": [
+            0
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 95,
+      "tested_stack_bytes": 16,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "nkro-release-after-busy",
+      "pass": true,
+      "observations": [
+        {
+          "label": "busy_keeps_nkro_down",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            6,
+            0,
+            16,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            6,
+            0,
+            16,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "nkro_release_retried",
+          "address": 4224,
+          "space": "xram",
+          "expected": [
+            6,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            6,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 95,
+      "tested_stack_bytes": 16,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "reset-discards-stale-pending",
+      "pass": true,
+      "observations": [
+        {
+          "label": "reset_guard_preserves_old_fifo",
+          "address": 4160,
+          "space": "xram",
+          "expected": [
+            0,
+            0,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            0,
+            0,
+            4,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "no_stale_publication",
+          "address": 8705,
+          "space": "xram",
+          "expected": [
+            18
+          ],
+          "actual": [
+            18
+          ],
+          "pass": true
+        },
+        {
+          "label": "cleanup_publishes_release",
+          "address": 4160,
+          "space": "xram",
+          "expected": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        },
+        {
+          "label": "latest_cache_reset",
+          "address": 1979,
+          "space": "xram",
+          "expected": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 95,
+      "tested_stack_bytes": 16,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "suspend-resume-discards-stale-pending",
+      "pass": true,
+      "observations": [
+        {
+          "label": "suspended_no_publication",
+          "address": 8705,
+          "space": "xram",
+          "expected": [
+            18
+          ],
+          "actual": [
+            18
+          ],
+          "pass": true
+        },
+        {
+          "label": "resume_waits_for_cleanup",
+          "address": 8705,
+          "space": "xram",
+          "expected": [
+            18
+          ],
+          "actual": [
+            18
+          ],
+          "pass": true
+        },
+        {
+          "label": "resume_clears_latest",
+          "address": 4160,
+          "space": "xram",
+          "expected": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 95,
+      "tested_stack_bytes": 16,
+      "fixture_auto_shift": "disabled-default"
+    },
+    {
+      "name": "unconfigured-no-publication",
+      "pass": true,
+      "observations": [
+        {
+          "label": "not_configured",
+          "address": 8705,
+          "space": "xram",
+          "expected": [
+            18
+          ],
+          "actual": [
+            18
+          ],
+          "pass": true
+        },
+        {
+          "label": "configured_retries_latest",
+          "address": 4160,
+          "space": "xram",
+          "expected": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pass": true
+        }
+      ],
+      "peak_sp": 95,
+      "tested_stack_bytes": 16,
+      "fixture_auto_shift": "disabled-default"
+    }
+  ]
+}

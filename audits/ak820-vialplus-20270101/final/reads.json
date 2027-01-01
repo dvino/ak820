@@ -1,0 +1,30 @@
+{
+  "format": "ak820-callee-check-1",
+  "runner_sha256": "d64aeec9dc535bc7b22c01ea19cfe4a98f8e6ec09006809b1cba5586892431d6",
+  "simulator_sha256": "61b7a6a84d3f5702c7e45df5b019cf0610d13f9d74046e69820291290d1e5cdd",
+  "identities": [
+    {
+      "ihx_sha256": "becaa65f248cb2fc4044ce736382824cda25ccb8e4fbe870c35db782d76bb261",
+      "map_sha256": "1e2a496b17ab8d3e5d0c5eaa022a7af0250fd6b6a43ea820ac37032c9d38b21b",
+      "mem_sha256": "3042790466bc9fb9a2cec49f64b80103b50c6918880086df2089f68261456477"
+    },
+    {
+      "ihx_sha256": "b783d63e1aa90b15598f4071be77895f7a3610fea2ce7768e575735118ed5c1d",
+      "map_sha256": "a7dd3ccade21c24371a5330727e48d783daec17c34ab9b207b45539e4fc31913",
+      "mem_sha256": "0c3ac7688d099ee45d409b851df1d2940c2567768f6c90747c97d4f115e4fe8a"
+    }
+  ],
+  "instructions": 521,
+  "movc": {
+    "read_offset": 1
+  },
+  "cases_per_image": {
+    "offset_0": 6147,
+    "offset_8": 6147,
+    "rules": 480,
+    "deactivation": 16
+  },
+  "hardware_validated": false,
+  "physical_device_commands": 0,
+  "passed": true
+}

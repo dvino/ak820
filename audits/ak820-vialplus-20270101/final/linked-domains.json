@@ -1,0 +1,43 @@
+{
+  "identities": [
+    {
+      "ihx_sha256": "9fd8fb374ed5ba33bcc044d14e54ae9f036e1ada996bed57fce8ca0831103365",
+      "map_sha256": "77e68a58b2ed0f9f9924369e1d795fee301093d2d8db98c1c6610c2701724f54",
+      "mem_sha256": "60fd59b3cb01ab749e90dc1eb8f6d00a2961aca3c5025ec00dbaa818e7678ea2"
+    },
+    {
+      "ihx_sha256": "b783d63e1aa90b15598f4071be77895f7a3610fea2ce7768e575735118ed5c1d",
+      "map_sha256": "a7dd3ccade21c24371a5330727e48d783daec17c34ab9b207b45539e4fc31913",
+      "mem_sha256": "0c3ac7688d099ee45d409b851df1d2940c2567768f6c90747c97d4f115e4fe8a"
+    }
+  ],
+  "runner": "6d70410b728f8dd1b275cb763d6dc424a066247eeb6e67c91c021a74f3f484fa",
+  "simulator": "61b7a6a84d3f5702c7e45df5b019cf0610d13f9d74046e69820291290d1e5cdd",
+  "hardware_validated": false,
+  "reference_sha256": "30119221e2160f03095c75162378e0213f23c6355b2a9e54839dafb981b55d7d",
+  "tests": {
+    "combo_and_tap_dance": {
+      "cases_per_image": 65536,
+      "accepted": [
+        5672,
+        5751
+      ],
+      "sha256": [
+        "790970bf7f319c39b64500543fdc4179807bc47d43d06d1859322c2449655b75",
+        "ccf34e2ddfdc84ad1b0786f0b0d0aee1bcd480eec91575afecd774e0f1002929"
+      ]
+    },
+    "override_replacement": {
+      "cases_per_image": 65536,
+      "accepted": [
+        5153,
+        5191
+      ],
+      "sha256": [
+        "4ae7a099d160eb50a3689e05efaf12d1fc647c4c5248fdb57409f31e46d2508e",
+        "c7c33abc4d3a7243d48ac4ff48050e833c444514bb9e3e402044c4e62b9bb86f"
+      ]
+    }
+  },
+  "passed": true
+}

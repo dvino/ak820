@@ -14,6 +14,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import struct
 import sys
 import tempfile
 
@@ -29,6 +30,8 @@ import ak820_leader_marker
 
 FORMAT = 'ak820-settings-backup-1'
 FORMAT_V2 = 'ak820-settings-backup-2'
+# Replace with the reviewed beta.1 IHX digest after the exact image is built.
+EXPANDED_ACTIONS_IHX = '812c84353b2756f1739bf905368555fb204f5fa1821d396c11d1138e93cef82b'
 SUPPORTED_IHX = 'f1c4347e60ca5f7ea6c557debe60272259f4ddf9acfac9897fa992210bf7ef2e'
 SUPPORTED_IMAGES = (
     (SUPPORTED_IHX, '6ff7b1653925da7dc12bdb6f7ef5fc1dc4319c5b931def50c68b9cf45c4054d7'),
@@ -434,11 +437,39 @@ def combo_settings(nvm, version=1):
 def _validate_combo_actions(combos, image):
     for entry in combos['entries_hex']:
         output = int.from_bytes(bytes.fromhex(entry)[8:10], 'little')
+        if image.get('ihx_sha256') == EXPANDED_ACTIONS_IHX:
+            continue
+        require(all(value == 0 or 4 <= value <= 0xA4 for value in struct.unpack('<4H', bytes.fromhex(entry)[:8])),
+                'Combo inputs are unsupported by the exact image')
+        require(_legacy_generated_output(output), 'Combo output is unsupported by the exact image')
         require(not 0xA8 <= output <= 0xC2 or image.get('combo_media') is True, 'Media Combo is unsupported by the exact image')
         require(not 0xCD <= output <= 0xDF or 'mouse-keys' in image.get('combo_actions', []),
                 'Mouse Keys Combo is unsupported by the exact image')
         require(output != 0x7C73 or 'caps-word-toggle' in image.get('combo_actions', []),
                 'Caps Word Combo is unsupported by the exact image')
+
+
+def _legacy_generated_output(code):
+    return (code == 0 or (0 <= code < 0x2000 and
+            (4 <= (code & 255) <= 0xa4 or 0xe0 <= (code & 255) <= 0xe7))
+            or 0xa8 <= code <= 0xc2 or 0xcd <= code <= 0xdf or code == 0x7c73
+            or 0x5000 <= code < 0x50c0 or (0x5200 <= code < 0x5280 and (code & 31) < 6))
+
+
+def _validate_extension_actions(data, image):
+    if image.get('ihx_sha256') == EXPANDED_ACTIONS_IHX:
+        return
+    for entry in data['tap_dance']:
+        require(all(_legacy_generated_output(code) for code in struct.unpack('<5H', bytes.fromhex(entry))[:4]),
+                'Tap Dance output is unsupported by the exact image')
+    for entry in data['key_overrides']:
+        replacement = int.from_bytes(bytes.fromhex(entry)[2:4], 'little')
+        require(replacement == 0 or (replacement < 0x2000 and 4 <= (replacement & 255) <= 0xa4),
+                'Key Override output is unsupported by the exact image')
+    for entry in data['alt_repeat_keys']:
+        for code in struct.unpack('<HHBB', bytes.fromhex(entry))[:2]:
+            require(code == 0 or (code < 0x5000 and 4 <= (code & 255) <= 0xa4),
+                    'Alt Repeat output is unsupported by the exact image')
 
 
 def _combo_capable(profile, identity=None):
@@ -573,6 +604,7 @@ def capture_settings(api, profile):
     settings = settings_from_nvm(nvm, current, combos=_combo_capable(profile, _rom_identity(rom, profile)['ihx_sha256']), direct_capable=image.get('direct_protocol') == 1, settings_version=image.get('settings_record_version', 1), default_leader=image.get('leader_default', {}).get('milliseconds'))
     if 'combos' in settings:
         _validate_combo_actions(settings['combos'], image)
+    _validate_extension_actions(settings['extensions'], image)
     _check_getters(api, settings, _rom_identity(rom, profile))
     require(api.read_nvm() == nvm, 'NVM changed during getters; export is not a firmware freeze')
     require(api.rgb_mode() == current, 'RGB changed during export')
@@ -707,6 +739,7 @@ def validate_backup(path, profile, expected_identity=None, *, retain_files=False
                         'Unsupported macro layer tap keycode in backup source macro')
     if 'combos' in expected:
         _validate_combo_actions(expected['combos'], image)
+    _validate_extension_actions(expected['extensions'], image)
     require(_comparison_bytes(settings) == _comparison_bytes(expected), 'Settings JSON differs from validated NVM or RGB contract')
     result = {'path': path, 'identity': identity, 'manifest': manifest, 'settings': expected,
               'rom': rom, 'nvm': nvm, 'source_identity': (source_ihx, source_code),
@@ -780,6 +813,16 @@ def keycode_supported(code, *, features=(), compact_controls_version=2):
 
 def image_keycode_supported(code, image, *, context='matrix'):
     require(context in ('matrix', 'encoder', 'macro', 'macro-tap', 'macro-down', 'macro-up'), 'Unknown keycode source')
+    if type(code) is not int or not 0 <= code <= 65535:
+        return False
+    if image.get('ihx_sha256') == EXPANDED_ACTIONS_IHX:
+        if 0x7C13 <= code <= 0x7C15 and context == 'encoder':
+            return 'auto-shift' in image.get('features', ())
+        if (0x7C10 <= code <= 0x7C12 or 0x7C53 <= code <= 0x7C57 or
+                0x7C70 <= code <= 0x7C72):
+            return 'dynamic-macros' in image.get('features', ()) and context in ('matrix', 'encoder')
+        if 0x782B <= code <= 0x782D:
+            return True
     if macro_layer_tap_keycode(code) and (context != 'matrix' or image.get('macro_layer_tap') is not True):
         return False
     if not keycode_supported(code, features=image.get('features', ()), compact_controls_version=image.get('compact_controls_version', 1)):
@@ -879,6 +922,7 @@ def _plan_restore_prepared(backup, profile, target_nvm, target_schema, images, t
                 all(v == bytes(10).hex() for kind in ('tap_dance','key_overrides') for v in extension_data[kind]),
                 'Legacy backup cannot overwrite nondefault target extensions')
     if extension_data is not None:
+        _validate_extension_actions(extension_data, target_image)
         extension_data = {**extension_data, 'qmk_settings': extensions.normalize_settings(extension_data['qmk_settings'], version=target_version, source_version=source_image.get('settings_record_version', 1), default_leader=target_default)}
         target_extensions = _extensions_from_explicit_record(target_nvm, version=target_version, default_leader=target_default)
         for kind, feature in (('tap_dance','tap-dance'), ('key_overrides','key-overrides')):

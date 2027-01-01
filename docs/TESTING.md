@@ -53,7 +53,7 @@ checks, and `OUT` at an existing output directory. Its `replay` subdirectory
 must be new. Run from the repository root.
 
 ```sh
-python3 -B audits/beta6-density-20261226/gui-classic.py \
+python3 -B audits/beta7-classic-20261227/gui-classic.py \
   --gui "$VIAL_GUI" --build "$BUILD" \
   --s51 toolchains/sdcc-4.6.0/bin/s51 \
   --output "$OUT/gui-classic.json" --log-dir "$OUT/replay"
@@ -66,10 +66,24 @@ models USB registers and flash commands. After every request it compares the
 RAM copy and reads the saved record again. A separate check passes the linked
 definition to Vial's layout and geometry code, including both encoder directions.
 
-The [report](../audits/beta6-density-20261226/gui-classic.json) records hashes
+The [report](../audits/beta0701-20270101/gui-classic.json) records hashes
 of the client, image and test code. Only the settings portion of layout import
 is exercised. These results do not verify physical USB behavior or persistence
 after power loss.
+
+The [Vial protocol session](../audits/beta0701-20270101/vial-session.json) uses a clean checkout
+of the same client and the `simpleeval` revision in its requirements. A C52
+model handles transport and storage. The client reads six layers and changes
+one key, both encoder directions on every layer, all four action tables and
+a macro. The saved layouts must match after storage reinitialization. The
+model supplies the unlock chord. No physical keyboard is involved.
+
+The [Any check](../audits/beta0701-20270101/vial-any.json) enters numeric codes in the offscreen Vial dialog.
+
+```sh
+python3 -B audits/beta0701-20270101/vial_session.py "$BUILD" "$VIAL_GUI" "$OUT/session"
+python3 -B audits/beta0701-20270101/vial_any.py "$VIAL_GUI"
+```
 
 ## Live checks and limits
 

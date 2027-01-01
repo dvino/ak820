@@ -1,0 +1,2061 @@
+{
+  "source_revision": "4a8f0604",
+  "method": "SDCC 4.6.0 -E on main compile records, frozen input to --c1mode for each compiler, same flags and pinned sdas8051. Raw section sums on common successful units, before link or any project transformations. Section sizes of pinned replay verified against all original objects. Assembly digest excludes comments, module declarations, blank lines and outer whitespace.",
+  "units": [
+    {
+      "unit": ".build/opt-base/final/obj_ajazz_ak820_vial/src/default_keyboard",
+      "input_sha256": "85edab4ec75bf8def69776673a2faebf6abb41d9b4682797da713665efeed26d",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "BSEG": 1,
+          "XSEG": 2,
+          "CSEG": 51
+        },
+        "asm_sha256": "d53ae8060e5af2db789797cc67d6d266204dbd924a04c8cf11795f2ac9c51122",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "BSEG": 1,
+          "XSEG": 2,
+          "CSEG": 51
+        },
+        "asm_sha256": "48718be775ef089352e7137349f06fa1a2767cfcc75af95646a0aecaee5fae8c",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "ak820_autoshift",
+      "input_sha256": "a4f67902f02e7e693ecea0109865687f543a73374db005d8a99a570998be59c2",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "BSEG": 6,
+          "XSEG": 26,
+          "XISEG": 1,
+          "CSEG": 982,
+          "XINIT": 1
+        },
+        "asm_sha256": "33fe9458439a1970b6815594394f612d747235bad464176c52bfda0996c4420f",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "DSEG": 1,
+          "BSEG": 6,
+          "XSEG": 26,
+          "XISEG": 1,
+          "CSEG": 977,
+          "XINIT": 1
+        },
+        "asm_sha256": "2cd764cd4114e626e04d60d957372cdf27ea5a4970a663c4189f76f61561710e",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "ak820_board",
+      "input_sha256": "bfe20f6da1e43222300707f6999db23c4770e700a18843a3f4e43df3573e181f",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "BSEG": 1,
+          "XSEG": 33,
+          "CSEG": 831,
+          "CONST": 226
+        },
+        "asm_sha256": "190e7b8f54de1227d93fd0ec6b867c776e80b187e483fa83aba42ffb7c62e8ee",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "BSEG": 1,
+          "XSEG": 33,
+          "CSEG": 829,
+          "CONST": 226
+        },
+        "asm_sha256": "c581c4ec7e4066275c90d539368ab6e0db739b90aa6fe22f74cad6c7a7bbc063",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "ak820_boot",
+      "input_sha256": "f3dc61384e71f87f32777ab5b4ca3343d6b264ab1608286bf6ddf2ab4b065495",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 1,
+          "CSEG": 103
+        },
+        "asm_sha256": "9cac9f98fd218d6c82b2b90ba3771748db93e4356bfae9980da574b43f060016",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 1,
+          "CSEG": 103
+        },
+        "asm_sha256": "67980723eb0673b2ce71d1e76dc1913fdcf49a69de7c5c7689f3f2127ae90907",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "ak820_combo",
+      "input_sha256": "25f5df52975e242b0a5918693b42bc20f79088976579332c231e553685b003da",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "DSEG": 4,
+          "BSEG": 7,
+          "XSEG": 54,
+          "GSINIT": 2,
+          "CSEG": 1229
+        },
+        "asm_sha256": "47523056280aadd2c3c0df8854d6ddc42ba12e5e91bb4e63b07d30b22162fb7e",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "DSEG": 4,
+          "BSEG": 7,
+          "XSEG": 54,
+          "GSINIT": 2,
+          "CSEG": 1233
+        },
+        "asm_sha256": "52a3394b95d4a2f68dff53b9794311561d8da619d8c205b46a49f66850d65751",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "ak820_crc",
+      "input_sha256": "7fd1b2ee94645400df8b01f48939687d2881471d78169f059ed003e72a0da788",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 1,
+          "AK820LOW": 52
+        },
+        "asm_sha256": "80ebea41a16fb971be61df907915f6c004e35541dbd04ba3170e2a6d36f88c81",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 1,
+          "AK820LOW": 52
+        },
+        "asm_sha256": "f85e11fe87074369b56cce2f501beea3e88fef14c9e1909bf8ded917ff8383e5",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "ak820_dynamic_macro",
+      "input_sha256": "0eb5bca76056e33c3cc78e58e4342b43ad6bc8262e67a5c4a69d9b6e558fdba9",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "OSEG": 2,
+          "BSEG": 1,
+          "XSEG": 88,
+          "CSEG": 848
+        },
+        "asm_sha256": "31c87146c04ba7192af1dbc763436354456dfeea4c57603ad3daa65ba16ba8e2",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "OSEG": 2,
+          "BSEG": 1,
+          "XSEG": 88,
+          "CSEG": 845
+        },
+        "asm_sha256": "afc983a3fdf64322b2ed190b53062c8be9d9d6c874acc967d6c496ad56e7df43",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "ak820_flash",
+      "input_sha256": "e93e089f18966aa3ccade08c526eb386e48cde43746d706af673322798f9b27d",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "DSEG": 2,
+          "BSEG": 3,
+          "XSEG": 24,
+          "CSEG": 621
+        },
+        "asm_sha256": "04062ee3d309054b0d74d29fb27ead747736a4ac9b361259dfbce8c2b466d2d2",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "DSEG": 2,
+          "BSEG": 3,
+          "XSEG": 24,
+          "CSEG": 621
+        },
+        "asm_sha256": "eb3de26602bc0482dba0f3bc2a015a355f0829f460f6d94586968e12342e00b1",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "ak820_indicators",
+      "input_sha256": "94b0432e54f9ae93426310e0b64694d958ef3170a82d829ebc255b7ab8167287",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "BSEG": 2,
+          "XSEG": 7,
+          "CSEG": 463
+        },
+        "asm_sha256": "9038b485124705452cafc4dc0f35a71d5e9c6247efc4bca4b54e6ab0ac8a7b2a",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "BSEG": 2,
+          "XSEG": 7,
+          "CSEG": 463
+        },
+        "asm_sha256": "e57dc3d6a9321cb69947ca7ee6e8a54c544865c0cd13d1e74f5aebd14ec2be58",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "ak820_key_override",
+      "input_sha256": "db9190fc8ec8a02db74269343fa6f4d6462c0d11332e2c48d1179892a5c61910",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "DSEG": 2,
+          "BSEG": 7,
+          "XSEG": 35,
+          "XISEG": 2,
+          "GSINIT": 2,
+          "CSEG": 1269,
+          "XINIT": 2
+        },
+        "asm_sha256": "de19ec6546b800035e328265bca426b103a9f6fa1640da6a8df61570f5c618f2",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "DSEG": 2,
+          "BSEG": 7,
+          "XSEG": 35,
+          "XISEG": 2,
+          "GSINIT": 2,
+          "CSEG": 1269,
+          "XINIT": 2
+        },
+        "asm_sha256": "72b6145c32af5fc4627349aff76bff77b211b516c0c384274c68ec29df8bdb1b",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "ak820_keymap_words",
+      "input_sha256": "66935ebada43dcfb8fede33f58d82b9e3334617d1842a00aea09de93118a5f35",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 12,
+          "CSEG": 234
+        },
+        "asm_sha256": "a86c81d11278283790cddcb3bfadd24406a53190231fb7f5a9583085f1a3f4be",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 12,
+          "CSEG": 234
+        },
+        "asm_sha256": "1bcab6c3d3f902c37b24f3a5932cedf376ba5d7a3ee77cac8904f089f2505796",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "ak820_leader",
+      "input_sha256": "ff59b50608349f94392a1e46f89ea62232844a03e433b58df38084db2c687880",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "BSEG": 3,
+          "XSEG": 25,
+          "XISEG": 1,
+          "CSEG": 566,
+          "XINIT": 1
+        },
+        "asm_sha256": "e3146ca9e1fdd513c2c4cc59233aa7218865ed5f57e5bd82de926d015d5deed1",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "BSEG": 3,
+          "XSEG": 25,
+          "XISEG": 1,
+          "CSEG": 566,
+          "XINIT": 1
+        },
+        "asm_sha256": "514cc6996a8594c1629d1892e44b09c09d66da5ee942118515ff0fb95d081a07",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "ak820_macro",
+      "input_sha256": "712efc36d24a6b3b2d55475d80d34ef9f931f196bcb17362e549d8d62ee307ce",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "DSEG": 2,
+          "BSEG": 3,
+          "XSEG": 31,
+          "CSEG": 1351
+        },
+        "asm_sha256": "c14ed9fbd7014f11ea2c90922b8f6f7113ffe00831b710b1484c592d4c58b67e",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "DSEG": 2,
+          "BSEG": 3,
+          "XSEG": 31,
+          "CSEG": 1327
+        },
+        "asm_sha256": "ae789cdeedce4c2baa8173088f01a61264b8b213bac7a26a33b4a1f64b4f1aaf",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "ak820_nvm",
+      "input_sha256": "8a80dd0468e682a385d660e34fa6d7d23b1d9814a9e47d9d2f898bb0693c3c97",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "DSEG": 4,
+          "BSEG": 5,
+          "XSEG": 109,
+          "CSEG": 1952
+        },
+        "asm_sha256": "ffba91e0ddd7435b1ec96bb4ba8b3cc60815af82656e344b13e2d0394925f037",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "DSEG": 4,
+          "BSEG": 5,
+          "XSEG": 109,
+          "CSEG": 1949
+        },
+        "asm_sha256": "90ec9ed046b7c829d2a873b5e0bcc6e526bba6092bc82d49468c98f91e821a1b",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "ak820_nvm_read_block",
+      "input_sha256": "daedaa4b5602465d9f1e1d286f16770beaf7fb654681602144caecfe9ce04b1d",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 5,
+          "CSEG": 68
+        },
+        "asm_sha256": "7cfe73856331f2ac15dcbc630278243561cab3d2c3a05c9b460068147ebfb8e0",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 5,
+          "CSEG": 68
+        },
+        "asm_sha256": "f37b302e14c42bd2b68758dd9b8c8afe8bbb3e9d155c045548f2fa111c3ef56c",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "ak820_nvm_update_block",
+      "input_sha256": "b259388cddd1fc834feb4f9e50fc65786510dae4819e1309329c3d8616b28ee5",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 5,
+          "CSEG": 118
+        },
+        "asm_sha256": "19f05319e8faf46d11e458c08c438687a75c0692afbf440a7d39c64ffd3203b1",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 5,
+          "CSEG": 118
+        },
+        "asm_sha256": "c1c21bd742dad6a1ea7cb83946c2eccfb90acdf6c851894b1099a0a70f5fc319",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "ak820_oneshot",
+      "input_sha256": "97b25be7839a530b7e519e4824d638ac9d54f89b065014215d64bad8e3d6b83b",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "BSEG": 1,
+          "XSEG": 3,
+          "AK820LOW": 114
+        },
+        "asm_sha256": "69c20a01036c7ab876b7334ff4a5ca4d68330b9dd3d25c0d1cde577fcd87f24b",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "BSEG": 1,
+          "XSEG": 3,
+          "AK820LOW": 114
+        },
+        "asm_sha256": "5dcb6ed88f8cfc1cfc80eb999ed4e15845b3c535ea901ef63166df820071c506",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "ak820_os_indicators",
+      "input_sha256": "2d1f49f68a172d073030eaa411526b566ab050c6c6adefb9caf65adb4f678fd1",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 8,
+          "CSEG": 189
+        },
+        "asm_sha256": "51452ef6efec250d5bf628ed0c1e5fe22faa45356e7284a4ae6f65a4f1f0ad45",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 8,
+          "CSEG": 189
+        },
+        "asm_sha256": "a1da972f1ca1deab0319a3c8ed2254dbd16905fb438d42690c64cef9a2d8cf2e",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "ak820_rgb_shared",
+      "input_sha256": "f4e8bd2fa1042e9bfe5b81c36607f9c87648b711e1d6f06b04da9dd6990a322a",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "AK820LOW": 89
+        },
+        "asm_sha256": "8009cd98d8eb9a64359129a5fb87ee7c291f11bf57318d4b807b4cf99eee77e2",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "AK820LOW": 89
+        },
+        "asm_sha256": "23ffa3fc78260859e5d90e4051fda179d0affffa000bd1e4e380deb6c618105b",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "ak820_settings",
+      "input_sha256": "a8473a19ee950898c090f0ff4be1eecab90d9cc93237630c4d521c9a84a9b92b",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 109,
+          "CSEG": 1225,
+          "CONST": 122
+        },
+        "asm_sha256": "1174d8836bcfec0ff481582a43678180017baa42c5fb6e5433a70a43ee47ea1e",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 109,
+          "CSEG": 1224,
+          "CONST": 122
+        },
+        "asm_sha256": "267e73f16994f44fc77cf3094c74a4d79ce3065472d58cbb261a6fb834ee92fd",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "ak820_startup",
+      "input_sha256": "d63dbed213b5f817ee5abefc9bc518e2ca2f349eefb3f5b18ef2a337c374ee21",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "GSINIT3": 44
+        },
+        "asm_sha256": "6b05397c838cb097c971b8a18ffd4c8fd4210f0c58df3bfafad2b15a624af525",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "GSINIT3": 44
+        },
+        "asm_sha256": "3f337737d7b084d8019c458fa415a52ca87b12fb63954f02b003b9a2deafb2c1",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "ak820_tap_dance",
+      "input_sha256": "ff4ad91841954debd5d7667228c58a0f8a400537f44f0fb9bfa72f4824f004f9",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "DSEG": 2,
+          "BSEG": 5,
+          "XSEG": 71,
+          "CSEG": 1690
+        },
+        "asm_sha256": "b0e4c3c511a5ad19153eec1099e33f46c6d92a5cf2b62f8a6f90d21346a87868",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "DSEG": 2,
+          "BSEG": 5,
+          "XSEG": 71,
+          "CSEG": 1682
+        },
+        "asm_sha256": "00f2caa489e4c677406c673dcf2277288308f7c8764c3bf175eff284e8540ac0",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "ak820_tapping",
+      "input_sha256": "3baaea087b92e98ece233c8586df433bb1d3535aac2f4c2f18e91542a4df092a",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "DSEG": 4,
+          "BSEG": 12,
+          "XSEG": 297,
+          "XISEG": 4,
+          "GSINIT": 3,
+          "CSEG": 4470,
+          "CONST": 14,
+          "XINIT": 4
+        },
+        "asm_sha256": "8fc510cb885f2fbdd2e9e396b60867b4e9dafd084a555301c1e5e76595a35b5f",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "DSEG": 4,
+          "BSEG": 12,
+          "XSEG": 297,
+          "XISEG": 4,
+          "GSINIT": 3,
+          "CSEG": 4456,
+          "CONST": 14,
+          "XINIT": 4
+        },
+        "asm_sha256": "acd8546cd4709bb620905e67a1375c321118894b24025bc0199d50bc1f55d92e",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "ak820_timer",
+      "input_sha256": "3cf28b8a7023963689afe1429337c71f0391a2e080b945ecf07d56675cf1996b",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "BSEG": 1,
+          "XSEG": 4,
+          "CSEG": 157
+        },
+        "asm_sha256": "27e674293fea0f180174c27900c4010e0b14ba091bf48fd8abaf5022de4013e7",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "BSEG": 1,
+          "XSEG": 4,
+          "CSEG": 157
+        },
+        "asm_sha256": "792c817c4e8bcdfc3a3579a72d82de38544f9c98bc6da4add69caf3cdd5d599c",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "ch555_ak820",
+      "input_sha256": "d00106c90cbd42396b957a385c99db9fade68a3c61fabb6e3949a2e30d0a228d",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "DSEG": 1,
+          "BSEG": 5,
+          "XSEG": 89,
+          "XISEG": 9,
+          "CSEG": 1239,
+          "XINIT": 9
+        },
+        "asm_sha256": "d2b97c347da7221040e34cd77b044e3b0ef20994f07ae02fdba1a5c5fdd1f257",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "DSEG": 1,
+          "BSEG": 5,
+          "XSEG": 89,
+          "XISEG": 9,
+          "CSEG": 1233,
+          "XINIT": 9
+        },
+        "asm_sha256": "577c3c01aac07a1af4dbfb26f0a6555e63410803bd0118faa82b0eeb5d0d6bbf",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "eeprom_driver",
+      "input_sha256": "b3a8dab54311dd1dd643bb9058354e2fdb068f767d3eb260f3729373e1b030de",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "BIT_BANK": 1,
+          "DSEG": 9,
+          "XSEG": 52,
+          "CSEG": 800
+        },
+        "asm_sha256": "057d7740df2444bc841658d3ef8bb1f4930673c33e15b8a021ac5efd32eceb74",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "BIT_BANK": 1,
+          "DSEG": 9,
+          "XSEG": 52,
+          "CSEG": 800
+        },
+        "asm_sha256": "f931fcd339e8e223b568f4911c9e68749263c561699932c989f7fdefb97230f3",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "keyboards/ajazz/ak820/ak820_mousekey",
+      "input_sha256": "a8b2e90c9f971585695cb12d38c1432d9db1ce6740b6ae69cb9d048d2b66ae00",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 46,
+          "CSEG": 1083,
+          "CONST": 19
+        },
+        "asm_sha256": "747adf57cbcd4c5a15a9c1a00f718a4779ac7c0146cf51f9fc2c3aa8899f020b",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 46,
+          "CSEG": 1082,
+          "CONST": 19
+        },
+        "asm_sha256": "a1a9a17164bd065ea69d000e7ce379421a2014643314aa8efc6b60f5457b0761",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "keyboards/ajazz/ak820/ak820_rgb",
+      "input_sha256": "5978726e08ca824531928e1adad0b604ae87bc1381307f8dffbb839025dfe3f0",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "DSEG": 8,
+          "BSEG": 6,
+          "XSEG": 138,
+          "CSEG": 2352
+        },
+        "asm_sha256": "9f5bc761732532c6fd6e9f0ee5fd63844c9ee1d25c209ee20a3212d5a8ceea77",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "DSEG": 8,
+          "BSEG": 6,
+          "XSEG": 141,
+          "CSEG": 2444
+        },
+        "asm_sha256": "c4143ded434e9beaef6a35c4f78493e7c3c226baf44f89248db4d000bd60c168",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "lib/ch555/gpio",
+      "input_sha256": "c2752b5721a35b77e9e6fd309312fa82733920139113949b4e4a69d096e495cf",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 9,
+          "CSEG": 841,
+          "CONST": 8
+        },
+        "asm_sha256": "196bdf9702e1e7e298d4201fba281912c2b6d7b960bba8469fcea403ea71f3c3",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 9,
+          "CSEG": 841,
+          "CONST": 8
+        },
+        "asm_sha256": "eb68c91cb7b56074c533879e551447e4ec2e0dea38b4a959b1b74a70c4de1294",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "lib/ch555/hal",
+      "input_sha256": "574f2b807dde45beaa1cf11dd4c1b9494a928e2e4c423a34dc076d6951aac4d9",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 8,
+          "CSEG": 279
+        },
+        "asm_sha256": "69fa6cd4606b4cc3a215650e6c29eadbb14352357594b2721791726703b1345c",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 8,
+          "CSEG": 279
+        },
+        "asm_sha256": "f37f36da4419fa677b9b9e274ac6e7cc8d020529161d55ede38a2bd6f303b73d",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "matrix",
+      "input_sha256": "2f107ae9df120c8471b2cf018a817a7ee3fb90c62955351b4ac0329502d3ce9b",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "BSEG": 2,
+          "XSEG": 39,
+          "CSEG": 315
+        },
+        "asm_sha256": "ee59fe5b38ed6902c0e8e835e4a3a88cc129f9494345d540fba5c2d14636d30b",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "BSEG": 2,
+          "XSEG": 39,
+          "CSEG": 313
+        },
+        "asm_sha256": "ed05dd822386c2e07346acbcd428569fa3b3efd9f7d574b5207c32db9fbb37b2",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "platforms/mcs51/hardware_id",
+      "input_sha256": "223fe865586432d45cbfc632fcd81275950825b34ca9267fb2a38b669e3c130d",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 16,
+          "CSEG": 380
+        },
+        "asm_sha256": "58cbdc8ec989c0060f85a07d94bf0d7d98ee66c25f3401986567f1a4a75efc03",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 16,
+          "CSEG": 380
+        },
+        "asm_sha256": "7189df92e90b480460910f25d21c76a6a7e48b9658b7e130fe7fe0081dee7c28",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "platforms/mcs51/platform",
+      "input_sha256": "6f61448112e7d1d39b80ae1e500bdf48d7384125869cad193e02acae4b643d4a",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "CSEG": 1
+        },
+        "asm_sha256": "522088ab89d6ff211ad385e65fca0a5b5af7c0274c5c63da487868a064bfe244",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "CSEG": 1
+        },
+        "asm_sha256": "70c76f68f27259fdcdaddff5d103fa0d162d79244105ac7c1ba1816b2a7aa2a3",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "platforms/mcs51/suspend",
+      "input_sha256": "d960bea0873c67a4c6fc3e092efd3b85212634aeab2f70b1f24c9d2ba4596db3",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8
+        },
+        "asm_sha256": "8a48761222f8fbfda8933e9ee883af15a78533c932a7d2f4bc014e53be27f10c",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8
+        },
+        "asm_sha256": "6a93a6825c423a870e990893c7b363785e4e4ddeb9400744ba99afdfd0c00ea0",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "platforms/suspend",
+      "input_sha256": "9d99538159eb24f20286a117abb120ad8273df6f9a5b432ea77c48addb602e34",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "CSEG": 36
+        },
+        "asm_sha256": "2d5a1495c2d4596fb14f77033fbfb9e08998ad04378b80284fff6692c32feae1",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "CSEG": 36
+        },
+        "asm_sha256": "b250b101e780b8efe42a4d5aeb68ad35a84184ee5817b8ea170e7f16d18ae012",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "platforms/synchronization_util",
+      "input_sha256": "9e8d1f6ac087684c7fd5f600acc51723cd39478e9acea8a03c2aba266042c279",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8
+        },
+        "asm_sha256": "8a48761222f8fbfda8933e9ee883af15a78533c932a7d2f4bc014e53be27f10c",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8
+        },
+        "asm_sha256": "6a93a6825c423a870e990893c7b363785e4e4ddeb9400744ba99afdfd0c00ea0",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "platforms/timer",
+      "input_sha256": "d2601e7ce8e2ed7b0753b74399cd831c1517d5583c1a1627e3995d2063745e9f",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8
+        },
+        "asm_sha256": "95c6e4de39ecf5b10c0399bf360459d08d754cf108ebf9a8bc83f9e831687a35",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8
+        },
+        "asm_sha256": "2837488e0cec9233ebefcfd2ff5019873612a225646dcd6bd7c812a46a161879",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "protocol/ch555/usb_ak820",
+      "input_sha256": "b8f8ab43b57d731958238e79396fabac0f28be58eb19944dc3d7f3bfdea778f9",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "DSEG": 17,
+          "BSEG": 13,
+          "XSEG": 116,
+          "CSEG": 4059,
+          "CONST": 34
+        },
+        "asm_sha256": "71c65454ae6933a28f3157454f6f8eac25096a9d1cd58b9096a06333aefdf259",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "DSEG": 17,
+          "BSEG": 13,
+          "XSEG": 116,
+          "CSEG": 4063,
+          "CONST": 34
+        },
+        "asm_sha256": "2dab0f9c754939d91abace3c67552d1f429fd89b8e2c9d8d4acb51fc914ad1b1",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "protocol/ch555/usb_util",
+      "input_sha256": "1c44b87f4f412696fecc52cd3d7fb5df0c60796dd228d509e1bd458ba9251b3e",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "BSEG": 1,
+          "CSEG": 25
+        },
+        "asm_sha256": "1954770666280cf8e89a0eaaf25dfee56f4c8ecd4e8eace20a8b08b97098e3cd",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "BSEG": 1,
+          "CSEG": 28
+        },
+        "asm_sha256": "dddf8bcbdc21704a13a1e98a537be09b66121704065cda0a2a0b1c4a5b4998ff",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "protocol/host",
+      "input_sha256": "b8eb3ecf121dec98eab81d981a350eeffe9e1355bb2951ebf4542c987991558a",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 22,
+          "XISEG": 4,
+          "CSEG": 478,
+          "XINIT": 4
+        },
+        "asm_sha256": "fdfedcc18a235c0033b9d0466a16a825505b8e41f219c9f589d2e124bde1c7dc",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 23,
+          "XISEG": 4,
+          "CSEG": 531,
+          "XINIT": 4
+        },
+        "asm_sha256": "d0cc7528e1587490a861a5896e226e7858494e13f5e5660713e7bcaa418b95be",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "protocol/report",
+      "input_sha256": "ba32a23879b22a2773957d3fb9e855a8cbf43bd4e48a0568027763f535ef1f60",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "OSEG": 4,
+          "XSEG": 39,
+          "CSEG": 1284,
+          "CONST": 54
+        },
+        "asm_sha256": "b7062a7cdc12db1d30477afa5f3e5eb01517cce304630ca11d542559e8928ac1",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "OSEG": 4,
+          "XSEG": 39,
+          "CSEG": 1290,
+          "CONST": 54
+        },
+        "asm_sha256": "0cb4ca74fad559962b3bc7b5a6cab0fb28c2b1c102af4ba0ffa63f28bf1cfa46",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "protocol/usb_device_state",
+      "input_sha256": "0790a004d2402028a864ccae6faa8cd8a9a0aa182db55f5cb6029004ba55abb0",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 7,
+          "XISEG": 1,
+          "CSEG": 111,
+          "XINIT": 1
+        },
+        "asm_sha256": "c95b9fa17813fac8b55859b6bfc64c86ec19a2575a0f190493720343e7a81b07",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 7,
+          "XISEG": 1,
+          "CSEG": 111,
+          "XINIT": 1
+        },
+        "asm_sha256": "842be307406bac555c535083997ea220d7f7ec7595654d730db7eed7d3b1cad2",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "protocol/usb_util",
+      "input_sha256": "0aa05f45c6266c7541ce1e6945fb7d602e08338b68f579eb1deda1b2afb52cd8",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "CSEG": 4
+        },
+        "asm_sha256": "ff30743d6360c3abb4c93742ce4f7d6e34c2edf70fd465b02df9c9735d8847b8",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "CSEG": 4
+        },
+        "asm_sha256": "7ce9f2d22f5cfd46a28c9bf59d8300daf5bbc138a81d6d33115621c2d2346baa",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "quantum/action",
+      "input_sha256": "bd7a7cbba9b47cbaf8294161bb61b433d8fdaf45dae2e7182ef62348c8a9ca31",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "DSEG": 4,
+          "BSEG": 2,
+          "XSEG": 58,
+          "XISEG": 1,
+          "CSEG": 3005,
+          "XINIT": 1
+        },
+        "asm_sha256": "2cedc9f9fa4a73f1dc37a9d73d7d4b997492ea86ceea67203d702e7b263ffbc2",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "DSEG": 4,
+          "BSEG": 2,
+          "XSEG": 56,
+          "XISEG": 1,
+          "CSEG": 2982,
+          "XINIT": 1
+        },
+        "asm_sha256": "f95c80b897b740ed2b680c8d015b9b19850ebdf3c8e63f3b6dc70d80ea05982f",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "quantum/action_layer",
+      "input_sha256": "9b9f9b9778bbc9bf08015c49d5d6e68c3d36628536c01a83b08d5f47960a33fa",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "BSEG": 1,
+          "XSEG": 268,
+          "XISEG": 2,
+          "CSEG": 1741,
+          "XINIT": 2
+        },
+        "asm_sha256": "2df3eb537bf5574f2ddd49d9518cf0a790149be6d7b82bfa420411bc8eee8ad1",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "BSEG": 1,
+          "XSEG": 268,
+          "XISEG": 2,
+          "CSEG": 1738,
+          "XINIT": 2
+        },
+        "asm_sha256": "d14fdbcc445d875861e37b387f603c04372c361c3dc01ad43b6362adb08aaaf5",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "quantum/action_tapping",
+      "input_sha256": "2e20b3617b77bb59609148d9ca0cf8ed5215195f7862c93cd0a6d3bc6328cc4f",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8
+        },
+        "asm_sha256": "95c6e4de39ecf5b10c0399bf360459d08d754cf108ebf9a8bc83f9e831687a35",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8
+        },
+        "asm_sha256": "2837488e0cec9233ebefcfd2ff5019873612a225646dcd6bd7c812a46a161879",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "quantum/action_util",
+      "input_sha256": "c001c14d8f7f5673e3aaae67ce798175c38f2eb1fae71aeacda076388de65624",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "BSEG": 6,
+          "XSEG": 359,
+          "XISEG": 34,
+          "CSEG": 1683,
+          "CONST": 60,
+          "XINIT": 34
+        },
+        "asm_sha256": "58d9b9c4483492a930173861d470d1f7e8468f0002181fe423de9b7f6bd9c0f6",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "DSEG": 1,
+          "BSEG": 6,
+          "XSEG": 359,
+          "XISEG": 34,
+          "CSEG": 1695,
+          "CONST": 60,
+          "XINIT": 34
+        },
+        "asm_sha256": "383f650758d1f299eabd0cb8704fefd5556d72f354a7cf67f8750967b45af268",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "quantum/bitwise",
+      "input_sha256": "e4ec9f2e27bc31274b716472f2d31d950a1014b8c90179002454e8dae97d5308",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "OSEG": 1,
+          "XSEG": 24,
+          "CSEG": 1049
+        },
+        "asm_sha256": "f009e1b1f09cd874bc248bf0a0648b4f9e200f374fd52a96e45e8089f8c0afac",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "OSEG": 1,
+          "XSEG": 24,
+          "CSEG": 1039
+        },
+        "asm_sha256": "eab83b3e3a9cdab18b9deb1d5e1d44ef6f7651af8f5aca4f54b43238a23ddbd0",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "quantum/bootmagic/bootmagic_lite",
+      "input_sha256": "daac6f95bf6b067903cd5d4d9d15dc65c51c8563ef1e2a5a374d8430c8e49263",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "CSEG": 44
+        },
+        "asm_sha256": "3f5cd53f5fdd76e834378d0d8e1e482c999f1977a2618761967668fe501e550a",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "CSEG": 44
+        },
+        "asm_sha256": "1da72d5ead462242d2dca6567fb98fcff7f9cc788b10e01d0f61993855a9b547",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "quantum/bootmagic/magic",
+      "input_sha256": "4ab90a197b17e5fdc6469deb67b88f64977a2eb3864c2a0d50146664304aae62",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 3,
+          "CSEG": 74
+        },
+        "asm_sha256": "2bce7e55ddd084d0c9c34f231bd9f98dd8b32cfd9ac2b031bc7c6eac4026dcf0",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 3,
+          "CSEG": 74
+        },
+        "asm_sha256": "00b2d1e8e536c7ce11c2644985c44857c1396eb57783180c15f6ef22d4a7fff9",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "quantum/caps_word",
+      "input_sha256": "de248a7c0a3587f8a9351274395b3f53c2cb0a3ba12f8eb56e65af3b83138537",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "BSEG": 2,
+          "XSEG": 3,
+          "XISEG": 2,
+          "AK820LOW": 278,
+          "XINIT": 2
+        },
+        "asm_sha256": "b7bd13e3eed41f51262a15673a1c86791118200a883181ef7f9b4d8a3576112b",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "BSEG": 2,
+          "XSEG": 3,
+          "XISEG": 2,
+          "AK820LOW": 278,
+          "XINIT": 2
+        },
+        "asm_sha256": "b0eab96f4b284f721307c7e4e0de3c48352b48b535414e9049b96259c4c64bd1",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "quantum/color",
+      "input_sha256": "17f594d62f864e5eeca8f0f7d5f73c2fc144a0172e50581e70939ccc6e5b2daf",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 28,
+          "CSEG": 565
+        },
+        "asm_sha256": "e17ab8c7f22b5c88a3ce95db04a7251777a31a538e06edb6ab35e1ba072c4539",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 28,
+          "CSEG": 565
+        },
+        "asm_sha256": "86834f110cc568f74eb091183558f3e119e06ac099f5ccc021296700316c9ad8",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "quantum/debounce/sym_defer_g",
+      "input_sha256": "f0087406d4abf62d990eb8c14d1a22ef09abf8413b195a2d913cac079dd6ecac",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 10,
+          "XISEG": 1,
+          "CSEG": 136,
+          "XINIT": 1
+        },
+        "asm_sha256": "aebf4eed069158c20ca98ea754cc3fc0593046ac8d18da0998ed0be51a3f79bd",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 10,
+          "XISEG": 1,
+          "CSEG": 136,
+          "XINIT": 1
+        },
+        "asm_sha256": "8c03b2c1e805ea81d9edb848e961922e10ec922e6b1e5b8ae3b9ce66e1d884dc",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "quantum/dynamic_keymap",
+      "input_sha256": "f0385af62af803f8d81c701c98ff08ffb68b56e84a37720ef7e8dab18c378ef3",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "DSEG": 7,
+          "BSEG": 3,
+          "XSEG": 114,
+          "CSEG": 3107
+        },
+        "asm_sha256": "c7b4077d492c2e2685266a45e9632d9232960aa3b45cba1707fec20b79c1a96b",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "DSEG": 7,
+          "BSEG": 3,
+          "XSEG": 114,
+          "CSEG": 3101
+        },
+        "asm_sha256": "d26a9e6e9b3fe3d576470e8622bae1596eb200413f698656bc65c14de12c65d0",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "quantum/eeconfig",
+      "input_sha256": "497a89b53b78b655915dc71cf55356276ddff63f9fb6856bd0be8c514448264b",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "DSEG": 2,
+          "BSEG": 2,
+          "XSEG": 20,
+          "CSEG": 784
+        },
+        "asm_sha256": "19f34eb922ad8534ed3bc7ee5edd7faee7984645c878c76066cbb4c3537b066c",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "DSEG": 2,
+          "BSEG": 2,
+          "XSEG": 20,
+          "CSEG": 780
+        },
+        "asm_sha256": "71d0b7fb2b6c3515021f18756b26d70a865b3c5456a36cfc694927c5411988d4",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "quantum/encoder",
+      "input_sha256": "8d90b36f617761946cfed911976809dc1a86e60b7fafabd583203bb6dc9b23c5",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 11,
+          "XISEG": 2,
+          "CSEG": 318,
+          "CONST": 16,
+          "XINIT": 2
+        },
+        "asm_sha256": "f632e79150819ca6acb4fc5ae39c0ad20808d0836ae153d01f6e1ecf450fd469",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "DSEG": 1,
+          "XSEG": 11,
+          "XISEG": 2,
+          "CSEG": 319,
+          "CONST": 16,
+          "XINIT": 2
+        },
+        "asm_sha256": "181aaa020566a438910c3274c124cbed6aa1cdfbbe1e447b88ac9a3d9822042d",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "quantum/keyboard",
+      "input_sha256": "8534b7679901af6b8049b4dd75e7046e400a1ce01bc888160e8a8bff5b991057",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "OSEG": 4,
+          "BSEG": 4,
+          "XSEG": 80,
+          "XISEG": 16,
+          "GSINIT": 14,
+          "CSEG": 1138,
+          "XINIT": 16
+        },
+        "asm_sha256": "e6f11bdf9932052c09d6a22533c7adb352c7c7311f4d699834fa0bec668a3baa",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "OSEG": 4,
+          "BSEG": 4,
+          "XSEG": 78,
+          "XISEG": 16,
+          "GSINIT": 7,
+          "CSEG": 1138,
+          "XINIT": 16
+        },
+        "asm_sha256": "21ebbab3d06af5692b2114ee7b08f46e3f6a0a23b92868442f808ea6d25556cf",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "quantum/keycode_config",
+      "input_sha256": "6b0a9729c2b4eddd594e334ad36a811390a1438b72aa7ebdc16eae81c6445e61",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 3,
+          "CSEG": 33
+        },
+        "asm_sha256": "e16be2c5eef14df8bf2a1a60dacc0234aeea4a59c9597f6d378c17e70f58c42f",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 3,
+          "CSEG": 33
+        },
+        "asm_sha256": "173586fa15d56f454e26acbfc7815a2405677b24ebf9076800b4440f145a2241",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "quantum/keymap_common",
+      "input_sha256": "1edde8beec16ea84e87ce45721be032177005313467af00ce1a9e7af5d4b999b",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 17,
+          "CSEG": 618
+        },
+        "asm_sha256": "f69bd77af51dfceed5236fd55849c9ef502b61c5aaf0ed6a41500905e670a7f5",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 15,
+          "CSEG": 605
+        },
+        "asm_sha256": "a3a2cbe1c2cc373a525d834e87f7bdb52e190f39f5a397075510c591e705ea39",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "quantum/keymap_introspection",
+      "input_sha256": "d1736e3977a76302024f400647e92fe496e6e4165c7469793b9a02fc090403e9",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "BSEG": 1,
+          "XSEG": 11,
+          "CSEG": 331,
+          "AK820LOW": 382
+        },
+        "asm_sha256": "a8a46f7dcad0eea65dd7aa0ef196123f0fef2d67fa9e943cfff8e0702c611a4f",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "BSEG": 1,
+          "XSEG": 11,
+          "CSEG": 328,
+          "AK820LOW": 382
+        },
+        "asm_sha256": "1162446a9ae23d53e801db17c34ff0ed05e5b5006d830a31cb34c2723eb22774",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "quantum/led",
+      "input_sha256": "3facd45d1bebcdb05ff836259e9c126bec527e873aff599660bc5140734fa7c8",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 8,
+          "XISEG": 4,
+          "GSINIT": 5,
+          "CSEG": 265,
+          "XINIT": 4
+        },
+        "asm_sha256": "4ae8e6dc76867ab742d805be371de2ead0e87c4b56a360169493d5ccb2749af5",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 8,
+          "XISEG": 4,
+          "GSINIT": 5,
+          "CSEG": 273,
+          "XINIT": 4
+        },
+        "asm_sha256": "641d40540d798707e12f3494af1a610f4d7ac65a536771896b71dae9a6e198d0",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "quantum/led_tables",
+      "input_sha256": "c46d168cc4812bef5a82143a3fcf6af12e81631ec9655584e5178c15ff4454bf",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "AK820LOW": 32
+        },
+        "asm_sha256": "a6e7f8bb2d2de6c3cc4e00790a32c1fa5561bb6d2e71dfcff16b884428e0bf6b",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "AK820LOW": 32
+        },
+        "asm_sha256": "bed882bf82d007414f7682342dae93cc588181218c76648798e540169a2e4554",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "quantum/logging/debug",
+      "input_sha256": "c7e6a6c6aa05d0827484837360cc14e9f956f681982d815f57c9082aab1ae9ae",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XISEG": 1,
+          "XINIT": 1
+        },
+        "asm_sha256": "eea275e937d0278ae44886b831e45915dcf81da51e94a75908566698b822a837",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XISEG": 1,
+          "XINIT": 1
+        },
+        "asm_sha256": "09045a90e9d73e437970ab91270af9db5571fae03c4011e4b1f593374b7f1ac2",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "quantum/logging/print",
+      "input_sha256": "538a69958eacaa6c750a1c67d4766aa8921dc0551ca36e81838c22c0809710ef",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 3,
+          "XISEG": 2,
+          "CSEG": 54,
+          "XINIT": 2
+        },
+        "asm_sha256": "cf419e897eaf16ed1e651087c570f11747ad37a6bb35b60a4da0442851b89d9e",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 3,
+          "XISEG": 2,
+          "CSEG": 54,
+          "XINIT": 2
+        },
+        "asm_sha256": "e8d1cdaa1cd5b4877f3ef0b76a57865af9ca87cc3ae6803d61058a35bb66b0ce",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "quantum/logging/sendchar",
+      "input_sha256": "4134e98128899632c14290f13e42286bbd0deb0709c11d384dff49f66a113dc4",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "CSEG": 4
+        },
+        "asm_sha256": "a99d1d357377eeda29e481873dd64479bd887298d4370e916b682c2cb803b8dd",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "CSEG": 4
+        },
+        "asm_sha256": "92fec41cec5d2b2dc8e47d570add0edc91a05d1107128f7d419e11bc68623f5b",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "quantum/main",
+      "input_sha256": "dc69e250e85898684f85ce04f0317a055e5603ca0a44aaa5a45918691a0f9de9",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "SSEG": 1,
+          "HOME": 78,
+          "GSFINAL": 3,
+          "CSEG": 38
+        },
+        "asm_sha256": "7dd80c840aa16191b69af9564f7703783131a18b93c6d155943ecc21358dd88a",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "SSEG": 1,
+          "HOME": 77,
+          "GSFINAL": 3,
+          "CSEG": 38
+        },
+        "asm_sha256": "2b1b144292090c99dfda4787c8f344b85a3ab56228c20d53f4566bc7dee29ce7",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "quantum/process_keycode/process_caps_word",
+      "input_sha256": "070d728b8716124c80885f7c934f46146ad494e089505eed2a5dda0569ec8d30",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "BSEG": 6,
+          "XSEG": 10,
+          "GSINIT": 2,
+          "CSEG": 792
+        },
+        "asm_sha256": "54b0c8c7a6f8a2ed3dbee1b7a03ca3916df6c711ea9938322bfc5357af95edd9",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "BSEG": 6,
+          "XSEG": 10,
+          "GSINIT": 2,
+          "CSEG": 790
+        },
+        "asm_sha256": "9f2802dc0293f951515f73274d559f7eec808f9491b5238c1f01a26713ad78fc",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "quantum/process_keycode/process_grave_esc",
+      "input_sha256": "1661c6eed83c71c56d17dc04b5967ba8614253a04cbce437390f6a7bf2109a4d",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 6,
+          "XISEG": 1,
+          "CSEG": 289,
+          "XINIT": 1
+        },
+        "asm_sha256": "00238e188e2a9ff242af07f7ed9e7954b5b37a9d28779fa00b777a8465b830ae",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 6,
+          "XISEG": 1,
+          "CSEG": 289,
+          "XINIT": 1
+        },
+        "asm_sha256": "2218141a74830975156731ea2c76ed612adb99fa6c7f6656d9ab76b883370ca9",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "quantum/process_keycode/process_repeat_key",
+      "input_sha256": "62581d1a20967a4db3e9ff21ad8e44d61128adb54d9d5aa4843d468e9bcbdd2c",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 26,
+          "CSEG": 561
+        },
+        "asm_sha256": "348584ec54fee52b55b8f266ded65add5538177340ec4c42ff2a6715630a5387",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 26,
+          "CSEG": 561
+        },
+        "asm_sha256": "811e8909e01de385045c739da9596ff52060b62085d06a9c1853b9fb3c337846",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "quantum/process_keycode/process_rgb",
+      "input_sha256": "a3694fb3cefd20ee030fd7b6893982c086ee08f1799095c10276a9aa4a2cd42f",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "BSEG": 1,
+          "XSEG": 14,
+          "CSEG": 274,
+          "CONST": 3
+        },
+        "asm_sha256": "19da60449ef9ee806e80a66b28411132f6362e05641531709495422d443ac135",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "BSEG": 1,
+          "XSEG": 14,
+          "CSEG": 274,
+          "CONST": 3
+        },
+        "asm_sha256": "0fdfecb334e89c783bc4c4a2d70a774494a9249dd7fc3838bd54b30e9e8d00fb",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "quantum/process_keycode/process_tri_layer",
+      "input_sha256": "d81d70d16a267a1ff3d58beb528dc2f2a63f0fdb04e3353088c3761dc6c7c871",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 6,
+          "XISEG": 2,
+          "CSEG": 333,
+          "XINIT": 2
+        },
+        "asm_sha256": "72987a1ae53d1ccd07787a1f0c51a3581681fce537e96d3873b7419976c510e7",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 6,
+          "XISEG": 2,
+          "CSEG": 333,
+          "XINIT": 2
+        },
+        "asm_sha256": "b3d63bf950b461296fdaab6cd1994bf14d6abd4bb33cf4a7f443b47fc44452f8",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "quantum/quantum",
+      "input_sha256": "9b7898955104c48b66201903e897990cf89c04c3e0b53638cb517f65214bddfb",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "DSEG": 4,
+          "BSEG": 5,
+          "XSEG": 101,
+          "GSINIT": 15,
+          "CSEG": 2445
+        },
+        "asm_sha256": "b5ba06121a6c15b92125a40f371a077ce89b805d895ac600abbd1650d61bae01",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "DSEG": 4,
+          "BSEG": 5,
+          "XSEG": 101,
+          "GSINIT": 15,
+          "CSEG": 2441
+        },
+        "asm_sha256": "5a6163c2517f9af162c32b49c2729452b234937a353e5fd9c3d8845d744b315d",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "quantum/repeat_key",
+      "input_sha256": "fbe29ce9bc36f807b50871126946943d8dd9e8c8bc235c903a2f772761cd414e",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 55,
+          "XISEG": 3,
+          "CSEG": 1178,
+          "CONST": 48,
+          "XINIT": 3
+        },
+        "asm_sha256": "b2dccd2093b3d4c2b3e2ef12bfd7bf2f37134e9089aa3bce289fe1af2adb4dd7",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "DSEG": 1,
+          "XSEG": 55,
+          "XISEG": 3,
+          "CSEG": 1175,
+          "CONST": 48,
+          "XINIT": 3
+        },
+        "asm_sha256": "744cd3dca67867e4dbf4a9266e4b2b00b2acf635050422917351cdaf74141bfe",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "quantum/rgb_matrix/rgb_matrix_drivers",
+      "input_sha256": "3ed2d0c7944b4d503dbded991db90572fab93aeae2344c87fa7388ad53d4607e",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "BSEG": 1,
+          "XSEG": 1,
+          "CSEG": 18
+        },
+        "asm_sha256": "f13d507723528463cec75dda54b81e2f7c45a233e32843d8d27bbdc32fa1064f",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "BSEG": 1,
+          "XSEG": 1,
+          "CSEG": 18
+        },
+        "asm_sha256": "50a13746238e6ed9577ce7c3237776e54c0bca614cfeb4ee43eace3d7ce3fa18",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "quantum/send_string/send_string",
+      "input_sha256": "1948599e9cc61d73d8d052641486f17a95375651e7833f4cfb8ace112dcbbf74",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "DSEG": 1,
+          "BSEG": 1,
+          "XSEG": 19,
+          "CSEG": 884,
+          "AK820LOW": 128
+        },
+        "asm_sha256": "77b2074863e7d8b81d64b1c54b32c97c35ad8f9d498b26a6223925bf656173c7",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "DSEG": 1,
+          "BSEG": 1,
+          "XSEG": 19,
+          "CSEG": 890,
+          "AK820LOW": 128
+        },
+        "asm_sha256": "30b660e0cbcdbd859f2b1e2bf21b1fff3ea9c493183636eb1f9223759f2f81cb",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "quantum/sync_timer",
+      "input_sha256": "83e0b8ab74c64fb7ed6c0194e34b18ef89cca79ce2e571489f1beb5e5a97e6e1",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8
+        },
+        "asm_sha256": "95c6e4de39ecf5b10c0399bf360459d08d754cf108ebf9a8bc83f9e831687a35",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8
+        },
+        "asm_sha256": "2837488e0cec9233ebefcfd2ff5019873612a225646dcd6bd7c812a46a161879",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "quantum/tri_layer",
+      "input_sha256": "8d21c2e782e62b7b73de78fd2365e0d2838fedddc5ce31e9fdec5543ca68cd95",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 7,
+          "XISEG": 5,
+          "CSEG": 305,
+          "XINIT": 5
+        },
+        "asm_sha256": "fe9ee3b0b115aa00fd774c07e13908d25f070019719084cab3dc57f2ba89625f",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 7,
+          "XISEG": 5,
+          "CSEG": 305,
+          "XINIT": 5
+        },
+        "asm_sha256": "c1df36ef4b0d5e262d1f02fef87937f6d2ff953170139c1e51c1acfc3503e8fd",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "quantum/via",
+      "input_sha256": "30b8312f410dabda1c994a1e4ea9205869b67beb24d4fd56b375b3e6b0d144dd",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "DSEG": 1,
+          "BSEG": 2,
+          "XSEG": 19,
+          "CSEG": 1399
+        },
+        "asm_sha256": "db433ee49d146638abcea65efa11bed60def885a063cc868f112b7ea892ae94a",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "DSEG": 1,
+          "BSEG": 2,
+          "XSEG": 19,
+          "CSEG": 1391
+        },
+        "asm_sha256": "6f9953a5faf2a0745559b31878d51b5d38cce56a249833a3daedf5a11f092c32",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "quantum/vial",
+      "input_sha256": "27808de77aed69aec73f9ee9a79dd6d8a4990fb6abeece9c9b2c4ecca0ae09b8",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "BSEG": 4,
+          "XSEG": 43,
+          "XISEG": 5,
+          "GSINIT": 4,
+          "CSEG": 1670,
+          "AK820LOW": 388,
+          "XINIT": 5
+        },
+        "asm_sha256": "2f51ddd776f3586b13229b9ef9656a6efcd1ef76e9d1c3d93ed27c0da93a79ac",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "BSEG": 4,
+          "XSEG": 43,
+          "XISEG": 5,
+          "GSINIT": 4,
+          "CSEG": 1670,
+          "AK820LOW": 388,
+          "XINIT": 5
+        },
+        "asm_sha256": "ec0f5393d273232943d312c640bbf2c0dd4f2fac2caa256aed789ccb86e50fd6",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "quantum/vialrgb",
+      "input_sha256": "fa23b79db738065e0d4abbb5a81f77ec4c05d382495052acd8266273db68fe5e",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "OSEG": 1,
+          "BSEG": 2,
+          "XSEG": 531,
+          "CSEG": 2261,
+          "CONST": 26
+        },
+        "asm_sha256": "a16ab249503fbcbed18153155021e0cdf69a853ea794f52901fc13fa85f938dc",
+        "same_as_original": true
+      },
+      "new": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "OSEG": 1,
+          "BSEG": 2,
+          "XSEG": 531,
+          "CSEG": 2250,
+          "CONST": 26
+        },
+        "asm_sha256": "2590c9dc225272dda75d7bbc98347bf42995363929e7644efd4f268e3a5f0065",
+        "same_as_original": false
+      }
+    },
+    {
+      "unit": "usb_descriptor",
+      "input_sha256": "3cde702c834a469162cea14e11d5f2d11e83aa5fd2988580e9470fc59ede67ee",
+      "pinned": {
+        "sections": {
+          "REG_BANK_0": 8,
+          "XSEG": 15,
+          "CSEG": 559,
+          "AK820LOW": 503
+        },
+        "asm_sha256": "928d690ec82e1b492395752c37cb3372154a9118643b72e8e3387e34f4c338e2",
+        "same_as_original": true
+      },
+      "new": {
+        "errors": [
+          "tmk_core/protocol/usb_descriptor.c:1103: error 47: indirections to different types initialisation",
+          "tmk_core/protocol/usb_descriptor.c:1111: error 47: indirections to different types initialisation",
+          "tmk_core/protocol/usb_descriptor.c:1120: error 47: indirections to different types initialisation"
+        ]
+      }
+    }
+  ],
+  "compiler_sha256": [
+    "3387975f6c295af8913065804c2f7f8d54a668849237ba98b119ad9b38d27891",
+    "61775dfa11d9b43355cda6ba1b2a2fbea5b319aa30215d241df2ec76255583bd"
+  ],
+  "versions": [
+    "SDCC : mcs51/z80/z180/r2k/r2ka/r3ka/r4k/r5k/r6k/sm83/tlcs90/ez80/z80n/r800/ds390/pic16/pic14/TININative/ds400/hc08/s08/stm8/pdk13/pdk14/pdk15/mos6502/mos65c02/f8/f8l TD- 4.6.0 #16555 (Linux)",
+    "SDCC : mcs51/z80/z180/r2k/r2ka/r3ka/r4k/r5k/r6k/sm83/tlcs90/ez80/z80n/r800/ds390/pic16/pic14/TININative/ds400/hc08/s08/stm8/pdk13/pdk14/pdk15/mos6502/mos65c02/huc6280/f8/f8l TD- 4.6.8 #17717 (Linux)"
+  ],
+  "snapshot_archive_sha256": "a13573e13ed8c88dc32dfdad82e793d5a3c848459874af763ce719034346a46e",
+  "linked": false,
+  "hardware_validated": false,
+  "common_units": 80,
+  "pinned": {
+    "REG_BANK_0": 640,
+    "BSEG": 128,
+    "XSEG": 3389,
+    "CSEG": 59100,
+    "XISEG": 103,
+    "XINIT": 103,
+    "CONST": 630,
+    "DSEG": 74,
+    "GSINIT": 47,
+    "AK820LOW": 1463,
+    "OSEG": 12,
+    "GSINIT3": 44,
+    "BIT_BANK": 1,
+    "SSEG": 1,
+    "HOME": 78,
+    "GSFINAL": 3
+  },
+  "new": {
+    "REG_BANK_0": 640,
+    "BSEG": 128,
+    "XSEG": 3387,
+    "CSEG": 59130,
+    "DSEG": 78,
+    "XISEG": 103,
+    "XINIT": 103,
+    "CONST": 630,
+    "GSINIT": 40,
+    "AK820LOW": 1463,
+    "OSEG": 12,
+    "GSINIT3": 44,
+    "BIT_BANK": 1,
+    "SSEG": 1,
+    "HOME": 77,
+    "GSFINAL": 3
+  },
+  "usb_probe": {
+    "scope": "Changed only the frozen usb_descriptor input. Both compilers accepted either unsigned int in place of uint16_t for UnicodeString[] or numeric UTF-16 initializers with terminators. The three assembled strings match pinned unmodified data including padding terminator.",
+    "listing_bytes": {
+      "ManufacturerString": "0c0341004a0041005a005a000000",
+      "ProductString": "360341004b0038003200300020007700690072006500640020005200470042002000280056005300310031004b0032003800410029000000",
+      "SerialNumberString": "1c037600690061006c003a00660036003400630032006200330063000000"
+    }
+  }
+}

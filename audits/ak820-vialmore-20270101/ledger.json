@@ -1,0 +1,4828 @@
+{
+  "bytes": {
+    "crt": 59,
+    "directives": 2252,
+    "instructions": 41344
+  },
+  "computed_transfers": [
+    {
+      "function": "ak820_led_irq",
+      "instruction": "jmp @a+dptr",
+      "module": "ak820_board.asm",
+      "pc": 13713
+    },
+    {
+      "function": "control_setup",
+      "instruction": "movc a,@a+pc",
+      "module": "protocol/ch555/usb_ak820.asm",
+      "pc": 33880
+    },
+    {
+      "function": "control_setup",
+      "instruction": "movc a,@a+pc",
+      "module": "protocol/ch555/usb_ak820.asm",
+      "pc": 33887
+    },
+    {
+      "function": "control_setup",
+      "instruction": "jmp @a+dptr",
+      "module": "protocol/ch555/usb_ak820.asm",
+      "pc": 33891
+    },
+    {
+      "function": "vial_handle_cmd",
+      "instruction": "movc a,@a+pc",
+      "module": "quantum/vial.asm",
+      "pc": 50575
+    },
+    {
+      "function": "vial_handle_cmd",
+      "instruction": "movc a,@a+pc",
+      "module": "quantum/vial.asm",
+      "pc": 50581
+    },
+    {
+      "function": "vial_handle_cmd",
+      "instruction": "jmp @a+dptr",
+      "module": "quantum/vial.asm",
+      "pc": 50585
+    },
+    {
+      "function": "vial_handle_cmd",
+      "instruction": "movc a,@a+pc",
+      "module": "quantum/vial.asm",
+      "pc": 51072
+    },
+    {
+      "function": "vial_handle_cmd",
+      "instruction": "movc a,@a+pc",
+      "module": "quantum/vial.asm",
+      "pc": 51078
+    },
+    {
+      "function": "vial_handle_cmd",
+      "instruction": "jmp @a+dptr",
+      "module": "quantum/vial.asm",
+      "pc": 51082
+    }
+  ],
+  "crt": {
+    "___sdcc_external_startup": {
+      "data": "75820022",
+      "end_exclusive": 53385,
+      "start": 53381
+    },
+    "s_GSINIT0": {
+      "data": "75814f12d085e5826003023070",
+      "end_exclusive": 12418,
+      "start": 12405
+    },
+    "s_GSINIT4": {
+      "data": "e478fff6d8fd7800e84400600a794075a004e4f309d8fc78bee84409600c790a900440e4f0a3d8fcd9fa",
+      "end_exclusive": 12504,
+      "start": 12462
+    }
+  },
+  "format": "ak820-ledger-1",
+  "identity": {
+    "ihx_sha256": "6c6a173aeb64a9dd7126a7e81b1100a8578ece11a637bc7eabe01e51a34636a0",
+    "map_sha256": "454f8897790169bda9afe2483f7c62e53eb270c9f6d354bdca76727d415db08a",
+    "mem_sha256": "0fc3fad9ab37b724067c7bed06b8ac328132885832be39abbbe34d3d2a841a2c"
+  },
+  "listed_bytes_by_root_set": {
+    "_USB_DeviceInterrupt": 2376,
+    "_USB_DeviceInterrupt,_main": 135,
+    "_ak820_led_irq": 312,
+    "_ak820_timer_irq": 26,
+    "_ak820_timer_irq,_main": 7,
+    "_main": 38238,
+    "_main,startup": 2,
+    "outside": 149,
+    "startup": 99
+  },
+  "listed_bytes_outside_roots": {
+    "ak820_board.asm/CSEG/ak820_led_irq": 7,
+    "protocol/ch555/usb_ak820.asm/CSEG/control_setup": 32,
+    "quantum/logging/print.asm/CSEG/null_sendchar_func": 3,
+    "quantum/logging/sendchar.asm/CSEG/sendchar": 3,
+    "quantum/main.asm/HOME/<unattributed>": 68,
+    "quantum/vial.asm/CSEG/vial_handle_cmd": 36
+  },
+  "modules": {
+    ".build/plus07/final/obj_ajazz_ak820_vial/src/default_keyboard.asm": {
+      "asm_sha256": "e630ad417372c26e19bf2f54c6e9df8a984182314e85ee8edc15b30f45a9e33a",
+      "directives": {},
+      "functions": {},
+      "rst_sha256": "b040eb87b2b613cb18c8e481d471ee9611b1b7aba831680dadc232ad5f2add44"
+    },
+    "ak820_autoshift.asm": {
+      "asm_sha256": "d7cbafb8c1fd39661491caffe8bd78352e0e9600c1afff3507a28ad404b50a3d",
+      "directives": {
+        ".db": 1
+      },
+      "functions": {
+        "ak820_autoshift_before": {
+          "acall": 10,
+          "bytes": 210,
+          "instructions": 113,
+          "lcall": 14,
+          "movx": 5
+        },
+        "ak820_autoshift_blocked_release": {
+          "acall": 1,
+          "bytes": 36,
+          "instructions": 16,
+          "lcall": 3,
+          "movx": 3
+        },
+        "ak820_autoshift_cancel": {
+          "bytes": 8,
+          "instructions": 6,
+          "movx": 2
+        },
+        "ak820_autoshift_configure": {
+          "bytes": 7,
+          "instructions": 4,
+          "movx": 1
+        },
+        "ak820_autoshift_forget": {
+          "bytes": 2,
+          "instructions": 1
+        },
+        "ak820_autoshift_process": {
+          "acall": 8,
+          "bytes": 299,
+          "instructions": 156,
+          "lcall": 12,
+          "movx": 10
+        },
+        "ak820_outline_0013": {
+          "bytes": 11,
+          "instructions": 9,
+          "movx": 1
+        },
+        "ak820_outline_0045": {
+          "bytes": 8,
+          "instructions": 5
+        },
+        "ak820_outline_0149": {
+          "bytes": 6,
+          "instructions": 4,
+          "movx": 1
+        },
+        "ak820_outline_0185": {
+          "bytes": 6,
+          "instructions": 5,
+          "movx": 2
+        },
+        "ak820_outline_0192": {
+          "bytes": 5,
+          "instructions": 3
+        },
+        "ak820_outline_0207": {
+          "bytes": 5,
+          "instructions": 3,
+          "movx": 1
+        },
+        "as_emit": {
+          "bytes": 36,
+          "instructions": 18,
+          "lcall": 1,
+          "movx": 3
+        },
+        "as_end": {
+          "acall": 4,
+          "bytes": 110,
+          "instructions": 59,
+          "lcall": 5,
+          "movx": 10
+        },
+        "as_mark_time": {
+          "acall": 1,
+          "bytes": 11,
+          "instructions": 4,
+          "lcall": 1
+        },
+        "as_owner": {
+          "acall": 1,
+          "bytes": 22,
+          "instructions": 13,
+          "movx": 2,
+          "pop": 1,
+          "push": 1
+        }
+      },
+      "rst_sha256": "e67dbedfac8aa65b724570403516ec613cac8731b0fbb15bbba3ff8d5057e1f5"
+    },
+    "ak820_board.asm": {
+      "asm_sha256": "2e57c07bda4bd60d3395cd771d56808945f3357b38ea7c6d47261c13f3105784",
+      "directives": {
+        ".db": 226
+      },
+      "functions": {
+        "ak820_board_init": {
+          "bytes": 153,
+          "instructions": 83,
+          "movx": 12
+        },
+        "ak820_clock_init": {
+          "bytes": 30,
+          "instructions": 13
+        },
+        "ak820_copy_bytes": {
+          "bytes": 75,
+          "instructions": 51,
+          "movx": 7
+        },
+        "ak820_direct_publish_row": {
+          "bytes": 83,
+          "instructions": 59,
+          "movc": 1,
+          "movx": 9
+        },
+        "ak820_led_irq": {
+          "bytes": 236,
+          "instructions": 158,
+          "lcall": 2,
+          "movx": 39
+        },
+        "ak820_matrix_snapshot": {
+          "bytes": 67,
+          "instructions": 43,
+          "movc": 1,
+          "movx": 5
+        },
+        "ak820_outline_0168": {
+          "bytes": 7,
+          "instructions": 7,
+          "movx": 2
+        },
+        "ak820_rgb_set_color": {
+          "bytes": 49,
+          "instructions": 28,
+          "movc": 1,
+          "movx": 6
+        },
+        "ak820_rgb_set_color_all": {
+          "bytes": 54,
+          "instructions": 30,
+          "lcall": 1,
+          "movx": 7,
+          "pop": 1,
+          "push": 1
+        },
+        "ak820_set_slot_rgb": {
+          "bytes": 54,
+          "instructions": 34,
+          "lcall": 1,
+          "movx": 5
+        },
+        "ak820_zero_bytes": {
+          "bytes": 21,
+          "instructions": 13,
+          "movx": 2
+        }
+      },
+      "rst_sha256": "9d69a71c03f5c41f2cb5b2c27b09d20781df4633a69859ccb87fcdd9a4d21a71"
+    },
+    "ak820_boot.asm": {
+      "asm_sha256": "6f2c601a7b459187b2824200b2d195e9dab03482e68703b5cd5ad9d14dd1d1d2",
+      "directives": {},
+      "functions": {
+        "bootloader_jump": {
+          "bytes": 90,
+          "instructions": 40,
+          "lcall": 1,
+          "movc": 4,
+          "movx": 2
+        },
+        "mcu_reset": {
+          "bytes": 13,
+          "instructions": 5
+        }
+      },
+      "rst_sha256": "3ba9440981fad969a6689993a6a54fb9b72cbdc0845626c042ad6b5bb87facae"
+    },
+    "ak820_combo.asm": {
+      "asm_sha256": "87d11401fdb1fec7ae2413acb94a5c60dadebf7a217a9ebf5d8147b548cb4ec1",
+      "directives": {},
+      "functions": {
+        "ak820_combo_cancel": {
+          "bytes": 12,
+          "instructions": 7,
+          "movx": 1
+        },
+        "ak820_combo_process": {
+          "acall": 10,
+          "bytes": 426,
+          "instructions": 216,
+          "lcall": 25,
+          "movx": 7,
+          "pop": 2,
+          "push": 2
+        },
+        "ak820_combo_reload": {
+          "bytes": 74,
+          "instructions": 41,
+          "lcall": 3,
+          "movx": 10,
+          "pop": 1,
+          "push": 1
+        },
+        "ak820_combo_tick": {
+          "acall": 1,
+          "bytes": 48,
+          "instructions": 23,
+          "lcall": 6
+        },
+        "ak820_combo_valid": {
+          "bytes": 71,
+          "instructions": 39,
+          "lcall": 3,
+          "pop": 4,
+          "push": 4
+        },
+        "ak820_outline_0040": {
+          "bytes": 13,
+          "instructions": 10,
+          "movx": 1
+        },
+        "ak820_outline_0043": {
+          "bytes": 13,
+          "instructions": 13,
+          "movx": 2
+        },
+        "ak820_outline_0050": {
+          "bytes": 10,
+          "instructions": 8,
+          "movx": 2
+        },
+        "ak820_outline_0072": {
+          "bytes": 7,
+          "instructions": 5,
+          "movx": 1
+        },
+        "ak820_outline_0115": {
+          "bytes": 12,
+          "instructions": 8
+        },
+        "ak820_outline_0136": {
+          "bytes": 6,
+          "instructions": 4
+        },
+        "ak820_outline_0214": {
+          "bytes": 7,
+          "instructions": 5
+        },
+        "ak820_output_valid": {
+          "bytes": 149,
+          "instructions": 75
+        },
+        "match": {
+          "bytes": 148,
+          "instructions": 92,
+          "movc": 3,
+          "movx": 6,
+          "pop": 5,
+          "push": 9
+        },
+        "release": {
+          "bytes": 71,
+          "instructions": 41,
+          "lcall": 3,
+          "movx": 4
+        },
+        "settle": {
+          "bytes": 81,
+          "instructions": 42,
+          "lcall": 6,
+          "movx": 7
+        }
+      },
+      "rst_sha256": "17b96857741bf1740ffa39926e47fc565f774e5264269c482941b2cfe94ff6f3"
+    },
+    "ak820_crc.asm": {
+      "asm_sha256": "f90936c8e2df383b56002ac6793463e46dea7aa8a4698894b62ab6ec5f630a7a",
+      "directives": {},
+      "functions": {
+        "ak820_crc16": {
+          "bytes": 52,
+          "instructions": 34,
+          "movx": 2
+        }
+      },
+      "rst_sha256": "ac173985a60d996f1ef6bd3aaf29eb30ec6d97d4af03ce365221441364e61ad6"
+    },
+    "ak820_dynamic_macro.asm": {
+      "asm_sha256": "0b28799c4d7c73fa13bb98437e890e76388f690f62f5fd1c245ec47dcb702427",
+      "directives": {
+        ".db": 8
+      },
+      "functions": {
+        "ak820_dynamic_macro_cancel": {
+          "acall": 1,
+          "bytes": 16,
+          "instructions": 9,
+          "movx": 3
+        },
+        "ak820_dynamic_macro_observe": {
+          "acall": 8,
+          "bytes": 211,
+          "instructions": 127,
+          "lcall": 5,
+          "movc": 1,
+          "movx": 18
+        },
+        "ak820_dynamic_macro_process": {
+          "acall": 5,
+          "bytes": 237,
+          "instructions": 133,
+          "lcall": 12,
+          "movx": 11,
+          "pop": 1,
+          "push": 1
+        },
+        "ak820_dynamic_macro_task": {
+          "bytes": 241,
+          "instructions": 122,
+          "lcall": 19,
+          "movx": 17,
+          "pop": 3,
+          "push": 3
+        },
+        "ak820_outline_0034": {
+          "bytes": 10,
+          "instructions": 6
+        },
+        "ak820_outline_0082": {
+          "bytes": 10,
+          "instructions": 6
+        },
+        "ak820_outline_0104": {
+          "bytes": 13,
+          "instructions": 8
+        },
+        "ak820_outline_0140": {
+          "bytes": 11,
+          "instructions": 7,
+          "movx": 1
+        },
+        "ak820_outline_0159": {
+          "bytes": 10,
+          "instructions": 6,
+          "movc": 1
+        },
+        "ak820_outline_0162": {
+          "bytes": 10,
+          "instructions": 6,
+          "movx": 2
+        },
+        "ak820_outline_0167": {
+          "bytes": 5,
+          "instructions": 3
+        },
+        "ak820_outline_0177": {
+          "bytes": 5,
+          "instructions": 4
+        },
+        "ak820_outline_0209": {
+          "bytes": 5,
+          "instructions": 3
+        },
+        "dm_finish": {
+          "acall": 4,
+          "bytes": 119,
+          "instructions": 75,
+          "lcall": 1,
+          "movx": 8,
+          "push": 5
+        },
+        "dm_print": {
+          "acall": 1,
+          "bytes": 183,
+          "instructions": 102,
+          "lcall": 9,
+          "movx": 11
+        },
+        "dm_release": {
+          "acall": 4,
+          "bytes": 121,
+          "instructions": 77,
+          "movx": 9,
+          "pop": 6,
+          "push": 6
+        }
+      },
+      "rst_sha256": "ca6f916c84b9289c9c824d187f4d173f1c60431174387f1470fca1b1e3fb2627"
+    },
+    "ak820_flash.asm": {
+      "asm_sha256": "50d85f8b15d2c7451b79c3cc4d079e74441da61c5909bce173e954bcc4f28e34",
+      "directives": {},
+      "functions": {
+        "ak820_flash_erase": {
+          "bytes": 90,
+          "instructions": 53,
+          "lcall": 2,
+          "movx": 7
+        },
+        "ak820_flash_prepare": {
+          "bytes": 54,
+          "instructions": 31,
+          "lcall": 1,
+          "movx": 5
+        },
+        "ak820_flash_program": {
+          "bytes": 127,
+          "instructions": 71,
+          "lcall": 2,
+          "movx": 5,
+          "pop": 2,
+          "push": 1
+        },
+        "ak820_flash_program_page": {
+          "bytes": 68,
+          "instructions": 39,
+          "lcall": 2,
+          "movx": 6,
+          "pop": 2,
+          "push": 2
+        },
+        "ak820_flash_read": {
+          "bytes": 5,
+          "instructions": 4,
+          "movc": 1
+        },
+        "erase_page": {
+          "bytes": 18,
+          "instructions": 8
+        },
+        "flash_operation": {
+          "bytes": 215,
+          "instructions": 119,
+          "lcall": 2,
+          "movx": 21
+        },
+        "program_block": {
+          "bytes": 18,
+          "instructions": 8
+        }
+      },
+      "rst_sha256": "0b543af9da9d9194cabf6c7f722f37c4a0402847a985b983b0c934863fc3bba7"
+    },
+    "ak820_indicators.asm": {
+      "asm_sha256": "1da9d7e294cca6b15cb6aedaec5ecf38bab8b54e33c1ba53b2977f64c7ddfa4c",
+      "directives": {},
+      "functions": {
+        "ak820_update_indicators": {
+          "acall": 4,
+          "bytes": 179,
+          "instructions": 97,
+          "lcall": 3,
+          "movx": 8,
+          "pop": 12,
+          "push": 12
+        },
+        "gui_pulse_angle": {
+          "bytes": 42,
+          "instructions": 24
+        },
+        "gui_pulse_reset": {
+          "bytes": 8,
+          "instructions": 3
+        },
+        "gui_pulse_value": {
+          "acall": 1,
+          "bytes": 128,
+          "instructions": 67,
+          "lcall": 11,
+          "movx": 4
+        }
+      },
+      "rst_sha256": "25479fdae37eea6fffba1851a2811f9d79901b9f81dfcbec405bcebe0783f102"
+    },
+    "ak820_key_override.asm": {
+      "asm_sha256": "8d0bebd37dbeab96d5d657577319a2d0e8808d02034e937f3a9b2584807515c9",
+      "directives": {
+        ".db": 2
+      },
+      "functions": {
+        "activate": {
+          "acall": 3,
+          "bytes": 135,
+          "instructions": 72,
+          "movc": 3,
+          "movx": 5,
+          "pop": 6,
+          "push": 6
+        },
+        "ak820_key_override_cancel": {
+          "acall": 1,
+          "bytes": 16,
+          "instructions": 9,
+          "movx": 2
+        },
+        "ak820_key_override_key": {
+          "bytes": 50,
+          "instructions": 25,
+          "lcall": 3,
+          "movc": 1,
+          "movx": 2
+        },
+        "ak820_key_override_mods": {
+          "bytes": 103,
+          "instructions": 60,
+          "lcall": 4,
+          "movc": 3,
+          "movx": 6
+        },
+        "ak820_key_override_process": {
+          "acall": 8,
+          "bytes": 272,
+          "instructions": 152,
+          "lcall": 8,
+          "movc": 1,
+          "movx": 12
+        },
+        "ak820_key_override_reload": {
+          "acall": 1,
+          "bytes": 93,
+          "instructions": 47,
+          "lcall": 6,
+          "movx": 5,
+          "pop": 3,
+          "push": 3
+        },
+        "ak820_key_override_storage_fault": {
+          "acall": 2,
+          "bytes": 32,
+          "instructions": 18,
+          "movx": 2
+        },
+        "ak820_key_override_sync": {
+          "acall": 3,
+          "bytes": 50,
+          "instructions": 25,
+          "movx": 4,
+          "pop": 2,
+          "push": 1
+        },
+        "ak820_key_override_valid": {
+          "acall": 4,
+          "bytes": 102,
+          "instructions": 55,
+          "lcall": 5,
+          "movx": 2
+        },
+        "ak820_outline_0032": {
+          "bytes": 13,
+          "instructions": 7
+        },
+        "ak820_outline_0044": {
+          "bytes": 8,
+          "instructions": 6,
+          "movx": 1
+        },
+        "ak820_outline_0060": {
+          "bytes": 7,
+          "instructions": 5
+        },
+        "ak820_outline_0068": {
+          "bytes": 8,
+          "instructions": 6
+        },
+        "ak820_outline_0083": {
+          "bytes": 10,
+          "instructions": 6
+        },
+        "ak820_outline_0171": {
+          "bytes": 7,
+          "instructions": 4,
+          "movx": 1
+        },
+        "ak820_outline_0206": {
+          "bytes": 7,
+          "instructions": 4,
+          "movx": 1
+        },
+        "deactivate": {
+          "acall": 1,
+          "bytes": 21,
+          "instructions": 10,
+          "movc": 1
+        },
+        "eligible": {
+          "bytes": 92,
+          "instructions": 56,
+          "movc": 4,
+          "movx": 2,
+          "pop": 2,
+          "push": 2
+        }
+      },
+      "rst_sha256": "c6d91b098a28edaa2a40dfb89be39eb6e14481587aa6f59c050812f66aaefa46"
+    },
+    "ak820_keymap_words.asm": {
+      "asm_sha256": "c5e9f6a73d7da9701d52369f6e8118ab06894dfc10e289601fba98a45ba1f63d",
+      "directives": {},
+      "functions": {
+        "ak820_keymap_word_address": {
+          "bytes": 70,
+          "instructions": 52
+        },
+        "ak820_keymap_word_read": {
+          "bytes": 39,
+          "instructions": 18,
+          "lcall": 3
+        },
+        "ak820_keymap_word_write": {
+          "bytes": 41,
+          "instructions": 20,
+          "lcall": 2,
+          "movx": 2
+        },
+        "dynamic_keymap_get_encoder": {
+          "bytes": 17,
+          "instructions": 9,
+          "movx": 2
+        },
+        "dynamic_keymap_get_keycode": {
+          "bytes": 17,
+          "instructions": 9,
+          "movx": 2
+        },
+        "dynamic_keymap_set_encoder": {
+          "bytes": 25,
+          "instructions": 15,
+          "movx": 4
+        },
+        "dynamic_keymap_set_keycode": {
+          "bytes": 25,
+          "instructions": 15,
+          "movx": 4
+        }
+      },
+      "rst_sha256": "763b152106de5727d6b730207d2fae2c37ddfaec0c51ecf3c248ade51ef86351"
+    },
+    "ak820_leader.asm": {
+      "asm_sha256": "89b84b8d72a5ed6a2558da0959b2222c96cda38ddd9b2e720a9beb9271a5b83e",
+      "directives": {
+        ".db": 9
+      },
+      "functions": {
+        "ak820_leader_cancel": {
+          "acall": 1,
+          "bytes": 25,
+          "instructions": 13,
+          "lcall": 1
+        },
+        "ak820_leader_process": {
+          "acall": 5,
+          "bytes": 290,
+          "instructions": 173,
+          "lcall": 14,
+          "movc": 1,
+          "movx": 17,
+          "pop": 5,
+          "push": 4
+        },
+        "ak820_leader_task": {
+          "acall": 2,
+          "bytes": 77,
+          "instructions": 37,
+          "lcall": 6,
+          "movx": 3
+        },
+        "ak820_outline_0119": {
+          "bytes": 7,
+          "instructions": 5,
+          "movx": 1
+        },
+        "ak820_outline_0135": {
+          "bytes": 6,
+          "instructions": 4,
+          "movx": 1
+        },
+        "ak820_outline_0172": {
+          "bytes": 6,
+          "instructions": 2
+        }
+      },
+      "rst_sha256": "a8cd9c5478dac4dc86dd5c3d3589207213403d15552ab7e1540b32aae160a6b5"
+    },
+    "ak820_macro.asm": {
+      "asm_sha256": "3f406ee99a28e94de523ea5c2eed7b0bfdf346c0b627ba8cb62066952dbc4331",
+      "directives": {},
+      "functions": {
+        "ak820_macro_init": {
+          "bytes": 56,
+          "instructions": 29,
+          "lcall": 4,
+          "movx": 6
+        },
+        "ak820_macro_length": {
+          "acall": 3,
+          "bytes": 17,
+          "instructions": 8,
+          "lcall": 1
+        },
+        "ak820_macro_ready": {
+          "acall": 1,
+          "bytes": 50,
+          "instructions": 26,
+          "lcall": 2
+        },
+        "ak820_macro_reset": {
+          "acall": 4,
+          "bytes": 84,
+          "instructions": 41,
+          "lcall": 8
+        },
+        "ak820_macro_write": {
+          "acall": 22,
+          "bytes": 560,
+          "instructions": 296,
+          "lcall": 25,
+          "movx": 15,
+          "pop": 22,
+          "push": 22
+        },
+        "ak820_outline_0062": {
+          "bytes": 9,
+          "instructions": 7,
+          "movx": 2
+        },
+        "ak820_outline_0065": {
+          "bytes": 6,
+          "instructions": 6,
+          "movx": 2
+        },
+        "ak820_outline_0091": {
+          "bytes": 6,
+          "instructions": 4,
+          "movx": 1
+        },
+        "ak820_outline_0094": {
+          "bytes": 6,
+          "instructions": 6,
+          "movx": 2
+        },
+        "ak820_outline_0161": {
+          "bytes": 10,
+          "instructions": 6,
+          "movx": 2
+        },
+        "ak820_outline_0200": {
+          "bytes": 5,
+          "instructions": 3
+        },
+        "ak820_outline_0211": {
+          "bytes": 5,
+          "instructions": 3
+        },
+        "busy_write": {
+          "bytes": 18,
+          "instructions": 7,
+          "lcall": 1,
+          "movx": 1
+        },
+        "commit_length": {
+          "bytes": 65,
+          "instructions": 31,
+          "lcall": 7,
+          "movx": 3,
+          "pop": 2,
+          "push": 2
+        },
+        "macro_byte": {
+          "bytes": 17,
+          "instructions": 8,
+          "lcall": 2
+        },
+        "matches": {
+          "acall": 6,
+          "bytes": 118,
+          "instructions": 60,
+          "lcall": 6,
+          "pop": 6,
+          "push": 6
+        },
+        "parse_byte": {
+          "bytes": 116,
+          "instructions": 65,
+          "movx": 11
+        }
+      },
+      "rst_sha256": "9b0e50fd6da3cd4642d4fcd36e28f53617740f53043b15a5fdb91af1e850eb43"
+    },
+    "ak820_nvm.asm": {
+      "asm_sha256": "b407e9c4a96f761a938e08376c5fb2c87203848b549969ee9e0c89e4565b5131",
+      "directives": {},
+      "functions": {
+        "ak820_eeprom_write_block_xdata": {
+          "bytes": 225,
+          "instructions": 119,
+          "lcall": 10,
+          "movx": 4,
+          "pop": 13,
+          "push": 11
+        },
+        "ak820_nvm_begin": {
+          "bytes": 21,
+          "instructions": 11,
+          "movx": 2
+        },
+        "ak820_nvm_diagnostic": {
+          "bytes": 85,
+          "instructions": 45,
+          "lcall": 12,
+          "movx": 5
+        },
+        "ak820_nvm_end": {
+          "bytes": 24,
+          "instructions": 14,
+          "movx": 4
+        },
+        "ak820_nvm_flush": {
+          "bytes": 268,
+          "instructions": 136,
+          "lcall": 15,
+          "movx": 20
+        },
+        "ak820_nvm_ok": {
+          "bytes": 9,
+          "instructions": 5,
+          "lcall": 1
+        },
+        "ak820_nvm_schema_fault": {
+          "bytes": 6,
+          "instructions": 2
+        },
+        "ak820_outline_0053": {
+          "bytes": 12,
+          "instructions": 8,
+          "movx": 1
+        },
+        "ak820_outline_0066": {
+          "bytes": 17,
+          "instructions": 11
+        },
+        "ak820_outline_0078": {
+          "bytes": 7,
+          "instructions": 5,
+          "movx": 2
+        },
+        "ak820_outline_0141": {
+          "bytes": 11,
+          "instructions": 7,
+          "movx": 1
+        },
+        "ak820_outline_0143": {
+          "bytes": 5,
+          "instructions": 3
+        },
+        "ak820_outline_0178": {
+          "bytes": 6,
+          "instructions": 6
+        },
+        "eeprom_driver_erase": {
+          "bytes": 61,
+          "instructions": 32,
+          "lcall": 5,
+          "movx": 2,
+          "pop": 2,
+          "push": 2
+        },
+        "eeprom_driver_init": {
+          "bytes": 22,
+          "instructions": 11,
+          "lcall": 1,
+          "movx": 2
+        },
+        "eeprom_read_byte": {
+          "bytes": 3,
+          "instructions": 1
+        },
+        "header_matches": {
+          "bytes": 32,
+          "instructions": 17,
+          "lcall": 3
+        },
+        "journal_header_valid": {
+          "bytes": 54,
+          "instructions": 33,
+          "lcall": 1,
+          "movx": 2
+        },
+        "load_page": {
+          "bytes": 107,
+          "instructions": 68,
+          "lcall": 4,
+          "movx": 6
+        },
+        "nvm_fail": {
+          "bytes": 22,
+          "instructions": 10,
+          "movx": 3
+        },
+        "page_crc": {
+          "bytes": 12,
+          "instructions": 5,
+          "movx": 1
+        },
+        "read_offset": {
+          "bytes": 67,
+          "instructions": 37,
+          "lcall": 1,
+          "movc": 1,
+          "movx": 1,
+          "pop": 2,
+          "push": 2
+        },
+        "recover_journal": {
+          "bytes": 234,
+          "instructions": 127,
+          "lcall": 11,
+          "movx": 5,
+          "pop": 8,
+          "push": 6
+        },
+        "write_page": {
+          "bytes": 98,
+          "instructions": 51,
+          "lcall": 10,
+          "movx": 1,
+          "pop": 2,
+          "push": 2
+        }
+      },
+      "rst_sha256": "29f4dc390fa6cb903fdc6eaf7ef19ae86981055a6e49ec9f898174a38915ae76"
+    },
+    "ak820_nvm_read_block.asm": {
+      "asm_sha256": "2116acc7835909c8d21ca990f358c445014ead98a41179b00851b6d1c82f5398",
+      "directives": {},
+      "functions": {
+        "ak820_eeprom_read_block_xdata": {
+          "bytes": 68,
+          "instructions": 43,
+          "lcall": 1,
+          "movx": 5
+        }
+      },
+      "rst_sha256": "e00e75332a963a891a8d790ef1e89060b9e22af36e3d1dc51ecc64cc2dcb5cd3"
+    },
+    "ak820_nvm_update_block.asm": {
+      "asm_sha256": "e625f3787a8a7cf2ca35dbdd315b438c05588e384ae43adea0c1d5d7213a7984",
+      "directives": {},
+      "functions": {
+        "ak820_eeprom_update_block_xdata": {
+          "bytes": 118,
+          "instructions": 65,
+          "lcall": 1,
+          "movx": 15,
+          "pop": 4,
+          "push": 2
+        }
+      },
+      "rst_sha256": "c6ff73a7c9aaaff8911039494e131b2d616ae3c928768b495b3264acb12a3769"
+    },
+    "ak820_oneshot.asm": {
+      "asm_sha256": "2fe8d40382bd513d594afba89d610667b70b67d701eb747f5fe1da0b99cc683b",
+      "directives": {},
+      "functions": {
+        "ak820_oneshot_cancel": {
+          "bytes": 15,
+          "instructions": 9,
+          "movx": 3
+        },
+        "ak820_oneshot_post": {
+          "bytes": 42,
+          "instructions": 22,
+          "lcall": 2,
+          "movx": 4
+        }
+      },
+      "rst_sha256": "ddebd7e3454e8821bd96bbdb0bc566c4e7d6a92af93141a819fc727b1a48b035"
+    },
+    "ak820_os_indicators.asm": {
+      "asm_sha256": "d5b04fe1f27bd4f92fb1d067884d5cc7b6b3f41e95d9008925c6844ae6e366a8",
+      "directives": {},
+      "functions": {
+        "ak820_os_indicator_get": {
+          "bytes": 45,
+          "instructions": 23,
+          "lcall": 3,
+          "movx": 2
+        },
+        "ak820_os_indicator_set": {
+          "bytes": 27,
+          "instructions": 12,
+          "lcall": 3,
+          "movx": 3
+        },
+        "ak820_os_indicator_value": {
+          "acall": 2,
+          "bytes": 65,
+          "instructions": 32,
+          "lcall": 1,
+          "movx": 4
+        },
+        "ak820_outline_0067": {
+          "bytes": 17,
+          "instructions": 13
+        }
+      },
+      "rst_sha256": "4a085044358334f4efb30b431de87b216f4d92ff7e7770dcc0e22cd38375f676"
+    },
+    "ak820_rgb_shared.asm": {
+      "asm_sha256": "0d6c620ffcf5f4e4e244f605ca7c88bd7bbee6c866ff59e70d0daeb3ba764c61",
+      "directives": {
+        ".db": 8
+      },
+      "functions": {
+        "ak820_breathing_wave": {
+          "bytes": 58,
+          "instructions": 40,
+          "movc": 2
+        },
+        "ak820_direct_cancel": {
+          "bytes": 23,
+          "instructions": 12,
+          "movx": 3
+        }
+      },
+      "rst_sha256": "a5a6cff0fac27005255aa26fec520b47e9640fcae814b1005e28654499477eee"
+    },
+    "ak820_settings.asm": {
+      "asm_sha256": "23c003d36a53fd636082f7f0dfada3537f67d29c066f3b1d668e0c61522aca46",
+      "directives": {
+        ".byte": 38,
+        ".db": 84
+      },
+      "functions": {
+        "access_field": {
+          "acall": 1,
+          "bytes": 197,
+          "instructions": 112,
+          "lcall": 3,
+          "movc": 1,
+          "movx": 12
+        },
+        "ak820_outline_0048": {
+          "bytes": 10,
+          "instructions": 6
+        },
+        "ak820_outline_0088": {
+          "bytes": 6,
+          "instructions": 3
+        },
+        "ak820_outline_0099": {
+          "bytes": 9,
+          "instructions": 8,
+          "movx": 3
+        },
+        "ak820_outline_0117": {
+          "bytes": 7,
+          "instructions": 5,
+          "movc": 1
+        },
+        "ak820_outline_0139": {
+          "bytes": 10,
+          "instructions": 5
+        },
+        "ak820_outline_0144": {
+          "bytes": 5,
+          "instructions": 3
+        },
+        "ak820_outline_0184": {
+          "bytes": 6,
+          "instructions": 4,
+          "movx": 1
+        },
+        "ak820_outline_0193": {
+          "bytes": 9,
+          "instructions": 6,
+          "movx": 2
+        },
+        "ak820_settings_access_packet": {
+          "acall": 1,
+          "bytes": 57,
+          "instructions": 27,
+          "lcall": 3,
+          "movx": 2,
+          "pop": 1,
+          "push": 1
+        },
+        "ak820_settings_adjust_term": {
+          "bytes": 147,
+          "instructions": 78,
+          "lcall": 8,
+          "movx": 2
+        },
+        "ak820_settings_autoshift_timeout": {
+          "acall": 1,
+          "bytes": 11,
+          "instructions": 5,
+          "push": 2
+        },
+        "ak820_settings_caps_delay": {
+          "bytes": 6,
+          "instructions": 2
+        },
+        "ak820_settings_combo_term": {
+          "bytes": 6,
+          "instructions": 2
+        },
+        "ak820_settings_flow_tap_term": {
+          "bytes": 6,
+          "instructions": 2
+        },
+        "ak820_settings_grave_esc": {
+          "bytes": 6,
+          "instructions": 2
+        },
+        "ak820_settings_init": {
+          "acall": 1,
+          "bytes": 118,
+          "instructions": 50,
+          "lcall": 13,
+          "movx": 2,
+          "pop": 2,
+          "push": 2
+        },
+        "ak820_settings_leader_timeout": {
+          "bytes": 6,
+          "instructions": 2
+        },
+        "ak820_settings_mouse": {
+          "bytes": 25,
+          "instructions": 12
+        },
+        "ak820_settings_oneshot_timeout": {
+          "bytes": 6,
+          "instructions": 2
+        },
+        "ak820_settings_oneshot_toggle": {
+          "bytes": 5,
+          "instructions": 2
+        },
+        "ak820_settings_query_packet": {
+          "bytes": 56,
+          "instructions": 36,
+          "movc": 1,
+          "movx": 5,
+          "pop": 2,
+          "push": 2
+        },
+        "ak820_settings_quick_tap_term": {
+          "bytes": 6,
+          "instructions": 2
+        },
+        "ak820_settings_reset": {
+          "bytes": 22,
+          "instructions": 11,
+          "lcall": 1,
+          "pop": 1,
+          "push": 1
+        },
+        "ak820_settings_tap_code_delay": {
+          "bytes": 6,
+          "instructions": 2
+        },
+        "ak820_settings_tapping_flags": {
+          "bytes": 5,
+          "instructions": 2
+        },
+        "ak820_settings_tapping_term": {
+          "acall": 1,
+          "bytes": 14,
+          "instructions": 7,
+          "pop": 2,
+          "push": 2
+        },
+        "ak820_settings_tapping_toggle": {
+          "bytes": 5,
+          "instructions": 2
+        },
+        "apply_controls": {
+          "bytes": 125,
+          "instructions": 50,
+          "lcall": 13,
+          "movx": 4
+        },
+        "checksum": {
+          "bytes": 12,
+          "instructions": 5,
+          "movx": 1
+        },
+        "commit": {
+          "acall": 2,
+          "bytes": 125,
+          "instructions": 55,
+          "lcall": 10,
+          "movx": 4
+        },
+        "defaults": {
+          "bytes": 79,
+          "instructions": 43,
+          "lcall": 1,
+          "movc": 3,
+          "movx": 9
+        },
+        "publish": {
+          "bytes": 17,
+          "instructions": 7,
+          "lcall": 1,
+          "movx": 1
+        },
+        "seal": {
+          "acall": 1,
+          "bytes": 18,
+          "instructions": 11,
+          "lcall": 1,
+          "movx": 2
+        },
+        "valid_fields": {
+          "acall": 6,
+          "bytes": 192,
+          "instructions": 111,
+          "lcall": 1,
+          "movc": 2,
+          "movx": 17
+        },
+        "word": {
+          "bytes": 3,
+          "instructions": 1
+        }
+      },
+      "rst_sha256": "235a75d86fca5c960ebfba453f0e4413cd92caaac65616c4e81f71936655b942"
+    },
+    "ak820_startup.asm": {
+      "asm_sha256": "c0bb8bc5009b120f9a32f35c70d41ec585f738118e7ccbf3cf925e2404cd893b",
+      "directives": {},
+      "functions": {
+        "_mcs51_genXINIT": {
+          "bytes": 44,
+          "instructions": 26,
+          "movc": 1,
+          "movx": 1
+        }
+      },
+      "rst_sha256": "5fafd1fa7972a271b35c1bc98d4f35a95cedd6fe920919ca45713832c5ddf173"
+    },
+    "ak820_tap_dance.asm": {
+      "asm_sha256": "21c27f169cf523fda959a9a7daa5fa8b0e4b941df3b081bd6a3c6db96f76fc57",
+      "directives": {},
+      "functions": {
+        "ak820_outline_0006": {
+          "bytes": 15,
+          "instructions": 11,
+          "movx": 2
+        },
+        "ak820_outline_0011": {
+          "bytes": 10,
+          "instructions": 8,
+          "movx": 2
+        },
+        "ak820_outline_0019": {
+          "bytes": 8,
+          "instructions": 6,
+          "movx": 2
+        },
+        "ak820_outline_0033": {
+          "bytes": 14,
+          "instructions": 12,
+          "movx": 4
+        },
+        "ak820_outline_0047": {
+          "bytes": 21,
+          "instructions": 16,
+          "movx": 3
+        },
+        "ak820_outline_0052": {
+          "bytes": 8,
+          "instructions": 6,
+          "movx": 2
+        },
+        "ak820_outline_0118": {
+          "bytes": 7,
+          "instructions": 5
+        },
+        "ak820_outline_0127": {
+          "bytes": 8,
+          "instructions": 6
+        },
+        "ak820_outline_0157": {
+          "bytes": 10,
+          "instructions": 6
+        },
+        "ak820_outline_0165": {
+          "bytes": 10,
+          "instructions": 8,
+          "movx": 3
+        },
+        "ak820_outline_0166": {
+          "bytes": 5,
+          "instructions": 5,
+          "movx": 2
+        },
+        "ak820_outline_0188": {
+          "bytes": 5,
+          "instructions": 3
+        },
+        "ak820_outline_0213": {
+          "bytes": 5,
+          "instructions": 4,
+          "movx": 1
+        },
+        "ak820_tap_dance_before": {
+          "acall": 10,
+          "bytes": 212,
+          "instructions": 107,
+          "lcall": 16,
+          "movx": 4,
+          "pop": 2,
+          "push": 2
+        },
+        "ak820_tap_dance_cancel": {
+          "bytes": 39,
+          "instructions": 22,
+          "lcall": 2,
+          "movx": 1
+        },
+        "ak820_tap_dance_process": {
+          "acall": 9,
+          "bytes": 402,
+          "instructions": 208,
+          "lcall": 28,
+          "movx": 11,
+          "pop": 10,
+          "push": 10
+        },
+        "ak820_tap_dance_task": {
+          "bytes": 60,
+          "instructions": 34,
+          "movx": 6,
+          "pop": 3,
+          "push": 2
+        },
+        "ak820_tap_dance_valid": {
+          "acall": 4,
+          "bytes": 87,
+          "instructions": 40,
+          "lcall": 13
+        },
+        "td_finish": {
+          "acall": 9,
+          "bytes": 130,
+          "instructions": 66,
+          "lcall": 3,
+          "movx": 8
+        },
+        "td_map_get": {
+          "acall": 1,
+          "bytes": 12,
+          "instructions": 8,
+          "movx": 1
+        },
+        "td_map_set": {
+          "bytes": 33,
+          "instructions": 20,
+          "lcall": 2,
+          "movx": 3
+        },
+        "td_prepare": {
+          "acall": 1,
+          "bytes": 92,
+          "instructions": 48,
+          "lcall": 2,
+          "movx": 10
+        },
+        "td_resolve": {
+          "acall": 5,
+          "bytes": 150,
+          "instructions": 83,
+          "lcall": 2,
+          "movx": 10,
+          "pop": 4,
+          "push": 4
+        }
+      },
+      "rst_sha256": "f060a9ea4f52e1455acee493c5f02f18108f7fb3522227f7000dd91e568fd675"
+    },
+    "ak820_tapping.asm": {
+      "asm_sha256": "7f7b753ba31843b0529f3d02c81decc893031e210d6254e6f9ccd59c24b08d6b",
+      "directives": {
+        ".byte": 14,
+        ".db": 4
+      },
+      "functions": {
+        "ak820_header_setting": {
+          "acall": 2,
+          "bytes": 102,
+          "instructions": 48,
+          "lcall": 4,
+          "movx": 2
+        },
+        "ak820_oneshot_init": {
+          "acall": 1,
+          "bytes": 17,
+          "instructions": 9,
+          "lcall": 1
+        },
+        "ak820_oneshot_process": {
+          "acall": 1,
+          "bytes": 530,
+          "instructions": 280,
+          "lcall": 32,
+          "movx": 34,
+          "pop": 8,
+          "push": 8
+        },
+        "ak820_oneshot_tick": {
+          "acall": 2,
+          "bytes": 59,
+          "instructions": 26,
+          "lcall": 6,
+          "movx": 3
+        },
+        "ak820_outline_0000": {
+          "bytes": 17,
+          "instructions": 14,
+          "movx": 4
+        },
+        "ak820_outline_0001": {
+          "bytes": 18,
+          "instructions": 15,
+          "movx": 3
+        },
+        "ak820_outline_0002": {
+          "bytes": 5,
+          "instructions": 2
+        },
+        "ak820_outline_0003": {
+          "bytes": 17,
+          "instructions": 11,
+          "movx": 2
+        },
+        "ak820_outline_0014": {
+          "bytes": 11,
+          "instructions": 9,
+          "movx": 1
+        },
+        "ak820_outline_0016": {
+          "bytes": 14,
+          "instructions": 10,
+          "movx": 1
+        },
+        "ak820_outline_0024": {
+          "bytes": 11,
+          "instructions": 7,
+          "movx": 2
+        },
+        "ak820_outline_0029": {
+          "bytes": 14,
+          "instructions": 10,
+          "movx": 1
+        },
+        "ak820_outline_0030": {
+          "bytes": 14,
+          "instructions": 8
+        },
+        "ak820_outline_0042": {
+          "bytes": 13,
+          "instructions": 13,
+          "movx": 2
+        },
+        "ak820_outline_0058": {
+          "bytes": 18,
+          "instructions": 15,
+          "movx": 3
+        },
+        "ak820_outline_0063": {
+          "bytes": 9,
+          "instructions": 5
+        },
+        "ak820_outline_0070": {
+          "bytes": 6,
+          "instructions": 3,
+          "movx": 1
+        },
+        "ak820_outline_0081": {
+          "bytes": 3,
+          "instructions": 1
+        },
+        "ak820_outline_0086": {
+          "bytes": 3,
+          "instructions": 1
+        },
+        "ak820_outline_0100": {
+          "bytes": 7,
+          "instructions": 5,
+          "movx": 1
+        },
+        "ak820_outline_0101": {
+          "bytes": 7,
+          "instructions": 3
+        },
+        "ak820_outline_0103": {
+          "bytes": 8,
+          "instructions": 6
+        },
+        "ak820_outline_0108": {
+          "bytes": 6,
+          "instructions": 6,
+          "movx": 2
+        },
+        "ak820_outline_0109": {
+          "bytes": 6,
+          "instructions": 6,
+          "movx": 2
+        },
+        "ak820_outline_0114": {
+          "bytes": 12,
+          "instructions": 12,
+          "movx": 4
+        },
+        "ak820_outline_0122": {
+          "bytes": 7,
+          "instructions": 5,
+          "movx": 2
+        },
+        "ak820_outline_0126": {
+          "bytes": 5,
+          "instructions": 3
+        },
+        "ak820_outline_0128": {
+          "bytes": 8,
+          "instructions": 6
+        },
+        "ak820_outline_0137": {
+          "bytes": 5,
+          "instructions": 3
+        },
+        "ak820_outline_0145": {
+          "bytes": 6,
+          "instructions": 6,
+          "movx": 2
+        },
+        "ak820_outline_0151": {
+          "bytes": 6,
+          "instructions": 4,
+          "movx": 1
+        },
+        "ak820_outline_0153": {
+          "bytes": 5,
+          "instructions": 3
+        },
+        "ak820_outline_0163": {
+          "bytes": 10,
+          "instructions": 8
+        },
+        "ak820_outline_0173": {
+          "bytes": 6,
+          "instructions": 2
+        },
+        "ak820_outline_0176": {
+          "bytes": 5,
+          "instructions": 3
+        },
+        "ak820_outline_0179": {
+          "bytes": 6,
+          "instructions": 6
+        },
+        "ak820_outline_0182": {
+          "bytes": 3,
+          "instructions": 2
+        },
+        "ak820_outline_0190": {
+          "bytes": 5,
+          "instructions": 3,
+          "movx": 1
+        },
+        "ak820_outline_0191": {
+          "bytes": 5,
+          "instructions": 3,
+          "movx": 1
+        },
+        "ak820_outline_0198": {
+          "bytes": 9,
+          "instructions": 6,
+          "movx": 2
+        },
+        "ak820_outline_0203": {
+          "bytes": 5,
+          "instructions": 3,
+          "movx": 1
+        },
+        "ak820_outline_0208": {
+          "bytes": 8,
+          "instructions": 4,
+          "movx": 1
+        },
+        "ak820_physical_input": {
+          "acall": 9,
+          "bytes": 220,
+          "instructions": 101,
+          "lcall": 22,
+          "movx": 7,
+          "pop": 4,
+          "push": 4
+        },
+        "ak820_source_id": {
+          "bytes": 46,
+          "instructions": 24
+        },
+        "ak820_tapping_before": {
+          "acall": 2,
+          "bytes": 337,
+          "instructions": 153,
+          "lcall": 43,
+          "movx": 7,
+          "pop": 3,
+          "push": 3
+        },
+        "ak820_tapping_cancel": {
+          "acall": 1,
+          "bytes": 108,
+          "instructions": 56,
+          "lcall": 8,
+          "movx": 7
+        },
+        "ak820_tapping_discard": {
+          "bytes": 80,
+          "instructions": 43,
+          "lcall": 8,
+          "movx": 3
+        },
+        "ak820_tapping_process": {
+          "bytes": 624,
+          "instructions": 306,
+          "lcall": 54,
+          "movc": 1,
+          "movx": 22,
+          "pop": 4,
+          "push": 4
+        },
+        "ak820_tapping_source_ptr": {
+          "acall": 1,
+          "bytes": 4,
+          "instructions": 2
+        },
+        "clear_os_layer": {
+          "bytes": 15,
+          "instructions": 8,
+          "movx": 2
+        },
+        "commit_pending": {
+          "bytes": 55,
+          "instructions": 23,
+          "lcall": 5,
+          "movx": 3,
+          "pop": 1,
+          "push": 1
+        },
+        "decide": {
+          "acall": 6,
+          "bytes": 67,
+          "instructions": 36,
+          "lcall": 4,
+          "movx": 1
+        },
+        "decision": {
+          "acall": 5,
+          "bytes": 123,
+          "instructions": 65,
+          "lcall": 2,
+          "movx": 2,
+          "pop": 2,
+          "push": 2
+        },
+        "expired": {
+          "bytes": 79,
+          "instructions": 41,
+          "lcall": 9,
+          "pop": 2,
+          "push": 2
+        },
+        "hold": {
+          "acall": 1,
+          "bytes": 71,
+          "instructions": 38,
+          "movx": 6
+        },
+        "layers": {
+          "acall": 10,
+          "bytes": 346,
+          "instructions": 181,
+          "lcall": 9,
+          "movx": 16,
+          "pop": 8,
+          "push": 8
+        },
+        "oneshot_use_held": {
+          "bytes": 33,
+          "instructions": 16,
+          "lcall": 2
+        },
+        "pending_within": {
+          "bytes": 33,
+          "instructions": 22,
+          "lcall": 1,
+          "movx": 2,
+          "push": 2
+        },
+        "prepare_gesture": {
+          "acall": 4,
+          "bytes": 351,
+          "instructions": 198,
+          "lcall": 8,
+          "movx": 16,
+          "pop": 7,
+          "push": 9
+        },
+        "press_tap": {
+          "acall": 1,
+          "bytes": 42,
+          "instructions": 24,
+          "lcall": 1,
+          "movx": 3
+        },
+        "save_default_layer": {
+          "bytes": 44,
+          "instructions": 21,
+          "lcall": 4,
+          "movx": 2,
+          "pop": 1,
+          "push": 1
+        },
+        "set_oneshot": {
+          "acall": 4,
+          "bytes": 126,
+          "instructions": 69,
+          "lcall": 7,
+          "movx": 7
+        },
+        "toggle_lock": {
+          "acall": 1,
+          "bytes": 60,
+          "instructions": 33,
+          "movx": 7,
+          "pop": 1,
+          "push": 1
+        }
+      },
+      "rst_sha256": "6a7fa639872cc26c14fa25d7d57af274abeadc733183ce90c781554c7f04fffe"
+    },
+    "ak820_timer.asm": {
+      "asm_sha256": "5df0c259725a9458c8d5e9931caf65fc9b93c45794f463f16eacfe98c3fd8d6d",
+      "directives": {},
+      "functions": {
+        "ak820_timer_irq": {
+          "bytes": 26,
+          "instructions": 18,
+          "lcall": 1,
+          "movx": 8
+        },
+        "timer_elapsed": {
+          "bytes": 6,
+          "instructions": 3
+        },
+        "timer_elapsed32": {
+          "bytes": 28,
+          "instructions": 17,
+          "lcall": 1
+        },
+        "timer_init": {
+          "bytes": 36,
+          "instructions": 21,
+          "lcall": 1,
+          "movx": 4
+        },
+        "timer_read": {
+          "bytes": 3,
+          "instructions": 1
+        },
+        "timer_read32": {
+          "bytes": 28,
+          "instructions": 18,
+          "movx": 4,
+          "pop": 2,
+          "push": 2
+        },
+        "timer_reload": {
+          "bytes": 7,
+          "instructions": 3
+        }
+      },
+      "rst_sha256": "a033dbc5dc13240a22189071eaa4ca130de5b5a2799e833144c297ce9965e0ad"
+    },
+    "ch555_ak820.asm": {
+      "asm_sha256": "45f229b05f111e0187c70b3add262f628b2aec9566acf22f673edacd02c30430",
+      "directives": {
+        ".db": 1
+      },
+      "functions": {
+        "ak820_host_send_extra": {
+          "bytes": 36,
+          "instructions": 24,
+          "movx": 6
+        },
+        "ak820_host_send_keyboard": {
+          "bytes": 36,
+          "instructions": 24,
+          "movx": 6
+        },
+        "ak820_keyboard_report_pending": {
+          "bytes": 24,
+          "instructions": 13,
+          "lcall": 1
+        },
+        "ak820_usb_try_send": {
+          "bytes": 52,
+          "instructions": 32,
+          "lcall": 1,
+          "movx": 7
+        },
+        "enqueue": {
+          "bytes": 81,
+          "instructions": 45,
+          "lcall": 1,
+          "movx": 10
+        },
+        "protocol_post_init": {
+          "bytes": 19,
+          "instructions": 8,
+          "lcall": 2,
+          "movx": 1
+        },
+        "protocol_post_task": {
+          "bytes": 166,
+          "instructions": 90,
+          "lcall": 5,
+          "movx": 17
+        },
+        "protocol_pre_init": {
+          "bytes": 12,
+          "instructions": 5,
+          "lcall": 1,
+          "movx": 1
+        },
+        "protocol_pre_task": {
+          "bytes": 214,
+          "instructions": 104,
+          "lcall": 10,
+          "movx": 10,
+          "pop": 3,
+          "push": 3
+        },
+        "protocol_setup": {
+          "bytes": 6,
+          "instructions": 2,
+          "lcall": 1
+        },
+        "publish": {
+          "bytes": 269,
+          "instructions": 159,
+          "lcall": 3,
+          "movx": 32,
+          "pop": 4,
+          "push": 4
+        },
+        "raw_hid_send": {
+          "bytes": 44,
+          "instructions": 28,
+          "movx": 8
+        },
+        "send_extra": {
+          "bytes": 52,
+          "instructions": 33,
+          "movx": 8
+        },
+        "send_keyboard": {
+          "bytes": 71,
+          "instructions": 42,
+          "movx": 12
+        }
+      },
+      "rst_sha256": "b8fb517faf900f49337b6785916b312e8085e562810ab480a2e3fa7e58740f74"
+    },
+    "eeprom_driver.asm": {
+      "asm_sha256": "70a6d088172ccc13b665ce45fd71c4922280ea83c0c8ecfa611832b80d08d8f6",
+      "directives": {},
+      "functions": {
+        "ak820_outline_0008": {
+          "bytes": 23,
+          "instructions": 19,
+          "movx": 6
+        },
+        "ak820_outline_0009": {
+          "bytes": 15,
+          "instructions": 12,
+          "movx": 3
+        },
+        "ak820_outline_0028": {
+          "bytes": 8,
+          "instructions": 8,
+          "movx": 3
+        },
+        "ak820_outline_0054": {
+          "bytes": 7,
+          "instructions": 4
+        },
+        "ak820_outline_0064": {
+          "bytes": 9,
+          "instructions": 9,
+          "movx": 3
+        },
+        "ak820_outline_0138": {
+          "bytes": 5,
+          "instructions": 5,
+          "movx": 2
+        },
+        "eeprom_read_dword": {
+          "bytes": 53,
+          "instructions": 22,
+          "lcall": 8,
+          "movx": 2
+        },
+        "eeprom_read_word": {
+          "bytes": 54,
+          "instructions": 23,
+          "lcall": 7,
+          "movx": 2
+        },
+        "eeprom_update_byte": {
+          "bytes": 101,
+          "instructions": 48,
+          "lcall": 7,
+          "movx": 2,
+          "pop": 12,
+          "push": 12
+        },
+        "eeprom_update_dword": {
+          "bytes": 74,
+          "instructions": 33,
+          "lcall": 10,
+          "movx": 2
+        },
+        "eeprom_update_word": {
+          "bytes": 60,
+          "instructions": 25,
+          "lcall": 8,
+          "movx": 1
+        },
+        "eeprom_write_byte": {
+          "bytes": 26,
+          "instructions": 9,
+          "lcall": 4
+        },
+        "eeprom_write_dword": {
+          "bytes": 26,
+          "instructions": 9,
+          "lcall": 4
+        },
+        "eeprom_write_word": {
+          "bytes": 26,
+          "instructions": 9,
+          "lcall": 4
+        }
+      },
+      "rst_sha256": "8a44ad67942f0266dd7fabf6200dd16ee2c1dce21250b1fd3ca339be95991770"
+    },
+    "keyboards/ajazz/ak820/ak820_mousekey.asm": {
+      "asm_sha256": "208f54d6136fe24fe488b691e760ecb3e3b685ac7bd33e0057b594f1d57dea3b",
+      "directives": {
+        ".db": 19
+      },
+      "functions": {
+        "motion": {
+          "bytes": 193,
+          "instructions": 105,
+          "lcall": 4,
+          "movx": 12,
+          "pop": 5,
+          "push": 5
+        },
+        "mousekey_change_8051": {
+          "bytes": 194,
+          "instructions": 114,
+          "lcall": 1,
+          "movc": 1,
+          "movx": 19,
+          "pop": 5,
+          "push": 5
+        },
+        "mousekey_clear": {
+          "bytes": 43,
+          "instructions": 25,
+          "movx": 9,
+          "pop": 1,
+          "push": 1
+        },
+        "mousekey_off": {
+          "bytes": 6,
+          "instructions": 2
+        },
+        "mousekey_on": {
+          "bytes": 6,
+          "instructions": 2
+        },
+        "mousekey_send": {
+          "bytes": 105,
+          "instructions": 60,
+          "lcall": 2,
+          "movx": 16
+        },
+        "mousekey_task": {
+          "bytes": 258,
+          "instructions": 164,
+          "lcall": 3,
+          "movx": 28,
+          "pop": 8,
+          "push": 8
+        },
+        "unit": {
+          "bytes": 245,
+          "instructions": 162,
+          "movx": 7,
+          "pop": 12,
+          "push": 12
+        }
+      },
+      "rst_sha256": "508e4d7a63ff5734cdc6ede79d0a0a62f2511e7dd927435bdbba03a6e180f436"
+    },
+    "keyboards/ajazz/ak820/ak820_rgb.asm": {
+      "asm_sha256": "4f4131867ac62088fb633f3d5a3f40fa7eb07aeb2f9e4c28e8c6d0d9785e6665",
+      "directives": {},
+      "functions": {
+        "adjust_component": {
+          "bytes": 71,
+          "instructions": 38,
+          "movx": 3
+        },
+        "age_reactive": {
+          "acall": 1,
+          "bytes": 65,
+          "instructions": 40,
+          "lcall": 4,
+          "movx": 2
+        },
+        "ak820_outline_0022": {
+          "bytes": 9,
+          "instructions": 6,
+          "movx": 1
+        },
+        "ak820_outline_0073": {
+          "bytes": 7,
+          "instructions": 4,
+          "movx": 1
+        },
+        "ak820_outline_0076": {
+          "bytes": 16,
+          "instructions": 10,
+          "movx": 3
+        },
+        "ak820_outline_0093": {
+          "bytes": 6,
+          "instructions": 5,
+          "movx": 2
+        },
+        "ak820_outline_0102": {
+          "bytes": 7,
+          "instructions": 5
+        },
+        "ak820_outline_0121": {
+          "bytes": 7,
+          "instructions": 4,
+          "movx": 1
+        },
+        "ak820_outline_0195": {
+          "bytes": 9,
+          "instructions": 6
+        },
+        "ak820_outline_0196": {
+          "bytes": 9,
+          "instructions": 6,
+          "movx": 1
+        },
+        "ak820_rgb_adjust": {
+          "acall": 1,
+          "bytes": 35,
+          "instructions": 16,
+          "lcall": 2
+        },
+        "breathing_cie": {
+          "bytes": 41,
+          "instructions": 26,
+          "lcall": 2,
+          "movc": 2
+        },
+        "clear_reactive": {
+          "bytes": 23,
+          "instructions": 9,
+          "lcall": 3,
+          "movx": 1
+        },
+        "eeconfig_update_rgb_matrix": {
+          "bytes": 35,
+          "instructions": 17,
+          "lcall": 3,
+          "movx": 3
+        },
+        "eeconfig_update_rgb_matrix_default": {
+          "acall": 2,
+          "bytes": 44,
+          "instructions": 27,
+          "lcall": 1,
+          "movx": 8
+        },
+        "fade_reactive": {
+          "bytes": 21,
+          "instructions": 12,
+          "movx": 2
+        },
+        "mark_dirty": {
+          "bytes": 13,
+          "instructions": 5,
+          "lcall": 2
+        },
+        "process_rgb_matrix": {
+          "acall": 4,
+          "bytes": 118,
+          "instructions": 68,
+          "lcall": 2,
+          "movc": 1,
+          "movx": 5,
+          "pop": 2,
+          "push": 2
+        },
+        "rgb_matrix_disable_noeeprom": {
+          "acall": 1,
+          "bytes": 7,
+          "instructions": 4,
+          "movx": 1
+        },
+        "rgb_matrix_enable_noeeprom": {
+          "acall": 3,
+          "bytes": 14,
+          "instructions": 8,
+          "movx": 1
+        },
+        "rgb_matrix_get_mode": {
+          "acall": 1,
+          "bytes": 5,
+          "instructions": 3
+        },
+        "rgb_matrix_get_suspend_state": {
+          "bytes": 5,
+          "instructions": 2
+        },
+        "rgb_matrix_init": {
+          "acall": 1,
+          "bytes": 23,
+          "instructions": 12,
+          "lcall": 3
+        },
+        "rgb_matrix_is_enabled": {
+          "acall": 1,
+          "bytes": 5,
+          "instructions": 3
+        },
+        "rgb_matrix_mode": {
+          "bytes": 6,
+          "instructions": 2,
+          "lcall": 1
+        },
+        "rgb_matrix_mode_noeeprom": {
+          "acall": 2,
+          "bytes": 50,
+          "instructions": 27,
+          "movx": 4
+        },
+        "rgb_matrix_reload_from_eeprom": {
+          "acall": 4,
+          "bytes": 63,
+          "instructions": 31,
+          "lcall": 3,
+          "movx": 3
+        },
+        "rgb_matrix_set_color_all": {
+          "bytes": 23,
+          "instructions": 15,
+          "movx": 4
+        },
+        "rgb_matrix_set_suspend_state": {
+          "acall": 1,
+          "bytes": 43,
+          "instructions": 23,
+          "lcall": 1,
+          "movx": 4
+        },
+        "rgb_matrix_step_noeeprom": {
+          "acall": 2,
+          "bytes": 23,
+          "instructions": 13
+        },
+        "rgb_matrix_step_reverse_noeeprom": {
+          "acall": 1,
+          "bytes": 20,
+          "instructions": 10,
+          "lcall": 1
+        },
+        "rgb_matrix_task": {
+          "acall": 14,
+          "bytes": 646,
+          "instructions": 343,
+          "lcall": 22,
+          "movc": 1,
+          "movx": 37,
+          "pop": 1,
+          "push": 1
+        },
+        "rgb_matrix_toggle": {
+          "bytes": 6,
+          "instructions": 2,
+          "lcall": 1
+        },
+        "rgb_matrix_toggle_noeeprom": {
+          "acall": 1,
+          "bytes": 24,
+          "instructions": 13,
+          "movx": 2
+        }
+      },
+      "rst_sha256": "da536d54bb80fe6cce98262490816e7c454025a5aa016402353953fda11e0aa6"
+    },
+    "lib/ch555/gpio.asm": {
+      "asm_sha256": "8c4c1857899517205a3d56b77c393fcb76bb11f6868157f18c307bd5b83236d4",
+      "directives": {
+        ".db": 8
+      },
+      "functions": {},
+      "rst_sha256": "a6b048bead581461d00d0b179d1ab35f760c794407a0a0746ff3608dbed0e8ec"
+    },
+    "lib/ch555/hal.asm": {
+      "asm_sha256": "60e257e624c953786c455c227c8dc8079e7060ec9c3c5243fa0d7880099441ce",
+      "directives": {},
+      "functions": {
+        "mDelaymS": {
+          "bytes": 60,
+          "instructions": 38,
+          "lcall": 1,
+          "movx": 8,
+          "pop": 2,
+          "push": 2
+        },
+        "mDelayuS": {
+          "bytes": 68,
+          "instructions": 43,
+          "movx": 8,
+          "pop": 2,
+          "push": 2
+        }
+      },
+      "rst_sha256": "ae9d9b2c43a0ce6e934ac7f2c40bb0dc9dee2fc6c9be27df64b5ea3436bfa824"
+    },
+    "matrix.asm": {
+      "asm_sha256": "850c58d1be4eb595c7986aa7773313c5a1241d0a8cbe2b2c31a208789cb9c9b9",
+      "directives": {},
+      "functions": {
+        "matrix_get_row": {
+          "bytes": 30,
+          "instructions": 17,
+          "movx": 1,
+          "pop": 1,
+          "push": 1
+        },
+        "matrix_init": {
+          "bytes": 41,
+          "instructions": 23,
+          "lcall": 1,
+          "movx": 2
+        },
+        "matrix_init_custom": {
+          "bytes": 3,
+          "instructions": 1
+        },
+        "matrix_is_on": {
+          "bytes": 73,
+          "instructions": 44,
+          "movx": 2
+        },
+        "matrix_scan": {
+          "bytes": 41,
+          "instructions": 21,
+          "lcall": 1,
+          "movx": 5
+        }
+      },
+      "rst_sha256": "2e9f9f71227c191b124fcfebf99d138d65ce908942c38e81732162d85de0c80b"
+    },
+    "platforms/mcs51/hardware_id.asm": {
+      "asm_sha256": "84d9698887843d5d0d98ff5f8b5714f2f4884d92d6403de03e15ba6381e58958",
+      "directives": {},
+      "functions": {},
+      "rst_sha256": "91db2aa6c07bd28d477d725b1b22591e0e1b09639f7c7cbea7f0f93e200545d8"
+    },
+    "platforms/mcs51/platform.asm": {
+      "asm_sha256": "df52b9302aa16e9b2f2502b600cee45734ba0803875809e9ab47d4ab16845726",
+      "directives": {},
+      "functions": {
+        "platform_setup": {
+          "bytes": 1,
+          "instructions": 1
+        }
+      },
+      "rst_sha256": "ac75cd8142e7aa5469047fcd443b39d6e999221e4509a11683ff317b0144acca"
+    },
+    "platforms/mcs51/suspend.asm": {
+      "asm_sha256": "f0a659d857a50e89d06b082149feb166c630c962aff54741e12718c04c989b9e",
+      "directives": {},
+      "functions": {},
+      "rst_sha256": "47712dcb9d006d6b075dabacf5c2599d00b184cf96d3aee4c7244cdc3e65c040"
+    },
+    "platforms/suspend.asm": {
+      "asm_sha256": "9fd427aa672074107a1378dccf04864cda285fb7864143bc0a431b612cea97ab",
+      "directives": {},
+      "functions": {},
+      "rst_sha256": "bb57dbe6c0d7dd34d237595f2b30a405ed227c4bd2dc8f14d22290289cda8343"
+    },
+    "platforms/synchronization_util.asm": {
+      "asm_sha256": "f352d29692ee622bc59cfac1cdb1b27f231f6be2f295eaa687d25b8f2e7de10d",
+      "directives": {},
+      "functions": {},
+      "rst_sha256": "7974f27add743054b551446984c25115173d2bb2cb278d089d6ae10783e2956f"
+    },
+    "platforms/timer.asm": {
+      "asm_sha256": "17efaba4918563b73d115f01495169c03dc785816a64ae3072852475c452cfde",
+      "directives": {},
+      "functions": {},
+      "rst_sha256": "4aa50972477a412963ee511527d45155d5e393a220fd7dfdb5c36a42b2117bde"
+    },
+    "protocol/ch555/usb_ak820.asm": {
+      "asm_sha256": "e7ed1640380cc0392651311a7f33697612b7143252fbf2ec574fc1e72fa352f0",
+      "directives": {
+        ".byte": 20,
+        ".db": 38
+      },
+      "functions": {
+        "USB_DeviceInterrupt": {
+          "bytes": 218,
+          "instructions": 111,
+          "lcall": 5,
+          "movx": 19
+        },
+        "USB_Device_Init": {
+          "bytes": 95,
+          "instructions": 49,
+          "lcall": 1,
+          "movx": 13
+        },
+        "USB_WakeUp_PC": {
+          "bytes": 40,
+          "instructions": 22,
+          "lcall": 1,
+          "movx": 4
+        },
+        "ak820_outline_0205": {
+          "bytes": 5,
+          "instructions": 3
+        },
+        "ak820_usb_digit_ready": {
+          "bytes": 40,
+          "instructions": 21,
+          "movx": 2
+        },
+        "ak820_usb_keyboard_blocked": {
+          "bytes": 23,
+          "instructions": 12
+        },
+        "ak820_usb_raw_send": {
+          "bytes": 64,
+          "instructions": 27,
+          "lcall": 6,
+          "movx": 3,
+          "pop": 1,
+          "push": 1
+        },
+        "ak820_usb_raw_task": {
+          "bytes": 621,
+          "instructions": 327,
+          "lcall": 15,
+          "movc": 1,
+          "movx": 40,
+          "pop": 4,
+          "push": 4
+        },
+        "ak820_usb_send": {
+          "bytes": 348,
+          "instructions": 192,
+          "lcall": 3,
+          "movc": 2,
+          "movx": 21,
+          "pop": 4,
+          "push": 4
+        },
+        "ak820_usb_take_keyboard_reset": {
+          "bytes": 6,
+          "instructions": 4
+        },
+        "control_in": {
+          "bytes": 62,
+          "instructions": 30,
+          "movx": 6
+        },
+        "control_next": {
+          "bytes": 100,
+          "instructions": 62,
+          "movc": 1,
+          "movx": 5
+        },
+        "control_out": {
+          "bytes": 163,
+          "instructions": 82,
+          "movx": 14
+        },
+        "control_setup": {
+          "bytes": 1532,
+          "instructions": 780,
+          "lcall": 3,
+          "movc": 4,
+          "movx": 78,
+          "pop": 2,
+          "push": 2
+        },
+        "control_stall": {
+          "bytes": 27,
+          "instructions": 12,
+          "movx": 2
+        },
+        "descriptor_select": {
+          "bytes": 288,
+          "instructions": 160,
+          "movc": 9,
+          "movx": 18
+        },
+        "endpoints_reset": {
+          "bytes": 97,
+          "instructions": 58,
+          "movx": 14
+        },
+        "raw_abort": {
+          "bytes": 38,
+          "instructions": 16
+        },
+        "raw_clear_from": {
+          "bytes": 23,
+          "instructions": 14,
+          "movx": 1
+        },
+        "raw_complete": {
+          "bytes": 18,
+          "instructions": 8
+        },
+        "raw_request_is_nonpersistent": {
+          "bytes": 153,
+          "instructions": 76,
+          "movx": 3
+        },
+        "stage_input": {
+          "bytes": 61,
+          "instructions": 37,
+          "movx": 7
+        }
+      },
+      "rst_sha256": "e05e2f30458376308696afedfc5adecadfc42acab931b53ce3249a6a3e963b6d"
+    },
+    "protocol/ch555/usb_util.asm": {
+      "asm_sha256": "7f4332a082f6dc083f28f3c8e49f3009142416bac93542d3868d197c1b51343a",
+      "directives": {},
+      "functions": {},
+      "rst_sha256": "d7c487e93f96af0eeec251d29306ee8f2be7214b1a1d50183eb0d929f954953a"
+    },
+    "protocol/host.asm": {
+      "asm_sha256": "ecec70eeaa62741430ba6c1b92907e8eecf9a1dc365448dfdd5c013ecf8cf168",
+      "directives": {
+        ".byte": 4
+      },
+      "functions": {
+        "ak820_outline_0074": {
+          "bytes": 4,
+          "instructions": 2
+        },
+        "host_consumer_send": {
+          "acall": 2,
+          "bytes": 33,
+          "instructions": 14,
+          "lcall": 2
+        },
+        "host_extra_send": {
+          "acall": 1,
+          "bytes": 41,
+          "instructions": 18,
+          "lcall": 2,
+          "movx": 3
+        },
+        "host_keyboard_send": {
+          "bytes": 88,
+          "instructions": 37,
+          "lcall": 11,
+          "movx": 4
+        },
+        "host_set_driver": {
+          "acall": 2,
+          "bytes": 8,
+          "instructions": 4
+        },
+        "host_system_send": {
+          "acall": 2,
+          "bytes": 33,
+          "instructions": 14,
+          "lcall": 2
+        }
+      },
+      "rst_sha256": "b933d7b8ffa8a076da912a1710788c8008bb17f31b238ec0beea4e29ea37a0cc"
+    },
+    "protocol/report.asm": {
+      "asm_sha256": "ee3eab1fa3c33394fae93065c7ec9d8b798ad4590f593a00d1f5275356d8ce73",
+      "directives": {
+        ".byte": 54
+      },
+      "functions": {
+        "KEYCODE2CONSUMER": {
+          "bytes": 65,
+          "instructions": 37,
+          "lcall": 1,
+          "movc": 1
+        },
+        "add_key_bit": {
+          "acall": 4,
+          "bytes": 36,
+          "instructions": 20,
+          "lcall": 1,
+          "movx": 3
+        },
+        "add_key_byte": {
+          "acall": 3,
+          "bytes": 83,
+          "instructions": 50,
+          "lcall": 2,
+          "movx": 8
+        },
+        "add_key_to_report": {
+          "acall": 3,
+          "bytes": 37,
+          "instructions": 17,
+          "movx": 4
+        },
+        "ak820_outline_0037": {
+          "bytes": 23,
+          "instructions": 18
+        },
+        "ak820_outline_0071": {
+          "bytes": 8,
+          "instructions": 7
+        },
+        "ak820_outline_0087": {
+          "bytes": 4,
+          "instructions": 2,
+          "movx": 1
+        },
+        "ak820_outline_0092": {
+          "bytes": 6,
+          "instructions": 4
+        },
+        "ak820_outline_0129": {
+          "bytes": 8,
+          "instructions": 7
+        },
+        "ak820_outline_0202": {
+          "bytes": 5,
+          "instructions": 3
+        },
+        "clear_keys_from_report": {
+          "acall": 3,
+          "bytes": 17,
+          "instructions": 7
+        },
+        "del_key_bit": {
+          "acall": 4,
+          "bytes": 37,
+          "instructions": 21,
+          "lcall": 1,
+          "movx": 3
+        },
+        "del_key_byte": {
+          "acall": 2,
+          "bytes": 40,
+          "instructions": 23,
+          "lcall": 2,
+          "movx": 2
+        },
+        "del_key_from_report": {
+          "acall": 3,
+          "bytes": 37,
+          "instructions": 17,
+          "movx": 4
+        }
+      },
+      "rst_sha256": "6c30dd3869ae4e562e5dcb7b548bf8f8cf5cb6c1eeac79052585e8f0d0987dd7"
+    },
+    "protocol/usb_device_state.asm": {
+      "asm_sha256": "4d2d595abf35f012a1099f68cea34161e18230ac390ed012c5168808e4bc887f",
+      "directives": {
+        ".db": 1
+      },
+      "functions": {
+        "notify_usb_device_state_change": {
+          "bytes": 3,
+          "instructions": 1
+        },
+        "notify_usb_device_state_change_kb": {
+          "bytes": 3,
+          "instructions": 1
+        },
+        "notify_usb_device_state_change_user": {
+          "bytes": 1,
+          "instructions": 1
+        },
+        "usb_device_state_init": {
+          "bytes": 12,
+          "instructions": 5,
+          "movx": 1
+        },
+        "usb_device_state_set_configuration": {
+          "bytes": 24,
+          "instructions": 12,
+          "movx": 2
+        },
+        "usb_device_state_set_resume": {
+          "bytes": 24,
+          "instructions": 12,
+          "movx": 2
+        },
+        "usb_device_state_set_suspend": {
+          "bytes": 12,
+          "instructions": 5,
+          "movx": 1
+        }
+      },
+      "rst_sha256": "cf0679855ef61c7fd26f7fa7606aba04d95445f3c96a1c795276b9e2cb189c1a"
+    },
+    "protocol/usb_util.asm": {
+      "asm_sha256": "d3bc2605c8f117c7395099464b5942f6adcaf2d6c569f9370cee0f6948be7ee9",
+      "directives": {},
+      "functions": {},
+      "rst_sha256": "5ca00fade5868faae218d1ceadc4a7b2327efa4bf35bdba4495f5541c0244983"
+    },
+    "quantum/action.asm": {
+      "asm_sha256": "34faed919b90433ec1726ba09acff94a37ddeac343dbd08626a8d0d40772f168",
+      "directives": {
+        ".db": 1
+      },
+      "functions": {
+        "action_exec": {
+          "acall": 1,
+          "bytes": 175,
+          "instructions": 80,
+          "lcall": 15,
+          "movx": 12
+        },
+        "ak820_action_exec": {
+          "bytes": 29,
+          "instructions": 20,
+          "lcall": 3,
+          "movx": 5
+        },
+        "ak820_outline_0023": {
+          "bytes": 10,
+          "instructions": 6
+        },
+        "ak820_outline_0055": {
+          "bytes": 7,
+          "instructions": 5,
+          "movx": 1
+        },
+        "ak820_outline_0084": {
+          "bytes": 5,
+          "instructions": 3
+        },
+        "ak820_outline_0090": {
+          "bytes": 6,
+          "instructions": 2
+        },
+        "ak820_outline_0106": {
+          "bytes": 4,
+          "instructions": 2,
+          "movx": 1
+        },
+        "ak820_outline_0131": {
+          "bytes": 8,
+          "instructions": 5,
+          "movx": 1
+        },
+        "ak820_outline_0150": {
+          "bytes": 6,
+          "instructions": 4,
+          "movx": 1
+        },
+        "ak820_outline_0152": {
+          "bytes": 6,
+          "instructions": 4,
+          "movx": 1
+        },
+        "ak820_outline_0181": {
+          "bytes": 6,
+          "instructions": 4,
+          "movx": 1
+        },
+        "ak820_outline_0210": {
+          "bytes": 5,
+          "instructions": 3
+        },
+        "clear_keyboard": {
+          "bytes": 5,
+          "instructions": 2,
+          "lcall": 1
+        },
+        "clear_keyboard_but_mods": {
+          "bytes": 8,
+          "instructions": 3,
+          "lcall": 1
+        },
+        "clear_keyboard_but_mods_and_keys": {
+          "acall": 3,
+          "bytes": 72,
+          "instructions": 25,
+          "lcall": 18
+        },
+        "process_record": {
+          "acall": 8,
+          "bytes": 239,
+          "instructions": 107,
+          "lcall": 17,
+          "movx": 2,
+          "pop": 14,
+          "push": 14
+        },
+        "process_record_handler": {
+          "acall": 14,
+          "bytes": 585,
+          "instructions": 296,
+          "lcall": 24,
+          "movx": 20,
+          "pop": 6,
+          "push": 6
+        },
+        "register_code": {
+          "acall": 2,
+          "bytes": 133,
+          "instructions": 60,
+          "lcall": 10,
+          "movx": 1,
+          "pop": 1,
+          "push": 1
+        },
+        "register_mods": {
+          "acall": 1,
+          "bytes": 13,
+          "instructions": 7
+        },
+        "register_mouse": {
+          "bytes": 32,
+          "instructions": 16,
+          "lcall": 2,
+          "movx": 4
+        },
+        "register_weak_mods": {
+          "acall": 1,
+          "bytes": 13,
+          "instructions": 7
+        },
+        "tap_code": {
+          "bytes": 29,
+          "instructions": 11,
+          "lcall": 5
+        },
+        "tap_code_delay": {
+          "acall": 1,
+          "bytes": 35,
+          "instructions": 17,
+          "lcall": 2,
+          "pop": 1,
+          "push": 1
+        },
+        "unregister_code": {
+          "acall": 2,
+          "bytes": 136,
+          "instructions": 66,
+          "lcall": 7,
+          "movx": 4,
+          "pop": 1,
+          "push": 1
+        },
+        "unregister_mods": {
+          "acall": 1,
+          "bytes": 13,
+          "instructions": 7
+        },
+        "unregister_weak_mods": {
+          "acall": 1,
+          "bytes": 13,
+          "instructions": 7
+        }
+      },
+      "rst_sha256": "9208c8f36939ad55dd428bfe81e2f454f46da5eb6e40d42839274be263cdd650"
+    },
+    "quantum/action_layer.asm": {
+      "asm_sha256": "d657c6c1893228230d3ff8fb430b35e2944ab812c38baa5b47374bf68b4a6371",
+      "directives": {
+        ".db": 2
+      },
+      "functions": {
+        "ak820_cache_keycode": {
+          "acall": 2,
+          "bytes": 26,
+          "instructions": 12,
+          "lcall": 3
+        },
+        "ak820_cached_key": {
+          "acall": 4,
+          "bytes": 58,
+          "instructions": 24,
+          "lcall": 7
+        },
+        "ak820_layer_for_key": {
+          "bytes": 105,
+          "instructions": 52,
+          "lcall": 6,
+          "movx": 6,
+          "pop": 4,
+          "push": 4
+        },
+        "ak820_layer_refresh": {
+          "acall": 2,
+          "bytes": 108,
+          "instructions": 64,
+          "lcall": 1,
+          "movx": 17,
+          "pop": 1,
+          "push": 1
+        },
+        "ak820_magic_key": {
+          "bytes": 89,
+          "instructions": 39,
+          "movx": 1,
+          "pop": 2,
+          "push": 2
+        },
+        "ak820_outline_0111": {
+          "bytes": 4,
+          "instructions": 2
+        },
+        "ak820_outline_0125": {
+          "bytes": 3,
+          "instructions": 1
+        },
+        "ak820_outline_0175": {
+          "bytes": 7,
+          "instructions": 4,
+          "movx": 1
+        },
+        "ak820_resolve_key": {
+          "acall": 7,
+          "bytes": 131,
+          "instructions": 58,
+          "lcall": 13,
+          "movx": 2,
+          "pop": 8,
+          "push": 8
+        },
+        "default_layer_set": {
+          "bytes": 2,
+          "instructions": 1
+        },
+        "default_layer_state_set": {
+          "acall": 1,
+          "bytes": 24,
+          "instructions": 13,
+          "movx": 3
+        },
+        "default_layer_state_set_kb": {
+          "bytes": 2,
+          "instructions": 1
+        },
+        "default_layer_state_set_user": {
+          "bytes": 1,
+          "instructions": 1
+        },
+        "layer_and": {
+          "acall": 1,
+          "bytes": 10,
+          "instructions": 6
+        },
+        "layer_clear": {
+          "bytes": 5,
+          "instructions": 2
+        },
+        "layer_hold_clear": {
+          "acall": 1,
+          "bytes": 25,
+          "instructions": 14,
+          "movx": 1
+        },
+        "layer_hold_off": {
+          "acall": 2,
+          "bytes": 43,
+          "instructions": 25,
+          "lcall": 2,
+          "movx": 1
+        },
+        "layer_hold_on": {
+          "acall": 4,
+          "bytes": 44,
+          "instructions": 28,
+          "movx": 2
+        },
+        "layer_or": {
+          "acall": 1,
+          "bytes": 8,
+          "instructions": 4
+        },
+        "layer_state_set": {
+          "bytes": 13,
+          "instructions": 9,
+          "movx": 3
+        },
+        "layer_state_set_kb": {
+          "bytes": 2,
+          "instructions": 1
+        },
+        "layer_state_set_user": {
+          "bytes": 1,
+          "instructions": 1
+        },
+        "layer_xor": {
+          "acall": 1,
+          "bytes": 8,
+          "instructions": 4
+        },
+        "source_keycode_cache_slot": {
+          "bytes": 57,
+          "instructions": 27
+        }
+      },
+      "rst_sha256": "f90e0c0bb4bca0556042da41873ee00e8d87af54dbec32f7a390d5cb9c18e296"
+    },
+    "quantum/action_tapping.asm": {
+      "asm_sha256": "717d62870db4e486212b0e3ed50efb0b05925d699bea291400d28c068ab1be90",
+      "directives": {},
+      "functions": {},
+      "rst_sha256": "1046c13b4a6440a3478be680d80e2c3a2c865a68cf788a70bf0f4f42b930564c"
+    },
+    "quantum/action_util.asm": {
+      "asm_sha256": "728b59fbffbea0058609c3f59c29be61946e8f2d2f9f549ef587ffeb706cbdc1",
+      "directives": {
+        ".db": 94
+      },
+      "functions": {
+        "add_owned_key": {
+          "acall": 5,
+          "bytes": 105,
+          "instructions": 59,
+          "lcall": 2,
+          "movx": 9
+        },
+        "add_owned_mods": {
+          "acall": 2,
+          "bytes": 9,
+          "instructions": 4
+        },
+        "add_owned_weak_mods": {
+          "acall": 2,
+          "bytes": 9,
+          "instructions": 4
+        },
+        "add_weak_mods": {
+          "bytes": 9,
+          "instructions": 6,
+          "movx": 2
+        },
+        "ak820_gui_lock_is_active": {
+          "bytes": 5,
+          "instructions": 2
+        },
+        "ak820_gui_process": {
+          "acall": 1,
+          "bytes": 103,
+          "instructions": 55,
+          "lcall": 2,
+          "movc": 2,
+          "movx": 5,
+          "pop": 3,
+          "push": 2
+        },
+        "ak820_macro_change": {
+          "bytes": 56,
+          "instructions": 33,
+          "movx": 3,
+          "pop": 1,
+          "push": 1
+        },
+        "ak820_magic_configure": {
+          "bytes": 63,
+          "instructions": 34,
+          "movx": 4,
+          "pop": 1,
+          "push": 1
+        },
+        "ak820_outline_0031": {
+          "bytes": 10,
+          "instructions": 6
+        },
+        "ak820_outline_0056": {
+          "bytes": 3,
+          "instructions": 1
+        },
+        "ak820_outline_0080": {
+          "bytes": 10,
+          "instructions": 6
+        },
+        "ak820_outline_0095": {
+          "bytes": 14,
+          "instructions": 10,
+          "movx": 1
+        },
+        "ak820_outline_0123": {
+          "bytes": 7,
+          "instructions": 5,
+          "movx": 2
+        },
+        "ak820_outline_0134": {
+          "bytes": 2,
+          "instructions": 1
+        },
+        "ak820_outline_0146": {
+          "bytes": 6,
+          "instructions": 4,
+          "movx": 1
+        },
+        "ak820_outline_0154": {
+          "bytes": 5,
+          "instructions": 3
+        },
+        "ak820_outline_0158": {
+          "bytes": 10,
+          "instructions": 6
+        },
+        "ak820_outline_0174": {
+          "bytes": 7,
+          "instructions": 4,
+          "movx": 1
+        },
+        "ak820_outline_0183": {
+          "bytes": 6,
+          "instructions": 4,
+          "movx": 1
+        },
+        "ak820_outline_0187": {
+          "bytes": 5,
+          "instructions": 3
+        },
+        "ak820_outline_0197": {
+          "bytes": 9,
+          "instructions": 5,
+          "movx": 1
+        },
+        "ak820_outline_0199": {
+          "bytes": 9,
+          "instructions": 5,
+          "movx": 1
+        },
+        "ak820_outline_0212": {
+          "bytes": 5,
+          "instructions": 3
+        },
+        "ak820_print_blocked": {
+          "acall": 1,
+          "bytes": 46,
+          "instructions": 24,
+          "movx": 5
+        },
+        "change_owned": {
+          "bytes": 77,
+          "instructions": 46,
+          "movx": 6
+        },
+        "clear_mods": {
+          "bytes": 6,
+          "instructions": 4,
+          "movx": 1
+        },
+        "clear_owned_keys": {
+          "acall": 2,
+          "bytes": 35,
+          "instructions": 20,
+          "movx": 1
+        },
+        "clear_owned_mods": {
+          "acall": 1,
+          "bytes": 49,
+          "instructions": 31,
+          "movx": 5
+        },
+        "clear_owned_usages": {
+          "bytes": 41,
+          "instructions": 21,
+          "lcall": 2,
+          "movx": 2
+        },
+        "clear_weak_mods": {
+          "bytes": 6,
+          "instructions": 4,
+          "movx": 1
+        },
+        "del_owned_key": {
+          "acall": 2,
+          "bytes": 125,
+          "instructions": 66,
+          "lcall": 8,
+          "movx": 9,
+          "pop": 1,
+          "push": 1
+        },
+        "del_owned_mods": {
+          "bytes": 6,
+          "instructions": 3
+        },
+        "del_owned_weak_mods": {
+          "acall": 2,
+          "bytes": 9,
+          "instructions": 4
+        },
+        "del_weak_mods": {
+          "bytes": 11,
+          "instructions": 8,
+          "movx": 2
+        },
+        "get_mods": {
+          "bytes": 18,
+          "instructions": 10,
+          "movx": 2,
+          "pop": 1,
+          "push": 1
+        },
+        "get_weak_mods": {
+          "bytes": 12,
+          "instructions": 6,
+          "lcall": 1,
+          "movx": 1,
+          "push": 1
+        },
+        "owned_usage_key": {
+          "bytes": 228,
+          "instructions": 136,
+          "lcall": 15,
+          "movx": 10
+        },
+        "send_keyboard_report": {
+          "acall": 1,
+          "bytes": 343,
+          "instructions": 182,
+          "lcall": 21,
+          "movx": 34,
+          "pop": 1,
+          "push": 1
+        }
+      },
+      "rst_sha256": "eff93b08f83afc1e1dea257f578d1b161e2e23a8e906e45dd51ac3389db05332"
+    },
+    "quantum/bitwise.asm": {
+      "asm_sha256": "d4dcc230eb95824f04f66604eb99f36c63f5fa02c4d93dd14762dcaa3dadd9b4",
+      "directives": {},
+      "functions": {
+        "ak820_outline_0098": {
+          "bytes": 9,
+          "instructions": 5,
+          "movx": 1
+        },
+        "biton": {
+          "acall": 3,
+          "bytes": 60,
+          "instructions": 38,
+          "movx": 10
+        }
+      },
+      "rst_sha256": "379af6778152d0a8f186bf4a8fe4b9d945a0c3b79951005945f3319d4c00d776"
+    },
+    "quantum/bootmagic/bootmagic_lite.asm": {
+      "asm_sha256": "64a9bacc6cbf386d39f8d31d4ca25b8039dbba022d12dc2546f06ceccb8a8f42",
+      "directives": {},
+      "functions": {
+        "bootmagic": {
+          "bytes": 2,
+          "instructions": 1
+        },
+        "bootmagic_lite": {
+          "acall": 4,
+          "bytes": 34,
+          "instructions": 16,
+          "lcall": 1
+        },
+        "bootmagic_lite_reset_eeprom": {
+          "bytes": 3,
+          "instructions": 1
+        }
+      },
+      "rst_sha256": "3d9aba0d18ee036ce1e8c1a0ed6f655d5cebbb0e8f144469bf8077f19036b9c9"
+    },
+    "quantum/bootmagic/magic.asm": {
+      "asm_sha256": "2c17770567a79ff0d37c40d82064d0b4943de3d8da1481f9a01c72f7532e0476",
+      "directives": {},
+      "functions": {
+        "magic": {
+          "bytes": 41,
+          "instructions": 17,
+          "lcall": 7,
+          "movx": 2
+        }
+      },
+      "rst_sha256": "b8a49a72b454f4014be1c774f89aaedcf5a031e53914f5ebbaa2a34519bf1848"
+    },
+    "quantum/caps_word.asm": {
+      "asm_sha256": "5b155a2a6f380a9093a59bec46ef76fd3720e6e8c7ea151c72d726cae6cb292f",
+      "directives": {
+        ".byte": 2
+      },
+      "functions": {
+        "caps_word_off": {
+          "bytes": 21,
+          "instructions": 8,
+          "lcall": 2
+        },
+        "caps_word_on": {
+          "bytes": 18,
+          "instructions": 7,
+          "lcall": 2
+        },
+        "caps_word_press_user": {
+          "bytes": 112,
+          "instructions": 58,
+          "lcall": 1
+        },
+        "caps_word_reset_idle_timer": {
+          "bytes": 24,
+          "instructions": 16,
+          "lcall": 1,
+          "movx": 2
+        },
+        "caps_word_set_user": {
+          "bytes": 1,
+          "instructions": 1
+        },
+        "caps_word_task": {
+          "bytes": 38,
+          "instructions": 25,
+          "lcall": 1,
+          "movx": 2
+        },
+        "caps_word_toggle": {
+          "bytes": 9,
+          "instructions": 3
+        },
+        "is_caps_word_on": {
+          "bytes": 7,
+          "instructions": 5
+        }
+      },
+      "rst_sha256": "a6e3f99975e7b4bc95171ae5eb30b1d9cff6f8b150eaf8edd02889ee107699d5"
+    },
+    "quantum/color.asm": {
+      "asm_sha256": "0889037af314194e35eac5cdfc71f09ab8df10cb00b1a77b7a7d041634aa0ada",
+      "directives": {},
+      "functions": {
+        "hsv_to_rgb_into": {
+          "bytes": 154,
+          "instructions": 109,
+          "movc": 1,
+          "movx": 9
+        }
+      },
+      "rst_sha256": "e6e6a908a3a46e9da857f94602c6c99147f7530955e0b641fcc1ca991d76dfe3"
+    },
+    "quantum/debounce/sym_defer_g.asm": {
+      "asm_sha256": "d98af3d27d4603edc330cf5299c84c9e5368f28897d1d8a7b9e3ca6a312c00a0",
+      "directives": {
+        ".db": 1
+      },
+      "functions": {
+        "debounce": {
+          "acall": 2,
+          "bytes": 102,
+          "instructions": 43,
+          "lcall": 11,
+          "movx": 5
+        },
+        "debounce_init": {
+          "bytes": 1,
+          "instructions": 1
+        }
+      },
+      "rst_sha256": "6f2d5644beace8b2d1dea650d48a1dc32cb30b36561209093ad6d680a3ebc9c5"
+    },
+    "quantum/dynamic_keymap.asm": {
+      "asm_sha256": "cee8b3b337dbe1b13c144370c0506da4322a8ece145943ee594d129ce412552b",
+      "directives": {},
+      "functions": {
+        "ak820_dynamic_read_buffer": {
+          "acall": 1,
+          "bytes": 164,
+          "instructions": 101,
+          "lcall": 10,
+          "movx": 11,
+          "pop": 4,
+          "push": 4
+        },
+        "ak820_extension_address": {
+          "bytes": 78,
+          "instructions": 45,
+          "movx": 2
+        },
+        "ak820_extension_get": {
+          "acall": 7,
+          "bytes": 154,
+          "instructions": 79,
+          "lcall": 5,
+          "movx": 5,
+          "pop": 6,
+          "push": 6
+        },
+        "ak820_extension_set": {
+          "acall": 6,
+          "bytes": 152,
+          "instructions": 75,
+          "lcall": 8,
+          "movx": 7,
+          "pop": 5,
+          "push": 5
+        },
+        "ak820_extension_valid": {
+          "acall": 3,
+          "bytes": 60,
+          "instructions": 25,
+          "lcall": 4
+        },
+        "ak820_outline_0004": {
+          "bytes": 16,
+          "instructions": 10,
+          "movx": 3
+        },
+        "ak820_outline_0005": {
+          "bytes": 15,
+          "instructions": 10,
+          "movx": 3
+        },
+        "ak820_outline_0017": {
+          "bytes": 10,
+          "instructions": 8,
+          "movx": 2
+        },
+        "ak820_outline_0035": {
+          "bytes": 8,
+          "instructions": 6,
+          "movx": 2
+        },
+        "ak820_outline_0036": {
+          "bytes": 24,
+          "instructions": 15,
+          "movx": 2
+        },
+        "ak820_outline_0061": {
+          "bytes": 8,
+          "instructions": 5
+        },
+        "ak820_outline_0075": {
+          "bytes": 6,
+          "instructions": 6,
+          "movx": 2
+        },
+        "ak820_outline_0079": {
+          "bytes": 6,
+          "instructions": 6,
+          "movx": 2
+        },
+        "ak820_outline_0105": {
+          "bytes": 6,
+          "instructions": 6,
+          "movx": 2
+        },
+        "ak820_outline_0107": {
+          "bytes": 6,
+          "instructions": 6,
+          "movx": 2
+        },
+        "ak820_outline_0120": {
+          "bytes": 6,
+          "instructions": 2
+        },
+        "ak820_outline_0124": {
+          "bytes": 3,
+          "instructions": 1
+        },
+        "ak820_outline_0133": {
+          "bytes": 6,
+          "instructions": 6,
+          "movx": 2
+        },
+        "ak820_outline_0155": {
+          "bytes": 5,
+          "instructions": 4
+        },
+        "ak820_outline_0156": {
+          "bytes": 5,
+          "instructions": 5,
+          "movx": 2
+        },
+        "ak820_outline_0186": {
+          "bytes": 5,
+          "instructions": 3
+        },
+        "ak820_outline_0194": {
+          "bytes": 9,
+          "instructions": 8,
+          "movx": 2
+        },
+        "ak820_reset_rows": {
+          "acall": 1,
+          "bytes": 118,
+          "instructions": 61,
+          "lcall": 5,
+          "movx": 6,
+          "pop": 4,
+          "push": 4
+        },
+        "alt_repeat_valid": {
+          "acall": 4,
+          "bytes": 92,
+          "instructions": 49,
+          "lcall": 4,
+          "movx": 5
+        },
+        "decode_keycode": {
+          "bytes": 22,
+          "instructions": 12,
+          "lcall": 2
+        },
+        "dynamic_keymap_get_alt_repeat": {
+          "acall": 1,
+          "bytes": 12,
+          "instructions": 5
+        },
+        "dynamic_keymap_get_buffer": {
+          "bytes": 45,
+          "instructions": 19,
+          "lcall": 6,
+          "movx": 2
+        },
+        "dynamic_keymap_get_combo": {
+          "acall": 1,
+          "bytes": 12,
+          "instructions": 5
+        },
+        "dynamic_keymap_get_key_override": {
+          "acall": 1,
+          "bytes": 12,
+          "instructions": 5
+        },
+        "dynamic_keymap_get_layer_count": {
+          "bytes": 4,
+          "instructions": 2
+        },
+        "dynamic_keymap_get_tap_dance": {
+          "acall": 1,
+          "bytes": 12,
+          "instructions": 5
+        },
+        "dynamic_keymap_macro_get_buffer": {
+          "bytes": 62,
+          "instructions": 21,
+          "lcall": 11
+        },
+        "dynamic_keymap_macro_get_buffer_size": {
+          "bytes": 4,
+          "instructions": 2
+        },
+        "dynamic_keymap_macro_get_count": {
+          "bytes": 4,
+          "instructions": 2
+        },
+        "dynamic_keymap_macro_reset": {
+          "bytes": 3,
+          "instructions": 1
+        },
+        "dynamic_keymap_macro_send": {
+          "acall": 1,
+          "bytes": 548,
+          "instructions": 281,
+          "lcall": 31,
+          "movx": 10,
+          "pop": 21,
+          "push": 21
+        },
+        "dynamic_keymap_macro_set_buffer": {
+          "bytes": 39,
+          "instructions": 16,
+          "lcall": 6,
+          "movx": 1
+        },
+        "dynamic_keymap_reset": {
+          "acall": 6,
+          "bytes": 245,
+          "instructions": 115,
+          "lcall": 26,
+          "movx": 9,
+          "pop": 5,
+          "push": 5
+        },
+        "dynamic_keymap_set_alt_repeat": {
+          "acall": 1,
+          "bytes": 12,
+          "instructions": 5
+        },
+        "dynamic_keymap_set_buffer": {
+          "bytes": 330,
+          "instructions": 184,
+          "lcall": 21,
+          "movx": 19
+        },
+        "dynamic_keymap_set_combo": {
+          "acall": 1,
+          "bytes": 12,
+          "instructions": 5
+        },
+        "dynamic_keymap_set_key_override": {
+          "acall": 1,
+          "bytes": 12,
+          "instructions": 5
+        },
+        "dynamic_keymap_set_tap_dance": {
+          "acall": 1,
+          "bytes": 12,
+          "instructions": 5
+        },
+        "keycode_at_encodermap_location": {
+          "bytes": 23,
+          "instructions": 15,
+          "movx": 4
+        },
+        "keycode_at_keymap_location": {
+          "bytes": 23,
+          "instructions": 15,
+          "movx": 4
+        }
+      },
+      "rst_sha256": "8732bd466db5a890ebad5f913a5e2aec15cba94077c671771fecd7c64790f5f0"
+    },
+    "quantum/eeconfig.asm": {
+      "asm_sha256": "91654e36589975d98ae2f071af15ae7c9918600b639be0e59595d65f489bfbec",
+      "directives": {},
+      "functions": {
+        "ak820_outline_0027": {
+          "bytes": 11,
+          "instructions": 7,
+          "movx": 2
+        },
+        "ak820_outline_0110": {
+          "bytes": 6,
+          "instructions": 4,
+          "movx": 1
+        },
+        "ak820_outline_0116": {
+          "bytes": 12,
+          "instructions": 7
+        },
+        "ak820_outline_0169": {
+          "bytes": 7,
+          "instructions": 4
+        },
+        "ak820_outline_0170": {
+          "bytes": 6,
+          "instructions": 2
+        },
+        "eeconfig_disable": {
+          "acall": 1,
+          "bytes": 16,
+          "instructions": 8,
+          "lcall": 1,
+          "movx": 2
+        },
+        "eeconfig_init": {
+          "bytes": 2,
+          "instructions": 1
+        },
+        "eeconfig_init_kb": {
+          "acall": 2,
+          "bytes": 6,
+          "instructions": 3
+        },
+        "eeconfig_init_quantum": {
+          "acall": 12,
+          "bytes": 176,
+          "instructions": 74,
+          "lcall": 17,
+          "movx": 6
+        },
+        "eeconfig_init_user": {
+          "acall": 1,
+          "bytes": 4,
+          "instructions": 2
+        },
+        "eeconfig_is_enabled": {
+          "acall": 1,
+          "bytes": 41,
+          "instructions": 18,
+          "lcall": 3,
+          "movx": 2
+        },
+        "eeconfig_read_debug": {
+          "bytes": 9,
+          "instructions": 3
+        },
+        "eeconfig_read_default_layer": {
+          "bytes": 9,
+          "instructions": 3
+        },
+        "eeconfig_update_default_layer": {
+          "bytes": 15,
+          "instructions": 6,
+          "movx": 1
+        },
+        "eeconfig_update_kb": {
+          "acall": 1,
+          "bytes": 14,
+          "instructions": 5,
+          "lcall": 1
+        },
+        "eeconfig_update_user": {
+          "acall": 1,
+          "bytes": 14,
+          "instructions": 5,
+          "lcall": 1
+        }
+      },
+      "rst_sha256": "b19d000fde2cfe8177f69e40b13e2820896f2f9c0a71f7d24a4b7270dcf6e820"
+    },
+    "quantum/encoder.asm": {
+      "asm_sha256": "388760c077851ffc629b73268e04a0981ba5aba1ad3c19a78c76627066ccfcc9",
+      "directives": {
+        ".db": 18
+      },
+      "functions": {
+        "ak820_encoder_sample": {
+          "bytes": 13,
+          "instructions": 8
+        },
+        "encoder_exec_mapping": {
+          "bytes": 84,
+          "instructions": 41,
+          "lcall": 7,
+          "movx": 7
+        },
+        "encoder_init": {
+          "acall": 2,
+          "bytes": 18,
+          "instructions": 9,
+          "movx": 1
+        },
+        "encoder_read": {
+          "acall": 1,
+          "bytes": 83,
+          "instructions": 46,
+          "lcall": 1,
+          "movc": 1,
+          "movx": 6
+        },
+        "encoder_wait_pullup_charge": {
+          "bytes": 15,
+          "instructions": 8,
+          "lcall": 1
+        }
+      },
+      "rst_sha256": "7cc891526200a7d00a3d97b471cfbc7e930b01fe2396ce442cd7b393423eed27"
+    },
+    "quantum/keyboard.asm": {
+      "asm_sha256": "9ba13a63c9ce69c8987f3273b188bdf2445f103e6c6774723a166435779217c3",
+      "directives": {
+        ".byte": 16
+      },
+      "functions": {
+        "ak820_outline_0010": {
+          "bytes": 12,
+          "instructions": 12,
+          "movx": 4
+        },
+        "ak820_outline_0142": {
+          "bytes": 11,
+          "instructions": 7
+        },
+        "ak820_outline_0204": {
+          "bytes": 19,
+          "instructions": 14,
+          "movx": 4
+        },
+        "housekeeping_task": {
+          "bytes": 1,
+          "instructions": 1
+        },
+        "keyboard_init": {
+          "acall": 1,
+          "bytes": 16,
+          "instructions": 6,
+          "lcall": 4
+        },
+        "keyboard_post_init_kb": {
+          "bytes": 2,
+          "instructions": 1
+        },
+        "keyboard_setup": {
+          "acall": 1,
+          "bytes": 11,
+          "instructions": 4,
+          "lcall": 1
+        },
+        "keyboard_task": {
+          "acall": 4,
+          "bytes": 25,
+          "instructions": 11,
+          "lcall": 2
+        },
+        "last_encoder_activity_trigger": {
+          "acall": 1,
+          "bytes": 16,
+          "instructions": 6,
+          "lcall": 2
+        },
+        "last_matrix_activity_trigger": {
+          "acall": 1,
+          "bytes": 16,
+          "instructions": 6,
+          "lcall": 2
+        },
+        "matrix_task": {
+          "acall": 5,
+          "bytes": 250,
+          "instructions": 140,
+          "lcall": 13,
+          "movx": 20,
+          "pop": 10,
+          "push": 10
+        },
+        "quantum_init": {
+          "bytes": 6,
+          "instructions": 2,
+          "lcall": 1
+        },
+        "quantum_task": {
+          "bytes": 5,
+          "instructions": 2,
+          "lcall": 1
+        },
+        "switch_events": {
+          "bytes": 23,
+          "instructions": 15,
+          "movx": 4
+        }
+      },
+      "rst_sha256": "af5bb46fb39850830b948aa4189001e5e45848b379dde0624c0cfb2066da6c5f"
+    },
+    "quantum/keycode_config.asm": {
+      "asm_sha256": "138a9eacc2a8bdd5f2ef83660e4aecf71c1f335c70de16ebd94daf3c60f87991",
+      "directives": {},
+      "functions": {},
+      "rst_sha256": "c23655b69622af099e7d52b258dff79d92f1e4c7c31225f9d0af4621a9fb8744"
+    },
+    "quantum/keymap_common.asm": {
+      "asm_sha256": "9d4752f66bde07fc29d3b8577f2435b6d1f2bfbdaeb950a55aed17567bfb6981",
+      "directives": {},
+      "functions": {
+        "ak820_keycode_at": {
+          "acall": 2,
+          "bytes": 96,
+          "instructions": 48,
+          "lcall": 1,
+          "movx": 8
+        },
+        "ak820_outline_0096": {
+          "bytes": 14,
+          "instructions": 8,
+          "movx": 2
+        }
+      },
+      "rst_sha256": "d32b8194682a29a47c6c7af58a5ba7b5e135963245fdf2ebee336d4f94971788"
+    },
+    "quantum/keymap_introspection.asm": {
+      "asm_sha256": "1b458f38e132fc9d22a1e8dc4e3cc1a0d1d5ed3733b630c5dd15f459520a34e4",
+      "directives": {
+        ".byte": 8,
+        ".db": 374
+      },
+      "functions": {
+        "ak820_reset_board_keys": {
+          "acall": 4,
+          "bytes": 88,
+          "instructions": 51,
+          "lcall": 1,
+          "movc": 3,
+          "movx": 1
+        },
+        "keyboard_post_init_user": {
+          "bytes": 1,
+          "instructions": 1
+        },
+        "keycode_at_encodermap_location_raw": {
+          "bytes": 78,
+          "instructions": 50,
+          "lcall": 1,
+          "movc": 2,
+          "movx": 2
+        }
+      },
+      "rst_sha256": "85d264acd9fc2055c81f178f78ec714ac2b1ca4ebb403d01d8f524fc7cd3b1e6"
+    },
+    "quantum/led.asm": {
+      "asm_sha256": "1ea37262c126dc91801d054f56ab3cf938a598c910fa4b0282d07cc60f5b255f",
+      "directives": {
+        ".byte": 4
+      },
+      "functions": {
+        "<unattributed>": {
+          "bytes": 5,
+          "instructions": 3,
+          "movx": 1
+        }
+      },
+      "rst_sha256": "a70483832dc2928821e1bb0e664a571ab5603510dfd3c72c595645bc434a18e3"
+    },
+    "quantum/led_tables.asm": {
+      "asm_sha256": "27f76ab2b89c00db0d73003d737da159f98cb865b7a4859b369ab1ff26a4218c",
+      "directives": {
+        ".db": 32
+      },
+      "functions": {},
+      "rst_sha256": "25375d5dce125815ec2cc03e5f4de990e439ddd04f175abc225be818d2785783"
+    },
+    "quantum/logging/debug.asm": {
+      "asm_sha256": "1129a949dd1444cc5d51cbfcb632b3bff51f54c6b66cc1a8e6a0069f15f32c79",
+      "directives": {
+        ".db": 1
+      },
+      "functions": {},
+      "rst_sha256": "b983d62d4a9a17b0f2dbb2b817e9b718dbe1bc7958cd554efb1eb9fc28ee2787"
+    },
+    "quantum/logging/print.asm": {
+      "asm_sha256": "ecf71f6a81de8009e08514bdce903f860f9408e033ca4390a70dbbb156aabd4e",
+      "directives": {
+        ".byte": 2
+      },
+      "functions": {
+        "null_sendchar_func": {
+          "bytes": 3,
+          "instructions": 1
+        },
+        "print_set_sendchar": {
+          "bytes": 10,
+          "instructions": 4,
+          "lcall": 2
+        }
+      },
+      "rst_sha256": "3c7b67252505b835c36025c83ff6931e89b696919125369666edc5f8fbec97e4"
+    },
+    "quantum/logging/sendchar.asm": {
+      "asm_sha256": "ef97827266f9f92b7231502f8e789b784eb8ad6015167942509a663b2005f207",
+      "directives": {},
+      "functions": {
+        "sendchar": {
+          "bytes": 3,
+          "instructions": 1
+        }
+      },
+      "rst_sha256": "f5c698c95a776c483287e9b55fb5133f16346d0fbde8c4aa5ad7d7f1276c8d98"
+    },
+    "quantum/main.asm": {
+      "asm_sha256": "964d5701c177ef054a106057e9c53e0a7bd5560dfab0904f3b4c6cb86392010e",
+      "directives": {},
+      "functions": {
+        "<unattributed>": {
+          "bytes": 76,
+          "instructions": 48,
+          "lcall": 1,
+          "movx": 8
+        },
+        "main": {
+          "acall": 5,
+          "bytes": 15,
+          "instructions": 7,
+          "lcall": 1
+        },
+        "protocol_init": {
+          "acall": 1,
+          "bytes": 8,
+          "instructions": 3,
+          "lcall": 1
+        },
+        "protocol_task": {
+          "acall": 1,
+          "bytes": 8,
+          "instructions": 3,
+          "lcall": 1
+        }
+      },
+      "rst_sha256": "f5e919fabf59deb7a632e40f64ca662ff625521ce4808553c8416e04ddc09513"
+    },
+    "quantum/process_keycode/process_caps_word.asm": {
+      "asm_sha256": "93762b36c10da670f445c6ba9cf0d5b5fc517a47dcebc6b72a0b0d8ee29eb8c5",
+      "directives": {},
+      "functions": {
+        "ak820_caps_word_configure": {
+          "bytes": 24,
+          "instructions": 12,
+          "lcall": 1
+        },
+        "ak820_caps_word_select": {
+          "bytes": 34,
+          "instructions": 18,
+          "lcall": 1
+        },
+        "ak820_outline_0021": {
+          "bytes": 13,
+          "instructions": 10,
+          "movx": 1
+        },
+        "ak820_outline_0041": {
+          "bytes": 12,
+          "instructions": 8
+        },
+        "caps_word_shift_cancel": {
+          "bytes": 3,
+          "instructions": 2
+        },
+        "caps_word_shift_task": {
+          "bytes": 34,
+          "instructions": 20,
+          "lcall": 3
+        },
+        "process_caps_word": {
+          "acall": 7,
+          "bytes": 505,
+          "instructions": 245,
+          "lcall": 23,
+          "movx": 3,
+          "pop": 14,
+          "push": 12
+        }
+      },
+      "rst_sha256": "5f5f0c6734d1231f030ff73164333b8aff254aea99b9a5c8ec44682cc81ecea7"
+    },
+    "quantum/process_keycode/process_grave_esc.asm": {
+      "asm_sha256": "3ccae6ae362eb69a544717589348db3de7debc735cc7ad20899f7e673878c1c8",
+      "directives": {
+        ".db": 1
+      },
+      "functions": {
+        "ak820_outline_0007": {
+          "bytes": 10,
+          "instructions": 7,
+          "movx": 2
+        },
+        "process_grave_esc": {
+          "acall": 2,
+          "bytes": 201,
+          "instructions": 95,
+          "lcall": 13,
+          "movx": 7
+        }
+      },
+      "rst_sha256": "0ad47565ed8a351789f16015905c4fd6307e5b4bee6da166de57cbb6d87354b8"
+    },
+    "quantum/process_keycode/process_repeat_key.asm": {
+      "asm_sha256": "41293d25e10cea61fab855319e9999763fb36a851b490d1f2fb9316958bb73da",
+      "directives": {},
+      "functions": {
+        "process_last_key": {
+          "acall": 2,
+          "bytes": 213,
+          "instructions": 107,
+          "lcall": 12,
+          "movx": 8
+        },
+        "remember_last_key_user": {
+          "bytes": 3,
+          "instructions": 1
+        }
+      },
+      "rst_sha256": "3ded4adc976c5685dae1aa0109ee74f317339f4631fcf29c55e8bfebb2f25050"
+    },
+    "quantum/process_keycode/process_rgb.asm": {
+      "asm_sha256": "dad83fa0046c88c2dba9b772f18d0647fa55e19d0b68243a3e9462b9cb514065",
+      "directives": {
+        ".db": 3
+      },
+      "functions": {
+        "process_rgb": {
+          "bytes": 111,
+          "instructions": 55,
+          "lcall": 7,
+          "movc": 1,
+          "movx": 3
+        }
+      },
+      "rst_sha256": "a2f6478d10608128aafa5af32836f5342b7a7c76a02665b0715daf6cecc37c6c"
+    },
+    "quantum/process_keycode/process_tri_layer.asm": {
+      "asm_sha256": "9db84188b50e1743ebcff7ed18af331e42c1e4f54494c5b30465837890058f97",
+      "directives": {
+        ".db": 2
+      },
+      "functions": {
+        "clear_macro_tri_layer": {
+          "bytes": 10,
+          "instructions": 6,
+          "movx": 2
+        },
+        "process_tri_layer": {
+          "acall": 1,
+          "bytes": 206,
+          "instructions": 99,
+          "lcall": 17,
+          "movx": 10
+        }
+      },
+      "rst_sha256": "4881475e5492577f1a8c5a63283d67d368e32f10822276e890f8d1985fb2b0e9"
+    },
+    "quantum/quantum.asm": {
+      "asm_sha256": "abd2bc6f36b8a4e71decef6a4c61426f01c4d9e658a5b7a613d20e28f2418b61",
+      "directives": {},
+      "functions": {
+        "ak820_outline_0018": {
+          "bytes": 8,
+          "instructions": 6,
+          "movx": 2
+        },
+        "ak820_outline_0025": {
+          "bytes": 5,
+          "instructions": 2
+        },
+        "ak820_outline_0051": {
+          "bytes": 21,
+          "instructions": 12,
+          "movx": 3
+        },
+        "extract_mod_bits": {
+          "bytes": 29,
+          "instructions": 17
+        },
+        "get_record_keycode": {
+          "acall": 1,
+          "bytes": 64,
+          "instructions": 30,
+          "lcall": 6,
+          "movx": 2
+        },
+        "pre_process_record_quantum": {
+          "acall": 3,
+          "bytes": 157,
+          "instructions": 71,
+          "lcall": 19,
+          "movx": 1,
+          "pop": 10,
+          "push": 10
+        },
+        "process_ak820_nkro": {
+          "bytes": 88,
+          "instructions": 45,
+          "lcall": 5,
+          "movx": 3,
+          "pop": 2,
+          "push": 2
+        },
+        "process_ak820_override": {
+          "acall": 1,
+          "bytes": 89,
+          "instructions": 41,
+          "lcall": 9,
+          "movx": 3,
+          "pop": 3,
+          "push": 3
+        },
+        "process_record_quantum_helper": {
+          "acall": 16,
+          "bytes": 379,
+          "instructions": 169,
+          "lcall": 20,
+          "pop": 32,
+          "push": 32
+        },
+        "register_code16": {
+          "acall": 1,
+          "bytes": 72,
+          "instructions": 34,
+          "lcall": 6,
+          "movx": 1,
+          "pop": 2,
+          "push": 2
+        },
+        "reset_keyboard": {
+          "acall": 1,
+          "bytes": 5,
+          "instructions": 2
+        },
+        "shutdown_quantum": {
+          "acall": 1,
+          "bytes": 20,
+          "instructions": 10,
+          "lcall": 2
+        },
+        "shutdown_user": {
+          "bytes": 1,
+          "instructions": 1
+        },
+        "soft_reset_keyboard": {
+          "acall": 1,
+          "bytes": 5,
+          "instructions": 2
+        },
+        "unregister_code16": {
+          "acall": 1,
+          "bytes": 76,
+          "instructions": 36,
+          "lcall": 5,
+          "pop": 4,
+          "push": 4
+        }
+      },
+      "rst_sha256": "60141b7ce7d20def3c2a4dbe6c2b6a276b73cb37d5e087b90aaaaf0578746567"
+    },
+    "quantum/repeat_key.asm": {
+      "asm_sha256": "b4f316f2e8fd27dc5134fe571719187f5a0e43a51ca7537a14204aedda9dc65c",
+      "directives": {
+        ".db": 51
+      },
+      "functions": {
+        "ak820_alt_repeat": {
+          "bytes": 270,
+          "instructions": 153,
+          "movc": 9,
+          "movx": 1,
+          "pop": 5,
+          "push": 8
+        },
+        "alt_builtin": {
+          "bytes": 96,
+          "instructions": 51,
+          "movc": 2,
+          "movx": 1,
+          "pop": 3,
+          "push": 3
+        },
+        "alt_repeat_key_invoke": {
+          "bytes": 23,
+          "instructions": 8,
+          "lcall": 4
+        },
+        "get_alt_repeat_key_keycode": {
+          "acall": 2,
+          "bytes": 106,
+          "instructions": 43,
+          "lcall": 10,
+          "movx": 4,
+          "pop": 2,
+          "push": 2
+        },
+        "get_alt_repeat_key_keycode_user": {
+          "bytes": 3,
+          "instructions": 1
+        },
+        "get_repeat_key_count": {
+          "bytes": 6,
+          "instructions": 2
+        },
+        "repeat_invoke": {
+          "acall": 2,
+          "bytes": 256,
+          "instructions": 125,
+          "lcall": 18,
+          "movx": 23,
+          "pop": 1,
+          "push": 1
+        },
+        "repeat_key_cancel": {
+          "bytes": 6,
+          "instructions": 2
+        },
+        "repeat_key_invoke": {
+          "bytes": 24,
+          "instructions": 9,
+          "lcall": 4
+        },
+        "set_last_mods": {
+          "bytes": 7,
+          "instructions": 4,
+          "movx": 1
+        },
+        "set_last_record": {
+          "bytes": 51,
+          "instructions": 20,
+          "lcall": 7,
+          "movx": 2
+        },
+        "update_last_repeat_count": {
+          "bytes": 72,
+          "instructions": 48,
+          "movx": 5
+        }
+      },
+      "rst_sha256": "004c73d064f49977729801e0f1fa9001a977d8fce71a1d30bcc3dee35db49906"
+    },
+    "quantum/rgb_matrix/rgb_matrix_drivers.asm": {
+      "asm_sha256": "59e2ab4b8f657582d40035325a4434e6000df2762acc81db679784c2dfc99888",
+      "directives": {},
+      "functions": {},
+      "rst_sha256": "6b5602d539753eaecd5abed0366fe915601859c63d7230f1ddaa7dba7493db18"
+    },
+    "quantum/send_string/send_string.asm": {
+      "asm_sha256": "d3c901e56fc4f3f95fa8f4876c84b072b427f17a8f44cd1f0aa6eba4f2f3de2d",
+      "directives": {
+        ".db": 128
+      },
+      "functions": {
+        "send_char": {
+          "bytes": 54,
+          "instructions": 27,
+          "lcall": 2,
+          "movc": 1,
+          "pop": 1,
+          "push": 1
+        }
+      },
+      "rst_sha256": "65539fb758bb04acfcf8b6f12bc44e88b110d9f693ecb92771dcaaf70374aedf"
+    },
+    "quantum/sync_timer.asm": {
+      "asm_sha256": "c89cd736669c012f7e4d5d9095177560eafb95cd0cc21e09c5508c6936ed11e6",
+      "directives": {},
+      "functions": {},
+      "rst_sha256": "3bb290b4e9f034019b8c00db8f9abbeb645c6bdc90a5e0cf8ebffcea198152f6"
+    },
+    "quantum/tri_layer.asm": {
+      "asm_sha256": "cecbd5e15e7785c14b064fa6a2390c96c9846b2c633ffa8d82aa4ff1b50c4096",
+      "directives": {
+        ".db": 5
+      },
+      "functions": {
+        "ak820_tri_layer_derived": {
+          "bytes": 23,
+          "instructions": 14,
+          "movx": 2
+        },
+        "get_tri_layer_lower_layer": {
+          "bytes": 6,
+          "instructions": 2
+        },
+        "get_tri_layer_upper_layer": {
+          "bytes": 5,
+          "instructions": 2
+        }
+      },
+      "rst_sha256": "07b30dbfc9df5f527a189d4fdaf0171c56f46c1586c82f0d00b00b99632ed8c9"
+    },
+    "quantum/via.asm": {
+      "asm_sha256": "6aeb925e17fd7d363dc55d7f9914bdd36502acd2e3ff2096d82b1c4aad100191",
+      "directives": {},
+      "functions": {
+        "ak820_is_raw_packet": {
+          "bytes": 18,
+          "instructions": 10
+        },
+        "ak820_outline_0012": {
+          "bytes": 13,
+          "instructions": 8,
+          "movx": 2
+        },
+        "ak820_outline_0015": {
+          "bytes": 9,
+          "instructions": 4,
+          "movx": 1
+        },
+        "ak820_outline_0089": {
+          "bytes": 15,
+          "instructions": 9,
+          "movx": 3
+        },
+        "ak820_outline_0130": {
+          "bytes": 8,
+          "instructions": 5
+        },
+        "eeconfig_init_via": {
+          "acall": 2,
+          "bytes": 21,
+          "instructions": 8,
+          "lcall": 3
+        },
+        "raw_hid_receive": {
+          "acall": 26,
+          "bytes": 722,
+          "instructions": 354,
+          "lcall": 31,
+          "movx": 34
+        },
+        "raw_hid_receive_kb": {
+          "bytes": 18,
+          "instructions": 6,
+          "lcall": 3
+        },
+        "via_eeprom_is_valid": {
+          "bytes": 52,
+          "instructions": 20,
+          "lcall": 4
+        },
+        "via_eeprom_set_valid": {
+          "bytes": 77,
+          "instructions": 36,
+          "lcall": 3,
+          "movx": 6
+        },
+        "via_get_layout_options": {
+          "bytes": 23,
+          "instructions": 10,
+          "lcall": 3
+        },
+        "via_init": {
+          "acall": 3,
+          "bytes": 14,
+          "instructions": 7
+        },
+        "via_set_layout_options": {
+          "bytes": 30,
+          "instructions": 13,
+          "lcall": 1,
+          "movx": 2
+        },
+        "via_set_layout_options_kb": {
+          "bytes": 1,
+          "instructions": 1
+        }
+      },
+      "rst_sha256": "212880c822fd6a686fc62b7bd016f8b80b2c878f4e51f0d0e5d79640fbb6a70d"
+    },
+    "quantum/vial.asm": {
+      "asm_sha256": "6d01fde01b1c779b21e45333fe36b11430c504616314ec070d76cd2cb2deaf96",
+      "directives": {
+        ".db": 439
+      },
+      "functions": {
+        "ak820_outline_0026": {
+          "bytes": 15,
+          "instructions": 8,
+          "movx": 2
+        },
+        "ak820_outline_0039": {
+          "bytes": 12,
+          "instructions": 8,
+          "movx": 2
+        },
+        "ak820_outline_0046": {
+          "bytes": 8,
+          "instructions": 5,
+          "movx": 1
+        },
+        "ak820_outline_0059": {
+          "bytes": 11,
+          "instructions": 7,
+          "movx": 2
+        },
+        "ak820_outline_0069": {
+          "bytes": 2,
+          "instructions": 1
+        },
+        "ak820_outline_0097": {
+          "bytes": 9,
+          "instructions": 7,
+          "movx": 2
+        },
+        "ak820_outline_0112": {
+          "bytes": 11,
+          "instructions": 6
+        },
+        "ak820_outline_0113": {
+          "bytes": 10,
+          "instructions": 6
+        },
+        "ak820_outline_0132": {
+          "bytes": 5,
+          "instructions": 3
+        },
+        "ak820_outline_0148": {
+          "bytes": 6,
+          "instructions": 4,
+          "movx": 1
+        },
+        "ak820_outline_0164": {
+          "bytes": 14,
+          "instructions": 8,
+          "movx": 3
+        },
+        "vial_fill_packet": {
+          "bytes": 24,
+          "instructions": 14,
+          "lcall": 1,
+          "movx": 1
+        },
+        "vial_handle_cmd": {
+          "bytes": 797,
+          "instructions": 394,
+          "lcall": 78,
+          "movc": 6,
+          "movx": 38,
+          "pop": 10,
+          "push": 10
+        },
+        "vial_init": {
+          "bytes": 9,
+          "instructions": 3,
+          "lcall": 2
+        },
+        "vial_keycode_down": {
+          "bytes": 11,
+          "instructions": 4,
+          "lcall": 2
+        },
+        "vial_keycode_event": {
+          "bytes": 127,
+          "instructions": 56,
+          "lcall": 12,
+          "movx": 7
+        },
+        "vial_keycode_firewall": {
+          "bytes": 19,
+          "instructions": 7,
+          "lcall": 2
+        },
+        "vial_keycode_tap": {
+          "acall": 1,
+          "bytes": 41,
+          "instructions": 19,
+          "lcall": 5,
+          "pop": 2,
+          "push": 2
+        },
+        "vial_keycode_up": {
+          "bytes": 12,
+          "instructions": 5,
+          "lcall": 2
+        },
+        "vial_release_held_state": {
+          "bytes": 6,
+          "instructions": 2,
+          "lcall": 1
+        },
+        "vial_unlock_task": {
+          "acall": 2,
+          "bytes": 126,
+          "instructions": 68,
+          "lcall": 7,
+          "movx": 3,
+          "pop": 1,
+          "push": 1
+        }
+      },
+      "rst_sha256": "e554c702ce3734186badd64681e2cb6a2dbe63816e34cdebe470b30be88309e5"
+    },
+    "quantum/vialrgb.asm": {
+      "asm_sha256": "487b6a42ded56a1c636d2d33df3e496bb7883178d45d7b356ce86b075643e154",
+      "directives": {
+        ".db": 26
+      },
+      "functions": {
+        "ak820_direct_request": {
+          "acall": 4,
+          "bytes": 80,
+          "instructions": 39,
+          "movx": 3,
+          "pop": 1,
+          "push": 1
+        },
+        "ak820_direct_tick": {
+          "acall": 2,
+          "bytes": 28,
+          "instructions": 13,
+          "lcall": 3
+        },
+        "ak820_outline_0020": {
+          "bytes": 32,
+          "instructions": 23,
+          "movx": 6
+        },
+        "ak820_outline_0038": {
+          "bytes": 23,
+          "instructions": 17,
+          "movx": 8
+        },
+        "ak820_outline_0049": {
+          "bytes": 10,
+          "instructions": 6
+        },
+        "ak820_outline_0057": {
+          "bytes": 18,
+          "instructions": 11
+        },
+        "ak820_outline_0077": {
+          "bytes": 7,
+          "instructions": 4,
+          "movx": 1
+        },
+        "ak820_outline_0085": {
+          "bytes": 10,
+          "instructions": 6,
+          "movx": 2
+        },
+        "ak820_outline_0147": {
+          "bytes": 6,
+          "instructions": 4,
+          "movx": 1
+        },
+        "ak820_outline_0160": {
+          "bytes": 10,
+          "instructions": 7,
+          "movc": 1
+        },
+        "ak820_outline_0180": {
+          "bytes": 6,
+          "instructions": 4,
+          "movx": 1
+        },
+        "ak820_outline_0189": {
+          "bytes": 5,
+          "instructions": 3,
+          "movx": 1
+        },
+        "ak820_outline_0201": {
+          "bytes": 5,
+          "instructions": 3
+        },
+        "direct_clamp_values": {
+          "bytes": 23,
+          "instructions": 13,
+          "movx": 2
+        },
+        "direct_flags": {
+          "bytes": 52,
+          "instructions": 30,
+          "lcall": 1,
+          "movx": 2,
+          "pop": 1,
+          "push": 1
+        },
+        "direct_generation_matches": {
+          "acall": 1,
+          "bytes": 43,
+          "instructions": 25,
+          "lcall": 1,
+          "movx": 2
+        },
+        "direct_get": {
+          "acall": 9,
+          "bytes": 225,
+          "instructions": 124,
+          "lcall": 2,
+          "movc": 1,
+          "movx": 24,
+          "pop": 5,
+          "push": 5
+        },
+        "direct_set": {
+          "acall": 19,
+          "bytes": 413,
+          "instructions": 228,
+          "lcall": 12,
+          "movx": 24,
+          "pop": 1,
+          "push": 1
+        },
+        "fast_set_leds": {
+          "acall": 6,
+          "bytes": 163,
+          "instructions": 98,
+          "lcall": 4,
+          "movx": 13
+        },
+        "get_mode": {
+          "bytes": 20,
+          "instructions": 9,
+          "lcall": 2
+        },
+        "get_supported_fixed": {
+          "acall": 4,
+          "bytes": 83,
+          "instructions": 53,
+          "lcall": 1,
+          "movx": 8
+        },
+        "qmk_id_to_vialrgb_id": {
+          "acall": 1,
+          "bytes": 36,
+          "instructions": 18,
+          "lcall": 2,
+          "movc": 1
+        },
+        "set_mode": {
+          "acall": 1,
+          "bytes": 29,
+          "instructions": 13,
+          "lcall": 3,
+          "pop": 2,
+          "push": 2
+        },
+        "vialrgb_get_value": {
+          "acall": 3,
+          "bytes": 204,
+          "instructions": 110,
+          "lcall": 7,
+          "movc": 3,
+          "movx": 21
+        },
+        "vialrgb_id_to_qmk_id": {
+          "acall": 1,
+          "bytes": 36,
+          "instructions": 18,
+          "lcall": 2,
+          "movc": 1
+        },
+        "vialrgb_save": {
+          "bytes": 3,
+          "instructions": 1
+        },
+        "vialrgb_set_value": {
+          "acall": 3,
+          "bytes": 113,
+          "instructions": 57,
+          "lcall": 4,
+          "movx": 9
+        }
+      },
+      "rst_sha256": "0e2dac182426f02f1f4ebcc5a4465a4cd8d7df7aebde8b5c356713423597ced9"
+    },
+    "usb_descriptor.asm": {
+      "asm_sha256": "6c2210b20a48204f3653a96e8a52520a96bf663d39eb2ce5682f7d5ec92e3171",
+      "directives": {
+        ".byte": 128,
+        ".db": 375
+      },
+      "functions": {},
+      "rst_sha256": "304f9591eed2447f2d41d47cf319c7c97d6c511e70a1609bbd34f30c28c7a8db"
+    }
+  },
+  "occupied": 43655,
+  "runner_sha256": "bac643755f62321a48f889bfe2aa3a487472b7b3c8585fe70175a0c8fe8f0f47",
+  "static_instruction_counts": {
+    "acall": 610,
+    "add": 520,
+    "addc": 223,
+    "ajmp": 268,
+    "anl": 277,
+    "cjne": 883,
+    "clr": 887,
+    "cpl": 47,
+    "dec": 125,
+    "div": 1,
+    "djnz": 34,
+    "inc": 784,
+    "jb": 92,
+    "jbc": 4,
+    "jc": 278,
+    "jmp": 4,
+    "jnb": 198,
+    "jnc": 272,
+    "jnz": 297,
+    "jz": 433,
+    "lcall": 1722,
+    "ljmp": 334,
+    "mov": 7876,
+    "movc": 98,
+    "movx": 2285,
+    "mul": 38,
+    "nop": 48,
+    "orl": 218,
+    "pop": 461,
+    "push": 467,
+    "ret": 805,
+    "rl": 37,
+    "rlc": 75,
+    "rr": 39,
+    "rrc": 33,
+    "setb": 166,
+    "sjmp": 581,
+    "subb": 351,
+    "swap": 34,
+    "xch": 59,
+    "xrl": 67
+  }
+}

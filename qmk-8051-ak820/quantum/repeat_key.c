@@ -364,22 +364,35 @@ static uint16_t ak820_alt_repeat(uint16_t code, uint8_t mods) __naked {
         mov a,r5
         inc a
         movc a,@a+dptr
-        cjne a,#0x50,00008$
-    00008$:
-        jnc 00009$
-        mov b,a
+        mov r0,a
         mov a,r5
         movc a,@a+dptr
-        jnz 00032$
-        ; An empty source permits a default rule, an empty result KC_NO.
-        mov a,b
-        jnz 00009$
+        jz 00032$
+        add a,#-4
+        add a,#-161
+        jc 00034$
+        mov a,r0
+        add a,#-0x50
+        jc 00009$
         sjmp 00033$
     00032$:
-        add a,#0xfc
-        cjne a,#161,00010$
-    00010$:
-        jnc 00009$
+        mov a,r0
+        jnz 00009$
+        sjmp 00033$
+    00034$:
+        ; A is usage minus 165. System, consumer and mouse codes
+        ; accept no prefix or a nonempty QK_MODS prefix.
+        add a,#-30
+        jnc 00035$
+        add a,#-10
+        add a,#-19
+        jc 00009$
+    00035$:
+        mov a,r0
+        add a,#-32
+        jc 00009$
+        cjne r0,#16,00033$
+        sjmp 00009$
     00033$:
         inc r5
         inc r5
@@ -531,6 +544,12 @@ static uint16_t alt_pack(uint8_t key, uint8_t mods) {
     uint8_t m = (mods & 0xf0) ? (uint8_t)(0x10 | (mods >> 4)) : mods;
     return ((uint16_t)m << 8) | key;
 }
+static bool alt_field(uint8_t low, uint8_t prefix) {
+    if (!low) return !prefix;
+    if (low >= KC_A && low <= KC_EXSEL) return prefix < 0x50;
+    return prefix < 32 && prefix != 16 &&
+           ((low >= 165 && low <= 194) || (low >= 205 && low <= 223));
+}
 static uint16_t ak820_alt_repeat(uint16_t keycode, uint8_t mods) {
     uint16_t result = KC_TRANSPARENT;
     int8_t best = -1;
@@ -546,8 +565,7 @@ static uint16_t ak820_alt_repeat(uint16_t keycode, uint8_t mods) {
         uint16_t bc = (uint16_t)b | ((uint16_t)p[3] << 8);
         uint8_t allowed = p[4];
         if (!(options & vial_arep_enabled) || (options & 0xf0) ||
-            (ac && (uint8_t)(a - KC_A) > KC_EXSEL - KC_A) ||
-            (bc && (uint8_t)(b - KC_A) > KC_EXSEL - KC_A) || p[1] >= 0x50 || p[3] >= 0x50) continue;
+            !alt_field(a, p[1]) || !alt_field(b, p[3])) continue;
         a = alt_normalize(ac, &am); b = alt_normalize(bc, &bm);
         for (uint8_t direction = 0; direction < 2; ++direction) {
             uint8_t src = direction ? b : a, dst = direction ? a : b;

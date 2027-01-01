@@ -339,6 +339,9 @@ def main():
     apply_outlining = args.keyboard == 'ajazz/ak820' and not args.no_outline
     dce_input = build/'dce-input' if apply_outlining else dce
     optimize(obj.resolve(),dce_input.resolve(),args.root)
+    if args.profile == "main" and args.trim_parameter_spills and args.tail_share_xmod:
+        import ak820_main_layout
+        ak820_main_layout.registers(dce_input)
 
     def assemble_tree(tree, prefix):
         for i,asm in enumerate(sorted(tree.rglob('*.asm'))):
@@ -386,6 +389,11 @@ def main():
             xmod_result = tailshare_xmod.prepare(xmod_input, dce, build/'tail-share-xmod.json')
             assemble_tree(dce, 'assemble-tailshare-xmod-')
             tailshare_xmod.verify_assembled(xmod_input, dce, build/'tail-share-xmod.json', xmod_result)
+    main_layout = args.profile == 'main' and args.trim_parameter_spills and args.tail_share_xmod
+    if main_layout:
+        layout_source = build / 'layout-input'
+        dce.rename(layout_source)
+        ak820_main_layout.storage(layout_source, dce)
     ihx = build/(target+'.ihx')
     extra_link = []
     windows = [(args.code_start,args.code_end)]
@@ -478,6 +486,9 @@ def main():
         artifacts.extend(sorted((build/'tailshare-input').rglob('*.lst')))
         artifacts.extend(sorted((build/'tailshare-input').rglob('*.rel')))
         artifacts.extend(sorted(dce.rglob('*.asm')))
+    if main_layout:
+        for pattern in ('*.asm', '*.lst', '*.rel'):
+            artifacts.extend(sorted(layout_source.rglob(pattern)))
     if xmod_result is not None:
         artifacts.append(build/'tail-share-xmod.json')
         for pattern in ('*.asm', '*.lst', '*.rel'):
@@ -582,6 +593,9 @@ def main():
             'object_saved_bytes':tail_result['object_saved_bytes'],
             'linked_saved_bytes':None, 'extra_stack_bytes':0,
         },
+        'main_layout': ({name:sha(root/'util'/name) for name in (
+            'ak820_main_layout.py','ak820_register_recipe.json','ak820_storage_recipe.json')}
+            if main_layout else None),
         'tailshare_xmod_sha256':sha(root/'util/ak820_tailshare_xmod.py'),
         'tail_share_xmod': None if xmod_result is None else {
             'report':(build/'tail-share-xmod.json').relative_to(root).as_posix(),

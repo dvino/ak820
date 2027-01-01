@@ -23,3 +23,7 @@ audits/rc6/leader-next-20261024/verify_matrix.py -whitespace
 audits/rc6/runtime-stack-20261024/verify_matrix.py -whitespace
 releases/**/*.map -whitespace
 releases/**/*.mem -whitespace
+
+# Preserve exact runner hashes in the linked-image evidence.
+audits/ak820-vialmore-20270101/extra.py whitespace=-blank-at-eof
+audits/beta0701-20270101/extra.py whitespace=-blank-at-eof

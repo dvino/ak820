@@ -1,0 +1,46 @@
+{
+  "foreground_bound": 105,
+  "format": "ak820-runtime-safety-1",
+  "hardware_validated": false,
+  "identity": {
+    "ihx_sha256": "6c6a173aeb64a9dd7126a7e81b1100a8578ece11a637bc7eabe01e51a34636a0",
+    "map_sha256": "454f8897790169bda9afe2483f7c62e53eb270c9f6d354bdca76727d415db08a",
+    "mem_sha256": "0fc3fad9ab37b724067c7bed06b8ac328132885832be39abbbe34d3d2a841a2c"
+  },
+  "irq_bound": 60,
+  "limits": [
+    "Control-stack bound from CRT entry with IE=IE_EX=0, valid memory accesses and the bank-0 SDCC ABI.",
+    "MCS-51 in-service/RETI semantics bound all three distinct interrupt sources; no priority-count assumption.",
+    "OEM wrapper instructions are a pinned public reference, not a connected-device identity check.",
+    "The packer supplies disabled IRQs at CRT entry; pre-CRT trial erase is checked separately.",
+    "No physical timing, flash, power-loss or device test; release and settings-transition approval are separate."
+  ],
+  "main_entry_frame_bound": 2,
+  "passed": true,
+  "physical_device_commands": 0,
+  "pre_main_bound": 2,
+  "release_approved": false,
+  "root_bounds": {
+    "_USB_DeviceInterrupt": 5,
+    "_ak820_led_irq": 2,
+    "_ak820_timer_irq": 2,
+    "_main": 105
+  },
+  "source_files": {
+    "qmk-8051-ak820/tests/ak820_emitted/run.py": "6ee73ec68635a612cf7b304d9a1441f673ea0ff213df2c96d515f30e6b40deb1",
+    "qmk-8051-ak820/tests/ak820_iap/run.py": "b041532e5e0cd5d0435816ff437d6bf28b7718c58ad1141b4d0234f2b45aaa86",
+    "qmk-8051-ak820/tests/ak820_irq/oem-wrappers.json": "7c0cf2c9853e8ad8153a7e3abc95c246b4a485c410c7bdf3804236370933b0ab",
+    "qmk-8051-ak820/tests/ak820_irq/run.py": "9423f4b07973440e682bd78b9d7f4493f5c668abed10070687a6d153e2d971e4",
+    "qmk-8051-ak820/tests/ak820_stack/analyze.py": "461f9437ea47dfd62a21f34c5120f743370b3223785213d72e0abfde6e92bcc9",
+    "qmk-8051-ak820/tests/ak820_startup/stack_contract.py": "5f607382c0aa7d9f1deeb309cb44243d2657f9d73db30cbe9d6df9a56b34b4ed",
+    "qmk-8051-ak820/util/ak820_linked_inventory.py": "b2cd080da7dcce101105c9a3ed1e22aa35fab63b26d6d0d1628428f61dd189b1",
+    "qmk-8051-ak820/util/pack_ak820.py": "6283a99ca5c6bea726a3a3f41c7d657c3b7e3d6d48ad82e882ba0064b7795178",
+    "tools/ak820_runtime_safety.py": "09276f2659e53dfbee17e59887ef8e4d6052fb3e3c4232d617d9c6f4ccbe1503",
+    "tools/configure_firmware.py": "176d0953b4e78a205b193438920cefbcc8bddf4a6377ba7b578f88b8d524bdd4"
+  },
+  "stack_bound": 167,
+  "stack_capacity": 176,
+  "stack_margin": 9,
+  "unresolved_roots": [],
+  "whole_program_stack_qualified": true
+}

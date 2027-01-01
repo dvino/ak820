@@ -112,9 +112,15 @@ static void direct_get(void) {
 static void direct_clamp_values(uint8_t count) __naked {
     count;
     __asm
-        push ar7
-        mov r7,dpl
+        ; B is scratch. The caller still needs R7 for the starting LED.
+        mov b,dpl
         mov dptr,#(_raw_buffer + 8)
+        ; Advance only between pixels. Preserve full DPTR page carry.
+        sjmp 00951$
+    00953$:
+        inc dptr
+        inc dptr
+        inc dptr
     00951$:
         movx a,@dptr
         add a,#(0xff - RGB_MATRIX_MAXIMUM_BRIGHTNESS)
@@ -122,11 +128,7 @@ static void direct_clamp_values(uint8_t count) __naked {
         mov a,#RGB_MATRIX_MAXIMUM_BRIGHTNESS
         movx @dptr,a
     00952$:
-        inc dptr
-        inc dptr
-        inc dptr
-        djnz r7,00951$
-        pop ar7
+        djnz b,00953$
         ret
     __endasm;
 }

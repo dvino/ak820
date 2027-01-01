@@ -1,0 +1,54 @@
+{
+  "stock": {
+    "compiler_sha256": "08a87d45be73dad9790092e3ef1fc2e236e751855af7ea954154b6fd794cb538",
+    "s51_sha256": "61b7a6a84d3f5702c7e45df5b019cf0610d13f9d74046e69820291290d1e5cdd",
+    "ihx_sha256": "ad6e3a95f9e8067b00deadff6f29f326adf2d69ff9e6f3dce4309f67f3d6392c",
+    "result_hex": "005a"
+  },
+  "patched": {
+    "compiler_sha256": "0c26fded0b7c2ae6708d54483b8fceb2108ebfe3bb29b28f563325323b06a13e",
+    "s51_sha256": "61b7a6a84d3f5702c7e45df5b019cf0610d13f9d74046e69820291290d1e5cdd",
+    "ihx_sha256": "633050b7c1cb5a152b7b95cd10f22e4d9cd7f3a8fbddd9265c541855de2684ac",
+    "result_hex": "005a"
+  },
+  "source_sha256": "7bd0058fab4bfabe825af74ec453b27ec06966d9be371ed824c20eda9d54de56",
+  "reads": {
+    "copy16": [
+      2,
+      0
+    ],
+    "sign8": [
+      2,
+      1
+    ],
+    "check16": [
+      4,
+      2
+    ],
+    "twice": [
+      2,
+      1
+    ],
+    "absolute": [
+      2,
+      1
+    ],
+    "address": [
+      1,
+      1
+    ]
+  },
+  "byte_inputs": 256,
+  "word_tests": [
+    0,
+    1,
+    32768,
+    65280,
+    65535
+  ],
+  "unchanged": [
+    "speed",
+    "nopeep"
+  ],
+  "passed": true
+}

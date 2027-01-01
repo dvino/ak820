@@ -167,7 +167,7 @@ def main():
         if 'update' in a.sections.split(','):
             def update(c):
                 forbidden=[]
-                for name in ('_ak820_flash_erase','_ak820_flash_program','_ak820_flash_program_page','_write_page'):
+                for name in ('_ak820_flash_erase','_ak820_flash_program','_ak820_flash_program_page','_ak820_flash_prepare','_write_page'):
                     if name in fw.symbols:c.command(f'break {fw.address(name):#x}')
                     if name in fw.symbols:forbidden.append({'symbol':name,'address':fw.address(name)})
                 total=0; rn_observations=[]

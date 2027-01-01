@@ -11,9 +11,9 @@ import beta41_catalog
 from beta41_catalog import ARCHIVE, PROFILES, TARGET_TAG, canonical, file_records, promote, sha
 
 
-class Beta7CatalogTests(unittest.TestCase):
+class Beta0701CatalogTests(unittest.TestCase):
     def fixture(self, directory: Path, source_tag: str = TARGET_TAG, profiles=PROFILES, schema=0x082004,
-                update_policy={'update_protocol': 'ak820-wired-1'}) -> None:
+                update_policy={'update_protocol': 'ak820-wired-1', 'settings_backward_compatible': False}) -> None:
         payload = {}
         rows = []
         images = []
@@ -55,7 +55,7 @@ class Beta7CatalogTests(unittest.TestCase):
             for name, data in sorted(payload.items()):
                 archive.writestr(name, data)
 
-    def test_beta7_is_exactly_bound_and_write_gates_remain_closed(self):
+    def test_beta0701_is_exactly_bound_and_write_gates_remain_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)
             self.fixture(directory)
@@ -67,7 +67,7 @@ class Beta7CatalogTests(unittest.TestCase):
             capabilities = json.loads(payload['capability-catalog.json'])
             manifest = json.loads(payload['release-manifest.json'])
             self.assertEqual(descriptor['tag'], TARGET_TAG)
-            self.assertEqual(descriptor['update_policy'], {'update_protocol': 'ak820-wired-1'})
+            self.assertEqual(descriptor['update_policy'], {'update_protocol': 'ak820-wired-1', 'settings_backward_compatible': False})
             self.assertTrue(descriptor['release_approved'])
             self.assertTrue(descriptor['flashing_authorized'])
             self.assertFalse(descriptor['hardware_validated'])
@@ -125,14 +125,17 @@ class Beta7CatalogTests(unittest.TestCase):
 
     def test_wrong_update_protocol_is_rejected(self):
         for policy in (None, {}, {'update_protocol': 'other'},
-                       {'update_protocol': 'ak820-wired-1', 'extra': True}):
+                       {'update_protocol': 'ak820-wired-1'},
+                       {'update_protocol': 'ak820-wired-1', 'settings_backward_compatible': 0},
+                       {'update_protocol': 'ak820-wired-1', 'settings_backward_compatible': True},
+                       {'update_protocol': 'ak820-wired-1', 'settings_backward_compatible': False, 'extra': True}):
             with self.subTest(policy=policy), tempfile.TemporaryDirectory() as tmp:
                 directory = Path(tmp)
                 self.fixture(directory, update_policy=policy)
                 with self.assertRaisesRegex(ValueError, 'update protocol differs'):
                     promote(directory)
 
-    def test_source_tag_must_match_beta7(self):
+    def test_source_tag_must_match_beta0701(self):
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)
             self.fixture(directory, 'v0.6.0-beta.5')
@@ -150,7 +153,7 @@ class Beta7CatalogTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)
             self.fixture(directory)
-            with self.assertRaisesRegex(ValueError, 'Only the exact beta.7'):
+            with self.assertRaisesRegex(ValueError, 'Only the exact beta.1'):
                 promote(directory, 'v0.6.0-beta.5')
 
         with tempfile.TemporaryDirectory() as tmp:

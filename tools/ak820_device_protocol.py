@@ -518,7 +518,7 @@ class DeviceAPI:
         require(version in (1, 2), 'Unsupported Combo format/version')
         if version == 2:
             keys = [key for key in (a, b, c, d) if key]
-            require(all(4 <= key <= 0xA4 for key in keys) and len(keys) == len(set(keys)), 'Unsupported Combo keys/output')
+            require(all(4 <= key <= 0xC2 or 0xCD <= key <= 0xDF for key in keys) and len(keys) == len(set(keys)), 'Unsupported Combo keys/output')
             require(extensions.generated_output_valid(output), 'Unsupported Combo keys/output')
             return data
         require(c == d == 0, 'Unsupported Combo format/version')

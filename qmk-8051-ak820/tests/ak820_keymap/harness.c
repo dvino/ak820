@@ -6,6 +6,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "config.h"
 #include "ak820_nvm.h"
@@ -77,17 +78,25 @@ bool ak820_flash_erase(uint16_t address) {
     return true;
 }
 bool ak820_flash_program(uint16_t address, uint8_t value) {
+    uint8_t stage[AK820_FLASH_PAGE];
+    if (address != AK820_JOURNAL_HEADER || value != 0xa5 || flash_image[address]) abort();
+    memcpy(stage, flash_image + address, sizeof(stage));
+    stage[0] |= value;
+    return ak820_flash_program_page(address, stage);
+}
+
+static bool program_byte(uint16_t address, uint8_t value) {
     assert(address >= AK820_NVM_BASE && address < AK820_NVM_WRITE_END);
     assert(!(flash_image[address] & (uint8_t)~value));
     flash_image[address] |= value;
-    ++programs;
     return true;
 }
 bool ak820_flash_program_page(uint16_t address, const uint8_t *data) {
     unsigned i;
+    ++programs;
     assert(!(address & 63));
     for (i = 0; i != 64; ++i) {
-        if (!ak820_flash_program(address + i, data[i])) return false;
+        if (!program_byte(address + i, data[i])) return false;
     }
     return true;
 }

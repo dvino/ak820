@@ -1,0 +1,139 @@
+--- a/src/mcs51/ralloc.c
++++ b/src/mcs51/ralloc.c
+@@ -3372,6 +3372,108 @@
+       }
+ }
+
++/* A nonescaping first parameter need not live in XDATA. Only consider
++   read-only uses in the entry block. Run before rebuilding liveness so
++   ordinary interference, spill and register mask rules apply. */
++static void
++promoteFirstArgument (eBBlock **blocks, int count)
++{
++  if (!optimize.codeSize || options.nopeep || options.model != MODEL_LARGE ||
++      options.stackAuto || !currFunc || IFFUNC_ISREENT (currFunc->type) || !count)
++    return;
++
++  iCode *receive = blocks[0]->sch;
++  while (receive && (receive->op == FUNCTION || receive->op == LABEL))
++    receive = receive->next;
++  if (!receive || receive->op != RECEIVE || receive->argreg != 1 ||
++      !IS_TRUE_SYMOP (IC_RESULT (receive)))
++    return;
++
++  operand *arg = IC_RESULT (receive);
++  symbol *sym = OP_SYMBOL (arg);
++  if (!IS_PARM (arg) || sym->addrtaken || sym->onStack || !IS_SPEC (sym->type) ||
++      (!IS_INT (sym->type) && !IS_CHAR (sym->type)) || getSize (sym->type) > 2 ||
++      SPEC_OCLS (sym->etype) != xdata || SPEC_ABSA (sym->etype) || SPEC_ATOMIC (sym->etype) ||
++      isOperandVolatile (arg, false) || IS_VOLATILE (sym->type))
++    return;
++
++  unsigned reads = 0;
++  iCode *last = NULL;
++  for (int i = 0; i < count; ++i)
++    for (iCode *ic = blocks[i]->sch; ic; ic = ic->next)
++      {
++        if (ic->op == INLINEASM)
++          return;
++        operand *ops[] = {IC_RESULT (ic), IC_LEFT (ic), IC_RIGHT (ic)};
++        for (int j = 0; j < 3; j++)
++          {
++            operand *op = ops[j];
++            if (IS_ITEMP (op) && SPIL_LOC (op) == sym)
++              return;
++            if (!op || ic == receive || (op->key != arg->key && !isOperandEqual (op, arg)))
++              continue;
++            if (i || !j || op->isaddr || !IS_SYMOP (op) || ic->op == ADDRESS_OF || op->key != arg->key ||
++                OP_SYMBOL (op) != sym || isOperandVolatile (op, false))
++              return;
++            ++reads;
++            last = ic;
++          }
++      }
++
++  if (!reads)
++    return;
++  for (iCode *ic = receive->next; ic && ic != last; ic = ic->next)
++    if (ic->op == CALL || ic->op == PCALL || ic->op == IPUSH || ic->op == IPOP)
++      return;
++
++  /* Forward a single same-type copy into its existing temporary.
++     A second temporary would sometimes force a register-to-register move. */
++  if (reads == 1 && last == receive->next && last->op == '=')
++    {
++      operand *dst = IC_RESULT (last);
++      if (POINTER_SET (last) || !IS_ITEMP (dst) || !IS_SYMOP (IC_RIGHT (last)) ||
++          OP_SYMBOL (IC_RIGHT (last)) != sym || bitVectnBitsOn (OP_DEFS (dst)) != 1)
++        return;
++      symbol *temp = OP_SYMBOL (dst);
++      if (dst->isaddr || temp->remat || temp->ruonly || temp->regType == REG_CND || !IS_SPEC (temp->type) ||
++          getSize (temp->type) != getSize (sym->type) || SPEC_NOUN (temp->type) != SPEC_NOUN (sym->type) ||
++          SPEC_USIGN (temp->type) != SPEC_USIGN (sym->type) || SPEC_ATOMIC (temp->type) ||
++          isOperandVolatile (dst, true))
++        return;
++
++      bitVectUnSetBit (OP_DEFS (arg), receive->key);
++      bitVectUnSetBit (OP_USES (arg), last->key);
++      IC_RESULT (receive) = dst;
++      bitVectUnSetBit (OP_DEFS (dst), last->key);
++      OP_DEFS (dst) = bitVectSetBit (OP_DEFS (dst), receive->key);
++      /* Recomputing liveness does not rebuild the per-block definition
++         sets. Preserve references to the definition that moved to RECEIVE,
++         including uses in successor blocks consulted by the spill heuristic. */
++      for (int i = 0; i < count; ++i)
++        {
++          eBBlock *block = blocks[i];
++          bitVect **sets[] = {&block->defSet, &block->ldefs, &block->inDefs,
++                              &block->outDefs, &block->usesDefs};
++          for (unsigned j = 0; j < sizeof (sets) / sizeof (sets[0]); ++j)
++            if (bitVectBitValue (*sets[j], last->key))
++              {
++                bitVectUnSetBit (*sets[j], last->key);
++                *sets[j] = bitVectSetBit (*sets[j], receive->key);
++              }
++        }
++      remiCodeFromeBBlock (blocks[0], last);
++      hTabDeleteItem (&iCodehTab, last->key, last, DELETE_ITEM, NULL);
++      return;
++    }
++
++  operand *tmp = newiTempOperand (sym->type, false);
++  bitVect *pointers = NULL;
++  replaceAllSymBySym (receive, arg, tmp, &pointers);
++  /* RECEIVE writes an lvalue. Its address flag would mark the new scalar
++     temporary as a pointer during live-range reconstruction. */
++  IC_RESULT (receive)->isaddr = false;
++}
++
+ /*-----------------------------------------------------------------*/
+ /* assignRegisters - assigns registers to each live range as need  */
+ /*-----------------------------------------------------------------*/
+@@ -3404,6 +3506,8 @@
+   for (i = 0; i < count; i++)
+     packRegisters (ebbs, i);
+
++  promoteFirstArgument (ebbs, count);
++
+   /* liveranges probably changed by register packing
+      so we compute them again */
+   recomputeLiveRanges (ebbs, count, FALSE);
+--- a/src/mcs51/peeph.def
++++ b/src/mcs51/peeph.def
+@@ -5123 +5123,16 @@
+ } if labelRefCount(%1 0)
++
++// Preserve both registers, A and DPL. Both sequences cost six bytes
++// and five cycles. The register OR avoids a shared call in Direct.
++replace {
++	mov	r%1,a
++	mov	a,r%1
++	orl	ar%2,a
++	mov	dpl,r%2
++} by {
++	mov	r%1,a
++	orl	a,r%2
++	mov	r%2,a
++	mov	dpl,a
++	mov	a,r%1
++} if optimizeFor('code-size'), notSame(%1 %2)

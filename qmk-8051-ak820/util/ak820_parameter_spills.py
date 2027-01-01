@@ -373,7 +373,16 @@ def make_context_certificate(root,build,stack_path,toolchain,output):
     """
     report=json.loads((build/'build-report.json').read_text());stack=json.loads(stack_path.read_text())
     image=build/'ajazz_ak820_vial.ihx';mapping=image.with_suffix('.map')
-    if report['keyboard']!='ajazz/ak820' or report['xram_window']!=[0x440,0x1000]:raise ValueError('Unsupported context configuration')
+    # A virtual pre-allocation link proves the compiler source closure of
+    # the three IRQs only. The final image must pass postlink_audit against
+    # the ordinary hardware window, and is analyzed again independently.
+    virtual = (report['xram_window'] == [0xe000,0xf000] and
+               report.get('code_window') == [0x3027,0xe000] and
+               report.get('parameter_spills') is None and
+               report.get('hardware_validated') is False and
+               report.get('packed_device_update') is False)
+    if report['keyboard']!='ajazz/ak820' or not (report['xram_window']==[0x440,0x1000] or virtual):
+        raise ValueError('Unsupported context configuration')
     tools=tool_hashes(toolchain)
     prior_tools={r['path']:r['sha256'] for r in report['sources'] if r['origin']=='toolchain'}
     if any(prior_tools.get(name)!=digest for name,digest in tools.items()):raise ValueError('Context image compiler/runtime differs from selected toolchain')
@@ -400,6 +409,7 @@ def make_context_certificate(root,build,stack_path,toolchain,output):
         'ordinary_xram':[0x440,0x1000],'reserved_xdata':[[0x200,0x400],[0x400,0x440],[0x1000,0x1400]],
         'tools':tool_hashes(toolchain),'map_sources':fixed_map(root),'protected_modules':protected,
         'provenance_sha256':provenance,'application_irq_only':True,'whole_image_qualified':False,'hardware_qualified':False}
+    if virtual: certificate['diagnostic_xram'] = report['xram_window']
     save(output,certificate)
     return certificate
 

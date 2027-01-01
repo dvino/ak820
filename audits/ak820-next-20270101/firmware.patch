@@ -1,0 +1,574 @@
+--- a/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_key_override.c
++++ b/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_key_override.c
+@@ -22,5 +22,5 @@
+ #endif
+ uint8_t ak820_override_source = NONE;
+-static uint8_t trigger, active = NONE, previous_mods;
++static uint8_t trigger, active = NONE;
+ /* This engine never dispatches records, reports or callbacks. Helpers share
+  * one synchronous context instead of model-large parameter spill slots. */
+@@ -48,4 +48,78 @@
+ }
+ /* A mask containing both sides means either side, as in upstream QMK. */
++#ifdef __SDCC_mcs51
++/* DPL = validated index. Carry = eligible. Preserve all bank registers.
++ * Fold left and right nibbles after masking, so requiring both sides
++ * of one modifier still means either side. */
++_Static_assert(offsetof(vial_key_override_entry_t, layers) == 4, "override layer offset");
++static ak820_key_override_result_t eligible(uint8_t index) __naked {
++    index;
++    __asm
++        mov a,dpl
++        mov b,#10
++        mul ab
++        add a,#0x18
++        push ar1
++        push ar4
++        mov r1,a
++        mov dptr,#_current_layer
++        movx a,@dptr
++        cjne a,#6,00001$
++    00001$:
++        jnc 00007$
++        inc a
++        mov b,a
++        mov dptr,#_current_mods
++        movx a,@dptr
++        mov r4,a
++        mov dpl,r1
++        mov dph,#0xde
++        mov a,#4
++        movc a,@a+dptr
++        sjmp 00003$
++    00002$:
++        rr a
++    00003$:
++        djnz b,00002$
++        jnb acc.0,00007$
++        mov a,#7
++        movc a,@a+dptr
++        anl a,r4
++        jnz 00007$
++        mov a,#6
++        movc a,@a+dptr
++        jz 00006$
++        mov r1,a
++        mov a,#9
++        movc a,@a+dptr
++        jnb acc.3,00004$
++        mov a,r1
++        anl a,r4
++        jnz 00006$
++        sjmp 00007$
++    00004$:
++        mov a,r1
++        anl a,r4
++        mov r4,a
++        swap a
++        orl a,r4
++        mov r4,a
++        mov a,r1
++        swap a
++        orl a,r1
++        xrl a,r4
++        jnz 00007$
++    00006$:
++        setb c
++        sjmp 00008$
++    00007$:
++        clr c
++    00008$:
++        pop ar4
++        pop ar1
++        ret
++    __endasm;
++}
++#else
+ static ak820_key_override_result_t eligible(uint8_t index) {
+     const vial_key_override_entry_t KO_MEMORY *e = &entries[index];
+@@ -56,11 +130,36 @@
+     return ((current_mods & low) | ((current_mods >> 4) & high)) == (low | high);
+ }
++#endif
++#ifdef __SDCC_mcs51
++/* Called from the edge path with bank registers live. */
++static void deactivate(void) __naked {
++    __asm
++        mov dptr,#_active
++        movx a,@dptr
++        cjne a,#0xff,00001$
++        ret
++    00001$:
++        mov b,#10
++        mul ab
++        mov dptr,#0xde21
++        movc a,@a+dptr
++        jnb acc.4,00002$
++        setb _hidden
++    00002$:
++        mov dptr,#_active
++        mov a,#0xff
++        movx @dptr,a
++        ret
++    __endasm;
++}
++#else
+ static void deactivate(void) {
+     if (active != NONE && (entries[active].options & 16)) hidden = true;
+     active = NONE;
+ }
++#endif
+ void ak820_key_override_cancel(void) {
+     ak820_override_source = active = NONE;
+-    previous_mods = 0;
++    current_mods = 0;
+     blocked = hidden = false;
+ }
+@@ -101,6 +200,6 @@
+ #ifdef __SDCC_mcs51
+ /* All eight rows fit in one CODE page. R0 indexes the trigger cache,
+- * R2/R3 hold modifier press/release edges, R5 selects trigger presses.
+- * Preserve them across eligible(), which returns its result in carry. */
++ * R2/R3 hold modifier press/release edges, R5 is zero on a trigger press.
++ * eligible() preserves all eight registers and returns its result in carry. */
+ _Static_assert(AK820_NVM_BASE + AK820_KEY_OVERRIDE_ADDR == 0xde18 &&
+                VIAL_KEY_OVERRIDE_ENTRIES == 8 && sizeof(vial_key_override_entry_t) == 10 &&
+@@ -108,6 +207,6 @@
+                offsetof(vial_key_override_entry_t, negative_mod_mask) == 7 &&
+                offsetof(vial_key_override_entry_t, options) == 9, "override activation layout");
+-static void activate(bool trigger_down) __naked {
+-    trigger_down;
++static void activate(uint8_t changed) __naked {
++    changed;
+     __asm
+         jnb _enabled,00000$
+@@ -133,20 +232,14 @@
+         push ar4
+         push ar5
+-        push ar6
+-        push ar7
+         mov r5,a
+         mov dptr,#_current_mods
+         movx a,@dptr
++        anl a,r5
+         mov r2,a
+-        mov dptr,#_previous_mods
+-        movx a,@dptr
+-        mov r3,a
+-        xrl a,r2
+-        mov b,a
+-        anl a,r2
+-        mov r2,a
+-        mov a,b
+-        anl a,r3
++        xrl a,r5
+         mov r3,a
++        mov dptr,#_trigger
++        movx a,@dptr
++        mov r1,a
+         mov r0,#0
+     00002$:
+@@ -158,9 +251,5 @@
+         mov dph,a
+         movx a,@dptr
+-        mov r1,a
+-        mov dptr,#_trigger
+-        movx a,@dptr
+-        xrl a,r1
+-        jnz 00007$
++        cjne a,ar1,00007$
+         mov a,r0
+         mov b,#10
+@@ -173,5 +262,5 @@
+         mov b,a
+         mov a,r5
+-        jz 00003$
++        jnz 00003$
+         jnb b.0,00007$
+         sjmp 00006$
+@@ -190,13 +279,5 @@
+     00006$:
+         mov dpl,r0
+-        push ar0
+-        push ar5
+-        push ar2
+-        push ar3
+         lcall _eligible
+-        pop ar3
+-        pop ar2
+-        pop ar5
+-        pop ar0
+         jnc 00007$
+         mov dptr,#_active
+@@ -208,6 +289,4 @@
+         cjne r0,#8,00002$
+     00008$:
+-        pop ar7
+-        pop ar6
+         pop ar5
+         pop ar4
+@@ -220,11 +299,11 @@
+ }
+ #else
+-static void activate(bool trigger_down) {
++static void activate(uint8_t changed) {
+     if (!enabled || ak820_override_source == NONE || blocked || hidden || active != NONE) return;
+     for (uint8_t i = 0; i < VIAL_KEY_OVERRIDE_ENTRIES; ++i) {
+         const vial_key_override_entry_t KO_MEMORY *e = &entries[i];
+-        if (triggers[i] == trigger && (trigger_down ? (e->options & 1) :
+-            (((e->options & 2) && (e->trigger_mods & current_mods & ~previous_mods)) ||
+-             ((e->options & 4) && (e->negative_mod_mask & previous_mods & ~current_mods)))) && eligible(i)) {
++        if (triggers[i] == trigger && (!changed ? (e->options & 1) :
++            (((e->options & 2) && (e->trigger_mods & current_mods & changed)) ||
++             ((e->options & 4) && (e->negative_mod_mask & changed & ~current_mods)))) && eligible(i)) {
+             active = i;
+             return;
+@@ -233,10 +312,53 @@
+ }
+ #endif
++#ifdef __SDCC_mcs51
++/* Store the new context before checking the active rule. B carries the XOR
++ * of old and new modifiers. No edge can supersede an eligible active rule.
++ * All three helpers preserve R0..R7. The inactive path uses no stack. */
++void ak820_key_override_sync(uint8_t mods, uint8_t layer) __naked {
++    mods; layer;
++    __asm
++        mov b,dpl
++        mov dptr,#_current_mods
++        movx a,@dptr
++        xrl a,b
++        xch a,b
++        movx @dptr,a
++        mov dptr,#_ak820_key_override_sync_PARM_2
++        movx a,@dptr
++        mov dptr,#_current_layer
++        movx @dptr,a
++        mov dptr,#_active
++        movx a,@dptr
++        cjne a,#0xff,00002$
++    00001$:
++        mov a,b
++        jz 00004$
++        mov dpl,a
++        ljmp _activate
++    00002$:
++        push b
++        mov dpl,a
++        lcall _eligible
++        jc 00003$
++        lcall _deactivate
++        pop b
++        sjmp 00001$
++    00003$:
++        pop b
++    00004$:
++        ret
++    __endasm;
++}
++#else
+ void ak820_key_override_sync(uint8_t mods, uint8_t layer) {
++    uint8_t changed = current_mods ^ mods;
+     current_mods = mods; current_layer = layer;
+     if (active != NONE && !eligible(active)) deactivate();
+-    activate(false);
+-    previous_mods = mods;
++    /* Layer changes can deactivate a rule, but only a modifier edge
++     * can activate another one in the absence of a trigger press. */
++    if (changed) activate(changed);
+ }
++#endif
+ ak820_key_override_result_t ak820_key_override_process(keyrecord_t AK820_STATE_MEM *record, uint8_t mods, uint8_t layer) {
+     uint16_t key;
+@@ -275,5 +397,5 @@
+         if (triggers[i] == (uint8_t)key) {
+             ak820_override_source = id; trigger = key; hidden = blocked = false;
+-            activate(true);
++            activate(0);
+             return false;
+         }
+--- a/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_flash.c
++++ b/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_flash.c
+@@ -5,4 +5,5 @@
+ #include "ch555.h"
+ #include "ak820_nvm.h"
++#include "ak820_bytes.h"
+
+ uint8_t AK820_XDATA ak820_flash_diagnostic[6];
+@@ -54,5 +55,5 @@
+ }
+
+-static ak820_predicate_t flash_operation(uint16_t address, uint8_t value, uint8_t operation) {
++static ak820_predicate_t flash_operation(uint16_t address, uint8_t operation) {
+     uint8_t previous_ie, before, status;
+     if (address < AK820_NVM_BASE || address >= AK820_NVM_WRITE_END) return false;
+@@ -71,5 +72,5 @@
+      * It is never written as an opcode to ROM_CTRL. */
+     ROM_BUF_MOD = operation ? 0x80 : AK820_FLASH_PAGE - 1;
+-    ROM_DAT_BUF = value;
++    ROM_DAT_BUF = 0;
+     if (operation) {
+         uint16_t states = erase_page();
+@@ -94,5 +95,5 @@
+     uint8_t i;
+     if (address & (AK820_FLASH_PAGE - 1)) return false;
+-    if (!flash_operation(address, 0, 0xA6)) return false;
++    if (!flash_operation(address, 0xA6)) return false;
+     /* Status success alone does not prove erase. Stop before programming if
+      * any CODE byte remains set, retaining A6 as the last IAP diagnostic. */
+@@ -117,11 +118,55 @@
+     for (i = 0; i != AK820_FLASH_PAGE; ++i) ak820_flash_stage[i] = ak820_flash_read(page + i);
+     ak820_flash_stage[offset] |= value;
+-    return flash_operation(page, 0, 0);
++    return flash_operation(page, 0);
++}
++
++/* DPTR points to the independently checked header. Skip its marker,
++ * copy bytes 1..8 and clear the rest of the aligned page. The flash
++ * operation below is the same guarded block operation as for data.
++ * External C ABI, no bank registers live across this call. */
++_Static_assert(AK820_HEADER_BYTES == 9 && AK820_FLASH_PAGE == 64 &&
++               AK820_JOURNAL_HEADER == 0xef40, "journal stage layout");
++bool ak820_flash_prepare(const uint8_t __xdata *header) __naked {
++    header;
++    __asm
++        inc dptr
++        mov r2,dpl
++        mov r3,dph
++        mov dptr,#_ak820_flash_stage
++        clr a
++        movx @dptr,a
++        mov r0,#1
++    00001$:
++        mov dpl,r2
++        mov dph,r3
++        movx a,@dptr
++        inc dptr
++        mov r2,dpl
++        mov r3,dph
++        mov dpl,r0
++        mov dph,#(_ak820_flash_stage >> 8)
++        movx @dptr,a
++        inc r0
++        cjne r0,#9,00001$
++        clr a
++        mov r0,#55
++    00002$:
++        inc dptr
++        movx @dptr,a
++        djnz r0,00002$
++        mov dptr,#_flash_operation_PARM_2
++        movx @dptr,a
++        mov dptr,#0xef40
++        lcall _flash_operation
++        clr a
++        rlc a
++        mov dpl,a
++        ret
++    __endasm;
+ }
+
+ bool ak820_flash_program_page(uint16_t address, const uint8_t __xdata *data) {
+-    uint8_t i;
+     if (address & (AK820_FLASH_PAGE - 1)) return false;
+-    for (i = 0; i != AK820_FLASH_PAGE; ++i) ak820_flash_stage[i] = data[i];
+-    return flash_operation(address, 0, 0);
++    ak820_copy_bytes(ak820_flash_stage, data, AK820_FLASH_PAGE);
++    return flash_operation(address, 0);
+ }
+--- a/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_nvm.c
++++ b/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_nvm.c
+@@ -59,5 +59,12 @@
+ /* Recovery runs once at initialization. The foreground flush starts only
+  * after recovery returns, and neither routine is an interrupt handler. */
+-static uint8_t journal_header[9];
++static uint8_t journal_header[AK820_HEADER_BYTES];
++
++static ak820_predicate_t header_matches(void) {
++    for (uint8_t i = 0; i != sizeof(journal_header); ++i) {
++        if (ak820_flash_read(AK820_JOURNAL_HEADER + i) != journal_header[i]) return false;
++    }
++    return true;
++}
+
+ static ak820_predicate_t journal_header_valid(void) {
+@@ -110,5 +117,5 @@
+     if (!page_dirty || storage_failed) return;
+     crc = page_crc();
+-    journal_header[0] = 0xA5u;
++    journal_header[0] = 0;
+     journal_header[1] = (uint8_t)cached_page;
+     journal_header[2] = 0; /* The page index fits in one byte. */
+@@ -127,16 +134,13 @@
+     if (!write_page(AK820_JOURNAL_DATA)) goto failed;
+     stage = AK820_NVM_FAULT_METADATA_PROGRAM;
+-    for (i = 1; i != sizeof(journal_header); ++i) {
+-        if (journal_header[i] && !ak820_flash_program(AK820_JOURNAL_HEADER + i, journal_header[i])) goto failed;
+-    }
++    if (!ak820_flash_prepare(journal_header)) goto failed;
+     stage = AK820_NVM_FAULT_METADATA_READBACK;
+-    for (i = 1; i != sizeof(journal_header); ++i) {
+-        if (ak820_flash_read(AK820_JOURNAL_HEADER + i) != journal_header[i]) goto failed;
+-    }
+-    // Commit last. Every subsequent interruption can replay the full new page.
++    if (!header_matches()) goto failed;
++    // Commit last. A block program can affect more than the marker.
++    journal_header[0] = 0xA5u;
+     stage = AK820_NVM_FAULT_COMMIT_PROGRAM;
+     if (!ak820_flash_program(AK820_JOURNAL_HEADER, journal_header[0])) goto failed;
+     stage = AK820_NVM_FAULT_COMMIT_READBACK;
+-    if (ak820_flash_read(AK820_JOURNAL_HEADER) != journal_header[0]) goto failed;
++    if (!header_matches()) goto failed;
+     stage = AK820_NVM_FAULT_TARGET_WRITE;
+     if (!write_page(AK820_NVM_BASE + cached_page * AK820_FLASH_PAGE)) goto failed;
+--- a/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_nvm.h
++++ b/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_nvm.h
+@@ -9,4 +9,5 @@
+ #define AK820_NVM_END (AK820_NVM_BASE + AK820_NVM_SIZE)
+ #define AK820_JOURNAL_DATA 0xEF00u
++#define AK820_HEADER_BYTES 9u
+ #define AK820_JOURNAL_HEADER 0xEF40u
+ #define AK820_NVM_WRITE_END 0xEF80u
+@@ -71,4 +72,15 @@
+
+
++/* Prepare only. The first byte must stay zero until a separate commit. */
++#ifdef __SDCC_mcs51
++bool ak820_flash_prepare(const uint8_t __xdata *header);
++#else
++static inline bool ak820_flash_prepare(const uint8_t *header) {
++    uint8_t block[AK820_FLASH_PAGE] = {0};
++    for (uint8_t i = 1; i < AK820_HEADER_BYTES; ++i) block[i] = header[i];
++    return ak820_flash_program_page(AK820_JOURNAL_HEADER, block);
++}
++#endif
++
+ /* Private target APIs: every buffer originates in model-large XDATA storage.
+  * Public generic EEPROM functions remain available for other pointer spaces. */
+--- a/qmk-8051-ak820/quantum/dynamic_keymap.c
++++ b/qmk-8051-ak820/quantum/dynamic_keymap.c
+@@ -445,4 +445,8 @@
+ #endif
+
++#if defined(AK820_BOARD) && defined(__SDCC_mcs51) && defined(AK820_COMPRESS_DEFAULT_KEYMAP) && defined(AK820_KEYMAP_WORDS_ASM) && !defined(AK820_DEFAULT_KEYMAP_EXTRACT)
++void ak820_reset_board_keys(void);
++#endif
++
+ void dynamic_keymap_reset(void) {
+ #ifdef AK820_BOARD
+@@ -469,4 +473,7 @@
+
+     // Reset the keymaps in EEPROM to what is in flash.
++#if defined(AK820_BOARD) && defined(__SDCC_mcs51) && defined(AK820_COMPRESS_DEFAULT_KEYMAP) && defined(AK820_KEYMAP_WORDS_ASM) && !defined(AK820_DEFAULT_KEYMAP_EXTRACT)
++    ak820_reset_board_keys();
++#else
+     for (reset_index_t layer = 0; layer < DYNAMIC_KEYMAP_LAYER_COUNT; layer++) {
+         for (reset_index_t row = 0; row < MATRIX_ROWS; row++) {
+@@ -476,4 +483,5 @@
+         }
+     }
++#endif
+ #ifdef ENCODER_MAP_ENABLE
+     /* All encoder directions share a page after the last keymap layer. */
+--- a/qmk-8051-ak820/quantum/keymap_introspection.c
++++ b/qmk-8051-ak820/quantum/keymap_introspection.c
+@@ -50,4 +50,81 @@
+ #endif
+
++#if defined(AK820_BOARD) && defined(__SDCC_mcs51) && defined(AK820_COMPRESS_DEFAULT_KEYMAP) && defined(AK820_KEYMAP_WORDS_ASM) && !defined(AK820_DEFAULT_KEYMAP_EXTRACT)
++#    include "dynamic_keymap.h"
++#    include "eeprom.h"
++#    if !defined(AK820_WORD_HOOKS_PRESERVE_RN) || AK820_WORD_HOOKS_PRESERVE_RN != 1
++#        error Reset requires the audited register-preserving EEPROM hook
++#    endif
++_Static_assert(DYNAMIC_KEYMAP_EEPROM_ADDR == 0x40 && DYNAMIC_KEYMAP_LAYER_COUNT == 6 &&
++               AK820_DEFAULT_LAYERS == 2 && sizeof(ak820_default_classes) == 64 &&
++               sizeof(ak820_default_payload) <= 255, "AK820 reset geometry");
++/* The generator verifies a contiguous payload in row order. Consume each
++ * class exactly once, then emit four transparent layers. R6:R7 is the next
++ * address, R2/R3 the class byte and count, R4/R5 the two stream offsets.
++ * The native hook preserves R0..R7 and receives the high byte first. */
++void ak820_reset_board_keys(void) __naked {
++    __asm
++        mov r4,#0
++        mov r5,#0
++        mov r6,#0
++        mov r7,#0x40
++    00001$:
++        mov dptr,#_ak820_default_classes
++        mov a,r4
++        movc a,@a+dptr
++        mov r2,a
++        inc r4
++        mov r3,#4
++    00002$:
++        mov r0,#0
++        mov a,r2
++        anl a,#3
++        mov r1,a
++        jnb acc.1,00003$
++        mov dptr,#_ak820_default_payload
++        mov a,r5
++        movc a,@a+dptr
++        inc r5
++        mov r1,a
++        mov a,r2
++        jnb acc.0,00003$
++        mov a,r5
++        movc a,@a+dptr
++        inc r5
++        mov r0,a
++    00003$:
++        mov a,r0
++        lcall 00006$
++        mov a,r1
++        lcall 00006$
++        mov a,r2
++        rr a
++        rr a
++        mov r2,a
++        djnz r3,00002$
++        cjne r4,#64,00001$
++    00004$:
++        clr a
++        lcall 00006$
++        mov a,#1
++        lcall 00006$
++        cjne r6,#6,00004$
++        cjne r7,#0x40,00004$
++        ret
++    00006$:
++        mov dptr,#_eeprom_update_byte_PARM_2
++        movx @dptr,a
++        mov dpl,r7
++        mov dph,r6
++        mov b,#0
++        inc r7
++        cjne r7,#0,00007$
++        inc r6
++    00007$:
++        ljmp _eeprom_update_byte
++    __endasm;
++}
++#endif
++
+ uint16_t keycode_at_keymap_location_raw(uint8_t layer_num, uint8_t row, uint8_t column) {
+ //__attribute__((weak)) uint16_t keycode_at_keymap_location(uint8_t layer_num, uint8_t row, uint8_t column) {
+--- a/qmk-8051-ak820/quantum/vialrgb.c
++++ b/qmk-8051-ak820/quantum/vialrgb.c
+@@ -113,6 +113,6 @@
+     count;
+     __asm
+-        push ar7
+-        mov r7,dpl
++        ; B is scratch. The caller still needs R7 for the starting LED.
++        mov b,dpl
+         mov dptr,#(_raw_buffer + 8)
+     00951$:
+@@ -126,6 +126,5 @@
+         inc dptr
+         inc dptr
+-        djnz r7,00951$
+-        pop ar7
++        djnz b,00951$
+         ret
+     __endasm;

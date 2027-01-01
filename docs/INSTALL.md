@@ -2,7 +2,7 @@
 
 # Installation
 
-Version 0.6.0 has one profile, `main`, with all 17 modules. Use the installer only with a wired AJAZZ AK820 with the supported VS11K28A
+Version 0.7.0-beta.1 has one profile, `main`, with all 17 modules. Use the installer only with a wired AJAZZ AK820 with the supported VS11K28A
 controller and PCB revision. V2, Pro and Max are not supported. The model
 name and USB ID `320F:505B` alone do not confirm compatibility.
 
@@ -10,7 +10,7 @@ name and USB ID `320F:505B` alone do not confirm compatibility.
 
 For a branch build, follow the [GitHub Actions instructions](#branch-builds-in-github-actions).
 Download both files for your system from the
-[stable release 0.6.0](https://github.com/dvino/ak820/releases/tag/v0.6.0) into the same folder. Check the archive before extracting or
+[beta release 0.7.0-beta.1](https://github.com/dvino/ak820/releases/tag/v0.7.0-beta.1) into the same folder. Check the archive before extracting or
 running it.
 
 | System | Python package | Checksum |
@@ -39,15 +39,15 @@ If the check fails, stop. Download both files again and repeat the check.
 The release `SHA256SUMS` lists the other 15 files uploaded by the workflow.
 You only need the matching `.sha256` file to check a single archive.
 
-The release contains the catalog for [AK Configurator](https://github.com/dvino/ak-configurator/releases/tag/v0.1.0).
-Version 0.6.0 contains the same firmware as beta.7; do not reflash an installed beta.7 image.
+The release contains the catalog for [AK Configurator](https://github.com/dvino/ak-configurator/releases).
+Keep a record of your assignments. Installation resets settings, including those from 0.6.0.
 The archive includes a checksum and identifies the exact `main` image.
 
 ## Branch builds in GitHub Actions
 
 For a branch build, open its completed successful
 [workflow run](https://github.com/dvino/ak820/actions/workflows/windows-installer.yml)
-and download `ak820-beta7-version-assets` if that artifact is available.
+and download `ak820-beta0701-version-assets` if that artifact is available.
 Extract the outer ZIP first. Check the inner archive as described above.
 The branch catalog is read-only.
 
@@ -146,7 +146,7 @@ not match the expected OEM recovery.
 
 ## Settings backup and update
 
-Use [AK Configurator](https://github.com/dvino/ak-configurator/releases/tag/v0.1.0) for settings backup and restore on the matching 0.6.0 image.
+Use an AK Configurator version that explicitly supports this beta and its catalog.
 The Python installer does not support live settings backup/export, restore, or settings transfer.
 Updating from earlier firmware resets keyboard settings. Keep the original OEM recovery files. Do not use the Python `backup`, `restore`, or `update` commands. See [settings backup and restore](SETTINGS-BACKUP.md).
 The same guide is in `docs/SETTINGS-BACKUP.md` in the extracted package.

@@ -2,9 +2,7 @@
 
 # Independent reviews
 
-The last recorded physical installation was `v0.6.0-alpha.3`. It does not
-verify beta hardware behavior. See [Status](STATUS.md) for the exact images,
-checks and limits.
+For 0.7.0-beta.1 the review checked a full Dynamic Macro buffer. When two keys share a usage, the tap finishes only after both are released. [Eight linked C52 cases](../audits/beta0701-20270101/dm_owners.json) passed across both slots and both release orders. See [Status](STATUS.md) for physical validation limits.
 
 ## Beta.7 review
 
@@ -12,7 +10,7 @@ checks and limits.
 | --- | --- |
 | A failed lighting save could leave a replacement key pressed. | A storage fault cancels the override. The foreground refreshes the keyboard report. The model includes an independent owner of the same key. |
 | Releasing either of two keys assigned to the same mouse action stopped the action. | Each of the 19 actions has an owner count. Tests cover release, cancellation and a fresh press. |
-| The initial storage fix exceeded the CODE limit. | The revised 8051 Key Override implementation leaves 374 bytes before settings in the [linked image](RESOURCE-BUDGET.md). |
+| The initial storage fix exceeded the CODE limit. | The revised 8051 Key Override implementation leaves 374 bytes before settings in the [linked image](MAXIMUM-FUNCTIONALITY-STATUS.md). |
 
 Independent inspection of linked code covered parameter passing and saved
 registers in the mouse, encoder, Key Override and Alt Repeat paths. The review

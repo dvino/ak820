@@ -31,38 +31,37 @@ static void gui_pulse_reset(void) {
 
 #ifdef AK820_COMPACT_GUI_LOCK
 #if defined(__SDCC_mcs51)
-/* phase / 125 leaves r < 125. For every such r, floor(16*r/125)
- * equals floor(131*r/1024), so one 8-bit multiply completes the fraction.
- * Keep all R registers intact: callers may retain indicator values there. */
+/* q = phase >> 7, r = (phase & 127) + 3*q, so phase = 125*q + r.
+ * For 0 <= r <= 172, floor(16*r/125) = floor((131*r+9)/1024).
+ * Only A, B, DPTR and flags change. Keep R0..R7 for the caller. */
 static uint8_t gui_pulse_angle(uint16_t phase) __naked {
     phase;
     __asm
-        mov b, #192
+        mov a,dpl
+        rlc a
+        mov a,dph
+        rlc a
+        ; q == 0 implies DPH == 0 and DPL < 128. Skip both corrections.
+        jz 00001$
+        mov dph,a
+        add a,dph
+        add a,dph
+        anl dpl,#0x7f
 00001$:
-        mov a, dpl
-        clr c
-        subb a, #125
-        mov dpl, a
-        mov a, dph
-        subb a, #0
-        jc 00002$
-        mov dph, a
-        mov a, b
-        add a, #16
-        mov b, a
-        sjmp 00001$
-00002$:
-        mov a, dpl
-        add a, #125
-        mov dph, b
-        mov b, #131
+        add a,dpl
+        mov b,#131
         mul ab
-        mov a, b
+        add a,#9
+        clr a
+        addc a,b
         rr a
         rr a
-        anl a, #0x3f
-        add a, dph
-        mov dpl, a
+        anl a,#0x3f
+        xch a,dph
+        swap a
+        add a,#192
+        add a,dph
+        mov dpl,a
         ret
     __endasm;
 }

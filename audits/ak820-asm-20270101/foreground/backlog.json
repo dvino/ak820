@@ -1,0 +1,230 @@
+{
+  "format": "ak820-backlog-1",
+  "runner_sha256": "9d23fe1d6de887bcf53bcaab47521b42aa44b51c5da5bce8448d74796c8fff89",
+  "helper_sha256": "6ee73ec68635a612cf7b304d9a1441f673ea0ff213df2c96d515f30e6b40deb1",
+  "simulator_sha256": "61b7a6a84d3f5702c7e45df5b019cf0610d13f9d74046e69820291290d1e5cdd",
+  "identities": [
+    {
+      "ihx_sha256": "691d35c129aba0b7c732e6f13ed350b2b7e9f360457a269c62d61b11d41f1597",
+      "map_sha256": "c9c560743a6f0bb7239c85e242a171c16aa699ae041e657d9609a832bece64b1",
+      "mem_sha256": "6327cfe94d9fa46c8ced56d603acb6368aedd30cba81424c5c7761d2b6ff139b"
+    },
+    {
+      "ihx_sha256": "f639114543861b6badc482cfde6bb511eb0cb239e097e762f39cdfe8183da3ab",
+      "map_sha256": "d50c8d88116539909d911b4bbff626176056cae0bf8243b202ca2cb7b5fbfd73",
+      "mem_sha256": "ab3dd956dc65bdb53a27e6989b4b71bf297a9da5918c2e143ace276a831fc7ee"
+    }
+  ],
+  "hardware_validated": false,
+  "physical_device_commands": 0,
+  "columns": [
+    "control",
+    "trial"
+  ],
+  "unit": "C52 machine cycles",
+  "scope": "Synthetic repeat via register_code or host_consumer_send and simulated IN completions.",
+  "limitation": "After timeout the second press replaces a pending release on both images.",
+  "cases": {
+    "ep1-drain": {
+      "second_press_cycles": [
+        2079,
+        1966
+      ],
+      "fifo_snapshots": {
+        "first": [
+          0,
+          0,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "waiting": [
+          0,
+          0,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "intermediate": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "held": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "second": [
+          0,
+          0,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "last": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "intermediate_release_submitted": true
+    },
+    "ep1-timeout": {
+      "second_press_cycles": [
+        819117,
+        818996
+      ],
+      "fifo_snapshots": {
+        "first": [
+          0,
+          0,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "waiting": [
+          0,
+          0,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "held": [
+          0,
+          0,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "second": [
+          0,
+          0,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "last": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "intermediate_release_submitted": false
+    },
+    "ep2-drain": {
+      "second_press_cycles": [
+        729,
+        706
+      ],
+      "fifo_snapshots": {
+        "first": [
+          4,
+          233,
+          0
+        ],
+        "waiting": [
+          4,
+          233,
+          0
+        ],
+        "intermediate": [
+          4,
+          0,
+          0
+        ],
+        "held": [
+          4,
+          0,
+          0
+        ],
+        "second": [
+          4,
+          233,
+          0
+        ],
+        "last": [
+          4,
+          0,
+          0
+        ]
+      },
+      "intermediate_release_submitted": true
+    },
+    "ep2-timeout": {
+      "second_press_cycles": [
+        817795,
+        817764
+      ],
+      "fifo_snapshots": {
+        "first": [
+          4,
+          233,
+          0
+        ],
+        "waiting": [
+          4,
+          233,
+          0
+        ],
+        "held": [
+          4,
+          233,
+          0
+        ],
+        "second": [
+          4,
+          233,
+          0
+        ],
+        "last": [
+          4,
+          0,
+          0
+        ]
+      },
+      "intermediate_release_submitted": false
+    }
+  }
+}

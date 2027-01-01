@@ -458,7 +458,7 @@ _PASS30_TREES = (
     'obj_ajazz_ak820_vial', 'default-keymap', 'parameter-spills-metadata',
     'parameter-spills-input', 'parameter-spills-output',
     'register-saves-input', 'register-saves-output', 'dce-input', 'dce',
-    'tailshare-input', 'shortcalls-input',
+    'tailshare-input', 'tailshare-xmod-input', 'layout-input', 'shortcalls-input',
 )
 
 
@@ -665,6 +665,13 @@ def _replay_pass30(report, build, toolchain):
         roots = ['_USB_DeviceInterrupt', '__mcs51_genXINIT', '_ak820_led_irq', '_ak820_timer_irq']
         require(report.get('external_roots') == roots, 'Pass30 external roots differ')
         dce.optimize(obj, temporary / 'dce', roots)
+        main_layout = report["configuration"]["profile"] == "main" and xmod_summary is not None
+        if main_layout:
+            require(report.get('main_layout') == {name:sha(QMK / 'util' / name) for name in (
+                'ak820_main_layout.py','ak820_register_recipe.json','ak820_storage_recipe.json')},
+                'Main register or XDATA recipe differs')
+            import ak820_main_layout
+            ak820_main_layout.registers(temporary / "dce")
         same_asm(temporary / 'dce', build / 'parameter-spills-input')
         tails_target = 'tailshare-xmod-input' if xmod_summary is not None else 'shortcalls-input'
         for field, source, target, module in (
@@ -727,12 +734,13 @@ def _replay_pass30(report, build, toolchain):
             summaries[field] = sha(proof_path)
         if xmod_summary is not None:
             # Cross-module tail sharing after the per-module pass; the saved
-            # shortcalls-input tree is the renamed xmod output.
+            # Replay storage placement separately from code sharing.
             require(isinstance(xmod_summary, dict), 'Missing pass30 transform: tail_share_xmod')
             proof_path = saved(QMK / xmod_summary.get('report', ''))
             require(xmod_summary.get('report_sha256') == sha(proof_path), 'Pass30 report hash differs')
             proof = load_json(proof_path)
-            source, target = build / 'tailshare-xmod-input', build / 'shortcalls-input'
+            source = build / 'tailshare-xmod-input'
+            target = build / ('layout-input' if main_layout else 'shortcalls-input')
             tree(source)
             tree(target)
             replay_path = temporary / 'tail_share_xmod.json'
@@ -748,6 +756,10 @@ def _replay_pass30(report, build, toolchain):
                     xmod_summary.get('extra_stack_bytes') == 0,
                     'Pass30 saved-byte or stack summary differs')
             summaries['tail_share_xmod'] = sha(proof_path)
+            if main_layout:
+                ak820_main_layout.storage(target, temporary / 'layout')
+                same_asm(temporary / 'layout', build / 'shortcalls-input')
+                summaries['main_layout'] = report['main_layout']
         # The replayed stages must be adjacent, without an unrecorded rewrite.
         same_asm(build / 'parameter-spills-output', build / 'register-saves-input')
         same_asm(build / 'register-saves-output', build / 'dce-input')

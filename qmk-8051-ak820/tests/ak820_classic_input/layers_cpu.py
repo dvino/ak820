@@ -21,10 +21,10 @@ a.output_dir.mkdir(parents=True, exist_ok=True)
 out = a.output_dir.resolve()
 source_path = ROOT / 'keyboards/ajazz/ak820/ak820_tapping.c'
 source = source_path.read_text()
-start = source.index('static ak820_predicate_t layers(uint16_t code, uint8_t id, bool down) __naked')
+start = source.index('void ak820_gesture_control(uint8_t key) __naked')
 end = source.index('\n#endif\n#endif', start)
 assembly, portable = source[start:end].split('\n#else\n')
-portable = portable.replace(' layers(', ' reference_layers(', 1)
+portable = portable[portable.index('static ak820_predicate_t layers('):].replace(' layers(', ' reference_layers(', 1)
 head = r'''
 #include <stdint.h>
 #include <stdbool.h>

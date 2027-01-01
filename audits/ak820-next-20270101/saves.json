@@ -1,0 +1,777 @@
+{
+  "candidate_pairs": 43,
+  "candidates": [
+    {
+      "call_pc": 16865,
+      "caller": "ak820_update_indicators",
+      "exclusions": [],
+      "line": 816,
+      "module": "ak820_indicators.asm",
+      "pop_line": 817,
+      "pop_pc": 16867,
+      "push_line": 815,
+      "push_pc": 16863,
+      "register": 5,
+      "target": "_gui_pulse_reset",
+      "visible_writes": [],
+      "visited_instructions": 8
+    },
+    {
+      "call_pc": 16865,
+      "caller": "ak820_update_indicators",
+      "exclusions": [],
+      "line": 816,
+      "module": "ak820_indicators.asm",
+      "pop_line": 818,
+      "pop_pc": 16869,
+      "push_line": 814,
+      "push_pc": 16861,
+      "register": 6,
+      "target": "_gui_pulse_reset",
+      "visible_writes": [],
+      "visited_instructions": 8
+    },
+    {
+      "call_pc": 16865,
+      "caller": "ak820_update_indicators",
+      "exclusions": [],
+      "line": 816,
+      "module": "ak820_indicators.asm",
+      "pop_line": 819,
+      "pop_pc": 16871,
+      "push_line": 813,
+      "push_pc": 16859,
+      "register": 7,
+      "target": "_gui_pulse_reset",
+      "visible_writes": [],
+      "visited_instructions": 8
+    },
+    {
+      "call_pc": 16914,
+      "caller": "ak820_update_indicators",
+      "exclusions": [],
+      "line": 845,
+      "module": "ak820_indicators.asm",
+      "pop_line": 846,
+      "pop_pc": 16916,
+      "push_line": 844,
+      "push_pc": 16912,
+      "register": 5,
+      "target": "_gui_pulse_reset",
+      "visible_writes": [],
+      "visited_instructions": 8
+    },
+    {
+      "call_pc": 16914,
+      "caller": "ak820_update_indicators",
+      "exclusions": [],
+      "line": 845,
+      "module": "ak820_indicators.asm",
+      "pop_line": 847,
+      "pop_pc": 16918,
+      "push_line": 843,
+      "push_pc": 16910,
+      "register": 6,
+      "target": "_gui_pulse_reset",
+      "visible_writes": [],
+      "visited_instructions": 8
+    },
+    {
+      "call_pc": 16914,
+      "caller": "ak820_update_indicators",
+      "exclusions": [
+        "entry_at_push"
+      ],
+      "line": 845,
+      "module": "ak820_indicators.asm",
+      "pop_line": 848,
+      "pop_pc": 16920,
+      "push_line": 842,
+      "push_pc": 16908,
+      "register": 7,
+      "target": "_gui_pulse_reset",
+      "visible_writes": [],
+      "visited_instructions": 8
+    },
+    {
+      "call_pc": 16950,
+      "caller": "ak820_update_indicators",
+      "exclusions": [],
+      "line": 868,
+      "module": "ak820_indicators.asm",
+      "pop_line": 869,
+      "pop_pc": 16952,
+      "push_line": 867,
+      "push_pc": 16948,
+      "register": 5,
+      "target": "_gui_pulse_reset",
+      "visible_writes": [],
+      "visited_instructions": 8
+    },
+    {
+      "call_pc": 16950,
+      "caller": "ak820_update_indicators",
+      "exclusions": [],
+      "line": 868,
+      "module": "ak820_indicators.asm",
+      "pop_line": 870,
+      "pop_pc": 16954,
+      "push_line": 866,
+      "push_pc": 16946,
+      "register": 6,
+      "target": "_gui_pulse_reset",
+      "visible_writes": [],
+      "visited_instructions": 8
+    },
+    {
+      "call_pc": 16950,
+      "caller": "ak820_update_indicators",
+      "exclusions": [
+        "entry_at_push"
+      ],
+      "line": 868,
+      "module": "ak820_indicators.asm",
+      "pop_line": 871,
+      "pop_pc": 16956,
+      "push_line": 865,
+      "push_pc": 16944,
+      "register": 7,
+      "target": "_gui_pulse_reset",
+      "visible_writes": [],
+      "visited_instructions": 8
+    },
+    {
+      "call_pc": 19288,
+      "caller": "ak820_macro_write",
+      "exclusions": [],
+      "line": 723,
+      "module": "ak820_macro.asm",
+      "pop_line": 724,
+      "pop_pc": 19290,
+      "push_line": 722,
+      "push_pc": 19286,
+      "register": 4,
+      "target": "_ak820_macro_ready",
+      "visible_writes": [
+        6,
+        7
+      ],
+      "visited_instructions": 86
+    },
+    {
+      "call_pc": 19288,
+      "caller": "ak820_macro_write",
+      "exclusions": [],
+      "line": 723,
+      "module": "ak820_macro.asm",
+      "pop_line": 725,
+      "pop_pc": 19292,
+      "push_line": 721,
+      "push_pc": 19284,
+      "register": 5,
+      "target": "_ak820_macro_ready",
+      "visible_writes": [
+        6,
+        7
+      ],
+      "visited_instructions": 86
+    },
+    {
+      "call_pc": 19454,
+      "caller": "ak820_macro_write",
+      "exclusions": [],
+      "line": 836,
+      "module": "ak820_macro.asm",
+      "pop_line": 837,
+      "pop_pc": 19456,
+      "push_line": 835,
+      "push_pc": 19452,
+      "register": 0,
+      "target": "_parse_byte",
+      "visible_writes": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "visited_instructions": 65
+    },
+    {
+      "call_pc": 19454,
+      "caller": "ak820_macro_write",
+      "exclusions": [],
+      "line": 836,
+      "module": "ak820_macro.asm",
+      "pop_line": 838,
+      "pop_pc": 19458,
+      "push_line": 834,
+      "push_pc": 19450,
+      "register": 1,
+      "target": "_parse_byte",
+      "visible_writes": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "visited_instructions": 65
+    },
+    {
+      "call_pc": 19454,
+      "caller": "ak820_macro_write",
+      "exclusions": [],
+      "line": 836,
+      "module": "ak820_macro.asm",
+      "pop_line": 839,
+      "pop_pc": 19460,
+      "push_line": 833,
+      "push_pc": 19448,
+      "register": 2,
+      "target": "_parse_byte",
+      "visible_writes": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "visited_instructions": 65
+    },
+    {
+      "call_pc": 19454,
+      "caller": "ak820_macro_write",
+      "exclusions": [],
+      "line": 836,
+      "module": "ak820_macro.asm",
+      "pop_line": 840,
+      "pop_pc": 19462,
+      "push_line": 832,
+      "push_pc": 19446,
+      "register": 3,
+      "target": "_parse_byte",
+      "visible_writes": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "visited_instructions": 65
+    },
+    {
+      "call_pc": 19522,
+      "caller": "ak820_macro_write",
+      "exclusions": [],
+      "line": 878,
+      "module": "ak820_macro.asm",
+      "pop_line": 879,
+      "pop_pc": 19524,
+      "push_line": 877,
+      "push_pc": 19520,
+      "register": 2,
+      "target": "_parse_byte",
+      "visible_writes": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "visited_instructions": 65
+    },
+    {
+      "call_pc": 19522,
+      "caller": "ak820_macro_write",
+      "exclusions": [],
+      "line": 878,
+      "module": "ak820_macro.asm",
+      "pop_line": 880,
+      "pop_pc": 19526,
+      "push_line": 876,
+      "push_pc": 19518,
+      "register": 3,
+      "target": "_parse_byte",
+      "visible_writes": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "visited_instructions": 65
+    },
+    {
+      "call_pc": 19570,
+      "caller": "ak820_macro_write",
+      "exclusions": [],
+      "line": 909,
+      "module": "ak820_macro.asm",
+      "pop_line": 910,
+      "pop_pc": 19573,
+      "push_line": 908,
+      "push_pc": 19568,
+      "register": 4,
+      "target": "_ak820_nvm_begin",
+      "visible_writes": [
+        7
+      ],
+      "visited_instructions": 49
+    },
+    {
+      "call_pc": 19570,
+      "caller": "ak820_macro_write",
+      "exclusions": [
+        "entry_at_push"
+      ],
+      "line": 909,
+      "module": "ak820_macro.asm",
+      "pop_line": 911,
+      "pop_pc": 19575,
+      "push_line": 907,
+      "push_pc": 19566,
+      "register": 5,
+      "target": "_ak820_nvm_begin",
+      "visible_writes": [
+        7
+      ],
+      "visited_instructions": 49
+    },
+    {
+      "call_pc": 22847,
+      "caller": "ak820_tap_dance_valid",
+      "exclusions": [],
+      "line": 888,
+      "module": "ak820_tap_dance.asm",
+      "pop_line": 889,
+      "pop_pc": 22850,
+      "push_line": 887,
+      "push_pc": 22845,
+      "register": 6,
+      "target": "_ak820_output_valid",
+      "visible_writes": [],
+      "visited_instructions": 41
+    },
+    {
+      "call_pc": 22847,
+      "caller": "ak820_tap_dance_valid",
+      "exclusions": [],
+      "line": 888,
+      "module": "ak820_tap_dance.asm",
+      "pop_line": 890,
+      "pop_pc": 22852,
+      "push_line": 886,
+      "push_pc": 22843,
+      "register": 7,
+      "target": "_ak820_output_valid",
+      "visible_writes": [],
+      "visited_instructions": 41
+    },
+    {
+      "call_pc": 22867,
+      "caller": "ak820_tap_dance_valid",
+      "exclusions": [],
+      "line": 898,
+      "module": "ak820_tap_dance.asm",
+      "pop_line": 899,
+      "pop_pc": 22870,
+      "push_line": 897,
+      "push_pc": 22865,
+      "register": 6,
+      "target": "_ak820_output_valid",
+      "visible_writes": [],
+      "visited_instructions": 41
+    },
+    {
+      "call_pc": 22867,
+      "caller": "ak820_tap_dance_valid",
+      "exclusions": [],
+      "line": 898,
+      "module": "ak820_tap_dance.asm",
+      "pop_line": 900,
+      "pop_pc": 22872,
+      "push_line": 896,
+      "push_pc": 22863,
+      "register": 7,
+      "target": "_ak820_output_valid",
+      "visible_writes": [],
+      "visited_instructions": 41
+    },
+    {
+      "call_pc": 22884,
+      "caller": "ak820_tap_dance_valid",
+      "exclusions": [],
+      "line": 907,
+      "module": "ak820_tap_dance.asm",
+      "pop_line": 908,
+      "pop_pc": 22887,
+      "push_line": 906,
+      "push_pc": 22882,
+      "register": 6,
+      "target": "_ak820_output_valid",
+      "visible_writes": [],
+      "visited_instructions": 41
+    },
+    {
+      "call_pc": 22884,
+      "caller": "ak820_tap_dance_valid",
+      "exclusions": [],
+      "line": 907,
+      "module": "ak820_tap_dance.asm",
+      "pop_line": 909,
+      "pop_pc": 22889,
+      "push_line": 905,
+      "push_pc": 22880,
+      "register": 7,
+      "target": "_ak820_output_valid",
+      "visible_writes": [],
+      "visited_instructions": 41
+    },
+    {
+      "call_pc": 23907,
+      "caller": "ak820_tap_dance_process",
+      "exclusions": [],
+      "line": 1652,
+      "module": "ak820_tap_dance.asm",
+      "pop_line": 1653,
+      "pop_pc": 23909,
+      "push_line": 1651,
+      "push_pc": 23905,
+      "register": 2,
+      "target": "_td_map_set",
+      "visible_writes": [
+        5,
+        6,
+        7
+      ],
+      "visited_instructions": 23
+    },
+    {
+      "call_pc": 23907,
+      "caller": "ak820_tap_dance_process",
+      "exclusions": [],
+      "line": 1652,
+      "module": "ak820_tap_dance.asm",
+      "pop_line": 1654,
+      "pop_pc": 23911,
+      "push_line": 1650,
+      "push_pc": 23903,
+      "register": 3,
+      "target": "_td_map_set",
+      "visible_writes": [
+        5,
+        6,
+        7
+      ],
+      "visited_instructions": 23
+    },
+    {
+      "call_pc": 26345,
+      "caller": "ak820_tapping_before",
+      "exclusions": [],
+      "line": 2630,
+      "module": "ak820_tapping.asm",
+      "pop_line": 2631,
+      "pop_pc": 26348,
+      "push_line": 2629,
+      "push_pc": 26343,
+      "register": 3,
+      "target": "_ak820_autoshift_blocked_release",
+      "visible_writes": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "visited_instructions": 90
+    },
+    {
+      "call_pc": 27705,
+      "caller": "ak820_oneshot_process",
+      "exclusions": [],
+      "line": 3593,
+      "module": "ak820_tapping.asm",
+      "pop_line": 3594,
+      "pop_pc": 27708,
+      "push_line": 3592,
+      "push_pc": 27703,
+      "register": 3,
+      "target": "_add_owned_mods",
+      "visible_writes": [
+        5,
+        6,
+        7
+      ],
+      "visited_instructions": 56
+    },
+    {
+      "call_pc": 39069,
+      "caller": "layer_hold_on",
+      "exclusions": [],
+      "line": 906,
+      "module": "quantum/action_layer.asm",
+      "pop_line": 907,
+      "pop_pc": 39071,
+      "push_line": 905,
+      "push_pc": 39067,
+      "register": 7,
+      "target": "_ak820_macro_change",
+      "visible_writes": [],
+      "visited_instructions": 33
+    },
+    {
+      "call_pc": 39114,
+      "caller": "layer_hold_off",
+      "exclusions": [],
+      "line": 946,
+      "module": "quantum/action_layer.asm",
+      "pop_line": 947,
+      "pop_pc": 39116,
+      "push_line": 945,
+      "push_pc": 39112,
+      "register": 7,
+      "target": "_ak820_macro_change",
+      "visible_writes": [],
+      "visited_instructions": 33
+    },
+    {
+      "call_pc": 45484,
+      "caller": "process_caps_word",
+      "exclusions": [],
+      "line": 975,
+      "module": "quantum/process_keycode/process_caps_word.asm",
+      "pop_line": 976,
+      "pop_pc": 45486,
+      "push_line": 974,
+      "push_pc": 45482,
+      "register": 1,
+      "target": "_caps_word_shift_task",
+      "visible_writes": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "visited_instructions": 48
+    },
+    {
+      "call_pc": 45484,
+      "caller": "process_caps_word",
+      "exclusions": [],
+      "line": 975,
+      "module": "quantum/process_keycode/process_caps_word.asm",
+      "pop_line": 977,
+      "pop_pc": 45488,
+      "push_line": 973,
+      "push_pc": 45480,
+      "register": 2,
+      "target": "_caps_word_shift_task",
+      "visible_writes": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "visited_instructions": 48
+    },
+    {
+      "call_pc": 45561,
+      "caller": "process_caps_word",
+      "exclusions": [],
+      "line": 1036,
+      "module": "quantum/process_keycode/process_caps_word.asm",
+      "pop_line": 1037,
+      "pop_pc": 45564,
+      "push_line": 1035,
+      "push_pc": 45559,
+      "register": 3,
+      "target": "_caps_word_reset_idle_timer",
+      "visible_writes": [
+        6,
+        7
+      ],
+      "visited_instructions": 35
+    },
+    {
+      "call_pc": 45561,
+      "caller": "process_caps_word",
+      "exclusions": [],
+      "line": 1036,
+      "module": "quantum/process_keycode/process_caps_word.asm",
+      "pop_line": 1038,
+      "pop_pc": 45566,
+      "push_line": 1034,
+      "push_pc": 45557,
+      "register": 4,
+      "target": "_caps_word_reset_idle_timer",
+      "visible_writes": [
+        6,
+        7
+      ],
+      "visited_instructions": 35
+    },
+    {
+      "call_pc": 45561,
+      "caller": "process_caps_word",
+      "exclusions": [],
+      "line": 1036,
+      "module": "quantum/process_keycode/process_caps_word.asm",
+      "pop_line": 1039,
+      "pop_pc": 45568,
+      "push_line": 1033,
+      "push_pc": 45555,
+      "register": 5,
+      "target": "_caps_word_reset_idle_timer",
+      "visible_writes": [
+        6,
+        7
+      ],
+      "visited_instructions": 35
+    },
+    {
+      "call_pc": 45677,
+      "caller": "process_caps_word",
+      "exclusions": [],
+      "line": 1123,
+      "module": "quantum/process_keycode/process_caps_word.asm",
+      "pop_line": 1124,
+      "pop_pc": 45680,
+      "push_line": 1122,
+      "push_pc": 45675,
+      "register": 6,
+      "target": "_clear_weak_mods",
+      "visible_writes": [],
+      "visited_instructions": 4
+    },
+    {
+      "call_pc": 45677,
+      "caller": "process_caps_word",
+      "exclusions": [
+        "entry_at_push"
+      ],
+      "line": 1123,
+      "module": "quantum/process_keycode/process_caps_word.asm",
+      "pop_line": 1125,
+      "pop_pc": 45682,
+      "push_line": 1121,
+      "push_pc": 45673,
+      "register": 7,
+      "target": "_clear_weak_mods",
+      "visible_writes": [],
+      "visited_instructions": 4
+    },
+    {
+      "call_pc": 50440,
+      "caller": "vial_handle_cmd",
+      "exclusions": [
+        "computed_or_pc_relative_caller"
+      ],
+      "line": 1462,
+      "module": "quantum/vial.asm",
+      "pop_line": 1463,
+      "pop_pc": 50443,
+      "push_line": 1461,
+      "push_pc": 50438,
+      "register": 7,
+      "target": "_ak820_zero_bytes",
+      "visible_writes": [
+        2,
+        3,
+        4
+      ],
+      "visited_instructions": 13
+    },
+    {
+      "call_pc": 50484,
+      "caller": "vial_handle_cmd",
+      "exclusions": [
+        "computed_or_pc_relative_caller"
+      ],
+      "line": 1491,
+      "module": "quantum/vial.asm",
+      "pop_line": 1492,
+      "pop_pc": 50487,
+      "push_line": 1490,
+      "push_pc": 50482,
+      "register": 7,
+      "target": "_ak820_zero_bytes",
+      "visible_writes": [
+        2,
+        3,
+        4
+      ],
+      "visited_instructions": 13
+    },
+    {
+      "call_pc": 50576,
+      "caller": "vial_handle_cmd",
+      "exclusions": [
+        "computed_or_pc_relative_caller"
+      ],
+      "line": 1543,
+      "module": "quantum/vial.asm",
+      "pop_line": 1544,
+      "pop_pc": 50579,
+      "push_line": 1542,
+      "push_pc": 50574,
+      "register": 7,
+      "target": "_ak820_zero_bytes",
+      "visible_writes": [
+        2,
+        3,
+        4
+      ],
+      "visited_instructions": 13
+    },
+    {
+      "call_pc": 50641,
+      "caller": "vial_handle_cmd",
+      "exclusions": [
+        "computed_or_pc_relative_caller"
+      ],
+      "line": 1583,
+      "module": "quantum/vial.asm",
+      "pop_line": 1584,
+      "pop_pc": 50644,
+      "push_line": 1582,
+      "push_pc": 50639,
+      "register": 7,
+      "target": "_ak820_zero_bytes",
+      "visible_writes": [
+        2,
+        3,
+        4
+      ],
+      "visited_instructions": 13
+    },
+    {
+      "call_pc": 52089,
+      "caller": "set_mode",
+      "exclusions": [
+        "entry_at_push"
+      ],
+      "line": 1703,
+      "module": "quantum/vialrgb.asm",
+      "pop_line": 1705,
+      "pop_pc": 52094,
+      "push_line": 1701,
+      "push_pc": 52085,
+      "register": 5,
+      "target": "_rgb_matrix_enable_noeeprom",
+      "visible_writes": [
+        2,
+        3,
+        4
+      ],
+      "visited_instructions": 65
+    }
+  ],
+  "examined": {
+    "paired_registers": 152,
+    "simple_call_sites": 75
+  },
+  "format": "ak820-save-survey-1",
+  "identity": {
+    "ihx_sha256": "c6f87f48bdec42bb2bd9652fdb16d551ed42a0aec47fcac0605903ad905606c7",
+    "map_sha256": "0da55c4468acd5da5e276b88902667115c6b17a37db67b072bfa62b6b349c791",
+    "mem_sha256": "6b0814483a0d45da4e1e42d5d2dca594f372f01ee3727c44dc8e14fa0432d179"
+  },
+  "limits": "Static filter only. Does not prove stack, ABI, IRQ safety or realized savings.",
+  "resolved_pairs": 152,
+  "runner_sha256": "2cd58d068a6735e14c4e9774f3cd769ba7eabbbca05b7bc2276600b6ed43bfb0"
+}

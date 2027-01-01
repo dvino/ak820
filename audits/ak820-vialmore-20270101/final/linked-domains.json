@@ -1,0 +1,44 @@
+{
+  "identities": [
+    {
+      "ihx_sha256": "6ccd3216a867916e93c1297ae03506d1e722c13ddeefcdeb009a33964dd310a9",
+      "map_sha256": "eca66404c4abfff1528dba17dc140f78f1f07e10504b24616d848d3f11f21fc3",
+      "mem_sha256": "9d34a406e240cc5f1c90f4049b6167fb6eba502a2e579bd83ff28b50b8c3ece7"
+    },
+    {
+      "ihx_sha256": "6c6a173aeb64a9dd7126a7e81b1100a8578ece11a637bc7eabe01e51a34636a0",
+      "map_sha256": "454f8897790169bda9afe2483f7c62e53eb270c9f6d354bdca76727d415db08a",
+      "mem_sha256": "0fc3fad9ab37b724067c7bed06b8ac328132885832be39abbbe34d3d2a841a2c"
+    }
+  ],
+  "runner": "8dc69efae49c6b553ecfae20b32f4c40acc8940ad2a78c85951510410db818bd",
+  "simulator": "61b7a6a84d3f5702c7e45df5b019cf0610d13f9d74046e69820291290d1e5cdd",
+  "hardware_validated": false,
+  "reference_sha256": "fe6976cc260b7344a1f5f24e3441977dfa1bbc46be72b1e1c0eb76e81422af0e",
+  "prior_sha256": "30119221e2160f03095c75162378e0213f23c6355b2a9e54839dafb981b55d7d",
+  "tests": {
+    "combo_and_tap_dance": {
+      "cases_per_image": 65536,
+      "accepted": [
+        5751,
+        7248
+      ],
+      "sha256": [
+        "ccf34e2ddfdc84ad1b0786f0b0d0aee1bcd480eec91575afecd774e0f1002929",
+        "dc278e28c86104e3bdc78f55a8de09f54ac1d1aeb63092e8b88c533d482eaec1"
+      ]
+    },
+    "override_replacement": {
+      "cases_per_image": 65536,
+      "accepted": [
+        5191,
+        5431
+      ],
+      "sha256": [
+        "c7c33abc4d3a7243d48ac4ff48050e833c444514bb9e3e402044c4e62b9bb86f",
+        "52105005b104ada715b14692a46bcaf2b1a0f02caf12c6d484a06fb203586fff"
+      ]
+    }
+  },
+  "passed": true
+}

@@ -104,7 +104,15 @@ void action_exec(keyevent_t event) {
     ak820_oneshot_tick();
 #endif
 #ifdef AK820_COMPACT_DYNAMIC_MACRO
-    ak820_dynamic_macro_task(event.time);
+    /* No command can start playback in an interrupt. Skip time extraction
+     * and the model-large argument spill on idle physical and tick events. */
+    if (dm_play) {
+#    ifdef AK820_QMK_SETTINGS
+        if (dm_play == 3 && event.pressed) dm_play = 0;
+        else
+#    endif
+            ak820_dynamic_macro_task(event.time);
+    }
 #endif
 #ifdef AK820_COMPACT_COMBO
     if (!ak820_combo_tick(event.time)) {
@@ -546,7 +554,10 @@ void process_record(keyrecord_t AK820_RECORD_MEM *record_argument) {
     /* Resolve once for recording, One Shot and the downstream processors. */
     uint16_t current_keycode = get_record_keycode(record, true);
 #    ifdef AK820_COMPACT_DYNAMIC_MACRO
-    if (record->event.key.row < MATRIX_ROWS && record->event.key.col < MATRIX_COLS && !ak820_macro_primitive &&
+    if ((current_keycode >> 8) == 0x7c &&
+        ((record->event.key.row < MATRIX_ROWS && record->event.key.col < MATRIX_COLS) ||
+         ((record->event.key.row == KEYLOC_ENCODER_CW || record->event.key.row == KEYLOC_ENCODER_CCW) &&
+          !record->event.key.col)) && !ak820_macro_primitive &&
         !ak820_dynamic_macro_process(current_keycode, record->event.pressed)) return;
 #    endif
 #    ifdef __SDCC_mcs51

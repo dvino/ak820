@@ -1,0 +1,14 @@
+{
+  "date": "2027-01-01",
+  "scope": "Historical Vial experiment on the 4a8f0604 source with the preceding optimization patches",
+  "reviewed_ihx_sha256": "6c6a173aeb64a9dd7126a7e81b1100a8578ece11a637bc7eabe01e51a34636a0",
+  "independent_review": "Approved for inclusion as a historical experiment. The reviewer inspected the patches, action and storage evidence, reproduction scripts and both languages, then ran verify.py.",
+  "findings": [
+    {
+      "issue": "The release source has advanced beyond the experimental baseline.",
+      "resolution": "Both build guides specify the separate 4a8f0604 source and the required research directories."
+    }
+  ],
+  "release_approval": false,
+  "hardware_validated": false
+}

@@ -528,7 +528,11 @@ void ak820_rgb_set_color_all(uint8_t r, uint8_t g, uint8_t b) {
 __bit ak820_copy_bytes(void __xdata *dst, const void __xdata *src, uint8_t count) __naked {
     dst; src; count;
     __asm
-        mov r7,#0
+        ; CJNE against bank-zero R7 clears carry on equality. After the
+        ; first mismatch copy the suffix without rereading destination RAM.
+        ; Buffers never overlap and contain only ordinary foreground data.
+        ; Use R7 for the current byte and bump both pointers in registers.
+        clr c
         mov r2,dpl
         mov r3,dph
         mov dptr,#_ak820_copy_bytes_PARM_3
@@ -541,31 +545,54 @@ __bit ak820_copy_bytes(void __xdata *dst, const void __xdata *src, uint8_t count
         inc dptr
         movx a,@dptr
         mov r5,a
+        ; Only advance when another byte remains. This also avoids the
+        ; high-byte update after the last byte on a page boundary.
+        sjmp 00001$
+00006$:
+        inc r4
+        mov a,r4
+        jnz 00004$
+        inc r5
+00004$:
+        inc r2
+        mov a,r2
+        jnz 00005$
+        inc r3
+00005$:
 00001$:
         mov dpl,r4
         mov dph,r5
         movx a,@dptr
-        inc dptr
-        mov r4,dpl
-        mov r5,dph
+        mov r7,a
         mov dpl,r2
         mov dph,r3
-        mov b,a
         movx a,@dptr
-        xrl a,b
-        jz 00002$
-        mov r7,a
-        mov a,b
-        movx @dptr,a
-00002$:
-        inc dptr
-        mov r2,dpl
-        mov r3,dph
-        djnz r6,00001$
+        cjne a,ar7,00007$
+        djnz r6,00006$
 00003$:
-        clr c
-        clr a
-        subb a,r7
+        ret
+00008$:
+        inc r4
+        mov a,r4
+        jnz 00009$
+        inc r5
+00009$:
+        inc r2
+        mov a,r2
+        jnz 00010$
+        inc r3
+00010$:
+        mov dpl,r4
+        mov dph,r5
+        movx a,@dptr
+        mov r7,a
+        mov dpl,r2
+        mov dph,r3
+00007$:
+        setb c
+        mov a,r7
+        movx @dptr,a
+        djnz r6,00008$
         ret
     __endasm;
 }

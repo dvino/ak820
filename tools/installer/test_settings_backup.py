@@ -1,6 +1,7 @@
 """Independent in-memory wire model; never imports hid or uses private ROMs."""
 import json
 import lzma
+import struct
 from pathlib import Path
 import sys
 import tempfile
@@ -1189,6 +1190,61 @@ if __name__ == '__main__':
 
 
 class V4ProductionGateTests(unittest.TestCase):
+    def test_candidate_session_controls_and_rgb_sources(self):
+        new = {'ihx_sha256': settings.EXPANDED_ACTIONS_IHX, 'features': ['dynamic-macros'],
+               'compact_controls_version': 4, 'supported_keycodes': []}
+        old = {**new, 'ihx_sha256': 'a' * 64}
+        for code in (0x7c13, 0x7c14, 0x7c15):
+            active = {**new, 'features': ['auto-shift'], 'supported_keycodes': [code]}
+            for context in ('matrix', 'encoder', 'macro', 'macro-tap', 'macro-down', 'macro-up'):
+                self.assertEqual(settings.image_keycode_supported(code, active, context=context),
+                                 context in ('matrix','encoder'))
+            self.assertFalse(settings.image_keycode_supported(code, {**active, 'ihx_sha256': old['ihx_sha256']}, context='encoder'))
+            self.assertFalse(settings.image_keycode_supported(code, new, context='encoder'))
+        controls = (*range(0x7c10, 0x7c13), *range(0x7c53, 0x7c58), *range(0x7c70, 0x7c73))
+        for code in controls:
+            for context in ('matrix', 'encoder', 'macro', 'macro-tap', 'macro-down', 'macro-up'):
+                self.assertEqual(settings.image_keycode_supported(code, new, context=context),
+                                 context in ('matrix', 'encoder'), (hex(code), context))
+                self.assertFalse(settings.image_keycode_supported(code, old, context=context))
+            self.assertFalse(settings.image_keycode_supported(code, {**new, 'features': []}))
+        for code in range(0x782b, 0x782e):
+            for context in ('matrix', 'encoder', 'macro', 'macro-tap', 'macro-down', 'macro-up'):
+                self.assertTrue(settings.image_keycode_supported(code, new, context=context))
+                self.assertFalse(settings.image_keycode_supported(code, old, context=context))
+
+    def test_expanded_actions_are_scoped_to_exact_image(self):
+        old = {'ihx_sha256': 'a' * 64, 'combo_media': True,
+               'combo_actions': ['caps-word-toggle', 'mouse-keys']}
+        new = {**old, 'ihx_sha256': settings.EXPANDED_ACTIONS_IHX}
+        blank = {'tap_dance': [bytes(10).hex()] * 8,
+                 'key_overrides': [bytes(10).hex()] * 8,
+                 'alt_repeat_keys': [bytes(6).hex()] * 8}
+        for kind, raw in (
+            ('tap_dance', struct.pack('<5H', 0x1a5, 0, 0, 0, 0)),
+            ('tap_dance', struct.pack('<5H', 0x7000, 0, 0, 0, 0)),
+            ('key_overrides', struct.pack('<HHHBBBB', 4, 0x1e0, 1, 0, 0, 0, 0)),
+            ('alt_repeat_keys', struct.pack('<HHBB', 0x1cd, 0, 0, 0)),
+            ('alt_repeat_keys', struct.pack('<HHBB', 0, 0xa5, 0, 0)),
+        ):
+            data = {**blank, kind: [raw.hex()] + blank[kind][1:]}
+            if kind == 'alt_repeat_keys':
+                settings.extensions.validate_alt_repeat(raw)
+            else:
+                settings.extensions.validate_entry(kind, raw)
+            settings._validate_extension_actions(data, new)
+            with self.subTest(kind=kind, raw=raw.hex()), self.assertRaises(ValueError):
+                settings._validate_extension_actions(data, old)
+        combo = {'entries_hex': [struct.pack('<5H', 4, 5, 0, 0, 0x1a5).hex()]}
+        DeviceAPI.validate_combo(bytes.fromhex(combo['entries_hex'][0]), version=2)
+        settings._validate_combo_actions(combo, new)
+        with self.assertRaises(ValueError):
+            settings._validate_combo_actions(combo, old)
+        combo['entries_hex'] = [struct.pack('<5H', 4, 5, 0, 0, 0xa8).hex()]
+        settings._validate_combo_actions(combo, old)
+        with self.assertRaises(ValueError):
+            settings._validate_combo_actions(combo, {**old, 'combo_media': False})
+
     def test_live_paths_stop_before_device_or_backup_access(self):
         image = {'settings_record_version': 4, 'build_id': 0x082004}
         profile = {'ihx_sha256': 'v4'}

@@ -1,0 +1,62 @@
+{
+  "forward": {
+    "source_sha256": "7bd0058fab4bfabe825af74ec453b27ec06966d9be371ed824c20eda9d54de56",
+    "generator": {
+      "compiler_sha256": "eb86370fe4e0a6c97a077fd7147a8b8d453d29b33886c4dd1e78e9056c9c1d94",
+      "s51_sha256": "61b7a6a84d3f5702c7e45df5b019cf0610d13f9d74046e69820291290d1e5cdd",
+      "ihx_sha256": "633050b7c1cb5a152b7b95cd10f22e4d9cd7f3a8fbddd9265c541855de2684ac",
+      "result_hex": "005a"
+    },
+    "allocator": {
+      "compiler_sha256": "52674c6db5a28928385394b309e74576d15f0d68e08135af94760060cbcb973a",
+      "s51_sha256": "61b7a6a84d3f5702c7e45df5b019cf0610d13f9d74046e69820291290d1e5cdd",
+      "ihx_sha256": "661ce37f5d82f828abd8235e7c2bd289b442070ee8b9a272fda28628f7d409ac",
+      "result_hex": "005a"
+    },
+    "byte_inputs": 256,
+    "unchanged": [
+      "speed",
+      "nopeep"
+    ]
+  },
+  "pressure": {
+    "source_sha256": "a8c565b807f6c630c999f08e24cfa7cf81ad7b457bfca622944e008610f03381",
+    "generator": {
+      "compiler_sha256": "eb86370fe4e0a6c97a077fd7147a8b8d453d29b33886c4dd1e78e9056c9c1d94",
+      "s51_sha256": "61b7a6a84d3f5702c7e45df5b019cf0610d13f9d74046e69820291290d1e5cdd",
+      "ihx_sha256": "f5c347da95bd04969126080745a6f1b7b8810bd1499190afce7fbf0becf10ac3",
+      "result_hex": "005a"
+    },
+    "allocator": {
+      "compiler_sha256": "52674c6db5a28928385394b309e74576d15f0d68e08135af94760060cbcb973a",
+      "s51_sha256": "61b7a6a84d3f5702c7e45df5b019cf0610d13f9d74046e69820291290d1e5cdd",
+      "ihx_sha256": "1bed1034bf8ca62b654d66dfbc64ff16963982a220cdcffa881dc2e3d0a1a39f",
+      "result_hex": "005a"
+    },
+    "byte_inputs": 256,
+    "unchanged": [
+      "speed",
+      "nopeep"
+    ]
+  },
+  "promoted": [
+    "combine",
+    "promote",
+    "transform",
+    "pressure",
+    "branch"
+  ],
+  "excluded": [
+    "observable",
+    "guarded",
+    "escaped",
+    "cross_call"
+  ],
+  "pressure_spilled": true,
+  "flag_inputs": 256,
+  "flag_sequences": [
+    "movr6,amova,r6orlar7,amovdpl,r7",
+    "movr6,aorla,r7movr7,amovdpl,amova,r6"
+  ],
+  "passed": true
+}

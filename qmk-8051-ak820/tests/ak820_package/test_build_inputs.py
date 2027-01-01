@@ -34,7 +34,8 @@ class BuildInputTests(unittest.TestCase):
             'util/ak820_capture_compile.py': '', 'util/ak820_pointer_compile_policy.py': '',
             'util/ak820_pointer_compile_environment.py': '', 'util/ak820_profiles_compile_policy.py': '',
             'util/ak820_outline_audit.py': '', 'util/ak820_profiles.py': '',
-            'util/ak820_shortcalls.py': '', 'util/ak820_linked_inventory.py': '',
+            'util/ak820_main_layout.py': '', 'util/ak820_storage_recipe.json': '{}',
+            'util/ak820_register_recipe.json': '{}', 'util/ak820_shortcalls.py': '', 'util/ak820_linked_inventory.py': '',
             'quantum/effects.inc': 'EFFECT(test)\n',
         }.items():
             path = self.source / name
@@ -67,7 +68,8 @@ class BuildInputTests(unittest.TestCase):
         report = self.report()
         names = {(item['origin'], item['path']) for item in report['sources']}
         for item in (('source', 'constants.h'), ('source', 'quantum/effects.inc'),
-                     ('source', 'util/ak820_outline_audit.py'), ('source', 'util/ak820_capture_compile.py'),
+                     ('source', 'util/ak820_main_layout.py'), ('source', 'util/ak820_storage_recipe.json'),
+                     ('source', 'util/ak820_register_recipe.json'), ('source', 'util/ak820_outline_audit.py'), ('source', 'util/ak820_capture_compile.py'),
                      ('toolchain', 'share/sdcc/include/stdint.h'),
                      ('toolchain', 'share/sdcc/lib/large/mcs51.lib')):
             self.assertIn(item, names)

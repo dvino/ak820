@@ -1,0 +1,3739 @@
+{
+  "algorithm": "experimental-private-formal-spills-v2",
+  "context_sha256": "83a5d5a867b78bbe7bbf8bd84d8f5ce629282b60a6ecdcbea86fea7ad96676ce",
+  "metadata_manifest_sha256": "e46363f04d0440042014a9d352f34021190f92c58d3e7ca8b01e42f3e8ba28a0",
+  "input_sha256": {
+    ".build/plus07/final/obj_ajazz_ak820_vial/src/default_keyboard.asm": {
+      "asm_sha256": "e630ad417372c26e19bf2f54c6e9df8a984182314e85ee8edc15b30f45a9e33a",
+      "lst_sha256": "b040eb87b2b613cb18c8e481d471ee9611b1b7aba831680dadc232ad5f2add44"
+    },
+    "ak820_autoshift.asm": {
+      "asm_sha256": "845ace00751792e7682f817e9efac0937db6df97506597611309e01bad748483",
+      "lst_sha256": "68c89d5948fda87e3b0bc11d99155f247f592fc09adc09c50ff08d36afb66183"
+    },
+    "ak820_board.asm": {
+      "asm_sha256": "e5f0761464e0e266f55d954992dd9d024e25b48c24be53b9a2960bc9c0f811f7",
+      "lst_sha256": "9b988ae7950e7ae2a11e79f2f946c569ea9e18c02d8566c79f96d176db977b8f"
+    },
+    "ak820_boot.asm": {
+      "asm_sha256": "6f2c601a7b459187b2824200b2d195e9dab03482e68703b5cd5ad9d14dd1d1d2",
+      "lst_sha256": "2cea74ffd21a6c51e1082c0b25160da03e3574fd7397582e8d92b0c987b248af"
+    },
+    "ak820_combo.asm": {
+      "asm_sha256": "ae51ff8e586542c2f083d1e975bbd5c218b365c275052821fe423f6369207897",
+      "lst_sha256": "e2fa04fb6d423080ab0751c463ea1abbb0e80f739a190f0684ec25c4d78c6935"
+    },
+    "ak820_crc.asm": {
+      "asm_sha256": "c22d05b7cb05aedf7dc116abd2140aa3cee4358779542b83d653401773d9e432",
+      "lst_sha256": "63ca9726110b0a5fe047716ae41b6e2dcbcc9859f7ccd1cd0ea4ad894c8ae047"
+    },
+    "ak820_dynamic_macro.asm": {
+      "asm_sha256": "0c745574deeb318f3390648634300f2226a23131c768cf3f42ad18efdcb80c66",
+      "lst_sha256": "3e69185f04926cf2a5740a7a25612741a46da359e90619a8375e46157897cf40"
+    },
+    "ak820_flash.asm": {
+      "asm_sha256": "d95c16384ee87c046d1b123b888f664ddf8e5a6358fec4f6bafd5ae80deb966d",
+      "lst_sha256": "4945b5844876b7243c559f946fbdf1e5b0ec284c6ff8dd8e374420f3e6873ca6"
+    },
+    "ak820_indicators.asm": {
+      "asm_sha256": "5620aa0c9f7e658ef60fdd879cc2615200da0cbd83fbc68223df9b6929ad3587",
+      "lst_sha256": "050501b33ec2b6398b1614346d0bf7e6cdd3173c3e6b002074a6dd366a6bca5d"
+    },
+    "ak820_key_override.asm": {
+      "asm_sha256": "b5201b58decee61682c794ca76039168d632463fe6e3f03e620bb2ea4c1ac096",
+      "lst_sha256": "8f88c57c3126c46adf2cd794c132ec4702650c309fd856508e0a9372df21c053"
+    },
+    "ak820_keymap_words.asm": {
+      "asm_sha256": "2d2d212129329663521eda9fc337eba009f0ef4b154aeb45021cceb52002ba9f",
+      "lst_sha256": "44131e38adb26ba51c4f51ca6ecaccda6126a66a07db859d138defa7ea15c039"
+    },
+    "ak820_leader.asm": {
+      "asm_sha256": "25322a9f81501258135d80bf330ad76780349a619f3bda9f2cb7c2baaec36bba",
+      "lst_sha256": "51145c788ea103f1311e4f37980d69bf24d5818d06b98c6b090ef0866aee14c7"
+    },
+    "ak820_macro.asm": {
+      "asm_sha256": "b8b12d86d242ee66ad8155ccb824697caa6f7664eea44e15e5c71abcc73f9fb9",
+      "lst_sha256": "c3b0453105957a725d442d3a06acd167d119e80dea2664c1e3a162fbb2d65da0"
+    },
+    "ak820_nvm.asm": {
+      "asm_sha256": "73e36599af7fe8a852898f2a8fd1d9a02efec6994b973e0a2754625f8064a708",
+      "lst_sha256": "0ca16b3b9f51b7073eacba039f71e50750b11a65809f61a5dca6bdb31704eac4"
+    },
+    "ak820_nvm_read_block.asm": {
+      "asm_sha256": "fc864d4d8f2672b1d3269382fed250b37d9d93571d02d619fe3d36dac25a021a",
+      "lst_sha256": "2139885f65d684955251eb78ca7c89f0ed86903bf1caf917f419a79cda988444"
+    },
+    "ak820_nvm_update_block.asm": {
+      "asm_sha256": "e625f3787a8a7cf2ca35dbdd315b438c05588e384ae43adea0c1d5d7213a7984",
+      "lst_sha256": "47c29f88d1dbaaec36e4c292680cb424533b84505d98dada58c1248322bc64ad"
+    },
+    "ak820_oneshot.asm": {
+      "asm_sha256": "2fe8d40382bd513d594afba89d610667b70b67d701eb747f5fe1da0b99cc683b",
+      "lst_sha256": "eac81e17ff83eb026b2fbb6951b0f9f1e2b900839f10edbad191e1272cab17a8"
+    },
+    "ak820_os_indicators.asm": {
+      "asm_sha256": "aa938a3bd9e68b1c9e97b242c96da068a72f611afc9ea9326cc938551f37f9df",
+      "lst_sha256": "0c421eb36ce62c5a4d1ef2016e646b52eb16eebcf5720a91733479523933e154"
+    },
+    "ak820_rgb_shared.asm": {
+      "asm_sha256": "0d6c620ffcf5f4e4e244f605ca7c88bd7bbee6c866ff59e70d0daeb3ba764c61",
+      "lst_sha256": "36f0a8c72f3dcaa080e1c56934dd278e6c6c150c94b2b04e1d1e9af0f38b45bd"
+    },
+    "ak820_settings.asm": {
+      "asm_sha256": "6f5ca727b6eebdf356784d74bac10b05011ae44731ad7c4240d56dd4736ae221",
+      "lst_sha256": "e0dce4d8060d2c4549b97dd8a997390747fb7c618dc09eadf856a24fe22682ab"
+    },
+    "ak820_startup.asm": {
+      "asm_sha256": "c0bb8bc5009b120f9a32f35c70d41ec585f738118e7ccbf3cf925e2404cd893b",
+      "lst_sha256": "bd7ddb19c0efc81e4a97a4108c7f18d025f5467cf605976efd65ba9d277c7c21"
+    },
+    "ak820_tap_dance.asm": {
+      "asm_sha256": "601979e6d472b7d153d32968692824a860b6e75bab87c01a6d83ec9b573a45df",
+      "lst_sha256": "e192024ac5aa9cb87e8323f7329ddded026a5d4008e863739c3ab2ea5ccdfac2"
+    },
+    "ak820_tapping.asm": {
+      "asm_sha256": "660afc72000c26efcb5e89dbaa9970951b7b1dacb92b6a93294933b884fae94b",
+      "lst_sha256": "d09c787e27931e91c88e17e1daedcc3389aa35ba3097f790e149e6d71e0802a3"
+    },
+    "ak820_timer.asm": {
+      "asm_sha256": "5df0c259725a9458c8d5e9931caf65fc9b93c45794f463f16eacfe98c3fd8d6d",
+      "lst_sha256": "f21faa3683bb6bc8afa01eb031930c2958a31443d45695ef0398452ea63970ac"
+    },
+    "ch555_ak820.asm": {
+      "asm_sha256": "e3ab1380734c8a27f13cf6f1833257251e0d2088d4287c3cfe1fbfd50f9c1ccc",
+      "lst_sha256": "c1a51a444ec0275e99605f08e2bd3d121f80c690c90a53de88da67308a33aaa0"
+    },
+    "eeprom_driver.asm": {
+      "asm_sha256": "056f1d008c213909f0c2f8411af76b55ec6170647d3c01045d0a7038689cd6a5",
+      "lst_sha256": "29230f8e114fd34804cdd55488f26e97787dbac5f14fdc1412db79fc0f5821a4"
+    },
+    "keyboards/ajazz/ak820/ak820_mousekey.asm": {
+      "asm_sha256": "c395b66f57df1094acf467c23027e39259f88262e7e63f9eacfa2c71b65aeb2f",
+      "lst_sha256": "03008c512bf8a7549ea25ae98047e542bf2f1e9eebf9e69952427a2dfc5c51d3"
+    },
+    "keyboards/ajazz/ak820/ak820_rgb.asm": {
+      "asm_sha256": "5402d0222acfee35441bddf6ec8c6eacbf99002f52a2c8ac27634520e9490bb3",
+      "lst_sha256": "de939936b5773724f4b7939582eef0f400ff254e8083bab2b4572c5d31b2051e"
+    },
+    "lib/ch555/gpio.asm": {
+      "asm_sha256": "8c4c1857899517205a3d56b77c393fcb76bb11f6868157f18c307bd5b83236d4",
+      "lst_sha256": "16eecdeaa8c831a2b90a7f8466f5b584cc5fbede0e3521a97e2b78981533e8a5"
+    },
+    "lib/ch555/hal.asm": {
+      "asm_sha256": "694bf332bab41646bcd1ee159ccd1b37a4c94a66726effbad2d46f252f84a77e",
+      "lst_sha256": "d8577d6ece97a7921424bcd33eb647487fa3d9c90cf01b958d3b0c782c10cd82"
+    },
+    "matrix.asm": {
+      "asm_sha256": "af3c01854fbe816216cc331c7bde234a68f8e9f125884db563c756a16f18fdb7",
+      "lst_sha256": "37dd8fac2d09a9c59438d471e6cfabd0e7ce29d9843e52f5a6e312ed0616a26d"
+    },
+    "platforms/mcs51/hardware_id.asm": {
+      "asm_sha256": "84d9698887843d5d0d98ff5f8b5714f2f4884d92d6403de03e15ba6381e58958",
+      "lst_sha256": "91db2aa6c07bd28d477d725b1b22591e0e1b09639f7c7cbea7f0f93e200545d8"
+    },
+    "platforms/mcs51/platform.asm": {
+      "asm_sha256": "df52b9302aa16e9b2f2502b600cee45734ba0803875809e9ab47d4ab16845726",
+      "lst_sha256": "bd8184d735c575f0d269ffff0c9883661fdeacac3ef2131819efdab91cf74de3"
+    },
+    "platforms/mcs51/suspend.asm": {
+      "asm_sha256": "f0a659d857a50e89d06b082149feb166c630c962aff54741e12718c04c989b9e",
+      "lst_sha256": "47712dcb9d006d6b075dabacf5c2599d00b184cf96d3aee4c7244cdc3e65c040"
+    },
+    "platforms/suspend.asm": {
+      "asm_sha256": "9fd427aa672074107a1378dccf04864cda285fb7864143bc0a431b612cea97ab",
+      "lst_sha256": "bb57dbe6c0d7dd34d237595f2b30a405ed227c4bd2dc8f14d22290289cda8343"
+    },
+    "platforms/synchronization_util.asm": {
+      "asm_sha256": "f352d29692ee622bc59cfac1cdb1b27f231f6be2f295eaa687d25b8f2e7de10d",
+      "lst_sha256": "7974f27add743054b551446984c25115173d2bb2cb278d089d6ae10783e2956f"
+    },
+    "platforms/timer.asm": {
+      "asm_sha256": "17efaba4918563b73d115f01495169c03dc785816a64ae3072852475c452cfde",
+      "lst_sha256": "4aa50972477a412963ee511527d45155d5e393a220fd7dfdb5c36a42b2117bde"
+    },
+    "protocol/ch555/usb_ak820.asm": {
+      "asm_sha256": "b9f5fb71fc7617ecb229fc95725e64c17a0da2045c99bc7cc202e03b60925ac6",
+      "lst_sha256": "74fa3296dcada3dc97074228c4d52c1895286b7507b0bff5e86215840d94e345"
+    },
+    "protocol/ch555/usb_util.asm": {
+      "asm_sha256": "7f4332a082f6dc083f28f3c8e49f3009142416bac93542d3868d197c1b51343a",
+      "lst_sha256": "d7c487e93f96af0eeec251d29306ee8f2be7214b1a1d50183eb0d929f954953a"
+    },
+    "protocol/host.asm": {
+      "asm_sha256": "9115ae04bb43f2876e3d234c25e7c9a9ec578d84a03cb486768d4a856d62cdef",
+      "lst_sha256": "39080423130d407aac7966f33197c1ef4410f7ca8a7375797b47599304bc1c87"
+    },
+    "protocol/report.asm": {
+      "asm_sha256": "a24b621ddb291a6a8fbe32311d10a49008e644fa9c70c108c0bf2245d88db03e",
+      "lst_sha256": "7873114b42a136960a3143b22ab4f1adef11f26861cad1f943624268b1f267b5"
+    },
+    "protocol/usb_device_state.asm": {
+      "asm_sha256": "ae26237811e4e524112b4baa264f1af32bec322dcc8dc04acca10d1109a76313",
+      "lst_sha256": "e01558b179167583d6baa64cb45223f742983d3df4f7de88a68eef7d6f2286fe"
+    },
+    "protocol/usb_util.asm": {
+      "asm_sha256": "d3bc2605c8f117c7395099464b5942f6adcaf2d6c569f9370cee0f6948be7ee9",
+      "lst_sha256": "5ca00fade5868faae218d1ceadc4a7b2327efa4bf35bdba4495f5541c0244983"
+    },
+    "quantum/action.asm": {
+      "asm_sha256": "9b67ed4ccd7a310922f0cbac639337ff5bcd7e808489de114365f2353a996680",
+      "lst_sha256": "8f89fdb73b9faf1ad5bab325f611bbd370d68d3fca857c4305ae7d42a40305a3"
+    },
+    "quantum/action_layer.asm": {
+      "asm_sha256": "acc2ab455abeca2201c3774b9f6e1ff8b6d4aa5f199cd28e2f8647d4bed027d6",
+      "lst_sha256": "dc9a1c27b9055a9e93f73801721a03856f85e8db2fcfe4ae1c692d8f27d59a5f"
+    },
+    "quantum/action_tapping.asm": {
+      "asm_sha256": "717d62870db4e486212b0e3ed50efb0b05925d699bea291400d28c068ab1be90",
+      "lst_sha256": "1046c13b4a6440a3478be680d80e2c3a2c865a68cf788a70bf0f4f42b930564c"
+    },
+    "quantum/action_util.asm": {
+      "asm_sha256": "485e9c47708b0bfb8295956159e40e863c60f7e93d71a19eebbbcb36058dc69d",
+      "lst_sha256": "d483c8315e06bd5dd9f12e22d8c31076629f93e0300409d94a5988bfd3a4f587"
+    },
+    "quantum/bitwise.asm": {
+      "asm_sha256": "86de49802ca2de311e4d4018ab4c8f531581a405a74c7233d9298d64e1a0dee1",
+      "lst_sha256": "8b7dcdf63f784756b210c6884a5cab514adb82c484e3baa4350d2a59e4792022"
+    },
+    "quantum/bootmagic/bootmagic_lite.asm": {
+      "asm_sha256": "3040ed8ec4a7685d87a30c7d2d97d698b9ce6f0616cd48f8840e494f1a133a03",
+      "lst_sha256": "ee79a5c7ea5bdc2d131c14a6a18e4e141f87a9b6cb2b73cca84eb5443fea939c"
+    },
+    "quantum/bootmagic/magic.asm": {
+      "asm_sha256": "2c17770567a79ff0d37c40d82064d0b4943de3d8da1481f9a01c72f7532e0476",
+      "lst_sha256": "7595af8da63ea86b5970a1c0f7d288588da8a273de323e829f2e16ac21f3ec86"
+    },
+    "quantum/caps_word.asm": {
+      "asm_sha256": "5b155a2a6f380a9093a59bec46ef76fd3720e6e8c7ea151c72d726cae6cb292f",
+      "lst_sha256": "dc54e44d6a86cde4f55a0066ea43cb027338055ac62f1104cb2e089f5c2e14ec"
+    },
+    "quantum/color.asm": {
+      "asm_sha256": "bb71210b71314e439bda9afc8b24c0730ab5192579cbb7acca14a5da44e14600",
+      "lst_sha256": "69be01f3189e6d961451e1267beb315a1cf56a6e41991d63c5ea7b100fb0d32e"
+    },
+    "quantum/debounce/sym_defer_g.asm": {
+      "asm_sha256": "bea62e190b2c719cf97274ff54ccb5cdbe74e25eef47bf49caa6577138a68914",
+      "lst_sha256": "afc819256076096f650992ea9cf922d3cee86bcc2c555ef3576bf121f77a00e3"
+    },
+    "quantum/dynamic_keymap.asm": {
+      "asm_sha256": "4b4618a21c4ac5ebf679485f4f6bf3028b97f04def4ae347ef48b5d813b950ca",
+      "lst_sha256": "3d070557940bb2e76b538873cc67690833b608bba89bcadb21d3727f1fee86ee"
+    },
+    "quantum/eeconfig.asm": {
+      "asm_sha256": "01d4e4c38908ef3bdf028bcb83efd941322778fa963dae745d17278d6e16e441",
+      "lst_sha256": "accbe0718458f9689b88db2dff92d373af78705e2f5482afe5692f07b6d1a96c"
+    },
+    "quantum/encoder.asm": {
+      "asm_sha256": "f10316ed008d0ffaa2d4feb71b6c8165c748e8728b6ae1909ce684090650348b",
+      "lst_sha256": "50acb598a4fdfe0d31a69127e669a29d823a6e68d3016d2b161ca85f75ef22ea"
+    },
+    "quantum/keyboard.asm": {
+      "asm_sha256": "7d417e603ff1381e9c1a38c977bd95a226062011d7cdb7ae808d4608810c932a",
+      "lst_sha256": "0706ff4166181f6e06229e96c2dd8364d9017e9ac91b60c84a045fe22d758ad4"
+    },
+    "quantum/keycode_config.asm": {
+      "asm_sha256": "138a9eacc2a8bdd5f2ef83660e4aecf71c1f335c70de16ebd94daf3c60f87991",
+      "lst_sha256": "c23655b69622af099e7d52b258dff79d92f1e4c7c31225f9d0af4621a9fb8744"
+    },
+    "quantum/keymap_common.asm": {
+      "asm_sha256": "914282a0d9ff2c3fd7e0702e40d043636d41ba768f8ea5e94d1acda84081bac2",
+      "lst_sha256": "cdec0be7cbb57fdddd47008d6fbe951e4c59c73b75853f5e19430de4b489cccd"
+    },
+    "quantum/keymap_introspection.asm": {
+      "asm_sha256": "b91aea88821650e74e1babb1bb0bca7cf7c2e5fad9d8ecfd59e58f0a69725854",
+      "lst_sha256": "e35ce6b4984e9fb699c6cd59636488f916be01cd95697712079c01fc2aa953c8"
+    },
+    "quantum/led.asm": {
+      "asm_sha256": "1ea37262c126dc91801d054f56ab3cf938a598c910fa4b0282d07cc60f5b255f",
+      "lst_sha256": "b2c84a0604a542e92c50564029b4cfe41140f139d7079b828c836a3692c5de6d"
+    },
+    "quantum/led_tables.asm": {
+      "asm_sha256": "27f76ab2b89c00db0d73003d737da159f98cb865b7a4859b369ab1ff26a4218c",
+      "lst_sha256": "62f113e6f82c0d3a9f0ef6bcb44a0418785ba4ffe4de7d5e0043f07a2faa6977"
+    },
+    "quantum/logging/debug.asm": {
+      "asm_sha256": "1129a949dd1444cc5d51cbfcb632b3bff51f54c6b66cc1a8e6a0069f15f32c79",
+      "lst_sha256": "40ecab87d4eaeeff690ad97eba897487c426e02b5a7f18cfdddda9bd900e3cff"
+    },
+    "quantum/logging/print.asm": {
+      "asm_sha256": "4969a2ae439651f91965f55f800e40253e894bd741f1225b5291a1f4ec614c59",
+      "lst_sha256": "a6b80e4b3702af6392e9cfb1fb7c26687e0cc1b18794cc0cb20a9074e149bab6"
+    },
+    "quantum/logging/sendchar.asm": {
+      "asm_sha256": "4619cf66a2e6c0a7193e386387f14fb52dd7cc1658e34218684c805ff512fa10",
+      "lst_sha256": "e79c4494751f9882b4a068fa5d2e804108d34a12462b4c9c6d1a50dd4ad1d59b"
+    },
+    "quantum/main.asm": {
+      "asm_sha256": "21d14edaf4f1f1d2c6f593a4f95a7ddfb13c8e8a5e072c29ef77206941ebee25",
+      "lst_sha256": "39ce93f3b2a6c0618e8ae0a29f31eaaa858d30d8c3131555ffa6c086761e9b40"
+    },
+    "quantum/process_keycode/process_caps_word.asm": {
+      "asm_sha256": "0b295b29c79c53c4e325a7de13c127e4604dc6d7fae28e53ac809eca11abaa1e",
+      "lst_sha256": "0958795f007dedab116b137ea997ac1331f149e2964d8a79cb766c61bc159a48"
+    },
+    "quantum/process_keycode/process_grave_esc.asm": {
+      "asm_sha256": "6f3d243f8fce50c85ed4509d9d1104fe3800e6954f96cc477a5c22badc23db25",
+      "lst_sha256": "2b7ef03652347761228bafc22ea3df74eec77b6e5384be28c277cb2f0fbf8bd2"
+    },
+    "quantum/process_keycode/process_repeat_key.asm": {
+      "asm_sha256": "ecf8e5f8df6d73220898d45198a69dc2c282d659900f99827716b3b348a6f688",
+      "lst_sha256": "c80f0225a6a8d12ae24a4fcec81ca9e1ff5782428547c879f937009df06ae6e0"
+    },
+    "quantum/process_keycode/process_rgb.asm": {
+      "asm_sha256": "7259a1a8d78477a213f821c0c6b60a733b198a58d50f0d3817f7be61c826d3ef",
+      "lst_sha256": "cbda8688bc506be931cb49e9e449e087fe2bb1128bd1d35d1ce36e23d68a3694"
+    },
+    "quantum/process_keycode/process_tri_layer.asm": {
+      "asm_sha256": "1f36be0c2857600621167432ffdafcb152695f1eda0bc7f2643dbfab331c7f9e",
+      "lst_sha256": "57057a8a54da0935e04e6e6db068f5b7754576910ab56a812bcdef2b0af4396e"
+    },
+    "quantum/quantum.asm": {
+      "asm_sha256": "96e038db14a5212717f33696d12718bce51fe5dd533db30d47a94e886f365e97",
+      "lst_sha256": "7b7066d4c3da31f0eccc15caf8a1ee693cac80ec1f0dfcc6c8c89d7b5c4b327c"
+    },
+    "quantum/repeat_key.asm": {
+      "asm_sha256": "170dd2adc508f65ebc0b9addeb6b83f6661f2d0daa671502ca98d813808f32d6",
+      "lst_sha256": "013510cce497ab8dcd44f6fcdfd549a6f76f5a98129f294699ee95b010527b84"
+    },
+    "quantum/rgb_matrix/rgb_matrix_drivers.asm": {
+      "asm_sha256": "59e2ab4b8f657582d40035325a4434e6000df2762acc81db679784c2dfc99888",
+      "lst_sha256": "6b5602d539753eaecd5abed0366fe915601859c63d7230f1ddaa7dba7493db18"
+    },
+    "quantum/send_string/send_string.asm": {
+      "asm_sha256": "d3c901e56fc4f3f95fa8f4876c84b072b427f17a8f44cd1f0aa6eba4f2f3de2d",
+      "lst_sha256": "4527ed069ab5813808eaa801ec63431e128576e5fa60e2609ed4691fa25e6db8"
+    },
+    "quantum/sync_timer.asm": {
+      "asm_sha256": "c89cd736669c012f7e4d5d9095177560eafb95cd0cc21e09c5508c6936ed11e6",
+      "lst_sha256": "3bb290b4e9f034019b8c00db8f9abbeb645c6bdc90a5e0cf8ebffcea198152f6"
+    },
+    "quantum/tri_layer.asm": {
+      "asm_sha256": "f459876918b3d8491859bc2682262803340567d9b51a5cd113672b59a0804523",
+      "lst_sha256": "3c0066a0088578d798b3906f33e893b44d2f820332bc2e21ed2d2bd2a21afd2f"
+    },
+    "quantum/via.asm": {
+      "asm_sha256": "a79a6b8db85e8882ec8c73cbaa1db83039a882ff4cfa72c12450e0f16bc720f8",
+      "lst_sha256": "524040dd3bb3a3b41ea60343aa28d0d4a1a87439dcb7ca22860116338f84b83b"
+    },
+    "quantum/vial.asm": {
+      "asm_sha256": "e5f55122310e34702c152b44c4170672e4b63c11a40dd025c149fa1c08e63a3e",
+      "lst_sha256": "08e2959f26dccba0d6845a122bfb20d92213c27d69c2a61c9125e6350ca4cf3a"
+    },
+    "quantum/vialrgb.asm": {
+      "asm_sha256": "5edec4439eba2ab518a083ace7df0a83a182d0cc343ffb69e27577b09a0dd74b",
+      "lst_sha256": "85ae177b7a3cb323d4f1d891dac9fbaf00843fa2eed857a11890f0a50012aa02"
+    },
+    "usb_descriptor.asm": {
+      "asm_sha256": "6c2210b20a48204f3653a96e8a52520a96bf663d39eb2ce5682f7d5ec92e3171",
+      "lst_sha256": "9cabecfa3de825d0a83256604f8a21b47e4c596dc319f70040e4794f2cece2f5"
+    }
+  },
+  "output_sha256": {
+    ".build/plus07/final/obj_ajazz_ak820_vial/src/default_keyboard.asm": "e630ad417372c26e19bf2f54c6e9df8a984182314e85ee8edc15b30f45a9e33a",
+    "ak820_autoshift.asm": "845ace00751792e7682f817e9efac0937db6df97506597611309e01bad748483",
+    "ak820_board.asm": "e5f0761464e0e266f55d954992dd9d024e25b48c24be53b9a2960bc9c0f811f7",
+    "ak820_boot.asm": "6f2c601a7b459187b2824200b2d195e9dab03482e68703b5cd5ad9d14dd1d1d2",
+    "ak820_combo.asm": "ae51ff8e586542c2f083d1e975bbd5c218b365c275052821fe423f6369207897",
+    "ak820_crc.asm": "c22d05b7cb05aedf7dc116abd2140aa3cee4358779542b83d653401773d9e432",
+    "ak820_dynamic_macro.asm": "0c745574deeb318f3390648634300f2226a23131c768cf3f42ad18efdcb80c66",
+    "ak820_flash.asm": "d95c16384ee87c046d1b123b888f664ddf8e5a6358fec4f6bafd5ae80deb966d",
+    "ak820_indicators.asm": "5620aa0c9f7e658ef60fdd879cc2615200da0cbd83fbc68223df9b6929ad3587",
+    "ak820_key_override.asm": "b5201b58decee61682c794ca76039168d632463fe6e3f03e620bb2ea4c1ac096",
+    "ak820_keymap_words.asm": "2d2d212129329663521eda9fc337eba009f0ef4b154aeb45021cceb52002ba9f",
+    "ak820_leader.asm": "344f293fe0c8b12c2efa6cf18389ebc9e7da417c9a0544a5deecd65cf8d28534",
+    "ak820_macro.asm": "b8b12d86d242ee66ad8155ccb824697caa6f7664eea44e15e5c71abcc73f9fb9",
+    "ak820_nvm.asm": "73e36599af7fe8a852898f2a8fd1d9a02efec6994b973e0a2754625f8064a708",
+    "ak820_nvm_read_block.asm": "fc864d4d8f2672b1d3269382fed250b37d9d93571d02d619fe3d36dac25a021a",
+    "ak820_nvm_update_block.asm": "e625f3787a8a7cf2ca35dbdd315b438c05588e384ae43adea0c1d5d7213a7984",
+    "ak820_oneshot.asm": "2fe8d40382bd513d594afba89d610667b70b67d701eb747f5fe1da0b99cc683b",
+    "ak820_os_indicators.asm": "aa938a3bd9e68b1c9e97b242c96da068a72f611afc9ea9326cc938551f37f9df",
+    "ak820_rgb_shared.asm": "0d6c620ffcf5f4e4e244f605ca7c88bd7bbee6c866ff59e70d0daeb3ba764c61",
+    "ak820_settings.asm": "6f5ca727b6eebdf356784d74bac10b05011ae44731ad7c4240d56dd4736ae221",
+    "ak820_startup.asm": "c0bb8bc5009b120f9a32f35c70d41ec585f738118e7ccbf3cf925e2404cd893b",
+    "ak820_tap_dance.asm": "601979e6d472b7d153d32968692824a860b6e75bab87c01a6d83ec9b573a45df",
+    "ak820_tapping.asm": "660afc72000c26efcb5e89dbaa9970951b7b1dacb92b6a93294933b884fae94b",
+    "ak820_timer.asm": "5df0c259725a9458c8d5e9931caf65fc9b93c45794f463f16eacfe98c3fd8d6d",
+    "ch555_ak820.asm": "e3ab1380734c8a27f13cf6f1833257251e0d2088d4287c3cfe1fbfd50f9c1ccc",
+    "eeprom_driver.asm": "056f1d008c213909f0c2f8411af76b55ec6170647d3c01045d0a7038689cd6a5",
+    "keyboards/ajazz/ak820/ak820_mousekey.asm": "c395b66f57df1094acf467c23027e39259f88262e7e63f9eacfa2c71b65aeb2f",
+    "keyboards/ajazz/ak820/ak820_rgb.asm": "5402d0222acfee35441bddf6ec8c6eacbf99002f52a2c8ac27634520e9490bb3",
+    "lib/ch555/gpio.asm": "8c4c1857899517205a3d56b77c393fcb76bb11f6868157f18c307bd5b83236d4",
+    "lib/ch555/hal.asm": "694bf332bab41646bcd1ee159ccd1b37a4c94a66726effbad2d46f252f84a77e",
+    "matrix.asm": "af3c01854fbe816216cc331c7bde234a68f8e9f125884db563c756a16f18fdb7",
+    "platforms/mcs51/hardware_id.asm": "84d9698887843d5d0d98ff5f8b5714f2f4884d92d6403de03e15ba6381e58958",
+    "platforms/mcs51/platform.asm": "df52b9302aa16e9b2f2502b600cee45734ba0803875809e9ab47d4ab16845726",
+    "platforms/mcs51/suspend.asm": "f0a659d857a50e89d06b082149feb166c630c962aff54741e12718c04c989b9e",
+    "platforms/suspend.asm": "9fd427aa672074107a1378dccf04864cda285fb7864143bc0a431b612cea97ab",
+    "platforms/synchronization_util.asm": "f352d29692ee622bc59cfac1cdb1b27f231f6be2f295eaa687d25b8f2e7de10d",
+    "platforms/timer.asm": "17efaba4918563b73d115f01495169c03dc785816a64ae3072852475c452cfde",
+    "protocol/ch555/usb_ak820.asm": "b9f5fb71fc7617ecb229fc95725e64c17a0da2045c99bc7cc202e03b60925ac6",
+    "protocol/ch555/usb_util.asm": "7f4332a082f6dc083f28f3c8e49f3009142416bac93542d3868d197c1b51343a",
+    "protocol/host.asm": "ad9b51cbbcc133b64267a67b94a2bfbaee1bd81c0e21663bc71317cb82eb7ce5",
+    "protocol/report.asm": "ca2543dc1912624edd0ccbddc86d133ab5f17239862b689eb7e3a18a6de37ce8",
+    "protocol/usb_device_state.asm": "ae26237811e4e524112b4baa264f1af32bec322dcc8dc04acca10d1109a76313",
+    "protocol/usb_util.asm": "d3bc2605c8f117c7395099464b5942f6adcaf2d6c569f9370cee0f6948be7ee9",
+    "quantum/action.asm": "9b67ed4ccd7a310922f0cbac639337ff5bcd7e808489de114365f2353a996680",
+    "quantum/action_layer.asm": "acc2ab455abeca2201c3774b9f6e1ff8b6d4aa5f199cd28e2f8647d4bed027d6",
+    "quantum/action_tapping.asm": "717d62870db4e486212b0e3ed50efb0b05925d699bea291400d28c068ab1be90",
+    "quantum/action_util.asm": "485e9c47708b0bfb8295956159e40e863c60f7e93d71a19eebbbcb36058dc69d",
+    "quantum/bitwise.asm": "86de49802ca2de311e4d4018ab4c8f531581a405a74c7233d9298d64e1a0dee1",
+    "quantum/bootmagic/bootmagic_lite.asm": "3040ed8ec4a7685d87a30c7d2d97d698b9ce6f0616cd48f8840e494f1a133a03",
+    "quantum/bootmagic/magic.asm": "2c17770567a79ff0d37c40d82064d0b4943de3d8da1481f9a01c72f7532e0476",
+    "quantum/caps_word.asm": "5b155a2a6f380a9093a59bec46ef76fd3720e6e8c7ea151c72d726cae6cb292f",
+    "quantum/color.asm": "bb71210b71314e439bda9afc8b24c0730ab5192579cbb7acca14a5da44e14600",
+    "quantum/debounce/sym_defer_g.asm": "bea62e190b2c719cf97274ff54ccb5cdbe74e25eef47bf49caa6577138a68914",
+    "quantum/dynamic_keymap.asm": "4b4618a21c4ac5ebf679485f4f6bf3028b97f04def4ae347ef48b5d813b950ca",
+    "quantum/eeconfig.asm": "16eb7f67d9b63cbc070408d336d84e4d1f2e71263694f120e38cedfd6e9c3a81",
+    "quantum/encoder.asm": "f10316ed008d0ffaa2d4feb71b6c8165c748e8728b6ae1909ce684090650348b",
+    "quantum/keyboard.asm": "7d417e603ff1381e9c1a38c977bd95a226062011d7cdb7ae808d4608810c932a",
+    "quantum/keycode_config.asm": "138a9eacc2a8bdd5f2ef83660e4aecf71c1f335c70de16ebd94daf3c60f87991",
+    "quantum/keymap_common.asm": "914282a0d9ff2c3fd7e0702e40d043636d41ba768f8ea5e94d1acda84081bac2",
+    "quantum/keymap_introspection.asm": "b91aea88821650e74e1babb1bb0bca7cf7c2e5fad9d8ecfd59e58f0a69725854",
+    "quantum/led.asm": "1ea37262c126dc91801d054f56ab3cf938a598c910fa4b0282d07cc60f5b255f",
+    "quantum/led_tables.asm": "27f76ab2b89c00db0d73003d737da159f98cb865b7a4859b369ab1ff26a4218c",
+    "quantum/logging/debug.asm": "1129a949dd1444cc5d51cbfcb632b3bff51f54c6b66cc1a8e6a0069f15f32c79",
+    "quantum/logging/print.asm": "9d437e164abc3bebd28a98f4940955405a99c263ccd8c111309e68dec94880e9",
+    "quantum/logging/sendchar.asm": "4619cf66a2e6c0a7193e386387f14fb52dd7cc1658e34218684c805ff512fa10",
+    "quantum/main.asm": "21d14edaf4f1f1d2c6f593a4f95a7ddfb13c8e8a5e072c29ef77206941ebee25",
+    "quantum/process_keycode/process_caps_word.asm": "0b295b29c79c53c4e325a7de13c127e4604dc6d7fae28e53ac809eca11abaa1e",
+    "quantum/process_keycode/process_grave_esc.asm": "6f3d243f8fce50c85ed4509d9d1104fe3800e6954f96cc477a5c22badc23db25",
+    "quantum/process_keycode/process_repeat_key.asm": "ecf8e5f8df6d73220898d45198a69dc2c282d659900f99827716b3b348a6f688",
+    "quantum/process_keycode/process_rgb.asm": "7259a1a8d78477a213f821c0c6b60a733b198a58d50f0d3817f7be61c826d3ef",
+    "quantum/process_keycode/process_tri_layer.asm": "1f36be0c2857600621167432ffdafcb152695f1eda0bc7f2643dbfab331c7f9e",
+    "quantum/quantum.asm": "28447813519b803a464808963aac2124907eea78326967a2d90539b476cba944",
+    "quantum/repeat_key.asm": "170dd2adc508f65ebc0b9addeb6b83f6661f2d0daa671502ca98d813808f32d6",
+    "quantum/rgb_matrix/rgb_matrix_drivers.asm": "59e2ab4b8f657582d40035325a4434e6000df2762acc81db679784c2dfc99888",
+    "quantum/send_string/send_string.asm": "d3c901e56fc4f3f95fa8f4876c84b072b427f17a8f44cd1f0aa6eba4f2f3de2d",
+    "quantum/sync_timer.asm": "c89cd736669c012f7e4d5d9095177560eafb95cd0cc21e09c5508c6936ed11e6",
+    "quantum/tri_layer.asm": "f459876918b3d8491859bc2682262803340567d9b51a5cd113672b59a0804523",
+    "quantum/via.asm": "a79a6b8db85e8882ec8c73cbaa1db83039a882ff4cfa72c12450e0f16bc720f8",
+    "quantum/vial.asm": "e5f55122310e34702c152b44c4170672e4b63c11a40dd025c149fa1c08e63a3e",
+    "quantum/vialrgb.asm": "5edec4439eba2ab518a083ace7df0a83a182d0cc343ffb69e27577b09a0dd74b",
+    "usb_descriptor.asm": "6c2210b20a48204f3653a96e8a52520a96bf663d39eb2ce5682f7d5ec92e3171"
+  },
+  "selected": [
+    {
+      "module": "ak820_leader.asm",
+      "function": "_ak820_leader_process",
+      "object": "_ak820_leader_process_record_10000_656",
+      "width": 2,
+      "read_bytes": 2,
+      "complete_reload": true,
+      "private_unique_symbol_uses": true,
+      "allocation": [
+        {
+          "module": "ak820_leader.asm",
+          "area": "XSEG",
+          "label_line": 558,
+          "ds_line": 559,
+          "size": "2"
+        }
+      ],
+      "references": [
+        {
+          "module": "ak820_leader.asm",
+          "line": 558,
+          "text": "_ak820_leader_process_record_10000_656:",
+          "area": "XSEG"
+        },
+        {
+          "module": "ak820_leader.asm",
+          "line": 742,
+          "text": "mov\tdptr,#_ak820_leader_process_record_10000_656",
+          "area": "CSEG"
+        },
+        {
+          "module": "ak820_leader.asm",
+          "line": 748,
+          "text": "mov\tdptr,#_ak820_leader_process_record_10000_656",
+          "area": "CSEG"
+        }
+      ],
+      "entry": [
+        {
+          "line": 740,
+          "address": 128,
+          "op": "mov",
+          "args": "r7,dph",
+          "bytes": "af83"
+        },
+        {
+          "line": 741,
+          "address": 130,
+          "op": "mov",
+          "args": "a,dpl",
+          "bytes": "e582"
+        },
+        {
+          "line": 742,
+          "address": 132,
+          "op": "mov",
+          "args": "dptr,#_ak820_leader_process_record_10000_656",
+          "bytes": "900015"
+        },
+        {
+          "line": 743,
+          "address": 135,
+          "op": "movx",
+          "args": "@dptr,a",
+          "bytes": "f0"
+        },
+        {
+          "line": 744,
+          "address": 136,
+          "op": "mov",
+          "args": "a,r7",
+          "bytes": "ef"
+        },
+        {
+          "line": 745,
+          "address": 137,
+          "op": "inc",
+          "args": "dptr",
+          "bytes": "a3"
+        },
+        {
+          "line": 746,
+          "address": 138,
+          "op": "movx",
+          "args": "@dptr,a",
+          "bytes": "f0"
+        },
+        {
+          "line": 748,
+          "address": 139,
+          "op": "mov",
+          "args": "dptr,#_ak820_leader_process_record_10000_656",
+          "bytes": "900015"
+        },
+        {
+          "line": 749,
+          "address": 142,
+          "op": "movx",
+          "args": "a,@dptr",
+          "bytes": "e0"
+        },
+        {
+          "line": 750,
+          "address": 143,
+          "op": "mov",
+          "args": "r6,a",
+          "bytes": "fe"
+        },
+        {
+          "line": 751,
+          "address": 144,
+          "op": "inc",
+          "args": "dptr",
+          "bytes": "a3"
+        },
+        {
+          "line": 752,
+          "address": 145,
+          "op": "movx",
+          "args": "a,@dptr",
+          "bytes": "e0"
+        },
+        {
+          "line": 753,
+          "address": 146,
+          "op": "mov",
+          "args": "r7,a",
+          "bytes": "ff"
+        }
+      ],
+      "boundary_state_replacement_only": [
+        "mov r6,dpl",
+        "mov r7,dph",
+        "mov a,r7",
+        "mov dptr,#(_ak820_leader_process_record_10000_656+0x0001)"
+      ],
+      "old_bytes": 19,
+      "replacement_bytes": 8,
+      "net_bytes": 11,
+      "qualified": false,
+      "boundary_state_replacement_bytes": 8,
+      "emitted_replacement": [
+        "mov r6,dpl",
+        "mov r7,dph",
+        "mov a,r7",
+        "mov dptr,#(_ak820_leader_process_record_10000_656+0x0001)"
+      ],
+      "dptr_restore_elision": {
+        "admitted": false,
+        "prefix_endpoint_equivalent": true,
+        "prefix_possible_differences": [],
+        "following_unchanged_overwrite": null,
+        "equivalence_point": "prefix endpoint",
+        "proof": "Original symbolic boundary-state proof",
+        "requires_irq_preserves_dptr": true,
+        "additional_object_saved_bytes": 0
+      }
+    },
+    {
+      "module": "protocol/host.asm",
+      "function": "_host_set_driver",
+      "object": "_host_set_driver_d_10000_180",
+      "width": 3,
+      "read_bytes": 2,
+      "complete_reload": false,
+      "private_unique_symbol_uses": true,
+      "allocation": [
+        {
+          "module": "protocol/host.asm",
+          "area": "XSEG",
+          "label_line": 548,
+          "ds_line": 549,
+          "size": "3"
+        }
+      ],
+      "references": [
+        {
+          "module": "protocol/host.asm",
+          "line": 548,
+          "text": "_host_set_driver_d_10000_180:",
+          "area": "XSEG"
+        },
+        {
+          "module": "protocol/host.asm",
+          "line": 617,
+          "text": "mov\tdptr,#_host_set_driver_d_10000_180",
+          "area": "CSEG"
+        },
+        {
+          "module": "protocol/host.asm",
+          "line": 626,
+          "text": "mov\tdptr,#_host_set_driver_d_10000_180",
+          "area": "CSEG"
+        }
+      ],
+      "entry": [
+        {
+          "line": 614,
+          "address": 0,
+          "op": "mov",
+          "args": "r7,b",
+          "bytes": "aff0"
+        },
+        {
+          "line": 615,
+          "address": 2,
+          "op": "mov",
+          "args": "r6,dph",
+          "bytes": "ae83"
+        },
+        {
+          "line": 616,
+          "address": 4,
+          "op": "mov",
+          "args": "a,dpl",
+          "bytes": "e582"
+        },
+        {
+          "line": 617,
+          "address": 6,
+          "op": "mov",
+          "args": "dptr,#_host_set_driver_d_10000_180",
+          "bytes": "900002"
+        },
+        {
+          "line": 618,
+          "address": 9,
+          "op": "movx",
+          "args": "@dptr,a",
+          "bytes": "f0"
+        },
+        {
+          "line": 619,
+          "address": 10,
+          "op": "mov",
+          "args": "a,r6",
+          "bytes": "ee"
+        },
+        {
+          "line": 620,
+          "address": 11,
+          "op": "inc",
+          "args": "dptr",
+          "bytes": "a3"
+        },
+        {
+          "line": 621,
+          "address": 12,
+          "op": "movx",
+          "args": "@dptr,a",
+          "bytes": "f0"
+        },
+        {
+          "line": 622,
+          "address": 13,
+          "op": "mov",
+          "args": "a,r7",
+          "bytes": "ef"
+        },
+        {
+          "line": 623,
+          "address": 14,
+          "op": "inc",
+          "args": "dptr",
+          "bytes": "a3"
+        },
+        {
+          "line": 624,
+          "address": 15,
+          "op": "movx",
+          "args": "@dptr,a",
+          "bytes": "f0"
+        },
+        {
+          "line": 626,
+          "address": 16,
+          "op": "mov",
+          "args": "dptr,#_host_set_driver_d_10000_180",
+          "bytes": "900002"
+        },
+        {
+          "line": 627,
+          "address": 19,
+          "op": "movx",
+          "args": "a,@dptr",
+          "bytes": "e0"
+        },
+        {
+          "line": 628,
+          "address": 20,
+          "op": "mov",
+          "args": "r6,a",
+          "bytes": "fe"
+        },
+        {
+          "line": 629,
+          "address": 21,
+          "op": "inc",
+          "args": "dptr",
+          "bytes": "a3"
+        },
+        {
+          "line": 630,
+          "address": 22,
+          "op": "movx",
+          "args": "a,@dptr",
+          "bytes": "e0"
+        },
+        {
+          "line": 631,
+          "address": 23,
+          "op": "mov",
+          "args": "r7,a",
+          "bytes": "ff"
+        }
+      ],
+      "boundary_state_replacement_only": [
+        "mov r6,dpl",
+        "mov r7,dph",
+        "mov a,r7",
+        "mov dptr,#(_host_set_driver_d_10000_180+0x0001)"
+      ],
+      "old_bytes": 24,
+      "replacement_bytes": 5,
+      "net_bytes": 19,
+      "qualified": false,
+      "boundary_state_replacement_bytes": 8,
+      "emitted_replacement": [
+        "mov r6,dpl",
+        "mov r7,dph",
+        "mov a,r7"
+      ],
+      "dptr_restore_elision": {
+        "admitted": true,
+        "prefix_endpoint_equivalent": false,
+        "prefix_possible_differences": [
+          "dpl",
+          "dph"
+        ],
+        "following_unchanged_overwrite": {
+          "line": 632,
+          "address": 24,
+          "op": "mov",
+          "args": "dptr,#_driver",
+          "bytes": "900000"
+        },
+        "equivalence_point": "after following unchanged full DPTR overwrite",
+        "proof": "Same non-DPTR state; identical 0x90 writes both DPTR bytes without reading incoming DPTR",
+        "requires_irq_preserves_dptr": true,
+        "additional_object_saved_bytes": 3
+      }
+    },
+    {
+      "module": "protocol/report.asm",
+      "function": "_add_key_byte",
+      "object": "_add_key_byte_report_arg_10000_147",
+      "width": 2,
+      "read_bytes": 2,
+      "complete_reload": true,
+      "private_unique_symbol_uses": true,
+      "allocation": [
+        {
+          "module": "protocol/report.asm",
+          "area": "XSEG",
+          "label_line": 559,
+          "ds_line": 560,
+          "size": "2"
+        }
+      ],
+      "references": [
+        {
+          "module": "protocol/report.asm",
+          "line": 559,
+          "text": "_add_key_byte_report_arg_10000_147:",
+          "area": "XSEG"
+        },
+        {
+          "module": "protocol/report.asm",
+          "line": 702,
+          "text": "mov\tdptr,#_add_key_byte_report_arg_10000_147",
+          "area": "CSEG"
+        },
+        {
+          "module": "protocol/report.asm",
+          "line": 708,
+          "text": "mov\tdptr,#_add_key_byte_report_arg_10000_147",
+          "area": "CSEG"
+        }
+      ],
+      "entry": [
+        {
+          "line": 700,
+          "address": 68,
+          "op": "mov",
+          "args": "r7,dph",
+          "bytes": "af83"
+        },
+        {
+          "line": 701,
+          "address": 70,
+          "op": "mov",
+          "args": "a,dpl",
+          "bytes": "e582"
+        },
+        {
+          "line": 702,
+          "address": 72,
+          "op": "mov",
+          "args": "dptr,#_add_key_byte_report_arg_10000_147",
+          "bytes": "900001"
+        },
+        {
+          "line": 703,
+          "address": 75,
+          "op": "movx",
+          "args": "@dptr,a",
+          "bytes": "f0"
+        },
+        {
+          "line": 704,
+          "address": 76,
+          "op": "mov",
+          "args": "a,r7",
+          "bytes": "ef"
+        },
+        {
+          "line": 705,
+          "address": 77,
+          "op": "inc",
+          "args": "dptr",
+          "bytes": "a3"
+        },
+        {
+          "line": 706,
+          "address": 78,
+          "op": "movx",
+          "args": "@dptr,a",
+          "bytes": "f0"
+        },
+        {
+          "line": 708,
+          "address": 79,
+          "op": "mov",
+          "args": "dptr,#_add_key_byte_report_arg_10000_147",
+          "bytes": "900001"
+        },
+        {
+          "line": 709,
+          "address": 82,
+          "op": "movx",
+          "args": "a,@dptr",
+          "bytes": "e0"
+        },
+        {
+          "line": 710,
+          "address": 83,
+          "op": "mov",
+          "args": "r6,a",
+          "bytes": "fe"
+        },
+        {
+          "line": 711,
+          "address": 84,
+          "op": "inc",
+          "args": "dptr",
+          "bytes": "a3"
+        },
+        {
+          "line": 712,
+          "address": 85,
+          "op": "movx",
+          "args": "a,@dptr",
+          "bytes": "e0"
+        },
+        {
+          "line": 713,
+          "address": 86,
+          "op": "mov",
+          "args": "r7,a",
+          "bytes": "ff"
+        }
+      ],
+      "boundary_state_replacement_only": [
+        "mov r6,dpl",
+        "mov r7,dph",
+        "mov a,r7",
+        "mov dptr,#(_add_key_byte_report_arg_10000_147+0x0001)"
+      ],
+      "old_bytes": 19,
+      "replacement_bytes": 5,
+      "net_bytes": 14,
+      "qualified": false,
+      "boundary_state_replacement_bytes": 8,
+      "emitted_replacement": [
+        "mov r6,dpl",
+        "mov r7,dph",
+        "mov a,r7"
+      ],
+      "dptr_restore_elision": {
+        "admitted": true,
+        "prefix_endpoint_equivalent": false,
+        "prefix_possible_differences": [
+          "dpl",
+          "dph"
+        ],
+        "following_unchanged_overwrite": {
+          "line": 715,
+          "address": 87,
+          "op": "mov",
+          "args": "dptr,#_add_key_byte_empty_10000_148",
+          "bytes": "900003"
+        },
+        "equivalence_point": "after following unchanged full DPTR overwrite",
+        "proof": "Same non-DPTR state; identical 0x90 writes both DPTR bytes without reading incoming DPTR",
+        "requires_irq_preserves_dptr": true,
+        "additional_object_saved_bytes": 3
+      }
+    },
+    {
+      "module": "protocol/report.asm",
+      "function": "_del_key_byte",
+      "object": "_del_key_byte_report_arg_10000_159",
+      "width": 2,
+      "read_bytes": 2,
+      "complete_reload": true,
+      "private_unique_symbol_uses": true,
+      "allocation": [
+        {
+          "module": "protocol/report.asm",
+          "area": "XSEG",
+          "label_line": 565,
+          "ds_line": 566,
+          "size": "2"
+        }
+      ],
+      "references": [
+        {
+          "module": "protocol/report.asm",
+          "line": 565,
+          "text": "_del_key_byte_report_arg_10000_159:",
+          "area": "XSEG"
+        },
+        {
+          "module": "protocol/report.asm",
+          "line": 810,
+          "text": "mov\tdptr,#_del_key_byte_report_arg_10000_159",
+          "area": "CSEG"
+        },
+        {
+          "module": "protocol/report.asm",
+          "line": 816,
+          "text": "mov\tdptr,#_del_key_byte_report_arg_10000_159",
+          "area": "CSEG"
+        }
+      ],
+      "entry": [
+        {
+          "line": 808,
+          "address": 185,
+          "op": "mov",
+          "args": "r7,dph",
+          "bytes": "af83"
+        },
+        {
+          "line": 809,
+          "address": 187,
+          "op": "mov",
+          "args": "a,dpl",
+          "bytes": "e582"
+        },
+        {
+          "line": 810,
+          "address": 189,
+          "op": "mov",
+          "args": "dptr,#_del_key_byte_report_arg_10000_159",
+          "bytes": "900005"
+        },
+        {
+          "line": 811,
+          "address": 192,
+          "op": "movx",
+          "args": "@dptr,a",
+          "bytes": "f0"
+        },
+        {
+          "line": 812,
+          "address": 193,
+          "op": "mov",
+          "args": "a,r7",
+          "bytes": "ef"
+        },
+        {
+          "line": 813,
+          "address": 194,
+          "op": "inc",
+          "args": "dptr",
+          "bytes": "a3"
+        },
+        {
+          "line": 814,
+          "address": 195,
+          "op": "movx",
+          "args": "@dptr,a",
+          "bytes": "f0"
+        },
+        {
+          "line": 816,
+          "address": 196,
+          "op": "mov",
+          "args": "dptr,#_del_key_byte_report_arg_10000_159",
+          "bytes": "900005"
+        },
+        {
+          "line": 817,
+          "address": 199,
+          "op": "movx",
+          "args": "a,@dptr",
+          "bytes": "e0"
+        },
+        {
+          "line": 818,
+          "address": 200,
+          "op": "mov",
+          "args": "r6,a",
+          "bytes": "fe"
+        },
+        {
+          "line": 819,
+          "address": 201,
+          "op": "inc",
+          "args": "dptr",
+          "bytes": "a3"
+        },
+        {
+          "line": 820,
+          "address": 202,
+          "op": "movx",
+          "args": "a,@dptr",
+          "bytes": "e0"
+        },
+        {
+          "line": 821,
+          "address": 203,
+          "op": "mov",
+          "args": "r7,a",
+          "bytes": "ff"
+        }
+      ],
+      "boundary_state_replacement_only": [
+        "mov r6,dpl",
+        "mov r7,dph",
+        "mov a,r7",
+        "mov dptr,#(_del_key_byte_report_arg_10000_159+0x0001)"
+      ],
+      "old_bytes": 19,
+      "replacement_bytes": 8,
+      "net_bytes": 11,
+      "qualified": false,
+      "boundary_state_replacement_bytes": 8,
+      "emitted_replacement": [
+        "mov r6,dpl",
+        "mov r7,dph",
+        "mov a,r7",
+        "mov dptr,#(_del_key_byte_report_arg_10000_159+0x0001)"
+      ],
+      "dptr_restore_elision": {
+        "admitted": false,
+        "prefix_endpoint_equivalent": true,
+        "prefix_possible_differences": [],
+        "following_unchanged_overwrite": null,
+        "equivalence_point": "prefix endpoint",
+        "proof": "Original symbolic boundary-state proof",
+        "requires_irq_preserves_dptr": true,
+        "additional_object_saved_bytes": 0
+      }
+    },
+    {
+      "module": "protocol/report.asm",
+      "function": "_add_key_bit",
+      "object": "_add_key_bit_report_arg_10000_165",
+      "width": 2,
+      "read_bytes": 2,
+      "complete_reload": true,
+      "private_unique_symbol_uses": true,
+      "allocation": [
+        {
+          "module": "protocol/report.asm",
+          "area": "XSEG",
+          "label_line": 569,
+          "ds_line": 570,
+          "size": "2"
+        }
+      ],
+      "references": [
+        {
+          "module": "protocol/report.asm",
+          "line": 569,
+          "text": "_add_key_bit_report_arg_10000_165:",
+          "area": "XSEG"
+        },
+        {
+          "module": "protocol/report.asm",
+          "line": 876,
+          "text": "mov\tdptr,#_add_key_bit_report_arg_10000_165",
+          "area": "CSEG"
+        },
+        {
+          "module": "protocol/report.asm",
+          "line": 882,
+          "text": "mov\tdptr,#_add_key_bit_report_arg_10000_165",
+          "area": "CSEG"
+        }
+      ],
+      "entry": [
+        {
+          "line": 874,
+          "address": 249,
+          "op": "mov",
+          "args": "r7,dph",
+          "bytes": "af83"
+        },
+        {
+          "line": 875,
+          "address": 251,
+          "op": "mov",
+          "args": "a,dpl",
+          "bytes": "e582"
+        },
+        {
+          "line": 876,
+          "address": 253,
+          "op": "mov",
+          "args": "dptr,#_add_key_bit_report_arg_10000_165",
+          "bytes": "900008"
+        },
+        {
+          "line": 877,
+          "address": 256,
+          "op": "movx",
+          "args": "@dptr,a",
+          "bytes": "f0"
+        },
+        {
+          "line": 878,
+          "address": 257,
+          "op": "mov",
+          "args": "a,r7",
+          "bytes": "ef"
+        },
+        {
+          "line": 879,
+          "address": 258,
+          "op": "inc",
+          "args": "dptr",
+          "bytes": "a3"
+        },
+        {
+          "line": 880,
+          "address": 259,
+          "op": "movx",
+          "args": "@dptr,a",
+          "bytes": "f0"
+        },
+        {
+          "line": 882,
+          "address": 260,
+          "op": "mov",
+          "args": "dptr,#_add_key_bit_report_arg_10000_165",
+          "bytes": "900008"
+        },
+        {
+          "line": 883,
+          "address": 263,
+          "op": "movx",
+          "args": "a,@dptr",
+          "bytes": "e0"
+        },
+        {
+          "line": 884,
+          "address": 264,
+          "op": "mov",
+          "args": "r6,a",
+          "bytes": "fe"
+        },
+        {
+          "line": 885,
+          "address": 265,
+          "op": "inc",
+          "args": "dptr",
+          "bytes": "a3"
+        },
+        {
+          "line": 886,
+          "address": 266,
+          "op": "movx",
+          "args": "a,@dptr",
+          "bytes": "e0"
+        },
+        {
+          "line": 887,
+          "address": 267,
+          "op": "mov",
+          "args": "r7,a",
+          "bytes": "ff"
+        }
+      ],
+      "boundary_state_replacement_only": [
+        "mov r6,dpl",
+        "mov r7,dph",
+        "mov a,r7",
+        "mov dptr,#(_add_key_bit_report_arg_10000_165+0x0001)"
+      ],
+      "old_bytes": 19,
+      "replacement_bytes": 5,
+      "net_bytes": 14,
+      "qualified": false,
+      "boundary_state_replacement_bytes": 8,
+      "emitted_replacement": [
+        "mov r6,dpl",
+        "mov r7,dph",
+        "mov a,r7"
+      ],
+      "dptr_restore_elision": {
+        "admitted": true,
+        "prefix_endpoint_equivalent": false,
+        "prefix_possible_differences": [
+          "dpl",
+          "dph"
+        ],
+        "following_unchanged_overwrite": {
+          "line": 889,
+          "address": 268,
+          "op": "mov",
+          "args": "dptr,#_add_key_bit_PARM_2",
+          "bytes": "900007"
+        },
+        "equivalence_point": "after following unchanged full DPTR overwrite",
+        "proof": "Same non-DPTR state; identical 0x90 writes both DPTR bytes without reading incoming DPTR",
+        "requires_irq_preserves_dptr": true,
+        "additional_object_saved_bytes": 3
+      }
+    },
+    {
+      "module": "protocol/report.asm",
+      "function": "_del_key_bit",
+      "object": "_del_key_bit_report_arg_10000_170",
+      "width": 2,
+      "read_bytes": 2,
+      "complete_reload": true,
+      "private_unique_symbol_uses": true,
+      "allocation": [
+        {
+          "module": "protocol/report.asm",
+          "area": "XSEG",
+          "label_line": 573,
+          "ds_line": 574,
+          "size": "2"
+        }
+      ],
+      "references": [
+        {
+          "module": "protocol/report.asm",
+          "line": 573,
+          "text": "_del_key_bit_report_arg_10000_170:",
+          "area": "XSEG"
+        },
+        {
+          "module": "protocol/report.asm",
+          "line": 948,
+          "text": "mov\tdptr,#_del_key_bit_report_arg_10000_170",
+          "area": "CSEG"
+        },
+        {
+          "module": "protocol/report.asm",
+          "line": 954,
+          "text": "mov\tdptr,#_del_key_bit_report_arg_10000_170",
+          "area": "CSEG"
+        }
+      ],
+      "entry": [
+        {
+          "line": 946,
+          "address": 327,
+          "op": "mov",
+          "args": "r7,dph",
+          "bytes": "af83"
+        },
+        {
+          "line": 947,
+          "address": 329,
+          "op": "mov",
+          "args": "a,dpl",
+          "bytes": "e582"
+        },
+        {
+          "line": 948,
+          "address": 331,
+          "op": "mov",
+          "args": "dptr,#_del_key_bit_report_arg_10000_170",
+          "bytes": "90000b"
+        },
+        {
+          "line": 949,
+          "address": 334,
+          "op": "movx",
+          "args": "@dptr,a",
+          "bytes": "f0"
+        },
+        {
+          "line": 950,
+          "address": 335,
+          "op": "mov",
+          "args": "a,r7",
+          "bytes": "ef"
+        },
+        {
+          "line": 951,
+          "address": 336,
+          "op": "inc",
+          "args": "dptr",
+          "bytes": "a3"
+        },
+        {
+          "line": 952,
+          "address": 337,
+          "op": "movx",
+          "args": "@dptr,a",
+          "bytes": "f0"
+        },
+        {
+          "line": 954,
+          "address": 338,
+          "op": "mov",
+          "args": "dptr,#_del_key_bit_report_arg_10000_170",
+          "bytes": "90000b"
+        },
+        {
+          "line": 955,
+          "address": 341,
+          "op": "movx",
+          "args": "a,@dptr",
+          "bytes": "e0"
+        },
+        {
+          "line": 956,
+          "address": 342,
+          "op": "mov",
+          "args": "r6,a",
+          "bytes": "fe"
+        },
+        {
+          "line": 957,
+          "address": 343,
+          "op": "inc",
+          "args": "dptr",
+          "bytes": "a3"
+        },
+        {
+          "line": 958,
+          "address": 344,
+          "op": "movx",
+          "args": "a,@dptr",
+          "bytes": "e0"
+        },
+        {
+          "line": 959,
+          "address": 345,
+          "op": "mov",
+          "args": "r7,a",
+          "bytes": "ff"
+        }
+      ],
+      "boundary_state_replacement_only": [
+        "mov r6,dpl",
+        "mov r7,dph",
+        "mov a,r7",
+        "mov dptr,#(_del_key_bit_report_arg_10000_170+0x0001)"
+      ],
+      "old_bytes": 19,
+      "replacement_bytes": 5,
+      "net_bytes": 14,
+      "qualified": false,
+      "boundary_state_replacement_bytes": 8,
+      "emitted_replacement": [
+        "mov r6,dpl",
+        "mov r7,dph",
+        "mov a,r7"
+      ],
+      "dptr_restore_elision": {
+        "admitted": true,
+        "prefix_endpoint_equivalent": false,
+        "prefix_possible_differences": [
+          "dpl",
+          "dph"
+        ],
+        "following_unchanged_overwrite": {
+          "line": 961,
+          "address": 346,
+          "op": "mov",
+          "args": "dptr,#_del_key_bit_PARM_2",
+          "bytes": "90000a"
+        },
+        "equivalence_point": "after following unchanged full DPTR overwrite",
+        "proof": "Same non-DPTR state; identical 0x90 writes both DPTR bytes without reading incoming DPTR",
+        "requires_irq_preserves_dptr": true,
+        "additional_object_saved_bytes": 3
+      }
+    },
+    {
+      "module": "protocol/report.asm",
+      "function": "_add_key_to_report",
+      "object": "_add_key_to_report_report_arg_10000_175",
+      "width": 2,
+      "read_bytes": 2,
+      "complete_reload": true,
+      "private_unique_symbol_uses": true,
+      "allocation": [
+        {
+          "module": "protocol/report.asm",
+          "area": "XSEG",
+          "label_line": 577,
+          "ds_line": 578,
+          "size": "2"
+        }
+      ],
+      "references": [
+        {
+          "module": "protocol/report.asm",
+          "line": 577,
+          "text": "_add_key_to_report_report_arg_10000_175:",
+          "area": "XSEG"
+        },
+        {
+          "module": "protocol/report.asm",
+          "line": 1021,
+          "text": "mov\tdptr,#_add_key_to_report_report_arg_10000_175",
+          "area": "CSEG"
+        },
+        {
+          "module": "protocol/report.asm",
+          "line": 1027,
+          "text": "mov\tdptr,#_add_key_to_report_report_arg_10000_175",
+          "area": "CSEG"
+        }
+      ],
+      "entry": [
+        {
+          "line": 1019,
+          "address": 406,
+          "op": "mov",
+          "args": "r7,dph",
+          "bytes": "af83"
+        },
+        {
+          "line": 1020,
+          "address": 408,
+          "op": "mov",
+          "args": "a,dpl",
+          "bytes": "e582"
+        },
+        {
+          "line": 1021,
+          "address": 410,
+          "op": "mov",
+          "args": "dptr,#_add_key_to_report_report_arg_10000_175",
+          "bytes": "90000e"
+        },
+        {
+          "line": 1022,
+          "address": 413,
+          "op": "movx",
+          "args": "@dptr,a",
+          "bytes": "f0"
+        },
+        {
+          "line": 1023,
+          "address": 414,
+          "op": "mov",
+          "args": "a,r7",
+          "bytes": "ef"
+        },
+        {
+          "line": 1024,
+          "address": 415,
+          "op": "inc",
+          "args": "dptr",
+          "bytes": "a3"
+        },
+        {
+          "line": 1025,
+          "address": 416,
+          "op": "movx",
+          "args": "@dptr,a",
+          "bytes": "f0"
+        },
+        {
+          "line": 1027,
+          "address": 417,
+          "op": "mov",
+          "args": "dptr,#_add_key_to_report_report_arg_10000_175",
+          "bytes": "90000e"
+        },
+        {
+          "line": 1028,
+          "address": 420,
+          "op": "movx",
+          "args": "a,@dptr",
+          "bytes": "e0"
+        },
+        {
+          "line": 1029,
+          "address": 421,
+          "op": "mov",
+          "args": "r6,a",
+          "bytes": "fe"
+        },
+        {
+          "line": 1030,
+          "address": 422,
+          "op": "inc",
+          "args": "dptr",
+          "bytes": "a3"
+        },
+        {
+          "line": 1031,
+          "address": 423,
+          "op": "movx",
+          "args": "a,@dptr",
+          "bytes": "e0"
+        },
+        {
+          "line": 1032,
+          "address": 424,
+          "op": "mov",
+          "args": "r7,a",
+          "bytes": "ff"
+        }
+      ],
+      "boundary_state_replacement_only": [
+        "mov r6,dpl",
+        "mov r7,dph",
+        "mov a,r7",
+        "mov dptr,#(_add_key_to_report_report_arg_10000_175+0x0001)"
+      ],
+      "old_bytes": 19,
+      "replacement_bytes": 5,
+      "net_bytes": 14,
+      "qualified": false,
+      "boundary_state_replacement_bytes": 8,
+      "emitted_replacement": [
+        "mov r6,dpl",
+        "mov r7,dph",
+        "mov a,r7"
+      ],
+      "dptr_restore_elision": {
+        "admitted": true,
+        "prefix_endpoint_equivalent": false,
+        "prefix_possible_differences": [
+          "dpl",
+          "dph"
+        ],
+        "following_unchanged_overwrite": {
+          "line": 1034,
+          "address": 425,
+          "op": "mov",
+          "args": "dptr,#_keyboard_protocol",
+          "bytes": "900000"
+        },
+        "equivalence_point": "after following unchanged full DPTR overwrite",
+        "proof": "Same non-DPTR state; identical 0x90 writes both DPTR bytes without reading incoming DPTR",
+        "requires_irq_preserves_dptr": true,
+        "additional_object_saved_bytes": 3
+      }
+    },
+    {
+      "module": "protocol/report.asm",
+      "function": "_del_key_from_report",
+      "object": "_del_key_from_report_report_arg_10000_179",
+      "width": 2,
+      "read_bytes": 2,
+      "complete_reload": true,
+      "private_unique_symbol_uses": true,
+      "allocation": [
+        {
+          "module": "protocol/report.asm",
+          "area": "XSEG",
+          "label_line": 581,
+          "ds_line": 582,
+          "size": "2"
+        }
+      ],
+      "references": [
+        {
+          "module": "protocol/report.asm",
+          "line": 581,
+          "text": "_del_key_from_report_report_arg_10000_179:",
+          "area": "XSEG"
+        },
+        {
+          "module": "protocol/report.asm",
+          "line": 1073,
+          "text": "mov\tdptr,#_del_key_from_report_report_arg_10000_179",
+          "area": "CSEG"
+        },
+        {
+          "module": "protocol/report.asm",
+          "line": 1079,
+          "text": "mov\tdptr,#_del_key_from_report_report_arg_10000_179",
+          "area": "CSEG"
+        }
+      ],
+      "entry": [
+        {
+          "line": 1071,
+          "address": 468,
+          "op": "mov",
+          "args": "r7,dph",
+          "bytes": "af83"
+        },
+        {
+          "line": 1072,
+          "address": 470,
+          "op": "mov",
+          "args": "a,dpl",
+          "bytes": "e582"
+        },
+        {
+          "line": 1073,
+          "address": 472,
+          "op": "mov",
+          "args": "dptr,#_del_key_from_report_report_arg_10000_179",
+          "bytes": "900011"
+        },
+        {
+          "line": 1074,
+          "address": 475,
+          "op": "movx",
+          "args": "@dptr,a",
+          "bytes": "f0"
+        },
+        {
+          "line": 1075,
+          "address": 476,
+          "op": "mov",
+          "args": "a,r7",
+          "bytes": "ef"
+        },
+        {
+          "line": 1076,
+          "address": 477,
+          "op": "inc",
+          "args": "dptr",
+          "bytes": "a3"
+        },
+        {
+          "line": 1077,
+          "address": 478,
+          "op": "movx",
+          "args": "@dptr,a",
+          "bytes": "f0"
+        },
+        {
+          "line": 1079,
+          "address": 479,
+          "op": "mov",
+          "args": "dptr,#_del_key_from_report_report_arg_10000_179",
+          "bytes": "900011"
+        },
+        {
+          "line": 1080,
+          "address": 482,
+          "op": "movx",
+          "args": "a,@dptr",
+          "bytes": "e0"
+        },
+        {
+          "line": 1081,
+          "address": 483,
+          "op": "mov",
+          "args": "r6,a",
+          "bytes": "fe"
+        },
+        {
+          "line": 1082,
+          "address": 484,
+          "op": "inc",
+          "args": "dptr",
+          "bytes": "a3"
+        },
+        {
+          "line": 1083,
+          "address": 485,
+          "op": "movx",
+          "args": "a,@dptr",
+          "bytes": "e0"
+        },
+        {
+          "line": 1084,
+          "address": 486,
+          "op": "mov",
+          "args": "r7,a",
+          "bytes": "ff"
+        }
+      ],
+      "boundary_state_replacement_only": [
+        "mov r6,dpl",
+        "mov r7,dph",
+        "mov a,r7",
+        "mov dptr,#(_del_key_from_report_report_arg_10000_179+0x0001)"
+      ],
+      "old_bytes": 19,
+      "replacement_bytes": 5,
+      "net_bytes": 14,
+      "qualified": false,
+      "boundary_state_replacement_bytes": 8,
+      "emitted_replacement": [
+        "mov r6,dpl",
+        "mov r7,dph",
+        "mov a,r7"
+      ],
+      "dptr_restore_elision": {
+        "admitted": true,
+        "prefix_endpoint_equivalent": false,
+        "prefix_possible_differences": [
+          "dpl",
+          "dph"
+        ],
+        "following_unchanged_overwrite": {
+          "line": 1086,
+          "address": 487,
+          "op": "mov",
+          "args": "dptr,#_keyboard_protocol",
+          "bytes": "900000"
+        },
+        "equivalence_point": "after following unchanged full DPTR overwrite",
+        "proof": "Same non-DPTR state; identical 0x90 writes both DPTR bytes without reading incoming DPTR",
+        "requires_irq_preserves_dptr": true,
+        "additional_object_saved_bytes": 3
+      }
+    },
+    {
+      "module": "protocol/report.asm",
+      "function": "_clear_keys_from_report",
+      "object": "_clear_keys_from_report_report_arg_10000_183",
+      "width": 2,
+      "read_bytes": 2,
+      "complete_reload": true,
+      "private_unique_symbol_uses": true,
+      "allocation": [
+        {
+          "module": "protocol/report.asm",
+          "area": "XSEG",
+          "label_line": 583,
+          "ds_line": 584,
+          "size": "2"
+        }
+      ],
+      "references": [
+        {
+          "module": "protocol/report.asm",
+          "line": 583,
+          "text": "_clear_keys_from_report_report_arg_10000_183:",
+          "area": "XSEG"
+        },
+        {
+          "module": "protocol/report.asm",
+          "line": 1124,
+          "text": "mov\tdptr,#_clear_keys_from_report_report_arg_10000_183",
+          "area": "CSEG"
+        },
+        {
+          "module": "protocol/report.asm",
+          "line": 1130,
+          "text": "mov\tdptr,#_clear_keys_from_report_report_arg_10000_183",
+          "area": "CSEG"
+        }
+      ],
+      "entry": [
+        {
+          "line": 1122,
+          "address": 530,
+          "op": "mov",
+          "args": "r7,dph",
+          "bytes": "af83"
+        },
+        {
+          "line": 1123,
+          "address": 532,
+          "op": "mov",
+          "args": "a,dpl",
+          "bytes": "e582"
+        },
+        {
+          "line": 1124,
+          "address": 534,
+          "op": "mov",
+          "args": "dptr,#_clear_keys_from_report_report_arg_10000_183",
+          "bytes": "900013"
+        },
+        {
+          "line": 1125,
+          "address": 537,
+          "op": "movx",
+          "args": "@dptr,a",
+          "bytes": "f0"
+        },
+        {
+          "line": 1126,
+          "address": 538,
+          "op": "mov",
+          "args": "a,r7",
+          "bytes": "ef"
+        },
+        {
+          "line": 1127,
+          "address": 539,
+          "op": "inc",
+          "args": "dptr",
+          "bytes": "a3"
+        },
+        {
+          "line": 1128,
+          "address": 540,
+          "op": "movx",
+          "args": "@dptr,a",
+          "bytes": "f0"
+        },
+        {
+          "line": 1130,
+          "address": 541,
+          "op": "mov",
+          "args": "dptr,#_clear_keys_from_report_report_arg_10000_183",
+          "bytes": "900013"
+        },
+        {
+          "line": 1131,
+          "address": 544,
+          "op": "movx",
+          "args": "a,@dptr",
+          "bytes": "e0"
+        },
+        {
+          "line": 1132,
+          "address": 545,
+          "op": "mov",
+          "args": "r6,a",
+          "bytes": "fe"
+        },
+        {
+          "line": 1133,
+          "address": 546,
+          "op": "inc",
+          "args": "dptr",
+          "bytes": "a3"
+        },
+        {
+          "line": 1134,
+          "address": 547,
+          "op": "movx",
+          "args": "a,@dptr",
+          "bytes": "e0"
+        },
+        {
+          "line": 1135,
+          "address": 548,
+          "op": "mov",
+          "args": "r7,a",
+          "bytes": "ff"
+        }
+      ],
+      "boundary_state_replacement_only": [
+        "mov r6,dpl",
+        "mov r7,dph",
+        "mov a,r7",
+        "mov dptr,#(_clear_keys_from_report_report_arg_10000_183+0x0001)"
+      ],
+      "old_bytes": 19,
+      "replacement_bytes": 8,
+      "net_bytes": 11,
+      "qualified": false,
+      "boundary_state_replacement_bytes": 8,
+      "emitted_replacement": [
+        "mov r6,dpl",
+        "mov r7,dph",
+        "mov a,r7",
+        "mov dptr,#(_clear_keys_from_report_report_arg_10000_183+0x0001)"
+      ],
+      "dptr_restore_elision": {
+        "admitted": false,
+        "prefix_endpoint_equivalent": true,
+        "prefix_possible_differences": [],
+        "following_unchanged_overwrite": null,
+        "equivalence_point": "prefix endpoint",
+        "proof": "Original symbolic boundary-state proof",
+        "requires_irq_preserves_dptr": true,
+        "additional_object_saved_bytes": 0
+      }
+    },
+    {
+      "module": "quantum/eeconfig.asm",
+      "function": "_eeconfig_update_kb",
+      "object": "_eeconfig_update_kb_val_10000_295",
+      "width": 4,
+      "read_bytes": 4,
+      "complete_reload": true,
+      "private_unique_symbol_uses": true,
+      "allocation": [
+        {
+          "module": "quantum/eeconfig.asm",
+          "area": "XSEG",
+          "label_line": 565,
+          "ds_line": 566,
+          "size": "4"
+        }
+      ],
+      "references": [
+        {
+          "module": "quantum/eeconfig.asm",
+          "line": 565,
+          "text": "_eeconfig_update_kb_val_10000_295:",
+          "area": "XSEG"
+        },
+        {
+          "module": "quantum/eeconfig.asm",
+          "line": 922,
+          "text": "mov\tdptr,#_eeconfig_update_kb_val_10000_295",
+          "area": "CSEG"
+        },
+        {
+          "module": "quantum/eeconfig.asm",
+          "line": 935,
+          "text": "mov\tdptr,#_eeconfig_update_kb_val_10000_295",
+          "area": "CSEG"
+        }
+      ],
+      "entry": [
+        {
+          "line": 918,
+          "address": 362,
+          "op": "mov",
+          "args": "r7,dpl",
+          "bytes": "af82"
+        },
+        {
+          "line": 919,
+          "address": 364,
+          "op": "mov",
+          "args": "r6,dph",
+          "bytes": "ae83"
+        },
+        {
+          "line": 920,
+          "address": 366,
+          "op": "mov",
+          "args": "r5,b",
+          "bytes": "adf0"
+        },
+        {
+          "line": 921,
+          "address": 368,
+          "op": "mov",
+          "args": "r4,a",
+          "bytes": "fc"
+        },
+        {
+          "line": 922,
+          "address": 369,
+          "op": "mov",
+          "args": "dptr,#_eeconfig_update_kb_val_10000_295",
+          "bytes": "900001"
+        },
+        {
+          "line": 923,
+          "address": 372,
+          "op": "mov",
+          "args": "a,r7",
+          "bytes": "ef"
+        },
+        {
+          "line": 924,
+          "address": 373,
+          "op": "movx",
+          "args": "@dptr,a",
+          "bytes": "f0"
+        },
+        {
+          "line": 925,
+          "address": 374,
+          "op": "mov",
+          "args": "a,r6",
+          "bytes": "ee"
+        },
+        {
+          "line": 926,
+          "address": 375,
+          "op": "inc",
+          "args": "dptr",
+          "bytes": "a3"
+        },
+        {
+          "line": 927,
+          "address": 376,
+          "op": "movx",
+          "args": "@dptr,a",
+          "bytes": "f0"
+        },
+        {
+          "line": 928,
+          "address": 377,
+          "op": "mov",
+          "args": "a,r5",
+          "bytes": "ed"
+        },
+        {
+          "line": 929,
+          "address": 378,
+          "op": "inc",
+          "args": "dptr",
+          "bytes": "a3"
+        },
+        {
+          "line": 930,
+          "address": 379,
+          "op": "movx",
+          "args": "@dptr,a",
+          "bytes": "f0"
+        },
+        {
+          "line": 931,
+          "address": 380,
+          "op": "mov",
+          "args": "a,r4",
+          "bytes": "ec"
+        },
+        {
+          "line": 932,
+          "address": 381,
+          "op": "inc",
+          "args": "dptr",
+          "bytes": "a3"
+        },
+        {
+          "line": 933,
+          "address": 382,
+          "op": "movx",
+          "args": "@dptr,a",
+          "bytes": "f0"
+        },
+        {
+          "line": 935,
+          "address": 383,
+          "op": "mov",
+          "args": "dptr,#_eeconfig_update_kb_val_10000_295",
+          "bytes": "900001"
+        },
+        {
+          "line": 936,
+          "address": 386,
+          "op": "movx",
+          "args": "a,@dptr",
+          "bytes": "e0"
+        },
+        {
+          "line": 937,
+          "address": 387,
+          "op": "mov",
+          "args": "r4,a",
+          "bytes": "fc"
+        },
+        {
+          "line": 938,
+          "address": 388,
+          "op": "inc",
+          "args": "dptr",
+          "bytes": "a3"
+        },
+        {
+          "line": 939,
+          "address": 389,
+          "op": "movx",
+          "args": "a,@dptr",
+          "bytes": "e0"
+        },
+        {
+          "line": 940,
+          "address": 390,
+          "op": "mov",
+          "args": "r5,a",
+          "bytes": "fd"
+        },
+        {
+          "line": 941,
+          "address": 391,
+          "op": "inc",
+          "args": "dptr",
+          "bytes": "a3"
+        },
+        {
+          "line": 942,
+          "address": 392,
+          "op": "movx",
+          "args": "a,@dptr",
+          "bytes": "e0"
+        },
+        {
+          "line": 943,
+          "address": 393,
+          "op": "mov",
+          "args": "r6,a",
+          "bytes": "fe"
+        },
+        {
+          "line": 944,
+          "address": 394,
+          "op": "inc",
+          "args": "dptr",
+          "bytes": "a3"
+        },
+        {
+          "line": 945,
+          "address": 395,
+          "op": "movx",
+          "args": "a,@dptr",
+          "bytes": "e0"
+        },
+        {
+          "line": 946,
+          "address": 396,
+          "op": "mov",
+          "args": "r7,a",
+          "bytes": "ff"
+        }
+      ],
+      "boundary_state_replacement_only": [
+        "mov r7,a",
+        "mov r4,dpl",
+        "mov r5,dph",
+        "mov r6,b",
+        "mov a,r7",
+        "mov dptr,#(_eeconfig_update_kb_val_10000_295+0x0003)"
+      ],
+      "old_bytes": 35,
+      "replacement_bytes": 8,
+      "net_bytes": 27,
+      "qualified": false,
+      "boundary_state_replacement_bytes": 11,
+      "emitted_replacement": [
+        "mov r7,a",
+        "mov r4,dpl",
+        "mov r5,dph",
+        "mov r6,b",
+        "mov a,r7"
+      ],
+      "dptr_restore_elision": {
+        "admitted": true,
+        "prefix_endpoint_equivalent": false,
+        "prefix_possible_differences": [
+          "dpl",
+          "dph"
+        ],
+        "following_unchanged_overwrite": {
+          "line": 947,
+          "address": 397,
+          "op": "mov",
+          "args": "dptr,#_eeprom_update_dword_PARM_2",
+          "bytes": "900000"
+        },
+        "equivalence_point": "after following unchanged full DPTR overwrite",
+        "proof": "Same non-DPTR state; identical 0x90 writes both DPTR bytes without reading incoming DPTR",
+        "requires_irq_preserves_dptr": true,
+        "additional_object_saved_bytes": 3
+      }
+    },
+    {
+      "module": "quantum/eeconfig.asm",
+      "function": "_eeconfig_update_user",
+      "object": "_eeconfig_update_user_val_10000_299",
+      "width": 4,
+      "read_bytes": 4,
+      "complete_reload": true,
+      "private_unique_symbol_uses": true,
+      "allocation": [
+        {
+          "module": "quantum/eeconfig.asm",
+          "area": "XSEG",
+          "label_line": 567,
+          "ds_line": 568,
+          "size": "4"
+        }
+      ],
+      "references": [
+        {
+          "module": "quantum/eeconfig.asm",
+          "line": 567,
+          "text": "_eeconfig_update_user_val_10000_299:",
+          "area": "XSEG"
+        },
+        {
+          "module": "quantum/eeconfig.asm",
+          "line": 975,
+          "text": "mov\tdptr,#_eeconfig_update_user_val_10000_299",
+          "area": "CSEG"
+        },
+        {
+          "module": "quantum/eeconfig.asm",
+          "line": 988,
+          "text": "mov\tdptr,#_eeconfig_update_user_val_10000_299",
+          "area": "CSEG"
+        }
+      ],
+      "entry": [
+        {
+          "line": 971,
+          "address": 420,
+          "op": "mov",
+          "args": "r7,dpl",
+          "bytes": "af82"
+        },
+        {
+          "line": 972,
+          "address": 422,
+          "op": "mov",
+          "args": "r6,dph",
+          "bytes": "ae83"
+        },
+        {
+          "line": 973,
+          "address": 424,
+          "op": "mov",
+          "args": "r5,b",
+          "bytes": "adf0"
+        },
+        {
+          "line": 974,
+          "address": 426,
+          "op": "mov",
+          "args": "r4,a",
+          "bytes": "fc"
+        },
+        {
+          "line": 975,
+          "address": 427,
+          "op": "mov",
+          "args": "dptr,#_eeconfig_update_user_val_10000_299",
+          "bytes": "900005"
+        },
+        {
+          "line": 976,
+          "address": 430,
+          "op": "mov",
+          "args": "a,r7",
+          "bytes": "ef"
+        },
+        {
+          "line": 977,
+          "address": 431,
+          "op": "movx",
+          "args": "@dptr,a",
+          "bytes": "f0"
+        },
+        {
+          "line": 978,
+          "address": 432,
+          "op": "mov",
+          "args": "a,r6",
+          "bytes": "ee"
+        },
+        {
+          "line": 979,
+          "address": 433,
+          "op": "inc",
+          "args": "dptr",
+          "bytes": "a3"
+        },
+        {
+          "line": 980,
+          "address": 434,
+          "op": "movx",
+          "args": "@dptr,a",
+          "bytes": "f0"
+        },
+        {
+          "line": 981,
+          "address": 435,
+          "op": "mov",
+          "args": "a,r5",
+          "bytes": "ed"
+        },
+        {
+          "line": 982,
+          "address": 436,
+          "op": "inc",
+          "args": "dptr",
+          "bytes": "a3"
+        },
+        {
+          "line": 983,
+          "address": 437,
+          "op": "movx",
+          "args": "@dptr,a",
+          "bytes": "f0"
+        },
+        {
+          "line": 984,
+          "address": 438,
+          "op": "mov",
+          "args": "a,r4",
+          "bytes": "ec"
+        },
+        {
+          "line": 985,
+          "address": 439,
+          "op": "inc",
+          "args": "dptr",
+          "bytes": "a3"
+        },
+        {
+          "line": 986,
+          "address": 440,
+          "op": "movx",
+          "args": "@dptr,a",
+          "bytes": "f0"
+        },
+        {
+          "line": 988,
+          "address": 441,
+          "op": "mov",
+          "args": "dptr,#_eeconfig_update_user_val_10000_299",
+          "bytes": "900005"
+        },
+        {
+          "line": 989,
+          "address": 444,
+          "op": "movx",
+          "args": "a,@dptr",
+          "bytes": "e0"
+        },
+        {
+          "line": 990,
+          "address": 445,
+          "op": "mov",
+          "args": "r4,a",
+          "bytes": "fc"
+        },
+        {
+          "line": 991,
+          "address": 446,
+          "op": "inc",
+          "args": "dptr",
+          "bytes": "a3"
+        },
+        {
+          "line": 992,
+          "address": 447,
+          "op": "movx",
+          "args": "a,@dptr",
+          "bytes": "e0"
+        },
+        {
+          "line": 993,
+          "address": 448,
+          "op": "mov",
+          "args": "r5,a",
+          "bytes": "fd"
+        },
+        {
+          "line": 994,
+          "address": 449,
+          "op": "inc",
+          "args": "dptr",
+          "bytes": "a3"
+        },
+        {
+          "line": 995,
+          "address": 450,
+          "op": "movx",
+          "args": "a,@dptr",
+          "bytes": "e0"
+        },
+        {
+          "line": 996,
+          "address": 451,
+          "op": "mov",
+          "args": "r6,a",
+          "bytes": "fe"
+        },
+        {
+          "line": 997,
+          "address": 452,
+          "op": "inc",
+          "args": "dptr",
+          "bytes": "a3"
+        },
+        {
+          "line": 998,
+          "address": 453,
+          "op": "movx",
+          "args": "a,@dptr",
+          "bytes": "e0"
+        },
+        {
+          "line": 999,
+          "address": 454,
+          "op": "mov",
+          "args": "r7,a",
+          "bytes": "ff"
+        }
+      ],
+      "boundary_state_replacement_only": [
+        "mov r7,a",
+        "mov r4,dpl",
+        "mov r5,dph",
+        "mov r6,b",
+        "mov a,r7",
+        "mov dptr,#(_eeconfig_update_user_val_10000_299+0x0003)"
+      ],
+      "old_bytes": 35,
+      "replacement_bytes": 8,
+      "net_bytes": 27,
+      "qualified": false,
+      "boundary_state_replacement_bytes": 11,
+      "emitted_replacement": [
+        "mov r7,a",
+        "mov r4,dpl",
+        "mov r5,dph",
+        "mov r6,b",
+        "mov a,r7"
+      ],
+      "dptr_restore_elision": {
+        "admitted": true,
+        "prefix_endpoint_equivalent": false,
+        "prefix_possible_differences": [
+          "dpl",
+          "dph"
+        ],
+        "following_unchanged_overwrite": {
+          "line": 1000,
+          "address": 455,
+          "op": "mov",
+          "args": "dptr,#_eeprom_update_dword_PARM_2",
+          "bytes": "900000"
+        },
+        "equivalence_point": "after following unchanged full DPTR overwrite",
+        "proof": "Same non-DPTR state; identical 0x90 writes both DPTR bytes without reading incoming DPTR",
+        "requires_irq_preserves_dptr": true,
+        "additional_object_saved_bytes": 3
+      }
+    },
+    {
+      "module": "quantum/logging/print.asm",
+      "function": "_print_set_sendchar",
+      "object": "_print_set_sendchar_send_10000_6",
+      "width": 2,
+      "read_bytes": 2,
+      "complete_reload": true,
+      "private_unique_symbol_uses": true,
+      "allocation": [
+        {
+          "module": "quantum/logging/print.asm",
+          "area": "XSEG",
+          "label_line": 55,
+          "ds_line": 56,
+          "size": "2"
+        }
+      ],
+      "references": [
+        {
+          "module": "quantum/logging/print.asm",
+          "line": 55,
+          "text": "_print_set_sendchar_send_10000_6:",
+          "area": "XSEG"
+        },
+        {
+          "module": "quantum/logging/print.asm",
+          "line": 127,
+          "text": "mov\tdptr,#_print_set_sendchar_send_10000_6",
+          "area": "CSEG"
+        },
+        {
+          "module": "quantum/logging/print.asm",
+          "line": 133,
+          "text": "mov\tdptr,#_print_set_sendchar_send_10000_6",
+          "area": "CSEG"
+        }
+      ],
+      "entry": [
+        {
+          "line": 125,
+          "address": 4,
+          "op": "mov",
+          "args": "r7,dph",
+          "bytes": "af83"
+        },
+        {
+          "line": 126,
+          "address": 6,
+          "op": "mov",
+          "args": "a,dpl",
+          "bytes": "e582"
+        },
+        {
+          "line": 127,
+          "address": 8,
+          "op": "mov",
+          "args": "dptr,#_print_set_sendchar_send_10000_6",
+          "bytes": "900000"
+        },
+        {
+          "line": 128,
+          "address": 11,
+          "op": "movx",
+          "args": "@dptr,a",
+          "bytes": "f0"
+        },
+        {
+          "line": 129,
+          "address": 12,
+          "op": "mov",
+          "args": "a,r7",
+          "bytes": "ef"
+        },
+        {
+          "line": 130,
+          "address": 13,
+          "op": "inc",
+          "args": "dptr",
+          "bytes": "a3"
+        },
+        {
+          "line": 131,
+          "address": 14,
+          "op": "movx",
+          "args": "@dptr,a",
+          "bytes": "f0"
+        },
+        {
+          "line": 133,
+          "address": 15,
+          "op": "mov",
+          "args": "dptr,#_print_set_sendchar_send_10000_6",
+          "bytes": "900000"
+        },
+        {
+          "line": 134,
+          "address": 18,
+          "op": "movx",
+          "args": "a,@dptr",
+          "bytes": "e0"
+        },
+        {
+          "line": 135,
+          "address": 19,
+          "op": "mov",
+          "args": "r6,a",
+          "bytes": "fe"
+        },
+        {
+          "line": 136,
+          "address": 20,
+          "op": "inc",
+          "args": "dptr",
+          "bytes": "a3"
+        },
+        {
+          "line": 137,
+          "address": 21,
+          "op": "movx",
+          "args": "a,@dptr",
+          "bytes": "e0"
+        },
+        {
+          "line": 138,
+          "address": 22,
+          "op": "mov",
+          "args": "r7,a",
+          "bytes": "ff"
+        }
+      ],
+      "boundary_state_replacement_only": [
+        "mov r6,dpl",
+        "mov r7,dph",
+        "mov a,r7",
+        "mov dptr,#(_print_set_sendchar_send_10000_6+0x0001)"
+      ],
+      "old_bytes": 19,
+      "replacement_bytes": 5,
+      "net_bytes": 14,
+      "qualified": false,
+      "boundary_state_replacement_bytes": 8,
+      "emitted_replacement": [
+        "mov r6,dpl",
+        "mov r7,dph",
+        "mov a,r7"
+      ],
+      "dptr_restore_elision": {
+        "admitted": true,
+        "prefix_endpoint_equivalent": false,
+        "prefix_possible_differences": [
+          "dpl",
+          "dph"
+        ],
+        "following_unchanged_overwrite": {
+          "line": 139,
+          "address": 23,
+          "op": "mov",
+          "args": "dptr,#_func",
+          "bytes": "900000"
+        },
+        "equivalence_point": "after following unchanged full DPTR overwrite",
+        "proof": "Same non-DPTR state; identical 0x90 writes both DPTR bytes without reading incoming DPTR",
+        "requires_irq_preserves_dptr": true,
+        "additional_object_saved_bytes": 3
+      }
+    },
+    {
+      "module": "quantum/quantum.asm",
+      "function": "_get_record_keycode",
+      "object": "_get_record_keycode_record_argument_10000_726",
+      "width": 2,
+      "read_bytes": 2,
+      "complete_reload": true,
+      "private_unique_symbol_uses": true,
+      "allocation": [
+        {
+          "module": "quantum/quantum.asm",
+          "area": "XSEG",
+          "label_line": 603,
+          "ds_line": 604,
+          "size": "2"
+        }
+      ],
+      "references": [
+        {
+          "module": "quantum/quantum.asm",
+          "line": 603,
+          "text": "_get_record_keycode_record_argument_10000_726:",
+          "area": "XSEG"
+        },
+        {
+          "module": "quantum/quantum.asm",
+          "line": 937,
+          "text": "mov\tdptr,#_get_record_keycode_record_argument_10000_726",
+          "area": "CSEG"
+        },
+        {
+          "module": "quantum/quantum.asm",
+          "line": 943,
+          "text": "mov\tdptr,#_get_record_keycode_record_argument_10000_726",
+          "area": "CSEG"
+        }
+      ],
+      "entry": [
+        {
+          "line": 935,
+          "address": 237,
+          "op": "mov",
+          "args": "r7,dph",
+          "bytes": "af83"
+        },
+        {
+          "line": 936,
+          "address": 239,
+          "op": "mov",
+          "args": "a,dpl",
+          "bytes": "e582"
+        },
+        {
+          "line": 937,
+          "address": 241,
+          "op": "mov",
+          "args": "dptr,#_get_record_keycode_record_argument_10000_726",
+          "bytes": "900005"
+        },
+        {
+          "line": 938,
+          "address": 244,
+          "op": "movx",
+          "args": "@dptr,a",
+          "bytes": "f0"
+        },
+        {
+          "line": 939,
+          "address": 245,
+          "op": "mov",
+          "args": "a,r7",
+          "bytes": "ef"
+        },
+        {
+          "line": 940,
+          "address": 246,
+          "op": "inc",
+          "args": "dptr",
+          "bytes": "a3"
+        },
+        {
+          "line": 941,
+          "address": 247,
+          "op": "movx",
+          "args": "@dptr,a",
+          "bytes": "f0"
+        },
+        {
+          "line": 943,
+          "address": 248,
+          "op": "mov",
+          "args": "dptr,#_get_record_keycode_record_argument_10000_726",
+          "bytes": "900005"
+        },
+        {
+          "line": 944,
+          "address": 251,
+          "op": "movx",
+          "args": "a,@dptr",
+          "bytes": "e0"
+        },
+        {
+          "line": 945,
+          "address": 252,
+          "op": "mov",
+          "args": "r6,a",
+          "bytes": "fe"
+        },
+        {
+          "line": 946,
+          "address": 253,
+          "op": "inc",
+          "args": "dptr",
+          "bytes": "a3"
+        },
+        {
+          "line": 947,
+          "address": 254,
+          "op": "movx",
+          "args": "a,@dptr",
+          "bytes": "e0"
+        },
+        {
+          "line": 948,
+          "address": 255,
+          "op": "mov",
+          "args": "r7,a",
+          "bytes": "ff"
+        }
+      ],
+      "boundary_state_replacement_only": [
+        "mov r6,dpl",
+        "mov r7,dph",
+        "mov a,r7",
+        "mov dptr,#(_get_record_keycode_record_argument_10000_726+0x0001)"
+      ],
+      "old_bytes": 19,
+      "replacement_bytes": 8,
+      "net_bytes": 11,
+      "qualified": false,
+      "boundary_state_replacement_bytes": 8,
+      "emitted_replacement": [
+        "mov r6,dpl",
+        "mov r7,dph",
+        "mov a,r7",
+        "mov dptr,#(_get_record_keycode_record_argument_10000_726+0x0001)"
+      ],
+      "dptr_restore_elision": {
+        "admitted": false,
+        "prefix_endpoint_equivalent": true,
+        "prefix_possible_differences": [],
+        "following_unchanged_overwrite": null,
+        "equivalence_point": "prefix endpoint",
+        "proof": "Original symbolic boundary-state proof",
+        "requires_irq_preserves_dptr": true,
+        "additional_object_saved_bytes": 0
+      }
+    },
+    {
+      "module": "quantum/quantum.asm",
+      "function": "_pre_process_record_quantum",
+      "object": "_pre_process_record_quantum_record_argument_10000_732",
+      "width": 2,
+      "read_bytes": 2,
+      "complete_reload": true,
+      "private_unique_symbol_uses": true,
+      "allocation": [
+        {
+          "module": "quantum/quantum.asm",
+          "area": "XSEG",
+          "label_line": 605,
+          "ds_line": 606,
+          "size": "2"
+        }
+      ],
+      "references": [
+        {
+          "module": "quantum/quantum.asm",
+          "line": 605,
+          "text": "_pre_process_record_quantum_record_argument_10000_732:",
+          "area": "XSEG"
+        },
+        {
+          "module": "quantum/quantum.asm",
+          "line": 1025,
+          "text": "mov\tdptr,#_pre_process_record_quantum_record_argument_10000_732",
+          "area": "CSEG"
+        },
+        {
+          "module": "quantum/quantum.asm",
+          "line": 1031,
+          "text": "mov\tdptr,#_pre_process_record_quantum_record_argument_10000_732",
+          "area": "CSEG"
+        }
+      ],
+      "entry": [
+        {
+          "line": 1023,
+          "address": 340,
+          "op": "mov",
+          "args": "r7,dph",
+          "bytes": "af83"
+        },
+        {
+          "line": 1024,
+          "address": 342,
+          "op": "mov",
+          "args": "a,dpl",
+          "bytes": "e582"
+        },
+        {
+          "line": 1025,
+          "address": 344,
+          "op": "mov",
+          "args": "dptr,#_pre_process_record_quantum_record_argument_10000_732",
+          "bytes": "900007"
+        },
+        {
+          "line": 1026,
+          "address": 347,
+          "op": "movx",
+          "args": "@dptr,a",
+          "bytes": "f0"
+        },
+        {
+          "line": 1027,
+          "address": 348,
+          "op": "mov",
+          "args": "a,r7",
+          "bytes": "ef"
+        },
+        {
+          "line": 1028,
+          "address": 349,
+          "op": "inc",
+          "args": "dptr",
+          "bytes": "a3"
+        },
+        {
+          "line": 1029,
+          "address": 350,
+          "op": "movx",
+          "args": "@dptr,a",
+          "bytes": "f0"
+        },
+        {
+          "line": 1031,
+          "address": 351,
+          "op": "mov",
+          "args": "dptr,#_pre_process_record_quantum_record_argument_10000_732",
+          "bytes": "900007"
+        },
+        {
+          "line": 1032,
+          "address": 354,
+          "op": "movx",
+          "args": "a,@dptr",
+          "bytes": "e0"
+        },
+        {
+          "line": 1033,
+          "address": 355,
+          "op": "mov",
+          "args": "r6,a",
+          "bytes": "fe"
+        },
+        {
+          "line": 1034,
+          "address": 356,
+          "op": "inc",
+          "args": "dptr",
+          "bytes": "a3"
+        },
+        {
+          "line": 1035,
+          "address": 357,
+          "op": "movx",
+          "args": "a,@dptr",
+          "bytes": "e0"
+        },
+        {
+          "line": 1036,
+          "address": 358,
+          "op": "mov",
+          "args": "r7,a",
+          "bytes": "ff"
+        }
+      ],
+      "boundary_state_replacement_only": [
+        "mov r6,dpl",
+        "mov r7,dph",
+        "mov a,r7",
+        "mov dptr,#(_pre_process_record_quantum_record_argument_10000_732+0x0001)"
+      ],
+      "old_bytes": 19,
+      "replacement_bytes": 5,
+      "net_bytes": 14,
+      "qualified": false,
+      "boundary_state_replacement_bytes": 8,
+      "emitted_replacement": [
+        "mov r6,dpl",
+        "mov r7,dph",
+        "mov a,r7"
+      ],
+      "dptr_restore_elision": {
+        "admitted": true,
+        "prefix_endpoint_equivalent": false,
+        "prefix_possible_differences": [
+          "dpl",
+          "dph"
+        ],
+        "following_unchanged_overwrite": {
+          "line": 1038,
+          "address": 359,
+          "op": "mov",
+          "args": "dptr,#_get_record_keycode_PARM_2",
+          "bytes": "900004"
+        },
+        "equivalence_point": "after following unchanged full DPTR overwrite",
+        "proof": "Same non-DPTR state; identical 0x90 writes both DPTR bytes without reading incoming DPTR",
+        "requires_irq_preserves_dptr": true,
+        "additional_object_saved_bytes": 3
+      }
+    }
+  ],
+  "rejected": [
+    {
+      "module": "ak820_autoshift.asm",
+      "function": "_as_emit",
+      "reason": "Source inline assembly has no object-alias proof"
+    },
+    {
+      "module": "ak820_autoshift.asm",
+      "function": "_ak820_autoshift_process",
+      "reason": "Private allocation has other references/address uses"
+    },
+    {
+      "module": "ak820_combo.asm",
+      "function": "_ak820_combo_process",
+      "reason": "Private allocation has other references/address uses"
+    },
+    {
+      "module": "ak820_flash.asm",
+      "function": "_flash_operation",
+      "reason": "Hardware/IRQ/boot or mixed-ABI scope excluded"
+    },
+    {
+      "module": "ak820_flash.asm",
+      "function": "_ak820_flash_erase",
+      "reason": "Hardware/IRQ/boot or mixed-ABI scope excluded"
+    },
+    {
+      "module": "ak820_key_override.asm",
+      "function": "_ak820_key_override_valid",
+      "reason": "Source inline assembly has no object-alias proof"
+    },
+    {
+      "module": "ak820_nvm.asm",
+      "function": "_ak820_nvm_diagnostic",
+      "reason": "Hardware/IRQ/boot or mixed-ABI scope excluded"
+    },
+    {
+      "module": "ak820_nvm.asm",
+      "function": "_write_page",
+      "reason": "Hardware/IRQ/boot or mixed-ABI scope excluded"
+    },
+    {
+      "module": "ak820_tap_dance.asm",
+      "function": "_ak820_tap_dance_valid",
+      "reason": "Source inline assembly has no object-alias proof"
+    },
+    {
+      "module": "ak820_tapping.asm",
+      "function": "_ak820_tapping_discard",
+      "reason": "Source inline assembly has no object-alias proof"
+    },
+    {
+      "module": "ak820_tapping.asm",
+      "function": "_ak820_tapping_before",
+      "reason": "Private allocation has other references/address uses"
+    },
+    {
+      "module": "ch555_ak820.asm",
+      "function": "_send_extra",
+      "reason": "Hardware/IRQ/boot or mixed-ABI scope excluded"
+    },
+    {
+      "module": "ch555_ak820.asm",
+      "function": "_ak820_host_send_keyboard",
+      "reason": "Hardware/IRQ/boot or mixed-ABI scope excluded"
+    },
+    {
+      "module": "ch555_ak820.asm",
+      "function": "_ak820_host_send_extra",
+      "reason": "Hardware/IRQ/boot or mixed-ABI scope excluded"
+    },
+    {
+      "module": "ch555_ak820.asm",
+      "function": "_raw_hid_send",
+      "reason": "Hardware/IRQ/boot or mixed-ABI scope excluded"
+    },
+    {
+      "module": "eeprom_driver.asm",
+      "function": "_eeprom_write_byte",
+      "reason": "Hardware/IRQ/boot or mixed-ABI scope excluded"
+    },
+    {
+      "module": "eeprom_driver.asm",
+      "function": "_eeprom_write_word",
+      "reason": "Hardware/IRQ/boot or mixed-ABI scope excluded"
+    },
+    {
+      "module": "eeprom_driver.asm",
+      "function": "_eeprom_write_dword",
+      "reason": "Hardware/IRQ/boot or mixed-ABI scope excluded"
+    },
+    {
+      "module": "eeprom_driver.asm",
+      "function": "_eeprom_update_word",
+      "reason": "Hardware/IRQ/boot or mixed-ABI scope excluded"
+    },
+    {
+      "module": "eeprom_driver.asm",
+      "function": "_eeprom_update_dword",
+      "reason": "Hardware/IRQ/boot or mixed-ABI scope excluded"
+    },
+    {
+      "module": "quantum/action.asm",
+      "function": "_process_record",
+      "reason": "Source inline assembly has no object-alias proof"
+    },
+    {
+      "module": "quantum/action.asm",
+      "function": "_process_record_handler",
+      "reason": "Source inline assembly has no object-alias proof"
+    },
+    {
+      "module": "quantum/dynamic_keymap.asm",
+      "function": "_alt_repeat_valid",
+      "reason": "Private allocation has other references/address uses"
+    },
+    {
+      "module": "quantum/dynamic_keymap.asm",
+      "function": "_dynamic_keymap_set_buffer",
+      "reason": "Private allocation has other references/address uses"
+    },
+    {
+      "module": "quantum/quantum.asm",
+      "function": "_register_code16",
+      "reason": "Private allocation has other references/address uses"
+    },
+    {
+      "module": "quantum/quantum.asm",
+      "function": "_unregister_code16",
+      "reason": "Private allocation has other references/address uses"
+    },
+    {
+      "module": "quantum/repeat_key.asm",
+      "function": "_repeat_key_invoke",
+      "reason": "Source inline assembly has no object-alias proof"
+    },
+    {
+      "module": "quantum/repeat_key.asm",
+      "function": "_alt_repeat_key_invoke",
+      "reason": "Source inline assembly has no object-alias proof"
+    },
+    {
+      "module": "quantum/via.asm",
+      "function": "_via_set_layout_options",
+      "reason": "Source inline assembly has no object-alias proof"
+    },
+    {
+      "module": "quantum/via.asm",
+      "function": "_raw_hid_receive_kb",
+      "reason": "Source inline assembly has no object-alias proof"
+    },
+    {
+      "module": "quantum/vial.asm",
+      "function": "_vial_keycode_event",
+      "reason": "Private allocation has other references/address uses"
+    }
+  ],
+  "nominal_object_saved_bytes": 215,
+  "extra_stack_bytes": 0,
+  "postlink_qualified": true,
+  "hardware_qualified": false,
+  "linked_saved_bytes": null,
+  "assembled_objects": {
+    ".build/plus07/final/obj_ajazz_ak820_vial/src/default_keyboard.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "27d8e8b4e3b8910fc6c6bed2527846a743090d0ac66515708caf373327978456",
+      "output_rel_sha256": "27d8e8b4e3b8910fc6c6bed2527846a743090d0ac66515708caf373327978456",
+      "output_lst_sha256": "b040eb87b2b613cb18c8e481d471ee9611b1b7aba831680dadc232ad5f2add44"
+    },
+    "ak820_autoshift.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "9c084d45e84f48bf19fb84a5236193a9ed83f9c70ce17efee472a3bfdfaa724a",
+      "output_rel_sha256": "9c084d45e84f48bf19fb84a5236193a9ed83f9c70ce17efee472a3bfdfaa724a",
+      "output_lst_sha256": "68c89d5948fda87e3b0bc11d99155f247f592fc09adc09c50ff08d36afb66183"
+    },
+    "ak820_board.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "30e17fa6ee9ed7cf1b6c3495681b4a806cd242d4d810686291da10ffcbca7d4e",
+      "output_rel_sha256": "30e17fa6ee9ed7cf1b6c3495681b4a806cd242d4d810686291da10ffcbca7d4e",
+      "output_lst_sha256": "9b988ae7950e7ae2a11e79f2f946c569ea9e18c02d8566c79f96d176db977b8f"
+    },
+    "ak820_boot.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "06368f6d6aea78c2c5c95468be661c98f9d9cd8c76e8c77d9507e368649e758f",
+      "output_rel_sha256": "06368f6d6aea78c2c5c95468be661c98f9d9cd8c76e8c77d9507e368649e758f",
+      "output_lst_sha256": "2cea74ffd21a6c51e1082c0b25160da03e3574fd7397582e8d92b0c987b248af"
+    },
+    "ak820_combo.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "01f13a9e564f2457c48c0be5651319306b3d591b4e315327e0685a88013fa534",
+      "output_rel_sha256": "01f13a9e564f2457c48c0be5651319306b3d591b4e315327e0685a88013fa534",
+      "output_lst_sha256": "e2fa04fb6d423080ab0751c463ea1abbb0e80f739a190f0684ec25c4d78c6935"
+    },
+    "ak820_crc.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "144bf474c9e2111968032845e8501b020d72821cfb2cb043531b9862dd6476a7",
+      "output_rel_sha256": "144bf474c9e2111968032845e8501b020d72821cfb2cb043531b9862dd6476a7",
+      "output_lst_sha256": "63ca9726110b0a5fe047716ae41b6e2dcbcc9859f7ccd1cd0ea4ad894c8ae047"
+    },
+    "ak820_dynamic_macro.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "2e3b53c23ad92f2358c2fb158c24ae4b7925bfccb0f7a33cbe595364961f40cb",
+      "output_rel_sha256": "2e3b53c23ad92f2358c2fb158c24ae4b7925bfccb0f7a33cbe595364961f40cb",
+      "output_lst_sha256": "3e69185f04926cf2a5740a7a25612741a46da359e90619a8375e46157897cf40"
+    },
+    "ak820_flash.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "d7332576b961a5c10e6731adbac4c7b583c3282224c95660ff2111974844082a",
+      "output_rel_sha256": "d7332576b961a5c10e6731adbac4c7b583c3282224c95660ff2111974844082a",
+      "output_lst_sha256": "4945b5844876b7243c559f946fbdf1e5b0ec284c6ff8dd8e374420f3e6873ca6"
+    },
+    "ak820_indicators.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "867deee39d24c7a02723fe2d71fc4e5c82d801044a0a1bf180fada88d2b94fa0",
+      "output_rel_sha256": "867deee39d24c7a02723fe2d71fc4e5c82d801044a0a1bf180fada88d2b94fa0",
+      "output_lst_sha256": "050501b33ec2b6398b1614346d0bf7e6cdd3173c3e6b002074a6dd366a6bca5d"
+    },
+    "ak820_key_override.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "0398bff1e9290d9b4e593fce4b24fa5aa3b863d7246593c2bdffa65801b965b8",
+      "output_rel_sha256": "0398bff1e9290d9b4e593fce4b24fa5aa3b863d7246593c2bdffa65801b965b8",
+      "output_lst_sha256": "8f88c57c3126c46adf2cd794c132ec4702650c309fd856508e0a9372df21c053"
+    },
+    "ak820_keymap_words.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "c00bc670a66f0e6ff19033018b269609566e7f36be51a76947897e8384e0169d",
+      "output_rel_sha256": "c00bc670a66f0e6ff19033018b269609566e7f36be51a76947897e8384e0169d",
+      "output_lst_sha256": "44131e38adb26ba51c4f51ca6ecaccda6126a66a07db859d138defa7ea15c039"
+    },
+    "ak820_leader.asm": {
+      "object_saved_bytes": 11,
+      "input_rel_sha256": "4b7f7eabe6623bc4127c84ab771af05c5b1ace6e6ceb691ac0233cab6b58a1b2",
+      "output_rel_sha256": "9e69a886c2f72265f1932145e24b1328d08278acda9416c80e6d0b795a7abc2f",
+      "output_lst_sha256": "dda2cd1a904972cfd6d90dba6011dcc2dc469161705ee7c026cca4d81544639e"
+    },
+    "ak820_macro.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "3da37224a4a137e881bba1fac9818e6a5140ad4d9a45dbe1962b333b7bda93b4",
+      "output_rel_sha256": "3da37224a4a137e881bba1fac9818e6a5140ad4d9a45dbe1962b333b7bda93b4",
+      "output_lst_sha256": "c3b0453105957a725d442d3a06acd167d119e80dea2664c1e3a162fbb2d65da0"
+    },
+    "ak820_nvm.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "07da283b6a796145ed2d1c6e432b38105f6a7048fb09ae85dda5feb5eb123adb",
+      "output_rel_sha256": "07da283b6a796145ed2d1c6e432b38105f6a7048fb09ae85dda5feb5eb123adb",
+      "output_lst_sha256": "0ca16b3b9f51b7073eacba039f71e50750b11a65809f61a5dca6bdb31704eac4"
+    },
+    "ak820_nvm_read_block.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "b0a99dea58de92f5b4b5b9a2ab905c3544090b4cd8d0eb12a1f45e6aea6b8851",
+      "output_rel_sha256": "b0a99dea58de92f5b4b5b9a2ab905c3544090b4cd8d0eb12a1f45e6aea6b8851",
+      "output_lst_sha256": "2139885f65d684955251eb78ca7c89f0ed86903bf1caf917f419a79cda988444"
+    },
+    "ak820_nvm_update_block.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "c96d8c8096da06636069a3f50e3a02f9bfd147feeabd555930311cdab6310e8a",
+      "output_rel_sha256": "c96d8c8096da06636069a3f50e3a02f9bfd147feeabd555930311cdab6310e8a",
+      "output_lst_sha256": "47c29f88d1dbaaec36e4c292680cb424533b84505d98dada58c1248322bc64ad"
+    },
+    "ak820_oneshot.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "e387c002278042de4c4ee5bc1a396866c2ebbcdb3a0c9a25f95d8629f74de763",
+      "output_rel_sha256": "e387c002278042de4c4ee5bc1a396866c2ebbcdb3a0c9a25f95d8629f74de763",
+      "output_lst_sha256": "eac81e17ff83eb026b2fbb6951b0f9f1e2b900839f10edbad191e1272cab17a8"
+    },
+    "ak820_os_indicators.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "49cb16afce867e2d59bfeca0ed568d5aec2700c58b23d2f3cd3fdb45d1deb2f6",
+      "output_rel_sha256": "49cb16afce867e2d59bfeca0ed568d5aec2700c58b23d2f3cd3fdb45d1deb2f6",
+      "output_lst_sha256": "0c421eb36ce62c5a4d1ef2016e646b52eb16eebcf5720a91733479523933e154"
+    },
+    "ak820_rgb_shared.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "6bccf02dce8a52ab53a6c77f4dbbd7d168b5ac29b8a7a088c4547c87d3a8a17e",
+      "output_rel_sha256": "6bccf02dce8a52ab53a6c77f4dbbd7d168b5ac29b8a7a088c4547c87d3a8a17e",
+      "output_lst_sha256": "36f0a8c72f3dcaa080e1c56934dd278e6c6c150c94b2b04e1d1e9af0f38b45bd"
+    },
+    "ak820_settings.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "eebe54808098c43231b7ea688f16cd3b49371408df87de70020dec946ef7d35c",
+      "output_rel_sha256": "eebe54808098c43231b7ea688f16cd3b49371408df87de70020dec946ef7d35c",
+      "output_lst_sha256": "e0dce4d8060d2c4549b97dd8a997390747fb7c618dc09eadf856a24fe22682ab"
+    },
+    "ak820_startup.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "1e7b525eb49da8e22873ea2918cf8b58151692dbf53a35adfb6b0ee7d8c0c63f",
+      "output_rel_sha256": "1e7b525eb49da8e22873ea2918cf8b58151692dbf53a35adfb6b0ee7d8c0c63f",
+      "output_lst_sha256": "bd7ddb19c0efc81e4a97a4108c7f18d025f5467cf605976efd65ba9d277c7c21"
+    },
+    "ak820_tap_dance.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "37287e462dbcbb9b2a01b57efd3abd64b634840eff1f65efb44b3fb8dade4728",
+      "output_rel_sha256": "37287e462dbcbb9b2a01b57efd3abd64b634840eff1f65efb44b3fb8dade4728",
+      "output_lst_sha256": "e192024ac5aa9cb87e8323f7329ddded026a5d4008e863739c3ab2ea5ccdfac2"
+    },
+    "ak820_tapping.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "0ee28f32d03e6e0fb804bffae3214ef1aab800838bc640a57c920f4fb9de3741",
+      "output_rel_sha256": "0ee28f32d03e6e0fb804bffae3214ef1aab800838bc640a57c920f4fb9de3741",
+      "output_lst_sha256": "d09c787e27931e91c88e17e1daedcc3389aa35ba3097f790e149e6d71e0802a3"
+    },
+    "ak820_timer.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "f3963f0c63f55ef93b7d92f8caf1d761a4070cb74dff86a08f11a8822be15a58",
+      "output_rel_sha256": "f3963f0c63f55ef93b7d92f8caf1d761a4070cb74dff86a08f11a8822be15a58",
+      "output_lst_sha256": "f21faa3683bb6bc8afa01eb031930c2958a31443d45695ef0398452ea63970ac"
+    },
+    "ch555_ak820.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "3d0cc28a91e13da06dc2c64346a02ea9eebad83fc730a582f0a6ed357d9e1ead",
+      "output_rel_sha256": "3d0cc28a91e13da06dc2c64346a02ea9eebad83fc730a582f0a6ed357d9e1ead",
+      "output_lst_sha256": "c1a51a444ec0275e99605f08e2bd3d121f80c690c90a53de88da67308a33aaa0"
+    },
+    "eeprom_driver.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "f78da9faaf70c57d7c6e8f37cff50195603846430b150496620e6ab24c62a0ce",
+      "output_rel_sha256": "f78da9faaf70c57d7c6e8f37cff50195603846430b150496620e6ab24c62a0ce",
+      "output_lst_sha256": "29230f8e114fd34804cdd55488f26e97787dbac5f14fdc1412db79fc0f5821a4"
+    },
+    "keyboards/ajazz/ak820/ak820_mousekey.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "f3e61f9601d457c875f14f2dd1ebc3265a5145d16635692988591bf64612cb30",
+      "output_rel_sha256": "f3e61f9601d457c875f14f2dd1ebc3265a5145d16635692988591bf64612cb30",
+      "output_lst_sha256": "03008c512bf8a7549ea25ae98047e542bf2f1e9eebf9e69952427a2dfc5c51d3"
+    },
+    "keyboards/ajazz/ak820/ak820_rgb.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "aeccf170728eeb4e5e9f7eb5ce4654f69294288fba6140a6c827d5482f4915e2",
+      "output_rel_sha256": "aeccf170728eeb4e5e9f7eb5ce4654f69294288fba6140a6c827d5482f4915e2",
+      "output_lst_sha256": "de939936b5773724f4b7939582eef0f400ff254e8083bab2b4572c5d31b2051e"
+    },
+    "lib/ch555/gpio.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "71f1f461cbe804843d3085d16d0861a44a0e008f7b294c31e4cda250e5880d33",
+      "output_rel_sha256": "71f1f461cbe804843d3085d16d0861a44a0e008f7b294c31e4cda250e5880d33",
+      "output_lst_sha256": "16eecdeaa8c831a2b90a7f8466f5b584cc5fbede0e3521a97e2b78981533e8a5"
+    },
+    "lib/ch555/hal.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "7cd0626515d0cb16cc050ea1776f65f19fec76093b60e7dd46c236a61fd6df79",
+      "output_rel_sha256": "7cd0626515d0cb16cc050ea1776f65f19fec76093b60e7dd46c236a61fd6df79",
+      "output_lst_sha256": "d8577d6ece97a7921424bcd33eb647487fa3d9c90cf01b958d3b0c782c10cd82"
+    },
+    "matrix.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "ed10f034fd4c94eae4dc6be94074c2f9aaf63c482b21edcdf4240618537ca35c",
+      "output_rel_sha256": "ed10f034fd4c94eae4dc6be94074c2f9aaf63c482b21edcdf4240618537ca35c",
+      "output_lst_sha256": "37dd8fac2d09a9c59438d471e6cfabd0e7ce29d9843e52f5a6e312ed0616a26d"
+    },
+    "platforms/mcs51/hardware_id.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "f086e96eefdf76ff99e91fdc364e82a3d8d1baa0c8e0fd20fb057158dcf6a0d5",
+      "output_rel_sha256": "f086e96eefdf76ff99e91fdc364e82a3d8d1baa0c8e0fd20fb057158dcf6a0d5",
+      "output_lst_sha256": "91db2aa6c07bd28d477d725b1b22591e0e1b09639f7c7cbea7f0f93e200545d8"
+    },
+    "platforms/mcs51/platform.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "d61df2d742f1502778c7b569fadeac81c132aea63a6b4cb74dfa44b6431fb4cd",
+      "output_rel_sha256": "d61df2d742f1502778c7b569fadeac81c132aea63a6b4cb74dfa44b6431fb4cd",
+      "output_lst_sha256": "bd8184d735c575f0d269ffff0c9883661fdeacac3ef2131819efdab91cf74de3"
+    },
+    "platforms/mcs51/suspend.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "fb36e7669085dca07e2e21106adf88390103a9e6c0e5de45dba7f35d43a29771",
+      "output_rel_sha256": "fb36e7669085dca07e2e21106adf88390103a9e6c0e5de45dba7f35d43a29771",
+      "output_lst_sha256": "47712dcb9d006d6b075dabacf5c2599d00b184cf96d3aee4c7244cdc3e65c040"
+    },
+    "platforms/suspend.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "398071521eca62251c7b7c3bd961032406ed2595a958d7056a074ea515e0e206",
+      "output_rel_sha256": "398071521eca62251c7b7c3bd961032406ed2595a958d7056a074ea515e0e206",
+      "output_lst_sha256": "bb57dbe6c0d7dd34d237595f2b30a405ed227c4bd2dc8f14d22290289cda8343"
+    },
+    "platforms/synchronization_util.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "c3af1a64e879bdcaeea8b1057e3f80275073a5d945702569d2aa34af4555d81b",
+      "output_rel_sha256": "c3af1a64e879bdcaeea8b1057e3f80275073a5d945702569d2aa34af4555d81b",
+      "output_lst_sha256": "7974f27add743054b551446984c25115173d2bb2cb278d089d6ae10783e2956f"
+    },
+    "platforms/timer.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "0cc1ae028bbc2f9ef89eb763c48c4fde5c6a9421b20eb34379d9ee2d4f603998",
+      "output_rel_sha256": "0cc1ae028bbc2f9ef89eb763c48c4fde5c6a9421b20eb34379d9ee2d4f603998",
+      "output_lst_sha256": "4aa50972477a412963ee511527d45155d5e393a220fd7dfdb5c36a42b2117bde"
+    },
+    "protocol/ch555/usb_ak820.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "ff59ed84e931bb7cdbe4740cb8cc0b67440b74635779806be45206a0733eaebc",
+      "output_rel_sha256": "ff59ed84e931bb7cdbe4740cb8cc0b67440b74635779806be45206a0733eaebc",
+      "output_lst_sha256": "74fa3296dcada3dc97074228c4d52c1895286b7507b0bff5e86215840d94e345"
+    },
+    "protocol/ch555/usb_util.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "37504f1ef489e0a5b7072cb13d732daa4b715fc650f6d56c122c74eb29ae734e",
+      "output_rel_sha256": "37504f1ef489e0a5b7072cb13d732daa4b715fc650f6d56c122c74eb29ae734e",
+      "output_lst_sha256": "d7c487e93f96af0eeec251d29306ee8f2be7214b1a1d50183eb0d929f954953a"
+    },
+    "protocol/host.asm": {
+      "object_saved_bytes": 19,
+      "input_rel_sha256": "46d0b2031d37a95d05a83ea5232a1cab0b2d487026cd0da64e1d02e481e4f6c6",
+      "output_rel_sha256": "b0dc0bf3407288421a739c0267b3c0287579044be1fe0cf12bad50f875b890c2",
+      "output_lst_sha256": "28da4d09f6e4ea863f0d55506ae5b777021ce03f3db77308ce612ea19d63d16e"
+    },
+    "protocol/report.asm": {
+      "object_saved_bytes": 92,
+      "input_rel_sha256": "08b9f5c1f2c7d1271aede889d821f1db56cad3fa39863c96769b131eba34bf53",
+      "output_rel_sha256": "bb60237f20e8da7b2279b5b5c2b289961e1b65bc71d6128ad581a10c238b2058",
+      "output_lst_sha256": "75b0f731e7c74494384c6c13ba3009b7bd7a37ae6d27b805d315e0203e69fd11"
+    },
+    "protocol/usb_device_state.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "3536ef046767d748898cea88342fb02fe4c6cf8441dee191b9011e694474b06d",
+      "output_rel_sha256": "3536ef046767d748898cea88342fb02fe4c6cf8441dee191b9011e694474b06d",
+      "output_lst_sha256": "e01558b179167583d6baa64cb45223f742983d3df4f7de88a68eef7d6f2286fe"
+    },
+    "protocol/usb_util.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "37504f1ef489e0a5b7072cb13d732daa4b715fc650f6d56c122c74eb29ae734e",
+      "output_rel_sha256": "37504f1ef489e0a5b7072cb13d732daa4b715fc650f6d56c122c74eb29ae734e",
+      "output_lst_sha256": "5ca00fade5868faae218d1ceadc4a7b2327efa4bf35bdba4495f5541c0244983"
+    },
+    "quantum/action.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "53f9497a7a0a514ca87d1512c41aed7473927e98aac7b008725d0014f6be8e83",
+      "output_rel_sha256": "53f9497a7a0a514ca87d1512c41aed7473927e98aac7b008725d0014f6be8e83",
+      "output_lst_sha256": "8f89fdb73b9faf1ad5bab325f611bbd370d68d3fca857c4305ae7d42a40305a3"
+    },
+    "quantum/action_layer.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "f6b9eb2e610a02f51f901db19689c36f7e036446f1bd4fc9e053449f10f07332",
+      "output_rel_sha256": "f6b9eb2e610a02f51f901db19689c36f7e036446f1bd4fc9e053449f10f07332",
+      "output_lst_sha256": "dc9a1c27b9055a9e93f73801721a03856f85e8db2fcfe4ae1c692d8f27d59a5f"
+    },
+    "quantum/action_tapping.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "e981923c5b7fde8d5a621e6ae44cc881a9d9d9e2e8fdbada9b3adfcc7777faa6",
+      "output_rel_sha256": "e981923c5b7fde8d5a621e6ae44cc881a9d9d9e2e8fdbada9b3adfcc7777faa6",
+      "output_lst_sha256": "1046c13b4a6440a3478be680d80e2c3a2c865a68cf788a70bf0f4f42b930564c"
+    },
+    "quantum/action_util.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "39af96af0fdf559db359e1727b3709b7b0d19c8b4d2772ebf4fc5a252f286824",
+      "output_rel_sha256": "39af96af0fdf559db359e1727b3709b7b0d19c8b4d2772ebf4fc5a252f286824",
+      "output_lst_sha256": "d483c8315e06bd5dd9f12e22d8c31076629f93e0300409d94a5988bfd3a4f587"
+    },
+    "quantum/bitwise.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "d14b2ee74ce1e67f136510b4009d604184c79c4878745ba041f5c5667c09c811",
+      "output_rel_sha256": "d14b2ee74ce1e67f136510b4009d604184c79c4878745ba041f5c5667c09c811",
+      "output_lst_sha256": "8b7dcdf63f784756b210c6884a5cab514adb82c484e3baa4350d2a59e4792022"
+    },
+    "quantum/bootmagic/bootmagic_lite.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "dcec0c753905c57edaa28e049588795bd8bac21e4f7b6c6f42f8fa3d2213621c",
+      "output_rel_sha256": "dcec0c753905c57edaa28e049588795bd8bac21e4f7b6c6f42f8fa3d2213621c",
+      "output_lst_sha256": "ee79a5c7ea5bdc2d131c14a6a18e4e141f87a9b6cb2b73cca84eb5443fea939c"
+    },
+    "quantum/bootmagic/magic.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "9a29b638a1a871ca12b87bf5b9ee91209f9e5fff177cdc2f8ee5af870ec4d816",
+      "output_rel_sha256": "9a29b638a1a871ca12b87bf5b9ee91209f9e5fff177cdc2f8ee5af870ec4d816",
+      "output_lst_sha256": "7595af8da63ea86b5970a1c0f7d288588da8a273de323e829f2e16ac21f3ec86"
+    },
+    "quantum/caps_word.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "db36d8edd4fbfa06cdf9604cee20c5707868d7b0b3a69c4429d51c9c48ee3ed8",
+      "output_rel_sha256": "db36d8edd4fbfa06cdf9604cee20c5707868d7b0b3a69c4429d51c9c48ee3ed8",
+      "output_lst_sha256": "dc54e44d6a86cde4f55a0066ea43cb027338055ac62f1104cb2e089f5c2e14ec"
+    },
+    "quantum/color.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "ae0712f506c5cfd3223a6ffb555348cfbea197c6996408b5c8133ec0bf455329",
+      "output_rel_sha256": "ae0712f506c5cfd3223a6ffb555348cfbea197c6996408b5c8133ec0bf455329",
+      "output_lst_sha256": "69be01f3189e6d961451e1267beb315a1cf56a6e41991d63c5ea7b100fb0d32e"
+    },
+    "quantum/debounce/sym_defer_g.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "a808674b0746e2ac505e00626248135295108c0c3311f1ab692f18d3af0392ed",
+      "output_rel_sha256": "a808674b0746e2ac505e00626248135295108c0c3311f1ab692f18d3af0392ed",
+      "output_lst_sha256": "afc819256076096f650992ea9cf922d3cee86bcc2c555ef3576bf121f77a00e3"
+    },
+    "quantum/dynamic_keymap.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "379bf0993b451576bd243210b61bc0ff6723a549b1c404a42b908ae77d3d6983",
+      "output_rel_sha256": "379bf0993b451576bd243210b61bc0ff6723a549b1c404a42b908ae77d3d6983",
+      "output_lst_sha256": "3d070557940bb2e76b538873cc67690833b608bba89bcadb21d3727f1fee86ee"
+    },
+    "quantum/eeconfig.asm": {
+      "object_saved_bytes": 54,
+      "input_rel_sha256": "6960bbcf34073e280017e465805313eba592d9749689a07e970981ef542c2007",
+      "output_rel_sha256": "a3d08abfa4de4fd10cdb7b0ac84cec27881e8508ddf4c23182eb95d0058a1961",
+      "output_lst_sha256": "4210e13ce7190357b99cbf703cf2fd09b7b5dea6d076e011febc4e9eb94f90e9"
+    },
+    "quantum/encoder.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "a1688f2febac18af656a63b44aa06414ae5148940354bd28b9174920142f4ed9",
+      "output_rel_sha256": "a1688f2febac18af656a63b44aa06414ae5148940354bd28b9174920142f4ed9",
+      "output_lst_sha256": "50acb598a4fdfe0d31a69127e669a29d823a6e68d3016d2b161ca85f75ef22ea"
+    },
+    "quantum/keyboard.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "2a6bf7e939138604d7092b143fdb6d76166053dbe11b3f854a02489cf45c2606",
+      "output_rel_sha256": "2a6bf7e939138604d7092b143fdb6d76166053dbe11b3f854a02489cf45c2606",
+      "output_lst_sha256": "0706ff4166181f6e06229e96c2dd8364d9017e9ac91b60c84a045fe22d758ad4"
+    },
+    "quantum/keycode_config.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "1b4750345ce1df0038a8e88f74061004bcdbae49e02fbfbbc667b295642d1eb8",
+      "output_rel_sha256": "1b4750345ce1df0038a8e88f74061004bcdbae49e02fbfbbc667b295642d1eb8",
+      "output_lst_sha256": "c23655b69622af099e7d52b258dff79d92f1e4c7c31225f9d0af4621a9fb8744"
+    },
+    "quantum/keymap_common.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "9590a252573d1195651d68ea7637b06ca4bc86731309a64f0a4f4eb359b263ed",
+      "output_rel_sha256": "9590a252573d1195651d68ea7637b06ca4bc86731309a64f0a4f4eb359b263ed",
+      "output_lst_sha256": "cdec0be7cbb57fdddd47008d6fbe951e4c59c73b75853f5e19430de4b489cccd"
+    },
+    "quantum/keymap_introspection.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "329ab56db8abdc0a526032740a0ff2e5607f173f18c8d8f30a83c040a10f65d1",
+      "output_rel_sha256": "329ab56db8abdc0a526032740a0ff2e5607f173f18c8d8f30a83c040a10f65d1",
+      "output_lst_sha256": "e35ce6b4984e9fb699c6cd59636488f916be01cd95697712079c01fc2aa953c8"
+    },
+    "quantum/led.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "95d739d5f06873eae28ce6a8f0296726d887a689a79225b1d343a046bdba5587",
+      "output_rel_sha256": "95d739d5f06873eae28ce6a8f0296726d887a689a79225b1d343a046bdba5587",
+      "output_lst_sha256": "b2c84a0604a542e92c50564029b4cfe41140f139d7079b828c836a3692c5de6d"
+    },
+    "quantum/led_tables.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "ef6676505338afef5f681a25231bca368b93f779388c2a48697a0d70ef9e047d",
+      "output_rel_sha256": "ef6676505338afef5f681a25231bca368b93f779388c2a48697a0d70ef9e047d",
+      "output_lst_sha256": "62f113e6f82c0d3a9f0ef6bcb44a0418785ba4ffe4de7d5e0043f07a2faa6977"
+    },
+    "quantum/logging/debug.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "762cd6ee475dac4ce5079e903729b7dd8826a80b29592f12f58e51325cb325f3",
+      "output_rel_sha256": "762cd6ee475dac4ce5079e903729b7dd8826a80b29592f12f58e51325cb325f3",
+      "output_lst_sha256": "40ecab87d4eaeeff690ad97eba897487c426e02b5a7f18cfdddda9bd900e3cff"
+    },
+    "quantum/logging/print.asm": {
+      "object_saved_bytes": 14,
+      "input_rel_sha256": "77bd90d992fee2c28828529b2788d561413d829927f5fe5a586b1a64cc45b75c",
+      "output_rel_sha256": "564f70c4972c2d63940344358e7227677d46841720999cf017a2de2f6341516c",
+      "output_lst_sha256": "006b01ab5c444cea1b9ed2d0f72aa288d6902745e302f651426c92c2eaed5ae7"
+    },
+    "quantum/logging/sendchar.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "6dc41112d18b8feb051668bcdba8e7ebf0da4c4676e9ea5905d4d8b7d044ee03",
+      "output_rel_sha256": "6dc41112d18b8feb051668bcdba8e7ebf0da4c4676e9ea5905d4d8b7d044ee03",
+      "output_lst_sha256": "e79c4494751f9882b4a068fa5d2e804108d34a12462b4c9c6d1a50dd4ad1d59b"
+    },
+    "quantum/main.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "a0580934ea0b422b7022b7e636d5dc9a0617515479b8cf8ba105f49e4529d9aa",
+      "output_rel_sha256": "a0580934ea0b422b7022b7e636d5dc9a0617515479b8cf8ba105f49e4529d9aa",
+      "output_lst_sha256": "39ce93f3b2a6c0618e8ae0a29f31eaaa858d30d8c3131555ffa6c086761e9b40"
+    },
+    "quantum/process_keycode/process_caps_word.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "c29a973ffe90f12837fa14dff03d715fee90044b1d16caeda4660440838029e5",
+      "output_rel_sha256": "c29a973ffe90f12837fa14dff03d715fee90044b1d16caeda4660440838029e5",
+      "output_lst_sha256": "0958795f007dedab116b137ea997ac1331f149e2964d8a79cb766c61bc159a48"
+    },
+    "quantum/process_keycode/process_grave_esc.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "92423a7e05efdd9549f1beaa0ae3f6e3ed33899df32b8502b85aa29140604de5",
+      "output_rel_sha256": "92423a7e05efdd9549f1beaa0ae3f6e3ed33899df32b8502b85aa29140604de5",
+      "output_lst_sha256": "2b7ef03652347761228bafc22ea3df74eec77b6e5384be28c277cb2f0fbf8bd2"
+    },
+    "quantum/process_keycode/process_repeat_key.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "127b5f6b693671cf47b627b4aa60d589542b21c47089a4e02d8fe95a0cf7b054",
+      "output_rel_sha256": "127b5f6b693671cf47b627b4aa60d589542b21c47089a4e02d8fe95a0cf7b054",
+      "output_lst_sha256": "c80f0225a6a8d12ae24a4fcec81ca9e1ff5782428547c879f937009df06ae6e0"
+    },
+    "quantum/process_keycode/process_rgb.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "cef5d5b0a2539da19f6d381e9b87fb1fbb2e8fbb489069a4ccabb29cd4d18b83",
+      "output_rel_sha256": "cef5d5b0a2539da19f6d381e9b87fb1fbb2e8fbb489069a4ccabb29cd4d18b83",
+      "output_lst_sha256": "cbda8688bc506be931cb49e9e449e087fe2bb1128bd1d35d1ce36e23d68a3694"
+    },
+    "quantum/process_keycode/process_tri_layer.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "e7f9da7afe2715f831a6f68beb337648e1ebec5e76eed42b621d8f47cd8104fc",
+      "output_rel_sha256": "e7f9da7afe2715f831a6f68beb337648e1ebec5e76eed42b621d8f47cd8104fc",
+      "output_lst_sha256": "57057a8a54da0935e04e6e6db068f5b7754576910ab56a812bcdef2b0af4396e"
+    },
+    "quantum/quantum.asm": {
+      "object_saved_bytes": 25,
+      "input_rel_sha256": "7abe8cfb89b1aa649e6c8f177aa1ecb346dc68f1e4cf28c9885d7c11080a8d7e",
+      "output_rel_sha256": "5265b8e7e05b69206b7b3892c682ce40c881d2bd767b48be53ec7c421178237f",
+      "output_lst_sha256": "0b90ca3d0ccd9284889d8b6c7d2a744e19e06adf1c5721169d639603ca7f10dc"
+    },
+    "quantum/repeat_key.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "e30265cf36332789fca83ebfc70b3e8b916db5e8f2218eec4f41a04aa11a6dd5",
+      "output_rel_sha256": "e30265cf36332789fca83ebfc70b3e8b916db5e8f2218eec4f41a04aa11a6dd5",
+      "output_lst_sha256": "013510cce497ab8dcd44f6fcdfd549a6f76f5a98129f294699ee95b010527b84"
+    },
+    "quantum/rgb_matrix/rgb_matrix_drivers.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "3b93dbe99781da5a0714636958a63e635d4aeb2ac3ddfb49a7b2ba22a209f5af",
+      "output_rel_sha256": "3b93dbe99781da5a0714636958a63e635d4aeb2ac3ddfb49a7b2ba22a209f5af",
+      "output_lst_sha256": "6b5602d539753eaecd5abed0366fe915601859c63d7230f1ddaa7dba7493db18"
+    },
+    "quantum/send_string/send_string.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "93c79d9a3a2a6921abc46ff8499edfd882d7af0e49247ab3031e306d051bbaf0",
+      "output_rel_sha256": "93c79d9a3a2a6921abc46ff8499edfd882d7af0e49247ab3031e306d051bbaf0",
+      "output_lst_sha256": "4527ed069ab5813808eaa801ec63431e128576e5fa60e2609ed4691fa25e6db8"
+    },
+    "quantum/sync_timer.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "34bf4a1fa5daf2f518c89e4bd3c7ac689857d4d42eb35ea5e4dd16724b713162",
+      "output_rel_sha256": "34bf4a1fa5daf2f518c89e4bd3c7ac689857d4d42eb35ea5e4dd16724b713162",
+      "output_lst_sha256": "3bb290b4e9f034019b8c00db8f9abbeb645c6bdc90a5e0cf8ebffcea198152f6"
+    },
+    "quantum/tri_layer.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "e71461e89c342d043633f493bdc9adfc24a0e020d6a13567b1f8a5f93f287e12",
+      "output_rel_sha256": "e71461e89c342d043633f493bdc9adfc24a0e020d6a13567b1f8a5f93f287e12",
+      "output_lst_sha256": "3c0066a0088578d798b3906f33e893b44d2f820332bc2e21ed2d2bd2a21afd2f"
+    },
+    "quantum/via.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "cb83d1dc6d114d8cf79dc29731f0f7021e575e9b002114d8f3d8f2141a7fb562",
+      "output_rel_sha256": "cb83d1dc6d114d8cf79dc29731f0f7021e575e9b002114d8f3d8f2141a7fb562",
+      "output_lst_sha256": "524040dd3bb3a3b41ea60343aa28d0d4a1a87439dcb7ca22860116338f84b83b"
+    },
+    "quantum/vial.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "85058381f4136fbab1d4c9de100e5d062f3cf3f21320583879b8c055e0f5c016",
+      "output_rel_sha256": "85058381f4136fbab1d4c9de100e5d062f3cf3f21320583879b8c055e0f5c016",
+      "output_lst_sha256": "08e2959f26dccba0d6845a122bfb20d92213c27d69c2a61c9125e6350ca4cf3a"
+    },
+    "quantum/vialrgb.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "a2ef43655dc7f9ec0e9860fb1e6f72a4607233a00d8411e9bad10a874e9fc21b",
+      "output_rel_sha256": "a2ef43655dc7f9ec0e9860fb1e6f72a4607233a00d8411e9bad10a874e9fc21b",
+      "output_lst_sha256": "85ae177b7a3cb323d4f1d891dac9fbaf00843fa2eed857a11890f0a50012aa02"
+    },
+    "usb_descriptor.asm": {
+      "object_saved_bytes": 0,
+      "input_rel_sha256": "a96527470a1c5c80ff2ab42215055233917df7eba8f8677f9a9e19feef3068fe",
+      "output_rel_sha256": "a96527470a1c5c80ff2ab42215055233917df7eba8f8677f9a9e19feef3068fe",
+      "output_lst_sha256": "9cabecfa3de825d0a83256604f8a21b47e4c596dc319f70040e4794f2cece2f5"
+    }
+  },
+  "object_saved_bytes": 215,
+  "postlink": {
+    "ihx_sha256": "1a96d328b02d1b4d0a5c017a77f5dde445d5bb712d96989e5c576067d51f5141",
+    "map_sha256": "e4003abd68ad429306a3351201aa24be125e257557fa6cce0b8cdca2030c014f",
+    "stack_report_sha256": "940e75eff7ad11750d6e1cb799cb1d3625fe63846dd0d29c5d5498e594f84dbf",
+    "bindings": [
+      {
+        "module": "ak820_leader.asm",
+        "function": "_ak820_leader_process",
+        "object": "_ak820_leader_process_record_10000_656",
+        "function_address": 18931,
+        "object_address": 1436,
+        "width": 2,
+        "listing_sha256": "632acc06041ebd09cc5df6161f9d4c2e945e0d9bad21f53d446f1e6156b797ff"
+      },
+      {
+        "module": "protocol/host.asm",
+        "function": "_host_set_driver",
+        "object": "_host_set_driver_d_10000_180",
+        "function_address": 37324,
+        "object_address": 2334,
+        "width": 3,
+        "listing_sha256": "24de5d71984776ef9eb15b3202b68613c9b329111eb8f30630d37c8451c26361"
+      },
+      {
+        "module": "protocol/report.asm",
+        "function": "_add_key_byte",
+        "object": "_add_key_byte_report_arg_10000_147",
+        "function_address": 37646,
+        "object_address": 2341,
+        "width": 2,
+        "listing_sha256": "8438e6243b6cd127660a20e35731f60732865072810615cd04ba2186756dd809"
+      },
+      {
+        "module": "protocol/report.asm",
+        "function": "_del_key_byte",
+        "object": "_del_key_byte_report_arg_10000_159",
+        "function_address": 37729,
+        "object_address": 2343,
+        "width": 2,
+        "listing_sha256": "8438e6243b6cd127660a20e35731f60732865072810615cd04ba2186756dd809"
+      },
+      {
+        "module": "protocol/report.asm",
+        "function": "_add_key_bit",
+        "object": "_add_key_bit_report_arg_10000_165",
+        "function_address": 37769,
+        "object_address": 2345,
+        "width": 2,
+        "listing_sha256": "8438e6243b6cd127660a20e35731f60732865072810615cd04ba2186756dd809"
+      },
+      {
+        "module": "protocol/report.asm",
+        "function": "_del_key_bit",
+        "object": "_del_key_bit_report_arg_10000_170",
+        "function_address": 37805,
+        "object_address": 2347,
+        "width": 2,
+        "listing_sha256": "8438e6243b6cd127660a20e35731f60732865072810615cd04ba2186756dd809"
+      },
+      {
+        "module": "protocol/report.asm",
+        "function": "_add_key_to_report",
+        "object": "_add_key_to_report_report_arg_10000_175",
+        "function_address": 37842,
+        "object_address": 2349,
+        "width": 2,
+        "listing_sha256": "8438e6243b6cd127660a20e35731f60732865072810615cd04ba2186756dd809"
+      },
+      {
+        "module": "protocol/report.asm",
+        "function": "_del_key_from_report",
+        "object": "_del_key_from_report_report_arg_10000_179",
+        "function_address": 37879,
+        "object_address": 2351,
+        "width": 2,
+        "listing_sha256": "8438e6243b6cd127660a20e35731f60732865072810615cd04ba2186756dd809"
+      },
+      {
+        "module": "protocol/report.asm",
+        "function": "_clear_keys_from_report",
+        "object": "_clear_keys_from_report_report_arg_10000_183",
+        "function_address": 37916,
+        "object_address": 2353,
+        "width": 2,
+        "listing_sha256": "8438e6243b6cd127660a20e35731f60732865072810615cd04ba2186756dd809"
+      },
+      {
+        "module": "quantum/eeconfig.asm",
+        "function": "_eeconfig_update_kb",
+        "object": "_eeconfig_update_kb_val_10000_295",
+        "function_address": 44962,
+        "object_address": 2942,
+        "width": 4,
+        "listing_sha256": "adb3a399c74b85e11e53355264381bf052b2b44be6ffdf63b392a220241620bd"
+      },
+      {
+        "module": "quantum/eeconfig.asm",
+        "function": "_eeconfig_update_user",
+        "object": "_eeconfig_update_user_val_10000_299",
+        "function_address": 44976,
+        "object_address": 2946,
+        "width": 4,
+        "listing_sha256": "adb3a399c74b85e11e53355264381bf052b2b44be6ffdf63b392a220241620bd"
+      },
+      {
+        "module": "quantum/logging/print.asm",
+        "function": "_print_set_sendchar",
+        "object": "_print_set_sendchar_send_10000_6",
+        "function_address": 45925,
+        "object_address": 2990,
+        "width": 2,
+        "listing_sha256": "a2c9ce796a6d67edd1e63a7a619533df10342ea0772569f3480db89397a3a662"
+      },
+      {
+        "module": "quantum/quantum.asm",
+        "function": "_get_record_keycode",
+        "object": "_get_record_keycode_record_argument_10000_726",
+        "function_address": 47570,
+        "object_address": 2999,
+        "width": 2,
+        "listing_sha256": "3ae7054139efc4951853035256071549d7a529571a51e76d8bab07dd9ca64de5"
+      },
+      {
+        "module": "quantum/quantum.asm",
+        "function": "_pre_process_record_quantum",
+        "object": "_pre_process_record_quantum_record_argument_10000_732",
+        "function_address": 47634,
+        "object_address": 3001,
+        "width": 2,
+        "listing_sha256": "3ae7054139efc4951853035256071549d7a529571a51e76d8bab07dd9ca64de5"
+      }
+    ],
+    "scope": "Application IRQ closure and private-object placement only; startup/wrappers/nesting/stack capacity/hardware remain separate."
+  }
+}

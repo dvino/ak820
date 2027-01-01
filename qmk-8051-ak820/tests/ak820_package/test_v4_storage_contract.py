@@ -12,6 +12,53 @@ import ak820_diagnose as diag
 
 
 class StorageV4(unittest.TestCase):
+    def test_extension_action_domains_exhaustive(self):
+        # Stable host domains plus the independently specified firmware delta.
+        prefixes = set(range(1, 32)) - {16}
+        keyboard = {0} | {h * 256 + k for h in range(32) for k in range(4, 0xa5)}
+        modifier = {h * 256 + k for h in range(32) for k in range(0xe0, 0xe8)}
+        mouse = set(range(0xa8, 0xc3)) | set(range(0xcd, 0xe0))
+        stable_generated = (keyboard | modifier | mouse | {0x7c73} |
+                            set(range(0x5000, 0x50c0)) |
+                            {v for v in range(0x5200, 0x5280) if v % 32 < 6})
+        new_mouse = set(range(0xa5, 0xc3)) | set(range(0xcd, 0xe0))
+        generated_delta = (new_mouse | {h * 256 + k for h in prefixes for k in new_mouse | {0}} |
+                           set(range(0x7000, 0x7011)) | set(range(0x7014, 0x701e)) |
+                           set(range(0x7700, 0x7710)) | set(range(0x7820, 0x782e)) |
+                           set(range(0x7c10, 0x7c16)) | set(range(0x7c53, 0x7c58)) |
+                           set(range(0x7c5a, 0x7c60)) | set(range(0x7c70, 0x7c73)) |
+                           set(range(0x7c79, 0x7c7c)))
+        override_delta = {h * 256 + k for h in prefixes | {0} for k in range(0xe0, 0xe8)} | {h * 256 for h in prefixes}
+        alt_stable = {0} | {h * 256 + k for h in range(0x50) for k in range(4, 0xa5)}
+        alt_expected = alt_stable | {h * 256 + k for h in prefixes | {0} for k in new_mouse}
+        self.assertEqual({v for v in range(65536) if ext.generated_output_valid(v)}, stable_generated | generated_delta)
+        self.assertEqual({v for v in range(65536) if ext.output_valid(v, False)}, keyboard | override_delta)
+        for field in (0, 1):
+            accepted = set()
+            for value in range(65536):
+                codes = [0, 0]
+                codes[field] = value
+                try:
+                    ext.validate_alt_repeat(struct.pack('<HHBB', *codes, 0, 0))
+                except ValueError:
+                    continue
+                accepted.add(value)
+            self.assertEqual(accepted, alt_expected)
+
+    def test_extension_malformed_boundaries(self):
+        for value in (0x1000, 0x10a5, 0x10df, 0x20a5, 0x00c3, 0x00cc, 0x7011, 0x782e, 0x7c7c):
+            with self.subTest(value=hex(value)), self.assertRaises(ValueError):
+                ext.validate_entry('tap_dance', struct.pack('<5H', value, 0, 0, 0, 0))
+        for value in (0x1000, 0x10e0, 0x20e0, 0x00e8):
+            with self.subTest(value=hex(value)), self.assertRaises(ValueError):
+                ext.validate_entry('key_overrides', struct.pack('<HHHBBBB', 4, value, 1, 0, 0, 0, 0))
+        for value in (0x10a5, 0x10df, 0x20a5, 0xc3, 0xcc, 0x50a5):
+            for field in (0, 1):
+                codes = [0, 0]
+                codes[field] = value
+                with self.subTest(value=hex(value), field=field), self.assertRaises(ValueError):
+                    ext.validate_alt_repeat(struct.pack('<HHBB', *codes, 0, 0))
+
     def test_record_roundtrip_and_wire_width(self):
         raw = ext.settings_record(version=4, default_leader=300)
         self.assertEqual(len(raw), 52)

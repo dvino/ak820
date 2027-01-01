@@ -1,0 +1,55 @@
+--- a/qmk-8051-ak820/tests/ak820_optimization/outline.py
++++ b/qmk-8051-ak820/tests/ak820_optimization/outline.py
+@@ -119,18 +119,40 @@
+         helpers.append({"name":name,"address":entry,"body":expected[:-1],"sites":len(group["locations"]),"saving":group["nominal_net_bytes"]})
+     actual_calls={name:0 for name in expected_calls}
+-    for listing in sorted((firmware.build/"dce").rglob("*.rst")):
++    # This offline experiment admits only the separately checked tail sites
++    # of the surveyed parent. All other helper entries must remain calls.
++    report_path = firmware.build / "build-report.json"
++    report = json.loads(report_path.read_text()) if report_path.exists() else {}
++    tail = report.get("tail_jumps")
++    jumps = {}
++    if tail is not None:
++        assert tail["source"]["ihx_sha256"] == "f639114543861b6badc482cfde6bb511eb0cb239e097e762f39cdfe8183da3ab"
++        sites = tail["sites"]
++        digest = hashlib.sha256(json.dumps(sites, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
++        assert digest == "b0be226e66fa60bcefacdfa3ab71875dcddfb627d6930447006ea3c1279b0044", "Changed tail transfer list"
++        jumps = {(e["module"], e["line"]): e for e in sites}
++        assert len(jumps) == len(sites)
++    for listing in sorted((firmware.build / "dce").rglob("*.rst")):
++        module = listing.relative_to(firmware.build / "dce").with_suffix(".asm").as_posix()
+         for line in listing.read_text().splitlines():
+-            match=outlining.LISTED.match(line)
+-            if not match or match[4].lower() not in {"lcall", "acall"}:continue
+-            target=match[5].strip()
+-            if target not in actual_calls:continue
+-            address=int(match[1],16);destination=firmware.address(target)
+-            if match[4].lower() == "lcall":
+-                expected=bytes([0x12,destination>>8,destination&255])
++            match = outlining.LISTED.match(line)
++            if not match or match[4].lower() not in {"lcall", "acall", "ljmp", "ajmp"}:
++                continue
++            target = match[5].strip()
++            if target not in actual_calls:
++                continue
++            address, destination = int(match[1], 16), firmware.address(target)
++            jump = match[4].lower() in {"ljmp", "ajmp"}
++            item = jumps.pop((module, int(match[3])), None)
++            assert jump == (item is not None), "Unexpected helper transfer"
++            if match[4].lower() in {"lcall", "ljmp"}:
++                expected = bytes([0x02 if jump else 0x12, destination >> 8, destination & 255])
+             else:
+-                assert ((address+2) & 0xf800) == (destination & 0xf800)
+-                expected=bytes([0x11 | ((destination >> 3) & 0xe0), destination & 255])
+-            assert bytes(firmware.code[address+i] for i in range(len(expected)))==expected
+-            actual_calls[target]+=1
++                assert ((address + 2) & 0xf800) == (destination & 0xf800)
++                expected = bytes([(0x01 if jump else 0x11) | ((destination >> 3) & 0xe0), destination & 255])
++            if item is not None:
++                assert (address, target, expected.hex()) == (item["final_pc"], item["target"], item["final_bytes"])
++            assert bytes(firmware.code[address + i] for i in range(len(expected))) == expected
++            actual_calls[target] += 1
++    assert not jumps, "Missing helper transfer"
+     assert actual_calls==expected_calls,(actual_calls,expected_calls)
+     for relative,digest in manifest.get("input_asm_sha256",{}).items():

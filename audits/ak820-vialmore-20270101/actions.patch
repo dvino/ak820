@@ -1,0 +1,281 @@
+--- a/ak820_combo.asm
++++ b/ak820_combo.asm
+@@ -730,14 +730 @@
+-;	naked function: no prologue.
+-;	keyboards/ajazz/ak820/ak820_combo.c:148: __endasm;
+-	mov a,dph
+-	jnz 00001$
+-	mov a,dpl
+-	jz 00008$
+-	add a,#-165
+-	add a,#-30
+-	jnc 00008$
+-; A is now the usage minus 195. Admit only bare Mouse Keys.
+-	add a,#-10
+-	add a,#-19
+-	jnc 00008$
+-00001$:
++; Carry returns the output predicate. A and C only.
+@@ -748,3 +735,13 @@
+-	jnz 00010$
+-; QK_MODS with KC_NO is a held modifier chord. Reject an empty
+-; right-side prefix (0x1000). Bare zero was handled above.
++	jz 00011$
++	add a,#-4
++	add a,#-161
++	jnc 00008$
++	add a,#-30
++	jnc 00007$
++	add a,#-10
++	add a,#-19
++	jnc 00007$
++	add a,#-8
++	jnc 00008$
++	sjmp 00009$
++00011$:
+@@ -751,0 +749 @@
++	jz 00008$
+@@ -755,8 +753,9 @@
+-00010$:
+-	add a,#-4
+-	add a,#-161
+-	jnc 00008$
+-	mov a,dpl
+-	anl a,#0xf8
+-	cjne a,#0xe0,00009$
+-	sjmp 00008$
++00007$:
++	mov a,dph
++	cjne a,#16,00008$
++00009$:
++	clr c
++	ret
++00008$:
++	setb c
++	ret
+@@ -767 +765,0 @@
+-	clr c
+@@ -775 +772,0 @@
+-	clr c
+@@ -781 +777,0 @@
+-	clr c
+@@ -787 +782,0 @@
+-	clr c
+@@ -794,0 +790,7 @@
++	cjne a,#0x78,00012$
++	mov a,dpl
++	add a,#-32
++	add a,#-14
++	jnc 00008$
++	sjmp 00009$
++00012$:
+@@ -797,4 +799 @@
+-	cjne a,#0x73,00011$
+-	sjmp 00008$
+-00011$:
+-	add a,#-0x5d
++	add a,#-0x10
+@@ -802,5 +801,13 @@
+-	jc 00009$
+-00008$:
+-	setb c
+-	ret
+-00009$:
++	jnc 00008$
++	add a,#-0x40
++	add a,#-5
++	jnc 00008$
++	add a,#-5
++	add a,#-3
++	jnc 00008$
++	add a,#-0x10
++	add a,#-4
++	jnc 00008$
++	add a,#-5
++	add a,#-2
++	jnc 00008$
+@@ -809,9 +816,2 @@
+-;	keyboards/ajazz/ak820/ak820_combo.c:149: }
+-;	naked function: no epilogue.
+-;------------------------------------------------------------
+-;Allocation info for local variables in function 'ak820_combo_valid'
+-;------------------------------------------------------------
+-;entry         Allocated with name '_ak820_combo_valid_entry_10000_656'
+-;------------------------------------------------------------
+-;	keyboards/ajazz/ak820/ak820_combo.c:154: ak820_combo_result_t ak820_combo_valid(const vial_combo_entry_t AK820_STATE_MEM *entry) __naked {
+-;	-----------------------------------------
++;
++;
+--- a/ak820_key_override.asm
++++ b/ak820_key_override.asm
+@@ -766,5 +766,3 @@
+-	mov	r7,a
+-	orl	a,r5
+-	jz	00110$
+-;	keyboards/ajazz/ak820/ak820_key_override.c:48: return bytes[3] < 32 && (basic_byte(bytes[2]) || (!bytes[2] && (bytes[3] & 15)));
+-	cjne	r5,#0x20,00186$
++; Basic, standalone and wrapped modifier replacements.
++	mov r7,a
++	cjne r5,#0x20,00186$
+@@ -772,15 +770,15 @@
+-	jnc	00113$
+-	mov	ar6,r7
+-	dec	r6
+-	dec	r6
+-	dec	r6
+-	dec	r6
+-	mov	a,r6
+-	add	a,#0xff - 0xa0
+-	jnc	00114$
+-;	free result
+-	mov	a,r7
+-	jnz	00113$
+-	mov	a,r5
+-	anl	a,#0x0f
+-	jnz	00114$
++	jnc 00113$
++	add a,#-4
++	add a,#-161
++	jnc 00114$
++	mov a,r7
++	jz 00108$
++	anl a,#0xf8
++	cjne a,#0xe0,00113$
++	cjne r5,#0x10,00114$
++	sjmp 00113$
++00108$:
++	mov a,r5
++	jz 00114$
++	anl a,#15
++	jnz 00114$
+@@ -788,3 +786,2 @@
+-;	assignBit
+-	clr	_ak820_key_override_valid_sloc0_1_0
+-	sjmp	00115$
++	clr c
++	ret
+@@ -792,10 +789,13 @@
+-;	assignBit
+-	setb	_ak820_key_override_valid_sloc0_1_0
+-00115$:
+-	mov	c,_ak820_key_override_valid_sloc0_1_0
+-	ret
+-00110$:
+-;	keyboards/ajazz/ak820/ak820_key_override.c:49: return true;
+-	setb	c
+-;	keyboards/ajazz/ak820/ak820_key_override.c:50: }
+-	ret
++	setb c
++	ret
++;
++;
++;
++;
++;
++;
++;
++;
++;
++;
++;
+@@ -1481,3 +1481 @@
+-;	keyboards/ajazz/ak820/ak820_key_override.c:417: if ((uint8_t)code >= KC_LEFT_CTRL) {
+-	mov	ar3,r4
+-	cjne	r3,#0xe0,00133$
++	cjne r4,#0xe0,00133$
+@@ -1485,9 +1483,6 @@
+-	jc	00106$
+-;	keyboards/ajazz/ak820/ak820_key_override.c:418: replacement = 1u << (code & 7);
+-	mov	ar3,r4
+-	mov	a,#0x07
+-	anl	a,r3
+-	mov	b,a
+-	inc	b
+-	mov	a,#0x01
+-	sjmp	00136$
++	jc 00106$
++	mov a,r4
++	anl a,#7
++	mov r3,a
++	inc r3
++	mov a,#0x80
+@@ -1495 +1490,7 @@
+-	add	a,acc
++	rl a
++	djnz r3,00135$
++	mov r4,a
++	mov a,r5
++	jnb acc.4,00136$
++	swap a
++	anl a,#0xf0
+@@ -1497,4 +1498,4 @@
+-	djnz	b,00135$
+-	mov	dptr,#_ak820_key_override_mods_replacement_10000_694
+-	movx	@dptr,a
+-	sjmp	00107$
++	orl a,r4
++	mov dptr,#_ak820_key_override_mods_replacement_10000_694
++	movx @dptr,a
++	sjmp 00107$
+@@ -1502 +1502,0 @@
+-;	keyboards/ajazz/ak820/ak820_key_override.c:420: replacement = code >> 8;
+--- a/quantum/action.asm
++++ b/quantum/action.asm
+@@ -954,7 +954,4 @@
+-;	quantum/action.c:545: keyrecord_t __xdata *record = (keyrecord_t __xdata *)record_argument;
+-	mov	dptr,#_process_record_record_argument_10000_734
+-	lcall	_ak820_outline_0001
+-;	quantum/action.c:549: if (IS_NOEVENT(record->event)) {
+-	jnz	00102$
+-;	quantum/action.c:550: return;
+-	ret
++		mov	dptr,#_process_record_record_argument_10000_734
++		lcall	_ak820_outline_0001
++		jnz	00102$
++		ret
+@@ -962,13 +959,15 @@
+-;	quantum/action.c:555: uint16_t current_keycode = get_record_keycode(record, true);
+-	mov	dptr,#_get_record_keycode_PARM_2
+-	lcall	_ak820_outline_0070
+-	push	ar7
+-	push	ar6
+-	lcall	_get_record_keycode
+-	lcall	_ak820_outline_0144
+-	pop	ar6
+-	pop	ar7
+-;	quantum/action.c:557: if (record->event.key.row < MATRIX_ROWS && record->event.key.col < MATRIX_COLS && !ak820_macro_primitive &&
+-	lcall	_ak820_outline_0055
+-	mov	r3,a
+-	cjne	r3,#0x10,00202$
++		mov	dptr,#_get_record_keycode_PARM_2
++		lcall	_ak820_outline_0070
++		push	ar7
++		push	ar6
++		lcall	_get_record_keycode
++		lcall	_ak820_outline_0144
++		pop	ar6
++		pop	ar7
++	cjne r5,#0x7c,00104$
++	lcall _ak820_outline_0055
++	add a,#-16
++	jnc 00202$
++	anl a,#0xfe
++	cjne a,#0xec,00104$
++	setb c
+@@ -976,4 +975,3 @@
+-	jnc	00104$
+-	lcall	_ak820_outline_0091
+-	mov	r3,a
+-	cjne	r3,#0x08,00204$
++	lcall _ak820_outline_0091
++	jnc 00204$
++	jnz 00104$
+@@ -981,3 +979,5 @@
+-	jnc	00104$
+-	jb	_ak820_macro_primitive,00104$
+-;	quantum/action.c:558: !ak820_dynamic_macro_process(current_keycode, record->event.pressed)) return;
++	add a,#-8
++	jc 00104$
++	jb _ak820_macro_primitive,00104$
++;
++;

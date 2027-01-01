@@ -162,7 +162,7 @@ def _profile_catalog_bytes(raw):
             value.get('default_profile') == 'main' and type(value.get('profiles')) is list,
             'Invalid installer profile catalog')
     release_dir = value.get('release_dir')
-    require(release_dir == 'beta7',
+    require(release_dir == 'beta0701',
             'Unknown installer release directory; select an exact approved catalog')
     ids = []
     for row in value['profiles']:
@@ -201,7 +201,7 @@ def release_context(profile=None, *, approved):
     require(configuration['profile'] == profile,
             'Selected profile differs from the exact build configuration')
     require(configuration['nvm_schema'] == packer.EXTENSION_BUILD_ID,
-            'Beta.7 requires the exact schema 04 build configuration')
+            'Beta.1 requires the exact schema 04 build configuration')
     require('tools/installer/profile-catalog.json' in manifest['host_files'],
             'Installer profile catalog is not bound to approved host code')
     return ReleaseContext(profile, bundle, approval, manifest, nvm_schema=configuration['nvm_schema'],
@@ -454,7 +454,7 @@ def wait_state(hid, expected, seconds=25, *, cancel_event=None):
     deadline = time.monotonic() + seconds
     while time.monotonic() < deadline:
         if cancel_event is not None and cancel_event.is_set():
-            raise Cancelled('Ожидание отменено до записи микропрограммы')
+            raise Cancelled('Ожидание отменено до записи прошивки')
         state, selected, _ = inspect(hid)
         require(state != 'AMBIGUOUS', 'Multiple devices appeared; check stopped')
         if state == expected:
@@ -812,7 +812,7 @@ def update_prepared(log, hid, source, *, context=None):
             raise Cancelled('Обновление отменено до следующей команды')
         log.record('device_mutation_attempt', command=event)
     instructions = ('Теперь удерживайте Esc + левый Ctrl 3 секунды. Это разрешает одну запись '
-                    'показанной микропрограммы и перезапуск после проверки.\n'
+                    'показанной прошивки и перезапуск после проверки.\n'
                     'Будут возвращены сохранённые настройки до проверки энкодера и удалена '
                     'ожидающая запись журнала. Временное изменение энкодера не повторится.\n'
                     'Подготовьте запасную клавиатуру и стабильное питание.\nSHA256: ' + plan['sha256'])
@@ -860,7 +860,7 @@ def update_prepared(log, hid, source, *, context=None):
         PROGRESS('loader_wait', {'seconds': 25})
     loader = wait_state(hid, 'LOADER', seconds=25, cancel_event=CANCEL_EVENT)
     if CANCEL_EVENT is not None and CANCEL_EVENT.is_set():
-        raise Cancelled('Ожидание отменено до записи микропрограммы')
+        raise Cancelled('Ожидание отменено до записи прошивки')
     if PROGRESS:
         PROGRESS('loader_detected', {})
     load_release(approved=True, context=context)
@@ -868,19 +868,19 @@ def update_prepared(log, hid, source, *, context=None):
     authorization = {'image': 'permanent', 'sha256': plan['sha256'], 'reset': False,
                      'erase': True, 'flash': True, 'restart': True}
     if CANCEL_EVENT is not None and CANCEL_EVENT.is_set():
-        raise Cancelled('Установка отменена до начала записи микропрограммы')
+        raise Cancelled('Установка отменена до начала записи прошивки')
     guard = phase_guard(log, hid, authorization, loader)
     def update_guard(phase, **details):
         guard(phase, **details)
         # Check after the guard's enumeration and only before the first write.
         # Once erase starts, cancellation must not interrupt checksum/restart.
         if phase == 'erase_and_flash' and CANCEL_EVENT is not None and CANCEL_EVENT.is_set():
-            raise Cancelled('Запись отменена до стирания микропрограммы')
+            raise Cancelled('Запись отменена до стирания прошивки')
         if phase == 'erase_and_flash':
             load_release(approved=True, context=context)
             transport.validate_prepared_update(session, snapshot, target_build_id=context.nvm_schema)
             if CANCEL_EVENT is not None and CANCEL_EVENT.is_set():
-                raise Cancelled('Запись отменена до стирания микропрограммы')
+                raise Cancelled('Запись отменена до стирания прошивки')
             log.record('device_mutation_attempt', command='loader_erase_flash')
             if PROGRESS:
                 PROGRESS('flashing', {})

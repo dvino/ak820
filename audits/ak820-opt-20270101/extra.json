@@ -1,0 +1,863 @@
+{
+  "changed_pairs": {
+    "ak820_tapping": 1,
+    "keyboards/ajazz/ak820/ak820_rgb": 1
+  },
+  "copies": {
+    "ak820_tapping": {
+      "new": [
+        "00005F F5 F0            [12]  875 \tmov\tb, a"
+      ],
+      "peep": [
+        "00005F F5 F0            [12]  875 \tmov b,a"
+      ],
+      "pinned": [
+        "00005F 8F F0            [24]  875 \tmov\tb,r7"
+      ]
+    },
+    "keyboards/ajazz/ak820/ak820_rgb": {
+      "new": [
+        "000474 F5 F0            [12] 1732 \tmov\tb, a"
+      ],
+      "peep": [
+        "000474 F5 F0            [12] 1732 \tmov b,a"
+      ],
+      "pinned": [
+        "000474 8F F0            [24] 1732 \tmov\tb,r7"
+      ]
+    }
+  },
+  "inputs": "Frozen preprocessed units from sdcc.json",
+  "linked": false,
+  "macro_loads": {
+    "new": {
+      "_ak820_macro_write_offset_": 6,
+      "_covered": 6
+    },
+    "pinned": {
+      "_ak820_macro_write_offset_": 7,
+      "_covered": 7
+    }
+  },
+  "memcpy_calls": {
+    "keyboards/ajazz/ak820/ak820_rgb": {
+      "new": 1,
+      "pinned": 0
+    },
+    "protocol/host": {
+      "new": 1,
+      "pinned": 0
+    }
+  },
+  "peep": "4.6.0 with --peep-file local.peep vs 4.6.0",
+  "peep_sha256": "9694c6a56136c9f9ae7feb2f7d048d650857e04065bc1704879b964b09b0fb28",
+  "strict": "4.6.8 plus --strictaliasing vs 4.6.8",
+  "units": {
+    ".build/opt-base/final/obj_ajazz_ak820_vial/src/default_keyboard": {
+      "peep": {
+        "asm_sha256": "d53ae8060e5af2db789797cc67d6d266204dbd924a04c8cf11795f2ac9c51122",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "48718be775ef089352e7137349f06fa1a2767cfcc75af95646a0aecaee5fae8c",
+        "delta": {}
+      }
+    },
+    "ak820_autoshift": {
+      "peep": {
+        "asm_sha256": "33fe9458439a1970b6815594394f612d747235bad464176c52bfda0996c4420f",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "2cd764cd4114e626e04d60d957372cdf27ea5a4970a663c4189f76f61561710e",
+        "delta": {}
+      }
+    },
+    "ak820_board": {
+      "peep": {
+        "asm_sha256": "190e7b8f54de1227d93fd0ec6b867c776e80b187e483fa83aba42ffb7c62e8ee",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "c581c4ec7e4066275c90d539368ab6e0db739b90aa6fe22f74cad6c7a7bbc063",
+        "delta": {}
+      }
+    },
+    "ak820_boot": {
+      "peep": {
+        "asm_sha256": "9cac9f98fd218d6c82b2b90ba3771748db93e4356bfae9980da574b43f060016",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "67980723eb0673b2ce71d1e76dc1913fdcf49a69de7c5c7689f3f2127ae90907",
+        "delta": {}
+      }
+    },
+    "ak820_combo": {
+      "peep": {
+        "asm_sha256": "47523056280aadd2c3c0df8854d6ddc42ba12e5e91bb4e63b07d30b22162fb7e",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "52a3394b95d4a2f68dff53b9794311561d8da619d8c205b46a49f66850d65751",
+        "delta": {}
+      }
+    },
+    "ak820_crc": {
+      "peep": {
+        "asm_sha256": "80ebea41a16fb971be61df907915f6c004e35541dbd04ba3170e2a6d36f88c81",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "f85e11fe87074369b56cce2f501beea3e88fef14c9e1909bf8ded917ff8383e5",
+        "delta": {}
+      }
+    },
+    "ak820_dynamic_macro": {
+      "peep": {
+        "asm_sha256": "31c87146c04ba7192af1dbc763436354456dfeea4c57603ad3daa65ba16ba8e2",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "afc983a3fdf64322b2ed190b53062c8be9d9d6c874acc967d6c496ad56e7df43",
+        "delta": {}
+      }
+    },
+    "ak820_flash": {
+      "peep": {
+        "asm_sha256": "04062ee3d309054b0d74d29fb27ead747736a4ac9b361259dfbce8c2b466d2d2",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "eb3de26602bc0482dba0f3bc2a015a355f0829f460f6d94586968e12342e00b1",
+        "delta": {}
+      }
+    },
+    "ak820_indicators": {
+      "peep": {
+        "asm_sha256": "9038b485124705452cafc4dc0f35a71d5e9c6247efc4bca4b54e6ab0ac8a7b2a",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "e57dc3d6a9321cb69947ca7ee6e8a54c544865c0cd13d1e74f5aebd14ec2be58",
+        "delta": {}
+      }
+    },
+    "ak820_key_override": {
+      "peep": {
+        "asm_sha256": "de19ec6546b800035e328265bca426b103a9f6fa1640da6a8df61570f5c618f2",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "72b6145c32af5fc4627349aff76bff77b211b516c0c384274c68ec29df8bdb1b",
+        "delta": {}
+      }
+    },
+    "ak820_keymap_words": {
+      "peep": {
+        "asm_sha256": "a86c81d11278283790cddcb3bfadd24406a53190231fb7f5a9583085f1a3f4be",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "1bcab6c3d3f902c37b24f3a5932cedf376ba5d7a3ee77cac8904f089f2505796",
+        "delta": {}
+      }
+    },
+    "ak820_leader": {
+      "peep": {
+        "asm_sha256": "e3146ca9e1fdd513c2c4cc59233aa7218865ed5f57e5bd82de926d015d5deed1",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "514cc6996a8594c1629d1892e44b09c09d66da5ee942118515ff0fb95d081a07",
+        "delta": {}
+      }
+    },
+    "ak820_macro": {
+      "peep": {
+        "asm_sha256": "c14ed9fbd7014f11ea2c90922b8f6f7113ffe00831b710b1484c592d4c58b67e",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "ae789cdeedce4c2baa8173088f01a61264b8b213bac7a26a33b4a1f64b4f1aaf",
+        "delta": {}
+      }
+    },
+    "ak820_nvm": {
+      "peep": {
+        "asm_sha256": "ffba91e0ddd7435b1ec96bb4ba8b3cc60815af82656e344b13e2d0394925f037",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "90ec9ed046b7c829d2a873b5e0bcc6e526bba6092bc82d49468c98f91e821a1b",
+        "delta": {}
+      }
+    },
+    "ak820_nvm_read_block": {
+      "peep": {
+        "asm_sha256": "7cfe73856331f2ac15dcbc630278243561cab3d2c3a05c9b460068147ebfb8e0",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "f37b302e14c42bd2b68758dd9b8c8afe8bbb3e9d155c045548f2fa111c3ef56c",
+        "delta": {}
+      }
+    },
+    "ak820_nvm_update_block": {
+      "peep": {
+        "asm_sha256": "19f05319e8faf46d11e458c08c438687a75c0692afbf440a7d39c64ffd3203b1",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "c1c21bd742dad6a1ea7cb83946c2eccfb90acdf6c851894b1099a0a70f5fc319",
+        "delta": {}
+      }
+    },
+    "ak820_oneshot": {
+      "peep": {
+        "asm_sha256": "69c20a01036c7ab876b7334ff4a5ca4d68330b9dd3d25c0d1cde577fcd87f24b",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "5dcb6ed88f8cfc1cfc80eb999ed4e15845b3c535ea901ef63166df820071c506",
+        "delta": {}
+      }
+    },
+    "ak820_os_indicators": {
+      "peep": {
+        "asm_sha256": "51452ef6efec250d5bf628ed0c1e5fe22faa45356e7284a4ae6f65a4f1f0ad45",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "a1da972f1ca1deab0319a3c8ed2254dbd16905fb438d42690c64cef9a2d8cf2e",
+        "delta": {}
+      }
+    },
+    "ak820_rgb_shared": {
+      "peep": {
+        "asm_sha256": "8009cd98d8eb9a64359129a5fb87ee7c291f11bf57318d4b807b4cf99eee77e2",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "23ffa3fc78260859e5d90e4051fda179d0affffa000bd1e4e380deb6c618105b",
+        "delta": {}
+      }
+    },
+    "ak820_settings": {
+      "peep": {
+        "asm_sha256": "1174d8836bcfec0ff481582a43678180017baa42c5fb6e5433a70a43ee47ea1e",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "267e73f16994f44fc77cf3094c74a4d79ce3065472d58cbb261a6fb834ee92fd",
+        "delta": {}
+      }
+    },
+    "ak820_startup": {
+      "peep": {
+        "asm_sha256": "6b05397c838cb097c971b8a18ffd4c8fd4210f0c58df3bfafad2b15a624af525",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "3f337737d7b084d8019c458fa415a52ca87b12fb63954f02b003b9a2deafb2c1",
+        "delta": {}
+      }
+    },
+    "ak820_tap_dance": {
+      "peep": {
+        "asm_sha256": "b0e4c3c511a5ad19153eec1099e33f46c6d92a5cf2b62f8a6f90d21346a87868",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "00f2caa489e4c677406c673dcf2277288308f7c8764c3bf175eff284e8540ac0",
+        "delta": {}
+      }
+    },
+    "ak820_tapping": {
+      "peep": {
+        "asm_sha256": "6f0a857afbe7b56b8c93adfa2b56f7a5503d1a69ba403d9afad720a9456ce451",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "acd8546cd4709bb620905e67a1375c321118894b24025bc0199d50bc1f55d92e",
+        "delta": {}
+      }
+    },
+    "ak820_timer": {
+      "peep": {
+        "asm_sha256": "27e674293fea0f180174c27900c4010e0b14ba091bf48fd8abaf5022de4013e7",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "792c817c4e8bcdfc3a3579a72d82de38544f9c98bc6da4add69caf3cdd5d599c",
+        "delta": {}
+      }
+    },
+    "ch555_ak820": {
+      "peep": {
+        "asm_sha256": "d2b97c347da7221040e34cd77b044e3b0ef20994f07ae02fdba1a5c5fdd1f257",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "577c3c01aac07a1af4dbfb26f0a6555e63410803bd0118faa82b0eeb5d0d6bbf",
+        "delta": {}
+      }
+    },
+    "eeprom_driver": {
+      "peep": {
+        "asm_sha256": "057d7740df2444bc841658d3ef8bb1f4930673c33e15b8a021ac5efd32eceb74",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "f931fcd339e8e223b568f4911c9e68749263c561699932c989f7fdefb97230f3",
+        "delta": {}
+      }
+    },
+    "keyboards/ajazz/ak820/ak820_mousekey": {
+      "peep": {
+        "asm_sha256": "747adf57cbcd4c5a15a9c1a00f718a4779ac7c0146cf51f9fc2c3aa8899f020b",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "a1a9a17164bd065ea69d000e7ce379421a2014643314aa8efc6b60f5457b0761",
+        "delta": {}
+      }
+    },
+    "keyboards/ajazz/ak820/ak820_rgb": {
+      "peep": {
+        "asm_sha256": "02da0c2f187f0f44e0cc7964c87b326e9353dd64ba1693bd47627883027811af",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "c4143ded434e9beaef6a35c4f78493e7c3c226baf44f89248db4d000bd60c168",
+        "delta": {}
+      }
+    },
+    "lib/ch555/gpio": {
+      "peep": {
+        "asm_sha256": "196bdf9702e1e7e298d4201fba281912c2b6d7b960bba8469fcea403ea71f3c3",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "eb68c91cb7b56074c533879e551447e4ec2e0dea38b4a959b1b74a70c4de1294",
+        "delta": {}
+      }
+    },
+    "lib/ch555/hal": {
+      "peep": {
+        "asm_sha256": "69fa6cd4606b4cc3a215650e6c29eadbb14352357594b2721791726703b1345c",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "f37f36da4419fa677b9b9e274ac6e7cc8d020529161d55ede38a2bd6f303b73d",
+        "delta": {}
+      }
+    },
+    "matrix": {
+      "peep": {
+        "asm_sha256": "ee59fe5b38ed6902c0e8e835e4a3a88cc129f9494345d540fba5c2d14636d30b",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "ed05dd822386c2e07346acbcd428569fa3b3efd9f7d574b5207c32db9fbb37b2",
+        "delta": {}
+      }
+    },
+    "platforms/mcs51/hardware_id": {
+      "peep": {
+        "asm_sha256": "58cbdc8ec989c0060f85a07d94bf0d7d98ee66c25f3401986567f1a4a75efc03",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "7189df92e90b480460910f25d21c76a6a7e48b9658b7e130fe7fe0081dee7c28",
+        "delta": {}
+      }
+    },
+    "platforms/mcs51/platform": {
+      "peep": {
+        "asm_sha256": "522088ab89d6ff211ad385e65fca0a5b5af7c0274c5c63da487868a064bfe244",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "70c76f68f27259fdcdaddff5d103fa0d162d79244105ac7c1ba1816b2a7aa2a3",
+        "delta": {}
+      }
+    },
+    "platforms/mcs51/suspend": {
+      "peep": {
+        "asm_sha256": "8a48761222f8fbfda8933e9ee883af15a78533c932a7d2f4bc014e53be27f10c",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "6a93a6825c423a870e990893c7b363785e4e4ddeb9400744ba99afdfd0c00ea0",
+        "delta": {}
+      }
+    },
+    "platforms/suspend": {
+      "peep": {
+        "asm_sha256": "2d5a1495c2d4596fb14f77033fbfb9e08998ad04378b80284fff6692c32feae1",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "b250b101e780b8efe42a4d5aeb68ad35a84184ee5817b8ea170e7f16d18ae012",
+        "delta": {}
+      }
+    },
+    "platforms/synchronization_util": {
+      "peep": {
+        "asm_sha256": "8a48761222f8fbfda8933e9ee883af15a78533c932a7d2f4bc014e53be27f10c",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "6a93a6825c423a870e990893c7b363785e4e4ddeb9400744ba99afdfd0c00ea0",
+        "delta": {}
+      }
+    },
+    "platforms/timer": {
+      "peep": {
+        "asm_sha256": "95c6e4de39ecf5b10c0399bf360459d08d754cf108ebf9a8bc83f9e831687a35",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "2837488e0cec9233ebefcfd2ff5019873612a225646dcd6bd7c812a46a161879",
+        "delta": {}
+      }
+    },
+    "protocol/ch555/usb_ak820": {
+      "peep": {
+        "asm_sha256": "71c65454ae6933a28f3157454f6f8eac25096a9d1cd58b9096a06333aefdf259",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "2dab0f9c754939d91abace3c67552d1f429fd89b8e2c9d8d4acb51fc914ad1b1",
+        "delta": {}
+      }
+    },
+    "protocol/ch555/usb_util": {
+      "peep": {
+        "asm_sha256": "1954770666280cf8e89a0eaaf25dfee56f4c8ecd4e8eace20a8b08b97098e3cd",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "dddf8bcbdc21704a13a1e98a537be09b66121704065cda0a2a0b1c4a5b4998ff",
+        "delta": {}
+      }
+    },
+    "protocol/host": {
+      "peep": {
+        "asm_sha256": "fdfedcc18a235c0033b9d0466a16a825505b8e41f219c9f589d2e124bde1c7dc",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "d0cc7528e1587490a861a5896e226e7858494e13f5e5660713e7bcaa418b95be",
+        "delta": {}
+      }
+    },
+    "protocol/report": {
+      "peep": {
+        "asm_sha256": "b7062a7cdc12db1d30477afa5f3e5eb01517cce304630ca11d542559e8928ac1",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "0cb4ca74fad559962b3bc7b5a6cab0fb28c2b1c102af4ba0ffa63f28bf1cfa46",
+        "delta": {}
+      }
+    },
+    "protocol/usb_device_state": {
+      "peep": {
+        "asm_sha256": "c95b9fa17813fac8b55859b6bfc64c86ec19a2575a0f190493720343e7a81b07",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "842be307406bac555c535083997ea220d7f7ec7595654d730db7eed7d3b1cad2",
+        "delta": {}
+      }
+    },
+    "protocol/usb_util": {
+      "peep": {
+        "asm_sha256": "ff30743d6360c3abb4c93742ce4f7d6e34c2edf70fd465b02df9c9735d8847b8",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "7ce9f2d22f5cfd46a28c9bf59d8300daf5bbc138a81d6d33115621c2d2346baa",
+        "delta": {}
+      }
+    },
+    "quantum/action": {
+      "peep": {
+        "asm_sha256": "2cedc9f9fa4a73f1dc37a9d73d7d4b997492ea86ceea67203d702e7b263ffbc2",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "f95c80b897b740ed2b680c8d015b9b19850ebdf3c8e63f3b6dc70d80ea05982f",
+        "delta": {}
+      }
+    },
+    "quantum/action_layer": {
+      "peep": {
+        "asm_sha256": "2df3eb537bf5574f2ddd49d9518cf0a790149be6d7b82bfa420411bc8eee8ad1",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "d14fdbcc445d875861e37b387f603c04372c361c3dc01ad43b6362adb08aaaf5",
+        "delta": {}
+      }
+    },
+    "quantum/action_tapping": {
+      "peep": {
+        "asm_sha256": "95c6e4de39ecf5b10c0399bf360459d08d754cf108ebf9a8bc83f9e831687a35",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "2837488e0cec9233ebefcfd2ff5019873612a225646dcd6bd7c812a46a161879",
+        "delta": {}
+      }
+    },
+    "quantum/action_util": {
+      "peep": {
+        "asm_sha256": "58d9b9c4483492a930173861d470d1f7e8468f0002181fe423de9b7f6bd9c0f6",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "383f650758d1f299eabd0cb8704fefd5556d72f354a7cf67f8750967b45af268",
+        "delta": {}
+      }
+    },
+    "quantum/bitwise": {
+      "peep": {
+        "asm_sha256": "f009e1b1f09cd874bc248bf0a0648b4f9e200f374fd52a96e45e8089f8c0afac",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "eab83b3e3a9cdab18b9deb1d5e1d44ef6f7651af8f5aca4f54b43238a23ddbd0",
+        "delta": {}
+      }
+    },
+    "quantum/bootmagic/bootmagic_lite": {
+      "peep": {
+        "asm_sha256": "3f5cd53f5fdd76e834378d0d8e1e482c999f1977a2618761967668fe501e550a",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "1da72d5ead462242d2dca6567fb98fcff7f9cc788b10e01d0f61993855a9b547",
+        "delta": {}
+      }
+    },
+    "quantum/bootmagic/magic": {
+      "peep": {
+        "asm_sha256": "2bce7e55ddd084d0c9c34f231bd9f98dd8b32cfd9ac2b031bc7c6eac4026dcf0",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "00b2d1e8e536c7ce11c2644985c44857c1396eb57783180c15f6ef22d4a7fff9",
+        "delta": {}
+      }
+    },
+    "quantum/caps_word": {
+      "peep": {
+        "asm_sha256": "b7bd13e3eed41f51262a15673a1c86791118200a883181ef7f9b4d8a3576112b",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "b0eab96f4b284f721307c7e4e0de3c48352b48b535414e9049b96259c4c64bd1",
+        "delta": {}
+      }
+    },
+    "quantum/color": {
+      "peep": {
+        "asm_sha256": "e17ab8c7f22b5c88a3ce95db04a7251777a31a538e06edb6ab35e1ba072c4539",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "86834f110cc568f74eb091183558f3e119e06ac099f5ccc021296700316c9ad8",
+        "delta": {}
+      }
+    },
+    "quantum/debounce/sym_defer_g": {
+      "peep": {
+        "asm_sha256": "aebf4eed069158c20ca98ea754cc3fc0593046ac8d18da0998ed0be51a3f79bd",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "8c03b2c1e805ea81d9edb848e961922e10ec922e6b1e5b8ae3b9ce66e1d884dc",
+        "delta": {}
+      }
+    },
+    "quantum/dynamic_keymap": {
+      "peep": {
+        "asm_sha256": "c7b4077d492c2e2685266a45e9632d9232960aa3b45cba1707fec20b79c1a96b",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "d26a9e6e9b3fe3d576470e8622bae1596eb200413f698656bc65c14de12c65d0",
+        "delta": {}
+      }
+    },
+    "quantum/eeconfig": {
+      "peep": {
+        "asm_sha256": "19f34eb922ad8534ed3bc7ee5edd7faee7984645c878c76066cbb4c3537b066c",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "71d0b7fb2b6c3515021f18756b26d70a865b3c5456a36cfc694927c5411988d4",
+        "delta": {}
+      }
+    },
+    "quantum/encoder": {
+      "peep": {
+        "asm_sha256": "f632e79150819ca6acb4fc5ae39c0ad20808d0836ae153d01f6e1ecf450fd469",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "181aaa020566a438910c3274c124cbed6aa1cdfbbe1e447b88ac9a3d9822042d",
+        "delta": {}
+      }
+    },
+    "quantum/keyboard": {
+      "peep": {
+        "asm_sha256": "e6f11bdf9932052c09d6a22533c7adb352c7c7311f4d699834fa0bec668a3baa",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "21ebbab3d06af5692b2114ee7b08f46e3f6a0a23b92868442f808ea6d25556cf",
+        "delta": {}
+      }
+    },
+    "quantum/keycode_config": {
+      "peep": {
+        "asm_sha256": "e16be2c5eef14df8bf2a1a60dacc0234aeea4a59c9597f6d378c17e70f58c42f",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "173586fa15d56f454e26acbfc7815a2405677b24ebf9076800b4440f145a2241",
+        "delta": {}
+      }
+    },
+    "quantum/keymap_common": {
+      "peep": {
+        "asm_sha256": "f69bd77af51dfceed5236fd55849c9ef502b61c5aaf0ed6a41500905e670a7f5",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "a3a2cbe1c2cc373a525d834e87f7bdb52e190f39f5a397075510c591e705ea39",
+        "delta": {}
+      }
+    },
+    "quantum/keymap_introspection": {
+      "peep": {
+        "asm_sha256": "a8a46f7dcad0eea65dd7aa0ef196123f0fef2d67fa9e943cfff8e0702c611a4f",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "1162446a9ae23d53e801db17c34ff0ed05e5b5006d830a31cb34c2723eb22774",
+        "delta": {}
+      }
+    },
+    "quantum/led": {
+      "peep": {
+        "asm_sha256": "4ae8e6dc76867ab742d805be371de2ead0e87c4b56a360169493d5ccb2749af5",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "641d40540d798707e12f3494af1a610f4d7ac65a536771896b71dae9a6e198d0",
+        "delta": {}
+      }
+    },
+    "quantum/led_tables": {
+      "peep": {
+        "asm_sha256": "a6e7f8bb2d2de6c3cc4e00790a32c1fa5561bb6d2e71dfcff16b884428e0bf6b",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "bed882bf82d007414f7682342dae93cc588181218c76648798e540169a2e4554",
+        "delta": {}
+      }
+    },
+    "quantum/logging/debug": {
+      "peep": {
+        "asm_sha256": "eea275e937d0278ae44886b831e45915dcf81da51e94a75908566698b822a837",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "09045a90e9d73e437970ab91270af9db5571fae03c4011e4b1f593374b7f1ac2",
+        "delta": {}
+      }
+    },
+    "quantum/logging/print": {
+      "peep": {
+        "asm_sha256": "cf419e897eaf16ed1e651087c570f11747ad37a6bb35b60a4da0442851b89d9e",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "e8d1cdaa1cd5b4877f3ef0b76a57865af9ca87cc3ae6803d61058a35bb66b0ce",
+        "delta": {}
+      }
+    },
+    "quantum/logging/sendchar": {
+      "peep": {
+        "asm_sha256": "a99d1d357377eeda29e481873dd64479bd887298d4370e916b682c2cb803b8dd",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "92fec41cec5d2b2dc8e47d570add0edc91a05d1107128f7d419e11bc68623f5b",
+        "delta": {}
+      }
+    },
+    "quantum/main": {
+      "peep": {
+        "asm_sha256": "7dd80c840aa16191b69af9564f7703783131a18b93c6d155943ecc21358dd88a",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "2b1b144292090c99dfda4787c8f344b85a3ab56228c20d53f4566bc7dee29ce7",
+        "delta": {}
+      }
+    },
+    "quantum/process_keycode/process_caps_word": {
+      "peep": {
+        "asm_sha256": "54b0c8c7a6f8a2ed3dbee1b7a03ca3916df6c711ea9938322bfc5357af95edd9",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "9f2802dc0293f951515f73274d559f7eec808f9491b5238c1f01a26713ad78fc",
+        "delta": {}
+      }
+    },
+    "quantum/process_keycode/process_grave_esc": {
+      "peep": {
+        "asm_sha256": "00238e188e2a9ff242af07f7ed9e7954b5b37a9d28779fa00b777a8465b830ae",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "2218141a74830975156731ea2c76ed612adb99fa6c7f6656d9ab76b883370ca9",
+        "delta": {}
+      }
+    },
+    "quantum/process_keycode/process_repeat_key": {
+      "peep": {
+        "asm_sha256": "348584ec54fee52b55b8f266ded65add5538177340ec4c42ff2a6715630a5387",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "811e8909e01de385045c739da9596ff52060b62085d06a9c1853b9fb3c337846",
+        "delta": {}
+      }
+    },
+    "quantum/process_keycode/process_rgb": {
+      "peep": {
+        "asm_sha256": "19da60449ef9ee806e80a66b28411132f6362e05641531709495422d443ac135",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "0fdfecb334e89c783bc4c4a2d70a774494a9249dd7fc3838bd54b30e9e8d00fb",
+        "delta": {}
+      }
+    },
+    "quantum/process_keycode/process_tri_layer": {
+      "peep": {
+        "asm_sha256": "72987a1ae53d1ccd07787a1f0c51a3581681fce537e96d3873b7419976c510e7",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "b3d63bf950b461296fdaab6cd1994bf14d6abd4bb33cf4a7f443b47fc44452f8",
+        "delta": {}
+      }
+    },
+    "quantum/quantum": {
+      "peep": {
+        "asm_sha256": "b5ba06121a6c15b92125a40f371a077ce89b805d895ac600abbd1650d61bae01",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "5a6163c2517f9af162c32b49c2729452b234937a353e5fd9c3d8845d744b315d",
+        "delta": {}
+      }
+    },
+    "quantum/repeat_key": {
+      "peep": {
+        "asm_sha256": "b2dccd2093b3d4c2b3e2ef12bfd7bf2f37134e9089aa3bce289fe1af2adb4dd7",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "744cd3dca67867e4dbf4a9266e4b2b00b2acf635050422917351cdaf74141bfe",
+        "delta": {}
+      }
+    },
+    "quantum/rgb_matrix/rgb_matrix_drivers": {
+      "peep": {
+        "asm_sha256": "f13d507723528463cec75dda54b81e2f7c45a233e32843d8d27bbdc32fa1064f",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "50a13746238e6ed9577ce7c3237776e54c0bca614cfeb4ee43eace3d7ce3fa18",
+        "delta": {}
+      }
+    },
+    "quantum/send_string/send_string": {
+      "peep": {
+        "asm_sha256": "77b2074863e7d8b81d64b1c54b32c97c35ad8f9d498b26a6223925bf656173c7",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "30b660e0cbcdbd859f2b1e2bf21b1fff3ea9c493183636eb1f9223759f2f81cb",
+        "delta": {}
+      }
+    },
+    "quantum/sync_timer": {
+      "peep": {
+        "asm_sha256": "95c6e4de39ecf5b10c0399bf360459d08d754cf108ebf9a8bc83f9e831687a35",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "2837488e0cec9233ebefcfd2ff5019873612a225646dcd6bd7c812a46a161879",
+        "delta": {}
+      }
+    },
+    "quantum/tri_layer": {
+      "peep": {
+        "asm_sha256": "fe9ee3b0b115aa00fd774c07e13908d25f070019719084cab3dc57f2ba89625f",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "c1df36ef4b0d5e262d1f02fef87937f6d2ff953170139c1e51c1acfc3503e8fd",
+        "delta": {}
+      }
+    },
+    "quantum/via": {
+      "peep": {
+        "asm_sha256": "db433ee49d146638abcea65efa11bed60def885a063cc868f112b7ea892ae94a",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "6f9953a5faf2a0745559b31878d51b5d38cce56a249833a3daedf5a11f092c32",
+        "delta": {}
+      }
+    },
+    "quantum/vial": {
+      "peep": {
+        "asm_sha256": "2f51ddd776f3586b13229b9ef9656a6efcd1ef76e9d1c3d93ed27c0da93a79ac",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "ec0f5393d273232943d312c640bbf2c0dd4f2fac2caa256aed789ccb86e50fd6",
+        "delta": {}
+      }
+    },
+    "quantum/vialrgb": {
+      "peep": {
+        "asm_sha256": "a16ab249503fbcbed18153155021e0cdf69a853ea794f52901fc13fa85f938dc",
+        "delta": {}
+      },
+      "strict": {
+        "asm_sha256": "2590c9dc225272dda75d7bbc98347bf42995363929e7644efd4f268e3a5f0065",
+        "delta": {}
+      }
+    },
+    "usb_descriptor": {
+      "peep": {
+        "asm_sha256": "928d690ec82e1b492395752c37cb3372154a9118643b72e8e3387e34f4c338e2",
+        "delta": {}
+      }
+    }
+  }
+}

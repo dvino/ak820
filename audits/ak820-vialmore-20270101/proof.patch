@@ -1,0 +1,115 @@
+--- a/audit.py
++++ b/audit.py
+@@ -10,7 +10,7 @@
+ from link import compare
+ from pack import walk
+
+-FINAL = '6ccd3216a867916e93c1297ae03506d1e722c13ddeefcdeb009a33964dd310a9'
++FINAL = '6c6a173aeb64a9dd7126a7e81b1100a8578ece11a637bc7eabe01e51a34636a0'
+
+
+ def check_graph(parent, trial, proof):
+@@ -54,7 +54,7 @@
+     require(__debug__, 'Assertions required')
+     ids = [verify(generator,p)[1] for p in (parent,frozen,trial)]
+     require([d['ihx_sha256'] for d in ids]==[PARENT,
+-            '1a96d328b02d1b4d0a5c017a77f5dde445d5bb712d96989e5c576067d51f5141', FINAL], 'Wrong image')
++            '0cd5985fa7b5056b15e562cb4b4c9f92623de5015cfd6b6eba7ccc4feb0f2797', FINAL], 'Wrong image')
+     report = load_json(trial/'build-report.json')
+     spec = report['xram_overlay']
+     require(spec['parent']==ids[0] and report['repack']['frozen']==ids[1] and
+--- a/flow.py
++++ b/flow.py
+@@ -16,12 +16,12 @@
+     The returned limit is the greatest DPTR at the last branch test.
+     """
+     loops = [
+-        (0x59f0, '7e209009897023bf1b00501e0fc082c08390d1dcef93d083d08260ebeff0a3e4f0a31e1eee600280de2274fff0a3defc22', 0x5a1e, 0x989+32),
+-        (0x7ab7, '9008d57f13e4f0a3dffc', 0x7abf, 0x8d5+19),
+-        (0x7b40, '9008f7e0c395f05001e4f0a3e582b449f2', 0x7b4e, 0x8f7+82),
+-        (0x9f1f, '900b1930f103900b217d007e01ef5e600de020f005600d14800104f08001e06003ed4efda3ee2efe70e3', 0x9f47, 0xb21+8),
+-        (0xcbd1, '8582f09009918003a3a3a3e0245f500374a0f0d5f0f2', 0xcbe4, 0x989+8+7*3),
+-        (0xcce9, '90098de0ffa3e0fe601dee24f74018900f8fe0fdc39f400fee2ffcc3ef9d40027d52c3ed9c5006514475820122ef51702490fce4340efdee5170fb8e8271d1', None, None)]
++        (0x5a03, '7e209009897023bf1b00501e0fc082c08390d204ef93d083d08260ebeff0a3e4f0a31e1eee600280de2274fff0a3defc22', 0x5a31, 0x989+32),
++        (0x7acd, '9008d57f13e4f0a3dffc', 0x7ad5, 0x8d5+19),
++        (0x7b59, '9008f7e0c395f05001e4f0a3e582b449f2', 0x7b67, 0x8f7+82),
++        (0x9f3f, '900b1930f103900b217d007e01ef5e600de020f005600d14800104f08001e06003ed4efda3ee2efe70e3', 0x9f67, 0xb21+8),
++        (0xcbcf, '8582f09009918003a3a3a3e0245f500374a0f0d5f0f2', 0xcbe2, 0x989+8+7*3),
++        (0xcce7, '90098de0ffa3e0fe601dee24f74018900f8fe0fdc39f400fee2ffcc3ef9d40027d52c3ed9c5006514275820122ef516e2490fce4340efdee516efb8e8271cf', None, None)]
+     for start,raw,_,_ in loops:
+         require(all(code[start+i]==v for i,v in enumerate(bytes.fromhex(raw))), 'Loop contract changed')
+     return {pc:end for _,_,pc,end in loops if pc is not None}
+@@ -121,7 +121,7 @@
+             if address in bits:
+                 # The last mouse iteration increments one byte past the
+                 # array, then exits to a fresh MOV DPTR without a MOVX.
+-                require((pc,address)==(0x7abe,0x8e8), f'Foreign pointer entered overlay {pc:x}')
++                require((pc,address)==(0x7ad4,0x8e8), f'Foreign pointer entered overlay {pc:x}')
+                 cross.add((pc,dp,address))
+             dp=address if BASE<=address<LIMIT else -1
+         elif dp in bits and (op==0xa3 or ins.data==b'\x15\x82'):
+@@ -161,9 +161,9 @@
+         for nxt in branch:
+             edges[node].add((ctx,nxt,dp))
+             enter((ctx,nxt,dp),gen,keep)
+-    require(limited==bounds.keys() and cross=={(0x7abe,0x8e7,0x8e8)}, 'Incomplete loop coverage')
++    require(limited==bounds.keys() and cross=={(0x7ad4,0x8e7,0x8e8)}, 'Incomplete loop coverage')
+     hit = {pc for _,pc,_ in states}
+-    require(live-hit == {0xbcd0,0xbcd7} and all(rows[pc].opcode=='ajmp' and
++    require(live-hit == {0xbcce,0xbcd5} and all(rows[pc].opcode=='ajmp' and
+             rows[pc].operand=='_ak820_tailshare_00025' for pc in live-hit), 'Missing live instructions')
+     require(not indirect, f'Escaped pool address {list(indirect)[:8]}')
+     # Reads not supplied by an earlier definite write require a caller
+--- a/layout.py
++++ b/layout.py
+@@ -15,7 +15,7 @@
+ from survey import short, require, load_json, sha
+ from experiment import QMK, IMAGE, config, canonical, runtime, xdata
+
+-PARENT = 'b783d63e1aa90b15598f4071be77895f7a3610fea2ce7768e575735118ed5c1d'
++PARENT = 'f5c628f89a7a8dd679fb1a710b6d6a733065cbc1dabb44c95f37b653762fe855'
+ LIMIT = 0x1000
+ BASE = 0x440
+ # These have function-local SDCC names but must survive a return or are
+@@ -207,8 +207,8 @@
+     require(stack['identity']['listing_sha256'] ==
+             {p.relative_to(build).as_posix():sha(p) for p in tree.rglob('*.rst')}, 'Changed listings')
+     for folder, digest in (
+-        ('shortcalls-input', '5e059b904c5751121dba59bdbb681b38d2f1276cda4aea5a1038d132a427c47e'),
+-        ('dce', '48e987e83efe79f897015ff76fa411cf5fd10176ffeeb2049f01dcc6d060b4f0')):
++        ('shortcalls-input', '40a8a123155e7a48073d0e4ea05875a80274dac19b4035da8b805a6551e9f198'),
++        ('dce', '9b63680b2f7c8b62254ba8b285bb19917237067847fca5bb4b0ad6d12a21be57')):
+         require(hashlib.sha256(canonical(short.source_snapshot(build/folder))).hexdigest()==digest,
+                 'Changed assembly in '+folder)
+     plans = load_json(build/'short-calls.json')
+--- a/link.py
++++ b/link.py
+@@ -123,7 +123,7 @@
+                                      image.with_suffix('.mem').read_text())
+     require(resources['xram']['bytes']==plan['plan']['end']-BASE and
+             resources['internal_ram']==source['resources']['internal_ram'] and
+-            resources['code_bytes']==43658, 'Unexpected resources')
++            resources['code_bytes']==43698, 'Unexpected resources')
+     files = [image.with_suffix(ext) for ext in ('.ihx','.map','.mem')]
+     identity = {p.suffix[1:]+'_sha256':sha(p) for p in files}
+     bindings = dict(parent=source['identity'], parent_report_sha256=sha(parent/'build-report.json'),
+--- a/stress.py
++++ b/stress.py
+@@ -2,7 +2,7 @@
+ """Poison the foreground pool between top-level calls and rerun the mixed C52 scenarios."""
+ import argparse
+ from pathlib import Path
+-from layout import ROOT, PARENT, config, load_json, require, verify, sha, canonical
++from layout import ROOT, config, load_json, require, verify, sha, canonical
+ from rgb_usb import emitted, sample, MODES, INPUTS
+ import sys
+ sys.path.insert(0,str(ROOT/"audits/ram-analysis"))
+@@ -22,7 +22,7 @@
+ def run(generator, parent, frozen, trial, output):
+     images = [parent, trial]
+     ids = [verify(generator,b)[1] for b in images]
+-    require(__debug__ and ids[0]['ihx_sha256']==PARENT and
++    require(__debug__ and ids[0]['ihx_sha256']=='6ccd3216a867916e93c1297ae03506d1e722c13ddeefcdeb009a33964dd310a9' and
+             sha(frozen/'allocation.json')==load_json(trial/'build-report.json')['xram_overlay']['allocation_sha256'],
+             'Wrong input')
+     plan = load_json(frozen/'allocation.json')['plan']

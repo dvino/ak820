@@ -43,15 +43,30 @@ void ak820_leader_task(uint16_t now) {
         leader_running = false;
     }
 }
+
+#ifndef __SDCC_mcs51
+static uint8_t ak820_leader_slot(uint8_t code) {
+    if ((uint8_t)code >= KC_1 && (uint8_t)code <= KC_0) return (uint8_t)code - KC_1;
+    else if ((uint8_t)code <= KC_F) return (uint8_t)code - KC_A + 10;
+    else if ((uint8_t)(code - KC_F1) < 12) return (uint8_t)code - KC_F1;
+    else if ((uint8_t)(code - KC_KP_1) < 10) return (uint8_t)code - KC_KP_1;
+    else if ((uint8_t)(code - KC_F13) < 4) return (uint8_t)code - KC_F13 + 12;
+    else return NONE; /* Other basic keys are consumed without output. */
+}
+#endif
 ak820_predicate_t ak820_leader_process(keyrecord_t AK820_STATE_MEM *record) {
-    uint8_t id;
+    _Static_assert(MATRIX_COLS == 8, "One Leader suppression byte per row");
     uint8_t mask, index;
     uint16_t code;
     if (record->event.type != KEY_EVENT || record->event.key.row >= MATRIX_ROWS ||
         record->event.key.col >= MATRIX_COLS || leader_running || ak820_macro_primitive || get_repeat_key_count()) return true;
-    id = record->event.key.row * MATRIX_COLS + record->event.key.col;
-    index = id >> 3;
-    mask = 1u << (id & 7);
+    index = record->event.key.row;
+#ifdef __SDCC_mcs51
+    static const __code uint8_t masks[] = {1, 2, 4, 8, 16, 32, 64, 128};
+    mask = masks[record->event.key.col];
+#else
+    mask = 1u << record->event.key.col;
+#endif
     if (leader_suppressed[index] & mask) {
         if (!record->event.pressed) leader_suppressed[index] &= ~mask;
         return false;
@@ -69,9 +84,7 @@ ak820_predicate_t ak820_leader_process(keyrecord_t AK820_STATE_MEM *record) {
         code = record->keycode;
         /* Non-basic controls cancel, then keep their normal action. */
         if ((code >> 8) != 0 || (uint8_t)((uint8_t)code - KC_A) > (KC_EXSEL - KC_A)) return true;
-        if ((uint8_t)code >= KC_1 && (uint8_t)code <= KC_0) leader_pending = (uint8_t)code - KC_1;
-        else if ((uint8_t)code <= KC_F) leader_pending = (uint8_t)code - KC_A + 10;
-        else leader_pending = NONE; /* Other basic keys are consumed without output. */
+        leader_pending = ak820_leader_slot((uint8_t)code);
     }
     leader_suppressed[index] |= mask;
     return false;

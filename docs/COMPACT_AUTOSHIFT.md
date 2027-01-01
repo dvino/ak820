@@ -8,8 +8,8 @@ with separate tap and hold actions can still wait for its own decision.
 
 ## Turning it on
 
-For the current session, assign `AS_ON`, `AS_OFF` or `AS_TOGG` to a physical
-key in Vial. To keep Auto Shift enabled after a restart, open **QMK Settings
+In Vial, assign `AS_ON`, `AS_OFF` or `AS_TOGG` to a key, either encoder
+direction, a Combo or a Tap Dance. These controls affect the current session. To keep Auto Shift enabled after a restart, open **QMK Settings
 → Auto Shift**, check **Enable** and save. Saving without changing any of the
 seven checkboxes preserves the selection made by a key. See
 [QMK Settings](QMK-SETTINGS.md) for reset, import and backup limits.

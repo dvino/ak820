@@ -18,6 +18,9 @@ the next idle matrix tick.
 | `1` through `9` | `0` through `8` |
 | `0` | `9` |
 | `A` through `F` | `10` through `15` |
+| `F1` through `F16` | `0` through `15` |
+| Keypad `1` through `9` | `0` through `8` |
+| Keypad `0` | `9` |
 
 Selectors use basic keycodes on the active layer. Shift and Caps Word do not
 change the mapping. Encoded modifier keys, tap-hold keys and Space Cadet keys

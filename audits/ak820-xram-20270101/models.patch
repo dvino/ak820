@@ -1,0 +1,65 @@
+--- a/focus.py
++++ b/focus.py
+@@ -11,7 +11,7 @@
+ sys.path.insert(0, str(ROOT / 'audits/ak820-ralloc-20270101'))
+ from rgb_usb import config, emitted, require, sha, verify
+
+-CONTROL = '9fd8fb374ed5ba33bcc044d14e54ae9f036e1ada996bed57fce8ca0831103365'
++CONTROL = 'b783d63e1aa90b15598f4071be77895f7a3610fea2ce7768e575735118ed5c1d'
+
+
+ def cycles(log, name):
+@@ -59,6 +59,7 @@
+     # Combo uses some of the same static names.
+     symbols = {name: int(addr, 16) for addr, name in re.findall(
+         r'(?m)^ +([0-9A-F]{6}) +\d+ (_\w+):', text)}
++    symbols['_ak820_key_override_sync_PARM_2'] = fw.address('_ak820_key_override_sync_PARM_2')
+     cmd, checks = fw.initialize(), {}
+     for i in range(8):
+         for label, src, old, new, layer, active, want, required, negative, options in [
+--- a/linked_domains.py
++++ b/linked_domains.py
+@@ -51,7 +51,7 @@
+         before, after = [collect(fw, kind) for fw in pair]
+         old = {i for i in range(65536) if (release.output_valid(i, False) if kind else release.generated_output_valid(i))}
+         new = old | {int(v, 16) for v in reference[name]['added']}
+-        for data, expected in [(before, old), (after, new)]:
++        for data, expected in [(before, new), (after, new)]:
+             observed = {i for i, bit in enumerate(data) if bit}
+             require(observed == expected, f'{name} mismatch {sorted(observed ^ expected)[:16]}')
+         rows[name] = dict(cases_per_image=len(before), accepted=[sum(before), sum(after)],
+--- a/paths4.py
++++ b/paths4.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""Compare the experimental 42,705-byte parent with the next linked image in C52."""
++"""Compare the experimental 43,658-byte parent with the next linked image in C52."""
+ import argparse
+ import json
+ import sys
+--- a/delta.py
++++ b/delta.py
+@@ -6,7 +6,7 @@
+ from pathlib import Path
+
+ HERE = Path(__file__).resolve().parent
+-PARENT = HERE.parent / 'ak820-next-20270101/final'
++PARENT = HERE.parent / 'ak820-vialplus-20270101/final'
+
+
+ def load(path):
+@@ -30,11 +30,11 @@
+     assert left['simulator_sha256'] == right['simulator_sha256']
+     ids = [r['identity'] for r in (left, right)]
+     assert [i['ihx_sha256'] for i in ids] == [
+-        '9fd8fb374ed5ba33bcc044d14e54ae9f036e1ada996bed57fce8ca0831103365',
+-        'b783d63e1aa90b15598f4071be77895f7a3610fea2ce7768e575735118ed5c1d']
++        'b783d63e1aa90b15598f4071be77895f7a3610fea2ce7768e575735118ed5c1d',
++        '6ccd3216a867916e93c1297ae03506d1e722c13ddeefcdeb009a33964dd310a9']
+     assert all(r['passed'] and len(r['tests']) == 79 and not any(t['exit_code'] for t in r['tests'].values())
+                for r in (left, right))
+-    result = dict(identities=ids, columns=['42705', '43658'], hardware_validated=False,
++    result = dict(identities=ids, columns=['43658', '43621'], hardware_validated=False,
+                   unit='C52 machine cycles', profile=compare(left['cycles'], right['cycles']),
+                   runner=hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
+     for name, file, key in [('mixed', mixed, 'scenarios'), ('backlog', backlog, 'cases')]:

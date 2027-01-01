@@ -1,0 +1,90 @@
+--- a/qmk-8051-ak820/tests/ak820_combo/harness.c
++++ b/qmk-8051-ak820/tests/ak820_combo/harness.c
+@@ -34,7 +34,7 @@
+     reset();event(0,4,true,0);ak820_combo_cancel();ak820_combo_tick(100);assert(!n);
+     reset();event(0,4,true,0);event(1,5,true,1);ak820_combo_cancel();ak820_combo_tick(100);assert(n==1); /* external clear owns output cancellation */
+     vial_combo_entry_t e={{0},0};assert(ak820_combo_valid(&e));e=(vial_combo_entry_t){{4,5,0,0},224};assert(ak820_combo_valid(&e));
+-    e.input[2]=7;assert(ak820_combo_valid(&e));e.input[2]=0;e.input[1]=4;assert(!ak820_combo_valid(&e));e.input[1]=5;e.output=0x104;assert(ak820_combo_valid(&e));e.output=0x2004;assert(!ak820_combo_valid(&e));e.output=0x7c73;assert(ak820_combo_valid(&e));e.output=0x7c72;assert(!ak820_combo_valid(&e));e.output=0x7c00;assert(!ak820_combo_valid(&e));e.output=6;e.input[0]=0x2004;assert(!ak820_combo_valid(&e));
++    e.input[2]=7;assert(ak820_combo_valid(&e));e.input[2]=0;e.input[1]=4;assert(!ak820_combo_valid(&e));e.input[1]=5;e.output=0x104;assert(ak820_combo_valid(&e));e.output=0x2004;assert(!ak820_combo_valid(&e));e.output=0x7c73;assert(ak820_combo_valid(&e));e.output=0x7c72;assert(ak820_combo_valid(&e));e.output=0x7c00;assert(!ak820_combo_valid(&e));e.output=6;e.input[0]=0x2004;assert(!ak820_combo_valid(&e));
+     /* Exhaust the byte input fields and 16-bit output against the documented
+        inclusive-range validator, with other fields held valid. */
+     e=(vial_combo_entry_t){{4,5,0,0},6};
+@@ -45,10 +45,11 @@
+     }
+     for(unsigned v=0;v<=0xffff;++v) {
+         unsigned lo=v&255,hi=v>>8;
+-        bool expected=!v || v==QK_CAPS_WORD_TOGGLE || (v>=165 && v<=194) ||
++        bool expected=!v || v==QK_CAPS_WORD_TOGGLE || (hi<32 && hi!=16 && ((lo>=165 && lo<=194) || (lo>=205 && lo<=223))) ||
++            (v>=0x7820 && v<0x782e) || (v>=0x7c10 && v<=0x7c12) ||
++            (v>=0x7c53 && v<=0x7c57) || (v>=0x7c70 && v<=0x7c72) || v==0x7c79 || v==0x7c7a ||
+             (v>=0x7c5d && v<=0x7c5f) || (!lo && hi<32 && hi!=16) ||
+             (v>=0x7700 && v<=0x770f) || (v>=0x7000 && v<=0x7010) || (v>=0x7014 && v<=0x701d) ||
+-            (v>=0xcd && v<=0xdf) ||
+             (v>=0x5000 && v<0x50c0) || (v>=0x5200 && v<0x5280 && (lo&31)<6) ||
+             (hi<(QK_MOD_TAP>>8) && ((lo>=KC_A && lo<=KC_EXSEL) || (lo>=KC_LEFT_CTRL && lo<=KC_RIGHT_GUI)));
+         e.output=v;assert(ak820_combo_valid(&e)==expected);
+@@ -56,7 +57,7 @@
+     reset();entries[0].input[1]=22;entries[0].output=0x7c73;ak820_combo_reload();event(0,4,true,0);assert(!n);event(1,22,true,1);assert(n==1);expect(0,0x7c73,true);event(1,22,false,2);event(0,4,false,3);assert(n==2);expect(1,0x7c73,false);
+     reset();entries[0].input[1]=22;entries[0].output=0x7c73;ak820_combo_reload();event(1,22,true,0);event(0,4,true,1);assert(n==1);expect(0,0x7c73,true);event(0,4,false,2);event(1,22,false,3);assert(n==2);expect(1,0x7c73,false);
+     reset();event(0,4,true,0);event(1,4,true,1);assert(n==1);expect(0,4,true);ak820_combo_tick(41);expect(1,4,true);
+-    reset();e=(vial_combo_entry_t){{4,5,0,0},KC_AUDIO_MUTE};assert(ak820_combo_valid(&e));e.output=KC_LAUNCHPAD;assert(ak820_combo_valid(&e));e.output=0x100|KC_AUDIO_MUTE;assert(!ak820_combo_valid(&e));
++    reset();e=(vial_combo_entry_t){{4,5,0,0},KC_AUDIO_MUTE};assert(ak820_combo_valid(&e));e.output=KC_LAUNCHPAD;assert(ak820_combo_valid(&e));e.output=0x100|KC_AUDIO_MUTE;assert(ak820_combo_valid(&e));
+     reset();event(0,4,true,0);event(3,QK_COMBO_OFF,true,1);assert(n==1);expect(0,4,true);event(1,5,true,2);expect(1,5,true);event(3,QK_COMBO_ON,true,3);
+     /* ON/OFF/TOGGLE from both states: observed via combo emission and clear count. */
+     for(unsigned initial=0;initial<2;initial++) for(unsigned action=0;action<3;action++) {
+--- a/qmk-8051-ak820/tests/ak820_combo/storage.c
++++ b/qmk-8051-ak820/tests/ak820_combo/storage.c
+@@ -30,7 +30,8 @@
+
+  e.input[2]=4;assert(dynamic_keymap_set_combo(0,&e));assert(writes==old);e.input[2]=0;
+  e.output=0x7c73;assert(!dynamic_keymap_set_combo(0,&e));assert(!dynamic_keymap_get_combo(0,&got));assert(got.output==0x7c73);old=writes;
+- e.output=0x7c72;assert(dynamic_keymap_set_combo(0,&e));assert(writes==old);e.output=0x104;
++ e.output=0x7c72;assert(!dynamic_keymap_set_combo(0,&e));assert(!dynamic_keymap_get_combo(0,&got));assert(got.output==0x7c72);old=writes;
++ e.output=0x7c74;assert(dynamic_keymap_set_combo(0,&e));assert(writes==old);e.output=0x104;
+  healthy=false;assert(dynamic_keymap_set_combo(0,&e));assert(writes==old);healthy=true;
+  bytes[0x658]=0xff;assert(!dynamic_keymap_get_combo(0,&got));assert(!got.input[0]);assert(!dynamic_keymap_set_combo(0,&e));
+  bytes[0x65c]=5;assert(!dynamic_keymap_get_combo(0,&got));assert(!got.input[0]);
+--- a/qmk-8051-ak820/tests/ak820_extensions/storage.py
++++ b/qmk-8051-ak820/tests/ak820_extensions/storage.py
+@@ -115,9 +115,11 @@
+  /* Compare all 16-bit Tap Dance actions with the supported output ranges. */
+  for(unsigned value=0;value<=0xffff;++value) {
+   unsigned lo=value & 255, hi=value >> 8;
+-  bool expected=value==0 || value==0x7c73 || (value>=165 && value<=194) ||
++  bool expected=value==0 || value==0x7c73 || (hi<32 && hi!=16 && ((lo>=165 && lo<=194) || (lo>=205 && lo<=223))) ||
++            (value>=0x7820 && value<0x782e) || (value>=0x7c10 && value<=0x7c12) ||
++            (value>=0x7c53 && value<=0x7c57) || (value>=0x7c70 && value<=0x7c72) || value==0x7c79 || value==0x7c7a ||
+             (value>=0x7c5d && value<=0x7c5f) || (!lo && hi<32 && hi!=16) ||
+-            (value>=0x7700 && value<=0x770f) || (value>=0x7000 && value<=0x7010) || (value>=0x7014 && value<=0x701d) || (value>=0xcd && value<=0xdf) ||
++            (value>=0x7700 && value<=0x770f) || (value>=0x7000 && value<=0x7010) || (value>=0x7014 && value<=0x701d) ||
+       (value>=0x5000 && value<0x50c0) || (value>=0x5200 && value<0x5280 && (lo&31)<6) ||
+       (hi<32 && ((lo>=KC_A && lo<=KC_EXSEL) ||
+                                        (lo>=KC_LEFT_CTRL && lo<=KC_RIGHT_GUI)));
+@@ -135,7 +137,7 @@
+   assert(ak820_key_override_valid(&ko_bad)==(expected || (key>=224 && key<=231)));
+  }
+ #endif
+- const uint16_t invalid[]={1,2,3,195,204,0x7011,0x7012,0x7013,0x701e,0x7710,0x01df,232,255,0x2004,0x5700,0xffff};
++ const uint16_t invalid[]={1,2,3,195,204,0x7011,0x7012,0x7013,0x701e,0x7710,0x10df,0x782e,0x7c74,232,255,0x2004,0x5700,0xffff};
+  for(unsigned i=0;i<sizeof invalid/sizeof *invalid;++i) {
+ #ifdef AK820_COMPACT_TAP_DANCE
+   td_bad=td;td_bad.on_tap=invalid[i];reset();assert(dynamic_keymap_set_tap_dance(0,&td_bad)==-1);assert(!clears&&!writes&&!flushes);
+--- a/tests/test_compact_key_overrides.py
++++ b/tests/test_compact_key_overrides.py
+@@ -41,13 +41,14 @@
+ }
+ static bool reference_valid(const vial_key_override_entry_t *e) {
+     if (e->trigger > 255 || (e->trigger && (e->trigger < 4 || e->trigger > 164)) || (e->options & 64)) return false;
+-    return !e->replacement || (e->replacement >= 224 && e->replacement <= 231) || (e->replacement < 0x2000 &&
++    return !e->replacement || ((e->replacement >> 8) < 32 && (e->replacement >> 8) != 16 &&
++           (uint8_t)e->replacement >= 224 && (uint8_t)e->replacement <= 231) || (e->replacement < 0x2000 &&
+            (((uint8_t)e->replacement >= 4 && (uint8_t)e->replacement <= 164) ||
+             (!(uint8_t)e->replacement && e->replacement != 0x1000)));
+ }
+ int main(void) {
+     vial_key_override_entry_t probe={4,5,63,1,0,0,135};
+-    /* Exhaust each wide field and every option byte against the original
++    /* Exhaust each wide field and every option byte against the experimental
+        semantic predicate, including invalid high bytes and disabled rows. */
+     for (uint32_t v=0;v<65536;++v) {
+         probe.trigger=v;assert(ak820_key_override_valid(&probe)==reference_valid(&probe));probe.trigger=4;

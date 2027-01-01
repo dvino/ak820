@@ -1,0 +1,45 @@
+{
+  "date": "2027-01-01",
+  "scope": "Experimental main only. Assembly layout, memory and lifetime checks, linked images, models, reproduction and EN/RU notes.",
+  "parent_ihx_sha256": "b783d63e1aa90b15598f4071be77895f7a3610fea2ce7768e575735118ed5c1d",
+  "reviewed_ihx_sha256": "6ccd3216a867916e93c1297ae03506d1e722c13ddeefcdeb009a33964dd310a9",
+  "findings": [
+    {
+      "issue": "A pre-outline DPTR load could pass an event address to another function. Four computed jumps lacked target evidence.",
+      "resolution": "Reject potential address escapes before outlining. Record 54 decoded switch destinations and recheck all four tables after code placement.",
+      "evidence": "layout.py, frozen/allocation.json, audit.json"
+    },
+    {
+      "issue": "A first textual write did not establish initialization on every path.",
+      "resolution": "Follow byte definitions and alias invalidation across branches, nested calls and returns. Reject missing inputs to main and overwritten values. Require rejection when overlay groups are deliberately collapsed.",
+      "evidence": "flow.py, audit.py, frozen/allocation.json, audit.json"
+    },
+    {
+      "issue": "A pointer starting outside an overlay group could enter it by stepping.",
+      "resolution": "Track literal XRAM starts and step effects. Check the five pinned loops in the parent and the mapped graph after relocation. The mouse clear loop advances one byte past its array and replaces DPTR before another access.",
+      "evidence": "flow.py, frozen/allocation.json, audit.json"
+    },
+    {
+      "issue": "The original proof was invoked indirectly and the parent spill context is required.",
+      "resolution": "Document the complete Vial parent tree, the link.py entry and the separate audit.py check run by replay.sh.",
+      "evidence": "replay.sh, docs/BUILD.md and docs/ru/BUILD.md"
+    }
+  ],
+  "test_findings": [
+    {
+      "issue": "One extra C52 cycle in 36 Direct uploads or 66 NKRO transfers.",
+      "resolution": "Keep the RGB frames and USB buffers in separate storage, each within a page. All 3366 focused samples now match or improve.",
+      "evidence": "rejected/direct.json, rejected/nkro.json, final/paths.json"
+    },
+    {
+      "issue": "Page source pointer reused in the isolated erase and program call sequence outside main.",
+      "resolution": "Add interference with every pooled flash module temporary. Rerun the same ABI fixture and both target pages.",
+      "evidence": "rejected/flash.json, final/iap.json"
+    }
+  ],
+  "limits": "Image-specific. Assumes valid in-bounds computed pointer accesses, declared interrupt and ABI contracts, and pinned pre-outline assembly. Independent inspections do not constitute a hardware test or release approval.",
+  "hardware_validated": false,
+  "release_approved": false,
+  "independent_read_only_reviews": 5,
+  "disposition": "The final technical review checked the five loop contracts against the linked instructions, inspected the three image hashes and found no further concrete blocker within the stated assumptions. The final evidence and documentation review confirmed the retained clean links, selected script hashes, resource numbers and test status. Both were independent read-only inspections. The lead ran the offline builds, models and repeat checks."
+}

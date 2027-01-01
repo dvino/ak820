@@ -1,0 +1,17 @@
+{
+  "command": "python3 -B tests/ak820_usb/run.py --os-indicators --mac-pc --gui-lock",
+  "cwd": "qmk-8051-ak820",
+  "exit_code": 0,
+  "hardware_validated": false,
+  "results": [
+    "PASS: OS indicator production USB path, exact wire replies, malformed requests, no NVM, lease, IRQ restoration, lifecycle cancellation and DMA ownership",
+    "PASS: GUI-lock W host fixture: default off, 2s extracted-wave pulse, layer priority, Caps separation, suspend/unconfigured",
+    "PASS: production AK820 USB/descriptor sources: stale RX_LEN, ordered two-ACK SETUP, UTF-16 strings, EP0 segmentation, HID control, Raw32 ownership/reset, original-request recovery whitelist, persistence gate, read-only FD00/FD01 and EP0 AKBT diagnostics"
+  ],
+  "sha256": {
+    "tests/ak820_usb/run.py": "c4bb96bfbbe238a32dc5b2f7a46447d8c823f67380e4dc4f3df417f5b1813c8a",
+    "tests/ak820_usb/test_usb.c": "5b9be170cdfe08fe3f94755acec34c163ea8ea274cd19cf27f04153fee7c0d37",
+    "tmk_core/protocol/ch555/usb_ak820.c": "e0db8e51da15db044e8840d0be7d64150b8fe27ce0e80f7ebb970031bc7766c0",
+    "tmk_core/protocol/usb_descriptor.c": "e3340c93c08038778e55eed1361e27b7a899d0d870231085e8fda6bc1785e0ed"
+  }
+}

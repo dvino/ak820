@@ -6,7 +6,7 @@
 
 This project brings QMK and Vial to the **wired AJAZZ AK820 with a VS11K28A / CH555-like 8051 controller**, USB `320F:505B`. AK820 V2, Pro and Max use different hardware and are not supported.
 
-Set up keys, layers, the encoder and macros in [AK Configurator](https://github.com/dvino/ak-configurator/releases/tag/v0.1.0) or Vial. After that, the keyboard works without a desktop app running in the background. The port keeps the keyboard's original loader and stores settings in the keyboard.
+Set up keys, layers, the encoder and macros in [AK Configurator](https://github.com/dvino/ak-configurator/releases) or Vial. After that, the keyboard works without a desktop app running in the background. The port keeps the keyboard's original loader and stores settings in the keyboard.
 
 ## Hardware Compatibility
 
@@ -34,7 +34,7 @@ Keep the original recovery files and read [stock firmware recovery](docs/INSTALL
 
 ## Features
 
-Release 0.6.0 has one [main profile](docs/profiles/main.md) with
+Release 0.7.0-beta.1 has one [main profile](docs/profiles/main.md) with
 all 17 modules. Tap Dance, Mouse Keys, NKRO and GUI lock can be used with Key
 Overrides, Auto Shift, Leader and VialRGB Direct in the same image.
 
@@ -51,7 +51,7 @@ classic QMK Settings form.
   Mod-Tap, Layer-Tap and Space Cadet distinguish a tap from a hold.
 - Save 16 Vial macros in a 4 KiB buffer. Use Leader to call a macro, or
   assign a macro to a tap and a layer to a hold. Two Dynamic Macros can
-  record temporary sequences without a computer.
+  record up to 255 taps in total without a computer.
 - Switch between 6KRO and NKRO, lock GUI, swap Ctrl and GUI, or select Mac
   or PC mode. Mouse Keys move the pointer and scroll.
 - Use Caps Word, One Shot, Repeat, Alt Repeat, Grave Escape and Tri Layer.
@@ -79,8 +79,8 @@ Check the hardware photos above. An incompatible image can leave the keyboard
 unusable. Keep the original OEM recovery files.
 
 Download the Windows or Linux x86_64 package and its checksum from the
-[stable release 0.6.0](https://github.com/dvino/ak820/releases/tag/v0.6.0).
-If beta.7 is already installed, you do not need to flash again: the firmware is identical.
+[beta release 0.7.0-beta.1](https://github.com/dvino/ak820/releases/tag/v0.7.0-beta.1).
+This beta resets settings. Keep a separate record of your assignments.
 For a build from a branch, use the
 [GitHub Actions instructions](docs/INSTALL.md#branch-builds-in-github-actions).
 Follow the [installation guide](docs/INSTALL.md) to verify and extract the

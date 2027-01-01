@@ -344,12 +344,61 @@ def chord_cases(fw):
     yield finish(t)
 
 
+def extended_inputs(fw):
+    # Every additional usage can be either member. Neither key may reach
+    # the system, media, keyboard or mouse reports on a successful match.
+    for code in (*range(0xa5, 0xc3), *range(0xcd, 0xe0)):
+        t = tapping.Trace(fw, f'extended-member-{code:02x}')
+        t.capture_extra()
+        t.commands += [linked.memory('rom', BASE, entry(b=code))] + fw.call('_ak820_combo_reload')
+        t.map((0, 0), 4)
+        t.map((0, 1), code)
+        dispatch(t, 3, expected=[0] + entry(b=code), label='get')
+        for first in (0, 1):
+            start = 100 + first * 100
+            t.event((0, first), 1, start)
+            t.event((0, 1-first), 1, start+1)
+            t.check('active-'+str(first), report(False, 0, 6))
+            for symbol in ('_buttons', '_directions', '_acceleration'):
+                t.check_memory(symbol[1:] + str(first), symbol, 0, [0])
+            t.event((0, first), 0, start+2)
+            t.check('held-'+str(first), report(False, 0, 6))
+            t.event((0, 1-first), 0, start+3)
+            t.check('up-'+str(first), report())
+        result = finish(t, [report(False, 0, 6), report()] * 2)
+        result['pass_'] &= not result['extra_callback_trace']
+        yield result
+
+    # Timeout and a nonmember must replay the original usage exactly once.
+    for code, rid, usage in ((0xa5, 3, 0x81), (0xa9, 4, 0xe9), (0xd1, 0, 0)):
+        for mismatch in (False, True):
+            t = tapping.Trace(fw, f'extended-replay-{code:02x}-{int(mismatch)}')
+            t.capture_extra()
+            t.commands += [linked.memory('rom', BASE, entry(b=code))] + fw.call('_ak820_combo_reload')
+            t.map((0, 0), code)
+            t.map((0, 1), 7)
+            t.event((0, 0), 1, 100)
+            if mismatch:
+                t.event((0, 1), 1, 110)
+            else:
+                t.tick(140)
+            if not rid:
+                t.check_memory('down', '_buttons', 0, [1])
+            t.event((0, 0), 0, 150)
+            if mismatch:
+                t.event((0, 1), 0, 155)
+            t.check_memory('released', '_buttons', 0, [0])
+            result = finish(t, [report(False, 0, 7), report()] if mismatch else [])
+            result['pass_'] &= result['extra_callback_trace'] == ([[rid, usage, 0], [rid, 0, 0]] if rid else [])
+            yield result
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for name in ('build-dir','s51','output-dir'):p.add_argument('--'+name,type=Path,required=True)
     a=p.parse_args();fw=linked.Firmware(a.build_dir.resolve(),a.s51.resolve(),a.output_dir.resolve())
     if any(0x2600<=address<0x2703 or address>=0xd700 for address in fw.code):raise ValueError('Image overlaps simulator fixture')
-    tests=cases(fw) + list(chord_cases(fw)) + list(match_register_cases(fw))
+    tests=cases(fw) + list(extended_inputs(fw)) + list(chord_cases(fw)) + list(match_register_cases(fw))
     for t in tests:t['pass']=t.pop('pass_')
     digest=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
     result=dict(level='linked SDCC 8051 C52 production action/report and Vial dispatch',image_sha256=digest(fw.image),runner_sha256=digest(__file__),tapping_support_sha256=digest(tapping.__file__),firmware_support_sha256=digest(linked.__file__),linked_map_sha256=digest(fw.build/'ajazz_ak820_vial.map'),simulator_sha256=digest(a.s51),initial_sp=fw.initial_sp,stack_capacity=fw.stack_capacity,tests=tests,limits='Simulated ROM NVM fixtures and USB-ready state. No physical USB, IAP writes, persistence, power-loss, IRQ overlap or physical timing proof. Identical-record valid setter exercises clean cache and reload without IAP; changed writes covered by separate host fixture.',passed=all(t['pass'] for t in tests))

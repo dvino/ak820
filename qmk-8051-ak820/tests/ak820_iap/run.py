@@ -295,7 +295,7 @@ def fault(build, simulator, output, kind):
         before = fixture.read("rom", 0xD740, 64)
         if kind == "command-error": fixture.fault_at = 3
         elif kind == "partial-journal-program": fixture.partial_at = 3
-        elif kind == "partial-target-program": fixture.partial_at = 12
+        elif kind == "partial-target-program": fixture.partial_program_address = 0xD740
         elif kind == "address-status-invalid": fixture.force_invalid_address_status = True
         fixture.packet([5, 0, 0, 0, 1, 5])
         assert not fixture.ack() and not fixture.healthy()
@@ -595,7 +595,11 @@ def main():
     cases = [remap(build, simulator, args.output_dir, byte_program_noop=True),
              remap(build, simulator, args.output_dir, dense=True, byte_program_noop=True)]
     assert all(event['mode'] == 0x3F for event in cases[1]['operations'] if event['opcode'] == 0x9A)
-    assert cases[1]["iap_count"] <= 14
+    for case in cases:
+        assert case["iap_count"] == 8
+        assert [(op["address"], op["opcode"]) for op in case["operations"]] == [
+            (0xEF40, 0xA6), (0xEF00, 0xA6), (0xEF00, 0x9A), (0xEF40, 0x9A),
+            (0xEF40, 0x9A), (0xD740, 0xA6), (0xD740, 0x9A), (0xEF40, 0xA6)]
     for kind in ("command-error", "partial-journal-program", "partial-target-program", "address-status-invalid"):
         cases.append(fault(build, simulator, args.output_dir, kind))
     cases.append(bounds(build, simulator, args.output_dir))

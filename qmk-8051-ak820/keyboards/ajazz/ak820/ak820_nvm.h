@@ -8,6 +8,7 @@
 #define AK820_NVM_SIZE 0x1800u
 #define AK820_NVM_END (AK820_NVM_BASE + AK820_NVM_SIZE)
 #define AK820_JOURNAL_DATA 0xEF00u
+#define AK820_HEADER_BYTES 9u
 #define AK820_JOURNAL_HEADER 0xEF40u
 #define AK820_NVM_WRITE_END 0xEF80u
 #define AK820_FLASH_PAGE 64u
@@ -69,6 +70,17 @@ bool ak820_flash_program_page(uint16_t address, const uint8_t __xdata *data);
 bool ak820_flash_program_page(uint16_t address, const uint8_t *data);
 #endif
 
+
+/* Prepare only. The first byte must stay zero until a separate commit. */
+#ifdef __SDCC_mcs51
+bool ak820_flash_prepare(const uint8_t __xdata *header);
+#else
+static inline bool ak820_flash_prepare(const uint8_t *header) {
+    uint8_t block[AK820_FLASH_PAGE] = {0};
+    for (uint8_t i = 1; i < AK820_HEADER_BYTES; ++i) block[i] = header[i];
+    return ak820_flash_program_page(AK820_JOURNAL_HEADER, block);
+}
+#endif
 
 /* Private target APIs: every buffer originates in model-large XDATA storage.
  * Public generic EEPROM functions remain available for other pointer spaces. */

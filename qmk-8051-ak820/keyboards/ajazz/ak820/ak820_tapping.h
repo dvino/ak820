@@ -23,6 +23,7 @@ uint8_t ak820_tapping_source_ptr(const keypos_t AK820_STATE_MEM *key);
 #ifdef AK820_CLASSIC_INPUT
 #    define AK820_OS_FLAGS ((uint8_t *)EECONFIG_KEYMAP + 1)
 void ak820_oneshot_init(void);
+void ak820_gesture_control(uint8_t key);
 #    ifdef __SDCC_mcs51
 int8_t ak820_header_setting(void);
 #    else

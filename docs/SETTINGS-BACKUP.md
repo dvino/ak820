@@ -2,9 +2,9 @@
 
 # Settings backup and restore
 
-Use [AK Configurator](https://github.com/dvino/ak-configurator/releases/tag/v0.1.0) to save and restore settings for the exact 0.6.0 (beta.7) Main firmware image. The firmware uses NVM schema `0x082004` and settings record v4.
+Use a compatible [AK Configurator](https://github.com/dvino/ak-configurator/releases) release with the catalog for this exact 0.7.0-beta.1 image. The NVM schema is `0x082004` and the settings record is v4.
 
-Settings from earlier firmware cannot be transferred. Updating from beta.5 or beta.6 resets assignments, macros and lighting; save anything you need before updating. An installed beta.7 image is already the 0.6.0 firmware.
+Installation resets assignments, macros and lighting. Settings from 0.6.0 and earlier cannot be transferred. Record the settings you need before installation.
 
 The Python installer supports installation from OEM firmware and OEM recovery, not live settings backup, restore or transfer.
 

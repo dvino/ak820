@@ -30,6 +30,7 @@ static uint8_t flash_image[65536], initial[65536], expected[MACRO_SIZE];
 static uint8_t new_stream[52];
 static unsigned long operations, cut_at;
 static unsigned erase_order;
+static bool replace_block;
 static bool inject;
 static jmp_buf power_loss;
 
@@ -68,11 +69,21 @@ bool ak820_flash_erase(uint16_t address) {
 }
 
 bool ak820_flash_program(uint16_t address, uint8_t value) {
+    uint8_t stage[AK820_FLASH_PAGE];
+    if (address != AK820_JOURNAL_HEADER || value != 0xa5 || flash_image[address]) abort();
+    memcpy(stage, flash_image + address, sizeof(stage));
+    stage[0] |= value;
+    return ak820_flash_program_page(address, stage);
+}
+
+static bool program_byte(uint16_t address, uint8_t value) {
     unsigned bit;
     validate_flash_address(address);
     require(!(flash_image[address] & (uint8_t)~value), "zero-erased flash programming");
     for (bit = 0; bit < 8; ++bit) {
-        flash_image[address] |= value & (uint8_t)(1u << bit);
+        uint8_t mask = (uint8_t)(1u << bit);
+        if (replace_block) flash_image[address] &= (uint8_t)~mask;
+        flash_image[address] |= value & mask;
         bit_step();
     }
     return true;
@@ -83,7 +94,7 @@ bool ak820_flash_program_page(uint16_t address, const uint8_t *data) {
     require(!(address & 63), "block-program page alignment");
     for (i = 0; i != 64; ++i) {
         unsigned offset = erase_order ? (i * 17) % 64 : i;
-        if (!ak820_flash_program(address + offset, data[offset])) return false;
+        if (!program_byte(address + offset, data[offset])) return false;
     }
     return true;
 }
@@ -242,8 +253,8 @@ int main(void) {
     max_operations = operations;
     require(ak820_macro_ready(), "uninterrupted upload completes");
 
-    for (order = 0; order < 2; ++order) {
-        erase_order = order;
+    for (order = 0; order < 4; ++order) {
+        erase_order = order / 2; replace_block = order & 1;
         for (cut = 1; cut <= max_operations; ++cut) {
             memcpy(flash_image, initial, sizeof(flash_image));
             inject = false; eeprom_driver_init();
@@ -263,6 +274,6 @@ int main(void) {
             ++cases;
         }
     }
-    printf("PASS: Vial6 grammar/split/bounds/retry/restart/full-capacity checks; %lu upload power cuts across2 erase orders\n", cases);
+    printf("PASS: Vial6 grammar/split/bounds/retry/restart/full-capacity checks; %lu upload power cuts across two orders and both block models\n", cases);
     return 0;
 }

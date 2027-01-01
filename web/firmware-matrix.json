@@ -1857,15 +1857,15 @@
       },
       "id": "main",
       "identity": {
-        "build_report_sha256": "f2da0a16aaf1a1223d649ab1d4bedf55d0b26c02a67a3a1df3a1a3f956b7730c",
+        "build_report_sha256": "1349597f2d595643524e221fc37ab5aaca1cbe1d3a299751897d72dfeef7501d",
         "compiler_sha256": "3387975f6c295af8913065804c2f7f8d54a668849237ba98b119ad9b38d27891",
         "configuration_sha256": "16b5733f35c2863f6cb7f67c7fc738e83c787fd1755bc2ec6dba10adc19a6435",
-        "ihx_sha256": "f3e8c497a798fae2c953a73a880b589edf70401cd07cb5a23fcffa872cd32786",
-        "map_sha256": "a05cd54a3664532d39d1647d1c6294155e81bd743f0fffce98ff6adcb42ed9ab",
-        "mem_sha256": "12991982c7ddbf83d17cc202c78bb779215fa3af24b89a45e59f884869c7482e",
+        "ihx_sha256": "812c84353b2756f1739bf905368555fb204f5fa1821d396c11d1138e93cef82b",
+        "map_sha256": "a288f1cba7554c47adecfbfb0549390dd7ec8ee2712440f24901b7602a9522d4",
+        "mem_sha256": "e0510a304223b0925df234ac72579fe577b8a819276e49a0aea509607688c83c",
         "nvm_schema": 532484,
         "profile": "main",
-        "source_manifest_sha256": "ab2873e542c8a13a0e930e6f5235a20842888446a7f4811675f0cecb5d4b338f"
+        "source_manifest_sha256": "1d110045a273e334829cead5962773b618b8debc877bf2b2d53adec187d79709"
       },
       "installable": false,
       "measurement_status": "linked-memory-pass",
@@ -1894,10 +1894,10 @@
       "reproducible_identity": {
         "compiler_sha256": "3387975f6c295af8913065804c2f7f8d54a668849237ba98b119ad9b38d27891",
         "configuration_sha256": "16b5733f35c2863f6cb7f67c7fc738e83c787fd1755bc2ec6dba10adc19a6435",
-        "ihx_sha256": "f3e8c497a798fae2c953a73a880b589edf70401cd07cb5a23fcffa872cd32786",
+        "ihx_sha256": "812c84353b2756f1739bf905368555fb204f5fa1821d396c11d1138e93cef82b",
         "nvm_schema": 532484,
         "profile": "main",
-        "symbols_sha256": "809f349e1a856bcf9de7df5ef0d4f15be866e1f2be837c2809739775c271a5da"
+        "symbols_sha256": "48816658cc608937c3d1641336c8b531e391f4eca14fd32758333a0f1b0bc4cb"
       },
       "resources": {
         "absolute_xram": [
@@ -1913,48 +1913,48 @@
             "symbol": "_ak820_flash_stage"
           }
         ],
-        "code_bytes": 44216,
+        "code_bytes": 44552,
         "code_windows": [
           {
             "end_exclusive": 12288,
-            "highest_address": 12281,
+            "highest_address": 12260,
             "name": "low",
-            "occupied_bytes": 1882,
+            "occupied_bytes": 1861,
             "start": 10400,
-            "trailing_free_bytes": 6
+            "trailing_free_bytes": 27
           },
           {
             "end_exclusive": 55040,
-            "highest_address": 54665,
+            "highest_address": 55022,
             "name": "main",
-            "occupied_bytes": 42334,
+            "occupied_bytes": 42691,
             "start": 12327,
-            "trailing_free_bytes": 374
+            "trailing_free_bytes": 17
           }
         ],
         "internal_ram": {
           "initial_sp": 79,
-          "runtime_stack_bound": 167,
+          "runtime_stack_bound": 170,
           "stack_capacity": 176,
-          "stack_margin": 9,
+          "stack_margin": 6,
           "stack_qualified": true,
           "static_bytes": 80
         },
         "protected_windows_clear": true,
         "xram": {
-          "bytes": 3007,
+          "bytes": 2943,
           "capacity": 3008,
-          "end_inclusive": 4094,
+          "end_inclusive": 4030,
           "physical_capacity": 3072,
           "reserved_bytes": 64,
           "start": 1088,
-          "total_bytes": 3071
+          "total_bytes": 3007
         }
       },
-      "runtime_evidence_sha256": "71c5e70c953cd940b186024c42148929175a1ecb49155fee74e5256e2a290d00",
+      "runtime_evidence_sha256": "b88ade655c4c1b50e2eae4c103ca6ec05615a80c78bc433fc777660524070a7a",
       "runtime_status": "exact-image-pass",
       "settings_identity": {
-        "code_sha256": "4e023a36d3497eef22a4be20c8324516212b5cd4ca625c29adad6341fe9e31dc",
+        "code_sha256": "653a3e11c7df702fe675c20e0b6f3240b8e215ceb5851f3fd543b6d719164f26",
         "combo_actions": [
           "caps-word-toggle",
           "mouse-keys"
@@ -1984,7 +1984,7 @@
           "tap-dance",
           "vialrgb-direct"
         ],
-        "ihx_sha256": "f3e8c497a798fae2c953a73a880b589edf70401cd07cb5a23fcffa872cd32786",
+        "ihx_sha256": "812c84353b2756f1739bf905368555fb204f5fa1821d396c11d1138e93cef82b",
         "leader_default": {
           "format": "ak820-leader-default-1",
           "milliseconds": 300
@@ -17865,10 +17865,10 @@
       "settings_status": "exact-image-contract",
       "short_calls": {
         "algorithm": "foreground-short-transfers-v2",
-        "report": ".build/qual11/main/short-calls.json",
-        "report_sha256": "099517f17b45c746ecba96d4ef756ae502797265a867ea87c601004282f27835",
-        "saved_bytes": 730,
-        "selected": 730
+        "report": ".build/b0701-17/builds/main/short-calls.json",
+        "report_sha256": "c7d290b6e5c46fcb2c9345953f3795663487a038c4381a2a3be3b065dd9fc6f7",
+        "saved_bytes": 601,
+        "selected": 601
       }
     }
   ],
@@ -17876,8 +17876,8 @@
   "selection_policy": "Curated candidates containing all requested modules; fewest extras first.",
   "settings_transitions": [
     {
-      "source": "f3e8c497a798fae2c953a73a880b589edf70401cd07cb5a23fcffa872cd32786",
-      "target": "f3e8c497a798fae2c953a73a880b589edf70401cd07cb5a23fcffa872cd32786"
+      "source": "812c84353b2756f1739bf905368555fb204f5fa1821d396c11d1138e93cef82b",
+      "target": "812c84353b2756f1739bf905368555fb204f5fa1821d396c11d1138e93cef82b"
     }
   ],
   "uncovered_modules": []

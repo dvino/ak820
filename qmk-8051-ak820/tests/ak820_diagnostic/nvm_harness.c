@@ -46,19 +46,24 @@ bool ak820_flash_erase(uint16_t address) {
 }
 
 bool ak820_flash_program(uint16_t address, uint8_t value) {
-    assert(address >= AK820_NVM_BASE && address < AK820_NVM_WRITE_END);
-    ++programs;
-    if (inject == AK820_NVM_FAULT_METADATA_PROGRAM && address > AK820_JOURNAL_HEADER) return false;
-    if (inject == AK820_NVM_FAULT_COMMIT_PROGRAM && address == AK820_JOURNAL_HEADER) return false;
-    assert(!(code[address] & (uint8_t)~value));
-    code[address] |= value;
-    return true;
+    uint8_t stage[64];
+    assert(address == AK820_JOURNAL_HEADER && value == 0xa5 && !code[address]);
+    memcpy(stage, code + address, sizeof(stage));
+    stage[0] |= value;
+    return ak820_flash_program_page(address, stage);
 }
 
 bool ak820_flash_program_page(uint16_t address, const uint8_t *data) {
-    assert(!(address & 63));
+    assert(address >= AK820_NVM_BASE && address < AK820_NVM_WRITE_END && !(address & 63));
+    ++programs;
+    if (address == AK820_JOURNAL_HEADER) {
+        assert((programs == 2 && !data[0]) || (programs == 3 && data[0] == 0xa5));
+        if ((programs == 2 && inject == AK820_NVM_FAULT_METADATA_PROGRAM) ||
+            (programs == 3 && inject == AK820_NVM_FAULT_COMMIT_PROGRAM)) return false;
+    }
     for (uint8_t i = 0; i != 64; ++i) {
-        if (!ak820_flash_program(address + i, data[i])) return false;
+        assert(!(code[address + i] & (uint8_t)~data[i]));
+        code[address + i] |= data[i];
     }
     return true;
 }
@@ -99,6 +104,8 @@ int main(void) {
         eeprom_write_block(&value, (void *)0x40, 1);
         ak820_nvm_end();
         snapshot(failure, 1);
+        if (failure == 8 || failure == 9) assert(programs == 2 && erases == 2 && !code[AK820_JOURNAL_HEADER]);
+        if (failure == 10 || failure == 11) assert(programs == 3 && erases == 2);
         /* A normal getter still exposes RAM: that is not persistence proof. */
         eeprom_read_block(&cached, (void *)0x40, 1);
         assert(cached == value);

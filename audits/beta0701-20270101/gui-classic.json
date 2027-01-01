@@ -1,0 +1,204 @@
+{
+  "checkboxes_individually_toggled": 25,
+  "discovered_and_displayed": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27
+  ],
+  "exchange_sha256": "a5b8a265f30fd06d38003f2d7a7ec9c676c843d7843e29f07d12d2521cad6b67",
+  "fixture_sha256": {
+    "gui-classic.py": "728151e22736e9b903be7d26304d2dea0b0827f089f8bdf4eba177588586ce6e",
+    "gui-fixture.c": "6c3297d86ba4e5d4bdfe22c022a9d53132fb3c4aa2d22d271531bcb2d9bcd298",
+    "gui_linked.py": "307aefa1d8fcff204cf69302760d0babbfa6fe27f7eac231cdd2e402e260e5c3"
+  },
+  "gui_commit": "e42622c352b69eff523a467718db487ab9c9cbf2",
+  "gui_sha256": {
+    "constants.py": "e944a87d6bf508aaefbe0bc29f9d95dfd8ada5fc4bce28d45bf0cd794f9e86f4",
+    "keyboard_comm.py": "d71b73a6217c5d12a05ff0cd3c85ea06b8f9df798cfb5f1a783207af4623ecdb",
+    "qmk_settings.json": "5b8bf8644915613847b8bfb99bdcbcb5eff018d95aef5c03d2a1b61062ef08a8",
+    "qmk_settings.py": "63f6d197cc74e3f0e4c2b103793aa2feff3df76728cd2511be15efa1a01fa092"
+  },
+  "integer_endpoints": {
+    "10": [
+      0,
+      10000
+    ],
+    "11": [
+      0,
+      1000
+    ],
+    "12": [
+      0,
+      1000
+    ],
+    "13": [
+      0,
+      1000
+    ],
+    "14": [
+      0,
+      10000
+    ],
+    "15": [
+      0,
+      10000
+    ],
+    "16": [
+      0,
+      1000
+    ],
+    "17": [
+      0,
+      1000
+    ],
+    "18": [
+      0,
+      1000
+    ],
+    "19": [
+      0,
+      1000
+    ],
+    "2": [
+      0,
+      10000
+    ],
+    "20": [
+      0,
+      100
+    ],
+    "25": [
+      0,
+      10000
+    ],
+    "27": [
+      0,
+      10000
+    ],
+    "4": [
+      0,
+      1000
+    ],
+    "5": [
+      0,
+      50
+    ],
+    "6": [
+      0,
+      60000
+    ],
+    "7": [
+      0,
+      10000
+    ],
+    "9": [
+      0,
+      10000
+    ]
+  },
+  "linked": {
+    "definition": {
+      "definition_bytes": 380,
+      "definition_sha256": "547f733b56d0888e75b1638461cd913b85bbf2c506eb7a12beead0f796dc9920",
+      "fixture_auto_shift": "not-observed",
+      "gui": {
+        "requests": [
+          "fe00",
+          "fe01",
+          "fe0200000000",
+          "fe0201000000",
+          "fe0202000000",
+          "fe0203000000",
+          "fe0204000000",
+          "fe0205000000",
+          "fe0206000000",
+          "fe0207000000",
+          "fe0208000000",
+          "fe0209000000",
+          "fe020a000000",
+          "fe020b000000"
+        ],
+        "source_sha256": {
+          "constants.py": "e944a87d6bf508aaefbe0bc29f9d95dfd8ada5fc4bce28d45bf0cd794f9e86f4",
+          "keyboard_comm.py": "d71b73a6217c5d12a05ff0cd3c85ea06b8f9df798cfb5f1a783207af4623ecdb",
+          "kle_serial.py": "1feb495081dccd8613aabea0671b32bf9cc4dd9826b112cb89256e9df8a90447"
+        }
+      },
+      "gui_encoder_directions": 2,
+      "gui_keys": 83,
+      "hardware_validated": false,
+      "ihx_sha256": "812c84353b2756f1739bf905368555fb204f5fa1821d396c11d1138e93cef82b",
+      "initial_sp": 79,
+      "level": "linked C52 Vial reader + actual GUI reload_layout/KLE, mocked HID",
+      "packet_cases": 202,
+      "packet_cases_sha256": "0c1b86bb6c580fc78dde3648076039a46c7e6cb7bca9fd32ea835f0695c6418c",
+      "peak_sp": 89,
+      "result": "PASS",
+      "runner_sha256": "d48a8048bdcebda7a0f35e8a5a2dd4fdc5488ac2de4f45730e9b7f48025122f6",
+      "source_json_sha256": "080192880c40c102022fe6b75dc865b1d36638ffd4e6585cfd429eed3478c071",
+      "tested_stack_bytes": 10,
+      "valid_pages": 12,
+      "within_release_code_windows": true
+    },
+    "exchanges": 1836,
+    "image_sha256": "812c84353b2756f1739bf905368555fb204f5fa1821d396c11d1138e93cef82b",
+    "map_sha256": "a288f1cba7554c47adecfbfb0549390dd7ec8ee2712440f24901b7602a9522d4",
+    "record_after_reinit": "5153042dff002800090300005000af00000088134d01050503c80000000000000a00140008000a001e000a00500008002800cf2f",
+    "record_updates": 68,
+    "result": "PASS",
+    "runner_sha256": {
+      "tests/ak820_emitted/run.py": "6ee73ec68635a612cf7b304d9a1441f673ea0ff213df2c96d515f30e6b40deb1",
+      "tests/ak820_iap/run.py": "07885cc7158bb54c1b1dee343dc22c97360bb472337b777c784b0458eadf6d33",
+      "util/ak820_extension_settings.py": "d6cf8605c1f3e4abe728c090e4aebdbcea382e3bf4ebfe8985b9e04bd6d39338"
+    },
+    "scope": "Linked C52 Raw HID task, 32-byte endpoint replies, RAM and settings page after every exchange, reinitialization. USB registers and flash commands are modeled. No live hardware.",
+    "simulated_flash_commands": 544,
+    "simulator_sha256": "61b7a6a84d3f5702c7e45df5b019cf0610d13f9d74046e69820291290d1e5cdd"
+  },
+  "private_after_reset_and_import": {
+    "22": 0,
+    "23": 333
+  },
+  "private_sets": 2,
+  "production_sha256": {
+    "ak820_crc.c": "53cb7272cfba994c12fbc2d7390e1a85c607d7580d55bf566f986b576ba57675",
+    "ak820_crc.h": "3bd0f27a626ab1d3cde52dc5d8726adc5c9f179b9cc20c32f20e82dc278e7d6a",
+    "ak820_leader_timeout.h": "2890a0b2f227c4d6a184a201cb430cfd8968994bb211c4cfc1020781aa50564d",
+    "ak820_settings.c": "9d585e1b19090b2219e10619d60c95c9aa3a2d231699261e812394756c8e69d9",
+    "ak820_settings.h": "cd28d05220b98bb61ae1d1ed9b3565e130d6bc3cadd92d3c428b6b97264f9c44"
+  },
+  "pyqt": "5.15.11",
+  "qt": "5.15.14",
+  "requests": 1836,
+  "restore_accepted": [
+    7,
+    22,
+    23
+  ],
+  "result": "PASS",
+  "scope": "Vial editor and protocol methods with simulated transport, host C and in-memory storage. Only the settings portion of layout import is exercised.",
+  "successful_form_set_acks": 1690
+}

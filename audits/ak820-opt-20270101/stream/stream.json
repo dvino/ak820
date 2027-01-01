@@ -1,0 +1,205 @@
+{
+  "cases": [
+    {
+      "changes": 778,
+      "deferred": false,
+      "deferred_changes": 0,
+      "endpoint": 1,
+      "masks": 256,
+      "name": "stream-0-1-0",
+      "nkro": false,
+      "observed": 778,
+      "protocol": 1,
+      "sampled_peak": 16
+    },
+    {
+      "changes": 778,
+      "deferred": true,
+      "deferred_changes": 707,
+      "endpoint": 1,
+      "masks": 256,
+      "name": "stream-0-1-1",
+      "nkro": false,
+      "observed": 849,
+      "protocol": 1,
+      "sampled_peak": 18
+    },
+    {
+      "changes": 778,
+      "deferred": false,
+      "deferred_changes": 0,
+      "endpoint": 1,
+      "masks": 256,
+      "name": "stream-128-0-0",
+      "nkro": true,
+      "observed": 778,
+      "protocol": 0,
+      "sampled_peak": 16
+    },
+    {
+      "changes": 778,
+      "deferred": true,
+      "deferred_changes": 707,
+      "endpoint": 1,
+      "masks": 256,
+      "name": "stream-128-0-1",
+      "nkro": true,
+      "observed": 849,
+      "protocol": 0,
+      "sampled_peak": 18
+    },
+    {
+      "changes": 822,
+      "deferred": false,
+      "deferred_changes": 0,
+      "endpoint": 2,
+      "masks": 256,
+      "name": "stream-128-1-0",
+      "nkro": true,
+      "observed": 822,
+      "protocol": 1,
+      "sampled_peak": 16
+    },
+    {
+      "changes": 822,
+      "deferred": true,
+      "deferred_changes": 747,
+      "endpoint": 2,
+      "masks": 256,
+      "name": "stream-128-1-1",
+      "nkro": true,
+      "observed": 897,
+      "protocol": 1,
+      "sampled_peak": 18
+    }
+  ],
+  "format": "ak820-c52-key-stream-1",
+  "hardware_validated": false,
+  "helper_sha256": "6ee73ec68635a612cf7b304d9a1441f673ea0ff213df2c96d515f30e6b40deb1",
+  "ihx_sha256": "09925ce663a7b090f641e27c211140cb2d894387aa2863ba08ac6e3bf1c1d954",
+  "map_sha256": "643bd8dfcbda7a4d30b80bb0860fcd11f0f739bd030402ed3a444ea96e227dcc",
+  "physical_device_commands": 0,
+  "runner_sha256": "6b19a380369ae7eff8b696615b19b38d0315d278cfbfc8232d2fc167c60fdd2e",
+  "scope": "Synthetic register/unregister calls and IN completions, no matrix or physical timing.",
+  "simulator": "s51",
+  "simulator_sha256": "61b7a6a84d3f5702c7e45df5b019cf0610d13f9d74046e69820291290d1e5cdd",
+  "stalls": [
+    {
+      "deferred_mask": 1,
+      "endpoint": 1,
+      "first": "keyboard",
+      "releases": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "deferred_mask": 2,
+      "endpoint": 2,
+      "first": "nkro",
+      "releases": [
+        [
+          6,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "deferred_mask": 14,
+      "endpoint": 2,
+      "first": "mouse",
+      "releases": [
+        [
+          6,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          0
+        ],
+        [
+          4,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    }
+  ]
+}

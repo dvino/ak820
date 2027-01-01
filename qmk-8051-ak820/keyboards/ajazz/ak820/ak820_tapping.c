@@ -210,6 +210,39 @@ static void toggle_lock(uint8_t mask) {
 _Static_assert(OS_ON == 0x7c5a && OS_OFF == 0x7c5b && OS_TOGG == 0x7c5c &&
                QK_LAYER_LOCK == 0x7c7b && QK_LAYER_MOD == 0x5000 && QK_TO == 0x5200 &&
                QK_PERSISTENT_DEF_LAYER_MAX == 0x52ff && MAX_LAYER == 6, "layer keycode ranges");
+/* A generated control has no physical source to own. Only OS_ON,
+ * OS_OFF, OS_TOGG and LLCK may reach this press-only path. Reuse the
+ * physical operations without entering the source-indexed layer engine. */
+void ak820_gesture_control(uint8_t key) __naked {
+    (void)key;
+    __asm
+        mov a,dpl
+        cjne a,#0x7b,00902$
+        mov dptr,#_layer_state
+        movx a,@dptr
+        mov dpl,a
+        lcall _biton
+        mov b,dpl
+        inc b
+        clr a
+        setb c
+    00901$:
+        rlc a
+        djnz b,00901$
+        mov dpl,a
+        ljmp _toggle_lock
+    00902$:
+        add a,#-0x5a
+        cjne a,#2,00903$
+        mov c,_os_disabled
+        cpl c
+        clr a
+        rlc a
+    00903$:
+        mov dpl,a
+        ljmp _set_oneshot
+    __endasm;
+}
 static ak820_predicate_t layers(uint16_t code, uint8_t id, bool down) __naked {
     (void)code; (void)id; (void)down;
     __asm
@@ -231,33 +264,17 @@ static ak820_predicate_t layers(uint16_t code, uint8_t id, bool down) __naked {
         mov r3,a
         cjne r5,#0x7c,00823$
         cjne r4,#0x7b,00821$
-        jz 00826$
-        mov dptr,#_layer_state
-        movx a,@dptr
-        mov dpl,a
-        lcall _biton
-        mov a,dpl
-        mov r5,#9
-        sjmp 00830$
+        sjmp 00822$
     00821$:
         mov a,r4
-        clr c
-        subb a,#0x5a
-        cjne a,#3,00822$
+        add a,#-0x5a
+        add a,#-3
+        jc 00825$
     00822$:
-        jnc 00825$
-        mov b,a
         mov a,r3
         jz 00826$
-        mov a,b
-        cjne a,#2,00824$
-        mov c,_os_disabled
-        cpl c
-        clr a
-        rlc a
-    00824$:
-        mov dpl,a
-        lcall _set_oneshot
+        mov dpl,r4
+        lcall _ak820_gesture_control
         sjmp 00826$
     00823$:
         mov a,r4
@@ -286,7 +303,6 @@ static ak820_predicate_t layers(uint16_t code, uint8_t id, bool down) __naked {
         cjne a,#6,00832$
     00832$:
         jnc 00826$
-    00830$:
         inc a
         mov b,a
         clr a
@@ -295,12 +311,6 @@ static ak820_predicate_t layers(uint16_t code, uint8_t id, bool down) __naked {
         rlc a
         djnz b,00833$
         mov r4,a
-        cjne r5,#9,00834$
-    00835$:
-        mov dpl,r4
-        lcall _toggle_lock
-        sjmp 00826$
-    00834$:
         cjne r5,#1,00836$
         sjmp 00837$
     00836$:
@@ -323,7 +333,9 @@ static ak820_predicate_t layers(uint16_t code, uint8_t id, bool down) __naked {
         mov dph,a
         mov a,#2
         movx @dptr,a
-        sjmp 00835$
+        mov dpl,r4
+        lcall _toggle_lock
+        sjmp 00826$
     00839$:
         cjne r5,#6,00825$
         mov dptr,#_ak820_tt_held
@@ -445,6 +457,11 @@ static ak820_predicate_t layers(uint16_t code, uint8_t id, bool down) __naked {
     __endasm;
 }
 #else
+void ak820_gesture_control(uint8_t key) {
+    if (key == (uint8_t)QK_LAYER_LOCK) toggle_lock((uint8_t)(1u << get_highest_layer(layer_state)));
+    else set_oneshot(key == (uint8_t)OS_TOGG ? !os_disabled : key == (uint8_t)OS_OFF);
+}
+
 static ak820_predicate_t layers(uint16_t code, uint8_t id, bool down) {
     uint8_t layer = code & 31;
     if (code >= OS_ON && code <= OS_TOGG) {
@@ -506,6 +523,8 @@ static ak820_predicate_t layers(uint16_t code, uint8_t id, bool down) {
 }
 #endif
 #endif
+
+
 
 
 #ifdef __SDCC_mcs51
@@ -1422,5 +1441,48 @@ ak820_predicate_t ak820_oneshot_process(uint16_t code, uint8_t id, bool pressed)
         }
     }
     return true;
+}
+#endif
+
+#if defined(__SDCC_mcs51) && defined(AK820_COMPACT_LEADER)
+#    include "ak820_leader.h"
+/* Keep the assembly selector with the other input decoders. This keeps
+ * the Leader event handler eligible for checked parameter spill removal. */
+/* Subtract the gap and width of each consecutive HID range. A borrow
+ * on the width check leaves the index minus the width in A. Restore
+ * the width and the slot base together at the shared exits. */
+_Static_assert(KC_A == 4 && KC_F == 9 && KC_1 == 30 && KC_0 == 39 &&
+               KC_F1 == 58 && KC_F12 == 69 && KC_KP_1 == 89 && KC_KP_0 == 98 &&
+               KC_F13 == 104 && KC_F16 == 107, "Leader selector ranges");
+uint8_t ak820_leader_slot(uint8_t code) __naked {
+    code;
+    __asm
+        mov a,dpl
+        add a,#-30
+        add a,#-10
+        jnc 00010$
+        add a,#-18
+        add a,#-12
+        jnc 00012$
+        add a,#-19
+        add a,#-10
+        jnc 00010$
+        add a,#-5
+        add a,#-4
+        jnc 00016$
+        add a,#-152
+        add a,#-6
+        jnc 00016$
+        mov dpl,#255
+        ret
+    00016$:
+        add a,#4
+    00012$:
+        add a,#2
+    00010$:
+        add a,#10
+        mov dpl,a
+        ret
+    __endasm;
 }
 #endif

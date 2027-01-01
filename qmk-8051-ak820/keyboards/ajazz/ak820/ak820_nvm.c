@@ -58,7 +58,14 @@ static ak820_predicate_t write_page(uint16_t address) {
 
 /* Recovery runs once at initialization. The foreground flush starts only
  * after recovery returns, and neither routine is an interrupt handler. */
-static uint8_t journal_header[9];
+static uint8_t journal_header[AK820_HEADER_BYTES];
+
+static ak820_predicate_t header_matches(void) {
+    for (uint8_t i = 0; i != sizeof(journal_header); ++i) {
+        if (ak820_flash_read(AK820_JOURNAL_HEADER + i) != journal_header[i]) return false;
+    }
+    return true;
+}
 
 static ak820_predicate_t journal_header_valid(void) {
     uint8_t i;
@@ -109,7 +116,7 @@ void ak820_nvm_flush(void) {
     uint8_t stage;
     if (!page_dirty || storage_failed) return;
     crc = page_crc();
-    journal_header[0] = 0xA5u;
+    journal_header[0] = 0;
     journal_header[1] = (uint8_t)cached_page;
     journal_header[2] = 0; /* The page index fits in one byte. */
     journal_header[3] = (uint8_t)crc;
@@ -126,18 +133,15 @@ void ak820_nvm_flush(void) {
     stage = AK820_NVM_FAULT_JOURNAL_WRITE;
     if (!write_page(AK820_JOURNAL_DATA)) goto failed;
     stage = AK820_NVM_FAULT_METADATA_PROGRAM;
-    for (i = 1; i != sizeof(journal_header); ++i) {
-        if (journal_header[i] && !ak820_flash_program(AK820_JOURNAL_HEADER + i, journal_header[i])) goto failed;
-    }
+    if (!ak820_flash_prepare(journal_header)) goto failed;
     stage = AK820_NVM_FAULT_METADATA_READBACK;
-    for (i = 1; i != sizeof(journal_header); ++i) {
-        if (ak820_flash_read(AK820_JOURNAL_HEADER + i) != journal_header[i]) goto failed;
-    }
-    // Commit last. Every subsequent interruption can replay the full new page.
+    if (!header_matches()) goto failed;
+    // Commit last. A block program can affect more than the marker.
+    journal_header[0] = 0xA5u;
     stage = AK820_NVM_FAULT_COMMIT_PROGRAM;
     if (!ak820_flash_program(AK820_JOURNAL_HEADER, journal_header[0])) goto failed;
     stage = AK820_NVM_FAULT_COMMIT_READBACK;
-    if (ak820_flash_read(AK820_JOURNAL_HEADER) != journal_header[0]) goto failed;
+    if (!header_matches()) goto failed;
     stage = AK820_NVM_FAULT_TARGET_WRITE;
     if (!write_page(AK820_NVM_BASE + cached_page * AK820_FLASH_PAGE)) goto failed;
     stage = AK820_NVM_FAULT_CLEANUP;

@@ -1,0 +1,2118 @@
+{
+  "artifacts": [
+    {
+      "path": ".build/ra-tight/rust/ajazz_ak820_vial.ihx",
+      "sha256": "40971a100b25bd03cbc1cef05fae9015043c1d9c49ff1458ea12729277bfe245",
+      "size": 103214
+    },
+    {
+      "path": ".build/ra-tight/rust/ajazz_ak820_vial.map",
+      "sha256": "fffa4eac30ceb29f63262f564dfc9817070756c2fc65e355b5ff45484a3e158f",
+      "size": 104173
+    },
+    {
+      "path": ".build/ra-tight/rust/ajazz_ak820_vial.mem",
+      "sha256": "937bf2d63b13533d89edd5a86392c29d9ff918d5e11056c11c3be47a98d2e993",
+      "size": 1163
+    }
+  ],
+  "baseline": {
+    "ihx_sha256": "691d35c129aba0b7c732e6f13ed350b2b7e9f360457a269c62d61b11d41f1597",
+    "map_sha256": "c9c560743a6f0bb7239c85e242a171c16aa699ae041e657d9609a832bece64b1",
+    "mem_sha256": "6327cfe94d9fa46c8ced56d603acb6368aedd30cba81424c5c7761d2b6ff139b"
+  },
+  "baseline_code_bytes": 43451,
+  "by_instruction": {
+    "dec dpl": 30,
+    "inc dptr": 109,
+    "mov b,a": 2,
+    "nop": 12
+  },
+  "configuration": {
+    "base_features": [
+      "six-layers",
+      "sixteen-vial-macros",
+      "eight-combos",
+      "compact-tap-hold",
+      "encoder-map",
+      "media-keys",
+      "caps-word",
+      "repeat",
+      "alternate-repeat",
+      "tri-layer",
+      "rgb-effects",
+      "nkro-reports",
+      "vialrgb-direct-ram"
+    ],
+    "compact_controls_version": 4,
+    "format": "ak820-build-configuration-1",
+    "make_options": {
+      "AK820_COMPACT_AUTOSHIFT": "yes",
+      "AK820_COMPACT_CTRL_GUI_SWAP": "yes",
+      "AK820_COMPACT_DYNAMIC_MACRO": "yes",
+      "AK820_COMPACT_GUI_LOCK": "yes",
+      "AK820_COMPACT_KEY_OVERRIDE": "yes",
+      "AK820_COMPACT_LEADER": "yes",
+      "AK820_COMPACT_MOUSEKEY": "yes",
+      "AK820_COMPACT_ONESHOT": "yes",
+      "AK820_COMPACT_SPACE_CADET": "yes",
+      "AK820_COMPACT_TAP_DANCE": "yes",
+      "AK820_GRAVE_ESCAPE": "yes",
+      "AK820_MAC_PC": "yes",
+      "AK820_NKRO": "yes",
+      "AK820_NKRO_CONTROL": "yes",
+      "AK820_OS_INDICATORS": "yes",
+      "AK820_QMK_SETTINGS": "yes",
+      "AK820_VIALRGB_DIRECT": "yes"
+    },
+    "nvm_schema": 532484,
+    "optional_features": [
+      "nkro",
+      "grave-escape",
+      "vialrgb-direct",
+      "tap-dance",
+      "key-overrides",
+      "qmk-settings",
+      "mac-pc",
+      "os-indicators",
+      "leader",
+      "nkro-control",
+      "one-shot",
+      "space-cadet",
+      "mouse-keys",
+      "auto-shift",
+      "gui-lock",
+      "ctrl-gui-swap",
+      "dynamic-macros"
+    ],
+    "profile": "main",
+    "release_approved": false,
+    "runtime_ak820_settings": [
+      22,
+      23,
+      24,
+      25
+    ],
+    "runtime_qmk_settings": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27
+    ],
+    "timing_ms": {
+      "auto_shift": 175,
+      "combo": 40,
+      "dynamic_macro_phase": 10,
+      "leader": 300,
+      "mouse_cursor": 20,
+      "mouse_wheel": 80,
+      "os_indicator_lease": 3000,
+      "os_indicator_period": 4096,
+      "tap_hold": 200
+    }
+  },
+  "edits": [
+    {
+      "anchor": 12659,
+      "final_pc": 12660,
+      "function": "as_end",
+      "line": 766,
+      "module": "ak820_autoshift.asm",
+      "new": "1582",
+      "old": "900449",
+      "pc": 12663
+    },
+    {
+      "anchor": 12798,
+      "final_pc": 12796,
+      "function": "ak820_autoshift_before",
+      "line": 886,
+      "module": "ak820_autoshift.asm",
+      "new": "a3",
+      "old": "90044a",
+      "pc": 12804
+    },
+    {
+      "anchor": 12804,
+      "final_pc": 12806,
+      "function": "ak820_autoshift_before",
+      "line": 894,
+      "module": "ak820_autoshift.asm",
+      "new": "a3",
+      "old": "90044b",
+      "pc": 12816
+    },
+    {
+      "anchor": 13362,
+      "final_pc": 13333,
+      "function": "ak820_autoshift_cancel",
+      "line": 1306,
+      "module": "ak820_autoshift.asm",
+      "new": "a3",
+      "old": "90044a",
+      "pc": 13367
+    },
+    {
+      "anchor": 14608,
+      "final_pc": 14577,
+      "function": "match",
+      "line": 954,
+      "module": "ak820_combo.asm",
+      "new": "a3",
+      "old": "9004a0",
+      "pc": 14613
+    },
+    {
+      "anchor": 14706,
+      "final_pc": 14675,
+      "function": "match",
+      "line": 1027,
+      "module": "ak820_combo.asm",
+      "new": "a3",
+      "old": "9004a1",
+      "pc": 14713
+    },
+    {
+      "anchor": 14737,
+      "final_pc": 14702,
+      "function": "settle",
+      "line": 1060,
+      "module": "ak820_combo.asm",
+      "new": "1582",
+      "old": "9004a1",
+      "pc": 14743
+    },
+    {
+      "anchor": 14774,
+      "final_pc": 14737,
+      "function": "settle",
+      "line": 1083,
+      "module": "ak820_combo.asm",
+      "new": "a3",
+      "old": "9004a2",
+      "pc": 14779
+    },
+    {
+      "anchor": 14917,
+      "final_pc": 14878,
+      "function": "release",
+      "line": 1200,
+      "module": "ak820_combo.asm",
+      "new": "00",
+      "old": "90047c",
+      "pc": 14923
+    },
+    {
+      "anchor": 15690,
+      "final_pc": 15627,
+      "function": "ak820_dynamic_macro_process",
+      "line": 926,
+      "module": "ak820_dynamic_macro.asm",
+      "new": "1582",
+      "old": "9004f0",
+      "pc": 15695
+    },
+    {
+      "anchor": 15793,
+      "final_pc": 15726,
+      "function": "ak820_dynamic_macro_observe",
+      "line": 1012,
+      "module": "ak820_dynamic_macro.asm",
+      "new": "1582",
+      "old": "9004fa",
+      "pc": 15798
+    },
+    {
+      "anchor": 16000,
+      "final_pc": 15930,
+      "function": "ak820_dynamic_macro_task",
+      "line": 1165,
+      "module": "ak820_dynamic_macro.asm",
+      "new": "1582",
+      "old": "9004ef",
+      "pc": 16008
+    },
+    {
+      "anchor": 16803,
+      "final_pc": 16730,
+      "function": "gui_pulse_value",
+      "line": 727,
+      "module": "ak820_indicators.asm",
+      "new": "1582",
+      "old": "900516",
+      "pc": 16813
+    },
+    {
+      "anchor": 16911,
+      "final_pc": 16829,
+      "function": "ak820_update_indicators",
+      "line": 805,
+      "module": "ak820_indicators.asm",
+      "new": "a3",
+      "old": "900f34",
+      "pc": 16916
+    },
+    {
+      "anchor": 17539,
+      "final_pc": 17438,
+      "function": "activate",
+      "line": 1081,
+      "module": "ak820_key_override.asm",
+      "new": "1582",
+      "old": "900523",
+      "pc": 17544
+    },
+    {
+      "anchor": 17727,
+      "final_pc": 17619,
+      "function": "ak820_key_override_process",
+      "line": 1221,
+      "module": "ak820_key_override.asm",
+      "new": "a3",
+      "old": "900535",
+      "pc": 17732
+    },
+    {
+      "anchor": 18106,
+      "final_pc": 17994,
+      "function": "ak820_key_override_mods",
+      "line": 1520,
+      "module": "ak820_key_override.asm",
+      "new": "00",
+      "old": "900539",
+      "pc": 18121
+    },
+    {
+      "anchor": 18134,
+      "final_pc": 18010,
+      "function": "ak820_key_override_mods",
+      "line": 1531,
+      "module": "ak820_key_override.asm",
+      "new": "a3",
+      "old": "900539",
+      "pc": 18140
+    },
+    {
+      "anchor": 18896,
+      "final_pc": 18762,
+      "function": "commit_length",
+      "line": 269,
+      "module": "ak820_macro.asm",
+      "new": "a3",
+      "old": "900566",
+      "pc": 18903
+    },
+    {
+      "anchor": 18903,
+      "final_pc": 18767,
+      "function": "commit_length",
+      "line": 274,
+      "module": "ak820_macro.asm",
+      "new": "a3",
+      "old": "900567",
+      "pc": 18910
+    },
+    {
+      "anchor": 19210,
+      "final_pc": 19062,
+      "function": "ak820_macro_init",
+      "line": 510,
+      "module": "ak820_macro.asm",
+      "new": "1582",
+      "old": "90055d",
+      "pc": 19215
+    },
+    {
+      "anchor": 19616,
+      "final_pc": 19448,
+      "function": "ak820_macro_write",
+      "line": 798,
+      "module": "ak820_macro.asm",
+      "new": "1582",
+      "old": "90055e",
+      "pc": 19620
+    },
+    {
+      "anchor": 21713,
+      "final_pc": 21526,
+      "function": "ak820_os_indicator_get",
+      "line": 655,
+      "module": "ak820_os_indicators.asm",
+      "new": "a3",
+      "old": "9005dc",
+      "pc": 21722
+    },
+    {
+      "anchor": 21799,
+      "final_pc": 21608,
+      "function": "ak820_os_indicator_value",
+      "line": 724,
+      "module": "ak820_os_indicators.asm",
+      "new": "00",
+      "old": "9005e2",
+      "pc": 21808
+    },
+    {
+      "anchor": 21903,
+      "final_pc": 21705,
+      "function": "seal",
+      "line": 245,
+      "module": "ak820_settings.asm",
+      "new": "a3",
+      "old": "90064a",
+      "pc": 21910
+    },
+    {
+      "anchor": 22033,
+      "final_pc": 21832,
+      "function": "valid_fields",
+      "line": 363,
+      "module": "ak820_settings.asm",
+      "new": "a3",
+      "old": "900628",
+      "pc": 22041
+    },
+    {
+      "anchor": 22049,
+      "final_pc": 21846,
+      "function": "valid_fields",
+      "line": 374,
+      "module": "ak820_settings.asm",
+      "new": "a3",
+      "old": "90062e",
+      "pc": 22057
+    },
+    {
+      "anchor": 22057,
+      "final_pc": 21852,
+      "function": "valid_fields",
+      "line": 379,
+      "module": "ak820_settings.asm",
+      "new": "a3",
+      "old": "90062f",
+      "pc": 22065
+    },
+    {
+      "anchor": 22152,
+      "final_pc": 21943,
+      "function": "valid_fields",
+      "line": 444,
+      "module": "ak820_settings.asm",
+      "new": "00",
+      "old": "90064c",
+      "pc": 22164
+    },
+    {
+      "anchor": 22170,
+      "final_pc": 21955,
+      "function": "valid_fields",
+      "line": 453,
+      "module": "ak820_settings.asm",
+      "new": "00",
+      "old": "90064c",
+      "pc": 22178
+    },
+    {
+      "anchor": 22184,
+      "final_pc": 21967,
+      "function": "valid_fields",
+      "line": 462,
+      "module": "ak820_settings.asm",
+      "new": "00",
+      "old": "90064c",
+      "pc": 22192
+    },
+    {
+      "anchor": 23299,
+      "final_pc": 23037,
+      "function": "td_prepare",
+      "line": 959,
+      "module": "ak820_tap_dance.asm",
+      "new": "1582",
+      "old": "900681",
+      "pc": 23303
+    },
+    {
+      "anchor": 24750,
+      "final_pc": 24425,
+      "function": "set_oneshot",
+      "line": 1187,
+      "module": "ak820_tapping.asm",
+      "new": "f5f0",
+      "old": "8ff0",
+      "pc": 24751
+    },
+    {
+      "anchor": 25101,
+      "final_pc": 24776,
+      "function": "layers",
+      "line": 1457,
+      "module": "ak820_tapping.asm",
+      "new": "a3",
+      "old": "900730",
+      "pc": 25106
+    },
+    {
+      "anchor": 25509,
+      "final_pc": 25184,
+      "function": "hold",
+      "line": 1745,
+      "module": "ak820_tapping.asm",
+      "new": "00",
+      "old": "900732",
+      "pc": 25522
+    },
+    {
+      "anchor": 25526,
+      "final_pc": 25192,
+      "function": "hold",
+      "line": 1752,
+      "module": "ak820_tapping.asm",
+      "new": "a3",
+      "old": "900732",
+      "pc": 25532
+    },
+    {
+      "anchor": 25935,
+      "final_pc": 25594,
+      "function": "press_tap",
+      "line": 2031,
+      "module": "ak820_tapping.asm",
+      "new": "00",
+      "old": "90071e",
+      "pc": 25942
+    },
+    {
+      "anchor": 26986,
+      "final_pc": 26625,
+      "function": "ak820_tapping_process",
+      "line": 2764,
+      "module": "ak820_tapping.asm",
+      "new": "a3",
+      "old": "900730",
+      "pc": 26991
+    },
+    {
+      "anchor": 27556,
+      "final_pc": 27186,
+      "function": "ak820_tapping_cancel",
+      "line": 3136,
+      "module": "ak820_tapping.asm",
+      "new": "1582",
+      "old": "900f29",
+      "pc": 27560
+    },
+    {
+      "anchor": 27573,
+      "final_pc": 27202,
+      "function": "ak820_tapping_cancel",
+      "line": 3147,
+      "module": "ak820_tapping.asm",
+      "new": "1582",
+      "old": "9009bf",
+      "pc": 27577
+    },
+    {
+      "anchor": 28013,
+      "final_pc": 27645,
+      "function": "ak820_oneshot_process",
+      "line": 3481,
+      "module": "ak820_tapping.asm",
+      "new": "00",
+      "old": "9007b3",
+      "pc": 28026
+    },
+    {
+      "anchor": 28044,
+      "final_pc": 27671,
+      "function": "ak820_oneshot_process",
+      "line": 3502,
+      "module": "ak820_tapping.asm",
+      "new": "a3",
+      "old": "9007b4",
+      "pc": 28055
+    },
+    {
+      "anchor": 31343,
+      "final_pc": 30950,
+      "function": "eeconfig_update_rgb_matrix",
+      "line": 915,
+      "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "new": "1582",
+      "old": "900870",
+      "pc": 31348
+    },
+    {
+      "anchor": 31403,
+      "final_pc": 31007,
+      "function": "eeconfig_update_rgb_matrix_default",
+      "line": 960,
+      "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "new": "a3",
+      "old": "90086c",
+      "pc": 31408
+    },
+    {
+      "anchor": 31408,
+      "final_pc": 31010,
+      "function": "eeconfig_update_rgb_matrix_default",
+      "line": 964,
+      "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "new": "a3",
+      "old": "90086d",
+      "pc": 31413
+    },
+    {
+      "anchor": 31413,
+      "final_pc": 31014,
+      "function": "eeconfig_update_rgb_matrix_default",
+      "line": 968,
+      "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "new": "a3",
+      "old": "90086e",
+      "pc": 31419
+    },
+    {
+      "anchor": 31419,
+      "final_pc": 31018,
+      "function": "eeconfig_update_rgb_matrix_default",
+      "line": 972,
+      "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "new": "a3",
+      "old": "90086f",
+      "pc": 31425
+    },
+    {
+      "anchor": 31483,
+      "final_pc": 31077,
+      "function": "rgb_matrix_reload_from_eeprom",
+      "line": 1020,
+      "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "new": "00",
+      "old": "90086d",
+      "pc": 31491
+    },
+    {
+      "anchor": 31530,
+      "final_pc": 31117,
+      "function": "rgb_matrix_set_color_all",
+      "line": 1074,
+      "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "new": "a3",
+      "old": "9008cd",
+      "pc": 31535
+    },
+    {
+      "anchor": 31540,
+      "final_pc": 31125,
+      "function": "rgb_matrix_set_color_all",
+      "line": 1080,
+      "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "new": "a3",
+      "old": "900470",
+      "pc": 31545
+    },
+    {
+      "anchor": 31743,
+      "final_pc": 31319,
+      "function": "rgb_matrix_task",
+      "line": 1257,
+      "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "new": "1582",
+      "old": "900876",
+      "pc": 31751
+    },
+    {
+      "anchor": 31777,
+      "final_pc": 31348,
+      "function": "rgb_matrix_task",
+      "line": 1279,
+      "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "new": "a3",
+      "old": "90086c",
+      "pc": 31783
+    },
+    {
+      "anchor": 31783,
+      "final_pc": 31352,
+      "function": "rgb_matrix_task",
+      "line": 1283,
+      "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "new": "a3",
+      "old": "90086d",
+      "pc": 31789
+    },
+    {
+      "anchor": 31851,
+      "final_pc": 31420,
+      "function": "rgb_matrix_task",
+      "line": 1330,
+      "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "new": "00",
+      "old": "9008ce",
+      "pc": 31860
+    },
+    {
+      "anchor": 31959,
+      "final_pc": 31519,
+      "function": "rgb_matrix_task",
+      "line": 1387,
+      "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "new": "a3",
+      "old": "90046d",
+      "pc": 31964
+    },
+    {
+      "anchor": 31964,
+      "final_pc": 31521,
+      "function": "rgb_matrix_task",
+      "line": 1389,
+      "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "new": "a3",
+      "old": "90046e",
+      "pc": 31968
+    },
+    {
+      "anchor": 32004,
+      "final_pc": 31558,
+      "function": "rgb_matrix_task",
+      "line": 1416,
+      "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "new": "a3",
+      "old": "9008d0",
+      "pc": 32010
+    },
+    {
+      "anchor": 32010,
+      "final_pc": 31562,
+      "function": "rgb_matrix_task",
+      "line": 1420,
+      "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "new": "a3",
+      "old": "9008d1",
+      "pc": 32016
+    },
+    {
+      "anchor": 32083,
+      "final_pc": 31627,
+      "function": "rgb_matrix_task",
+      "line": 1462,
+      "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "new": "f5f0",
+      "old": "8ff0",
+      "pc": 32084
+    },
+    {
+      "anchor": 32200,
+      "final_pc": 31747,
+      "function": "rgb_matrix_task",
+      "line": 1548,
+      "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "new": "1582",
+      "old": "9008d2",
+      "pc": 32205
+    },
+    {
+      "anchor": 32215,
+      "final_pc": 31761,
+      "function": "rgb_matrix_task",
+      "line": 1557,
+      "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "new": "a3",
+      "old": "90046d",
+      "pc": 32220
+    },
+    {
+      "anchor": 32220,
+      "final_pc": 31764,
+      "function": "rgb_matrix_task",
+      "line": 1560,
+      "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "new": "a3",
+      "old": "90046e",
+      "pc": 32225
+    },
+    {
+      "anchor": 32292,
+      "final_pc": 31830,
+      "function": "process_rgb_matrix",
+      "line": 1627,
+      "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "new": "1582",
+      "old": "9008d8",
+      "pc": 32296
+    },
+    {
+      "anchor": 32444,
+      "final_pc": 31977,
+      "function": "rgb_matrix_set_suspend_state",
+      "line": 1750,
+      "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "new": "a3",
+      "old": "9008cd",
+      "pc": 32449
+    },
+    {
+      "anchor": 37183,
+      "final_pc": 36682,
+      "function": "host_extra_send",
+      "line": 705,
+      "module": "protocol/host.asm",
+      "new": "a3",
+      "old": "90097e",
+      "pc": 37187
+    },
+    {
+      "anchor": 37442,
+      "final_pc": 36939,
+      "function": "add_key_byte",
+      "line": 803,
+      "module": "protocol/report.asm",
+      "new": "00",
+      "old": "900984",
+      "pc": 37453
+    },
+    {
+      "anchor": 37923,
+      "final_pc": 37413,
+      "function": "action_exec",
+      "line": 839,
+      "module": "quantum/action.asm",
+      "new": "a3",
+      "old": "900474",
+      "pc": 37933
+    },
+    {
+      "anchor": 37945,
+      "final_pc": 37430,
+      "function": "action_exec",
+      "line": 850,
+      "module": "quantum/action.asm",
+      "new": "a3",
+      "old": "9009aa",
+      "pc": 37952
+    },
+    {
+      "anchor": 38161,
+      "final_pc": 37637,
+      "function": "process_record",
+      "line": 999,
+      "module": "quantum/action.asm",
+      "new": "a3",
+      "old": "9007b0",
+      "pc": 38167
+    },
+    {
+      "anchor": 38379,
+      "final_pc": 37850,
+      "function": "process_record_handler",
+      "line": 1147,
+      "module": "quantum/action.asm",
+      "new": "a3",
+      "old": "9009b2",
+      "pc": 38387
+    },
+    {
+      "anchor": 38387,
+      "final_pc": 37853,
+      "function": "process_record_handler",
+      "line": 1150,
+      "module": "quantum/action.asm",
+      "new": "a3",
+      "old": "9009b3",
+      "pc": 38392
+    },
+    {
+      "anchor": 38797,
+      "final_pc": 38246,
+      "function": "process_record_handler",
+      "line": 1458,
+      "module": "quantum/action.asm",
+      "new": "1582",
+      "old": "9009b2",
+      "pc": 38803
+    },
+    {
+      "anchor": 38906,
+      "final_pc": 38346,
+      "function": "register_mouse",
+      "line": 1541,
+      "module": "quantum/action.asm",
+      "new": "1582",
+      "old": "9009b6",
+      "pc": 38910
+    },
+    {
+      "anchor": 38910,
+      "final_pc": 38351,
+      "function": "register_mouse",
+      "line": 1545,
+      "module": "quantum/action.asm",
+      "new": "a3",
+      "old": "9009b7",
+      "pc": 38916
+    },
+    {
+      "anchor": 39573,
+      "final_pc": 38982,
+      "function": "ak820_layer_refresh",
+      "line": 817,
+      "module": "quantum/action_layer.asm",
+      "new": "a3",
+      "old": "9009c0",
+      "pc": 39579
+    },
+    {
+      "anchor": 39589,
+      "final_pc": 38995,
+      "function": "ak820_layer_refresh",
+      "line": 826,
+      "module": "quantum/action_layer.asm",
+      "new": "a3",
+      "old": "9009c8",
+      "pc": 39594
+    },
+    {
+      "anchor": 39620,
+      "final_pc": 39024,
+      "function": "ak820_layer_refresh",
+      "line": 846,
+      "module": "quantum/action_layer.asm",
+      "new": "1582",
+      "old": "9009c7",
+      "pc": 39625
+    },
+    {
+      "anchor": 39818,
+      "final_pc": 39210,
+      "function": "layer_state_set",
+      "line": 1033,
+      "module": "quantum/action_layer.asm",
+      "new": "a3",
+      "old": "9009be",
+      "pc": 39823
+    },
+    {
+      "anchor": 40061,
+      "final_pc": 39444,
+      "function": "ak820_resolve_key",
+      "line": 1261,
+      "module": "quantum/action_layer.asm",
+      "new": "a3",
+      "old": "900a92",
+      "pc": 40067
+    },
+    {
+      "anchor": 40166,
+      "final_pc": 39543,
+      "function": "ak820_layer_for_key",
+      "line": 1323,
+      "module": "quantum/action_layer.asm",
+      "new": "a3",
+      "old": "900f34",
+      "pc": 40171
+    },
+    {
+      "anchor": 40667,
+      "final_pc": 40039,
+      "function": "change_owned",
+      "line": 1066,
+      "module": "quantum/action_util.asm",
+      "new": "a3",
+      "old": "900aab",
+      "pc": 40673
+    },
+    {
+      "anchor": 40755,
+      "final_pc": 40113,
+      "function": "clear_owned_mods",
+      "line": 1166,
+      "module": "quantum/action_util.asm",
+      "new": "1582",
+      "old": "900aac",
+      "pc": 40760
+    },
+    {
+      "anchor": 40760,
+      "final_pc": 40116,
+      "function": "clear_owned_mods",
+      "line": 1168,
+      "module": "quantum/action_util.asm",
+      "new": "1582",
+      "old": "900aab",
+      "pc": 40764
+    },
+    {
+      "anchor": 40764,
+      "final_pc": 40119,
+      "function": "clear_owned_mods",
+      "line": 1170,
+      "module": "quantum/action_util.asm",
+      "new": "1582",
+      "old": "900aaa",
+      "pc": 40768
+    },
+    {
+      "anchor": 41069,
+      "final_pc": 40413,
+      "function": "clear_owned_usages",
+      "line": 1453,
+      "module": "quantum/action_util.asm",
+      "new": "1582",
+      "old": "900b8e",
+      "pc": 41074
+    },
+    {
+      "anchor": 41324,
+      "final_pc": 40654,
+      "function": "send_keyboard_report",
+      "line": 1677,
+      "module": "quantum/action_util.asm",
+      "new": "1582",
+      "old": "900f36",
+      "pc": 41328
+    },
+    {
+      "anchor": 41337,
+      "final_pc": 40666,
+      "function": "send_keyboard_report",
+      "line": 1685,
+      "module": "quantum/action_util.asm",
+      "new": "1582",
+      "old": "900aaa",
+      "pc": 41342
+    },
+    {
+      "anchor": 41367,
+      "final_pc": 40694,
+      "function": "send_keyboard_report",
+      "line": 1704,
+      "module": "quantum/action_util.asm",
+      "new": "a3",
+      "old": "900f34",
+      "pc": 41372
+    },
+    {
+      "anchor": 41747,
+      "final_pc": 41061,
+      "function": "biton",
+      "line": 612,
+      "module": "quantum/bitwise.asm",
+      "new": "a3",
+      "old": "900bf3",
+      "pc": 41751
+    },
+    {
+      "anchor": 41751,
+      "final_pc": 41064,
+      "function": "biton",
+      "line": 616,
+      "module": "quantum/bitwise.asm",
+      "new": "1582",
+      "old": "900bf2",
+      "pc": 41756
+    },
+    {
+      "anchor": 43076,
+      "final_pc": 42293,
+      "function": "ak820_reset_rows",
+      "line": 1585,
+      "module": "quantum/dynamic_keymap.asm",
+      "new": "a3",
+      "old": "9005cd",
+      "pc": 43087
+    },
+    {
+      "anchor": 43176,
+      "final_pc": 42384,
+      "function": "dynamic_keymap_reset",
+      "line": 1668,
+      "module": "quantum/dynamic_keymap.asm",
+      "new": "a3",
+      "old": "900c95",
+      "pc": 43181
+    },
+    {
+      "anchor": 43207,
+      "final_pc": 42413,
+      "function": "dynamic_keymap_reset",
+      "line": 1684,
+      "module": "quantum/dynamic_keymap.asm",
+      "new": "a3",
+      "old": "90053d",
+      "pc": 43212
+    },
+    {
+      "anchor": 43212,
+      "final_pc": 42416,
+      "function": "dynamic_keymap_reset",
+      "line": 1687,
+      "module": "quantum/dynamic_keymap.asm",
+      "new": "a3",
+      "old": "90053e",
+      "pc": 43217
+    },
+    {
+      "anchor": 43276,
+      "final_pc": 42477,
+      "function": "dynamic_keymap_reset",
+      "line": 1736,
+      "module": "quantum/dynamic_keymap.asm",
+      "new": "a3",
+      "old": "900c9a",
+      "pc": 43281
+    },
+    {
+      "anchor": 43306,
+      "final_pc": 42505,
+      "function": "dynamic_keymap_reset",
+      "line": 1751,
+      "module": "quantum/dynamic_keymap.asm",
+      "new": "a3",
+      "old": "900543",
+      "pc": 43311
+    },
+    {
+      "anchor": 43311,
+      "final_pc": 42508,
+      "function": "dynamic_keymap_reset",
+      "line": 1754,
+      "module": "quantum/dynamic_keymap.asm",
+      "new": "a3",
+      "old": "900544",
+      "pc": 43316
+    },
+    {
+      "anchor": 43542,
+      "final_pc": 42731,
+      "function": "ak820_dynamic_read_buffer",
+      "line": 1922,
+      "module": "quantum/dynamic_keymap.asm",
+      "new": "a3",
+      "old": "900c3b",
+      "pc": 43550
+    },
+    {
+      "anchor": 43641,
+      "final_pc": 42826,
+      "function": "dynamic_keymap_get_buffer",
+      "line": 1998,
+      "module": "quantum/dynamic_keymap.asm",
+      "new": "a3",
+      "old": "900c35",
+      "pc": 43650
+    },
+    {
+      "anchor": 43819,
+      "final_pc": 42999,
+      "function": "dynamic_keymap_set_buffer",
+      "line": 2140,
+      "module": "quantum/dynamic_keymap.asm",
+      "new": "a3",
+      "old": "900c4a",
+      "pc": 43833
+    },
+    {
+      "anchor": 44009,
+      "final_pc": 43178,
+      "function": "keycode_at_keymap_location",
+      "line": 2274,
+      "module": "quantum/dynamic_keymap.asm",
+      "new": "a3",
+      "old": "900c4c",
+      "pc": 44014
+    },
+    {
+      "anchor": 44019,
+      "final_pc": 43186,
+      "function": "keycode_at_keymap_location",
+      "line": 2280,
+      "module": "quantum/dynamic_keymap.asm",
+      "new": "a3",
+      "old": "90053b",
+      "pc": 44024
+    },
+    {
+      "anchor": 44036,
+      "final_pc": 43201,
+      "function": "keycode_at_encodermap_location",
+      "line": 2303,
+      "module": "quantum/dynamic_keymap.asm",
+      "new": "a3",
+      "old": "900c4e",
+      "pc": 44041
+    },
+    {
+      "anchor": 44046,
+      "final_pc": 43209,
+      "function": "keycode_at_encodermap_location",
+      "line": 2309,
+      "module": "quantum/dynamic_keymap.asm",
+      "new": "a3",
+      "old": "900541",
+      "pc": 44051
+    },
+    {
+      "anchor": 45184,
+      "final_pc": 44300,
+      "function": "encoder_exec_mapping",
+      "line": 681,
+      "module": "quantum/encoder.asm",
+      "new": "1582",
+      "old": "900c66",
+      "pc": 45189
+    },
+    {
+      "anchor": 45229,
+      "final_pc": 44344,
+      "function": "encoder_exec_mapping",
+      "line": 708,
+      "module": "quantum/encoder.asm",
+      "new": "a3",
+      "old": "900c6c",
+      "pc": 45234
+    },
+    {
+      "anchor": 45298,
+      "final_pc": 44410,
+      "function": "encoder_read",
+      "line": 764,
+      "module": "quantum/encoder.asm",
+      "new": "a3",
+      "old": "900f5b",
+      "pc": 45303
+    },
+    {
+      "anchor": 45463,
+      "final_pc": 44561,
+      "function": "switch_events",
+      "line": 847,
+      "module": "quantum/keyboard.asm",
+      "new": "a3",
+      "old": "900c6e",
+      "pc": 45468
+    },
+    {
+      "anchor": 45473,
+      "final_pc": 44569,
+      "function": "switch_events",
+      "line": 853,
+      "module": "quantum/keyboard.asm",
+      "new": "a3",
+      "old": "9008d8",
+      "pc": 45478
+    },
+    {
+      "anchor": 45528,
+      "final_pc": 44621,
+      "function": "matrix_task",
+      "line": 902,
+      "module": "quantum/keyboard.asm",
+      "new": "a3",
+      "old": "900c84",
+      "pc": 45533
+    },
+    {
+      "anchor": 45549,
+      "final_pc": 44640,
+      "function": "matrix_task",
+      "line": 911,
+      "module": "quantum/keyboard.asm",
+      "new": "a3",
+      "old": "900c88",
+      "pc": 45554
+    },
+    {
+      "anchor": 45631,
+      "final_pc": 44717,
+      "function": "matrix_task",
+      "line": 969,
+      "module": "quantum/keyboard.asm",
+      "new": "a3",
+      "old": "900c8a",
+      "pc": 45636
+    },
+    {
+      "anchor": 45652,
+      "final_pc": 44735,
+      "function": "matrix_task",
+      "line": 985,
+      "module": "quantum/keyboard.asm",
+      "new": "a3",
+      "old": "900c8c",
+      "pc": 45657
+    },
+    {
+      "anchor": 45669,
+      "final_pc": 44753,
+      "function": "matrix_task",
+      "line": 997,
+      "module": "quantum/keyboard.asm",
+      "new": "a3",
+      "old": "900c8f",
+      "pc": 45677
+    },
+    {
+      "anchor": 45677,
+      "final_pc": 44757,
+      "function": "matrix_task",
+      "line": 1000,
+      "module": "quantum/keyboard.asm",
+      "new": "a3",
+      "old": "900c90",
+      "pc": 45683
+    },
+    {
+      "anchor": 45710,
+      "final_pc": 44787,
+      "function": "matrix_task",
+      "line": 1018,
+      "module": "quantum/keyboard.asm",
+      "new": "a3",
+      "old": "900c6e",
+      "pc": 45715
+    },
+    {
+      "anchor": 45861,
+      "final_pc": 44927,
+      "function": "ak820_keycode_at",
+      "line": 654,
+      "module": "quantum/keymap_common.asm",
+      "new": "a3",
+      "old": "900c4c",
+      "pc": 45866
+    },
+    {
+      "anchor": 47423,
+      "final_pc": 46450,
+      "function": "clear_macro_tri_layer",
+      "line": 610,
+      "module": "quantum/process_keycode/process_tri_layer.asm",
+      "new": "1582",
+      "old": "900f74",
+      "pc": 47429
+    },
+    {
+      "anchor": 48144,
+      "final_pc": 47152,
+      "function": "process_ak820_override",
+      "line": 1111,
+      "module": "quantum/quantum.asm",
+      "new": "a3",
+      "old": "900f34",
+      "pc": 48149
+    },
+    {
+      "anchor": 48174,
+      "final_pc": 47180,
+      "function": "process_ak820_override",
+      "line": 1126,
+      "module": "quantum/quantum.asm",
+      "new": "a3",
+      "old": "900535",
+      "pc": 48179
+    },
+    {
+      "anchor": 48898,
+      "final_pc": 47896,
+      "function": "repeat_invoke",
+      "line": 843,
+      "module": "quantum/repeat_key.asm",
+      "new": "a3",
+      "old": "900474",
+      "pc": 48908
+    },
+    {
+      "anchor": 49554,
+      "final_pc": 48534,
+      "function": "get_alt_repeat_key_keycode",
+      "line": 1314,
+      "module": "quantum/repeat_key.asm",
+      "new": "1582",
+      "old": "900cef",
+      "pc": 49558
+    },
+    {
+      "anchor": 49690,
+      "final_pc": 48672,
+      "function": "ak820_tri_layer_derived",
+      "line": 614,
+      "module": "quantum/tri_layer.asm",
+      "new": "a3",
+      "old": "900f7d",
+      "pc": 49701
+    },
+    {
+      "anchor": 50040,
+      "final_pc": 49051,
+      "function": "raw_hid_receive",
+      "line": 943,
+      "module": "quantum/via.asm",
+      "new": "a3",
+      "old": "900d00",
+      "pc": 50048
+    },
+    {
+      "anchor": 50246,
+      "final_pc": 49236,
+      "function": "raw_hid_receive",
+      "line": 1068,
+      "module": "quantum/via.asm",
+      "new": "a3",
+      "old": "90090c",
+      "pc": 50251
+    },
+    {
+      "anchor": 50304,
+      "final_pc": 49293,
+      "function": "raw_hid_receive",
+      "line": 1111,
+      "module": "quantum/via.asm",
+      "new": "a3",
+      "old": "90090d",
+      "pc": 50311
+    },
+    {
+      "anchor": 50311,
+      "final_pc": 49298,
+      "function": "raw_hid_receive",
+      "line": 1116,
+      "module": "quantum/via.asm",
+      "new": "a3",
+      "old": "90090e",
+      "pc": 50318
+    },
+    {
+      "anchor": 50318,
+      "final_pc": 49301,
+      "function": "raw_hid_receive",
+      "line": 1120,
+      "module": "quantum/via.asm",
+      "new": "a3",
+      "old": "90090f",
+      "pc": 50323
+    },
+    {
+      "anchor": 50337,
+      "final_pc": 49321,
+      "function": "raw_hid_receive",
+      "line": 1138,
+      "module": "quantum/via.asm",
+      "new": "a3",
+      "old": "900474",
+      "pc": 50347
+    },
+    {
+      "anchor": 50421,
+      "final_pc": 49394,
+      "function": "raw_hid_receive",
+      "line": 1189,
+      "module": "quantum/via.asm",
+      "new": "a3",
+      "old": "90053b",
+      "pc": 50426
+    },
+    {
+      "anchor": 50441,
+      "final_pc": 49412,
+      "function": "raw_hid_receive",
+      "line": 1201,
+      "module": "quantum/via.asm",
+      "new": "a3",
+      "old": "90090f",
+      "pc": 50446
+    },
+    {
+      "anchor": 50457,
+      "final_pc": 49428,
+      "function": "raw_hid_receive",
+      "line": 1214,
+      "module": "quantum/via.asm",
+      "new": "a3",
+      "old": "90090f",
+      "pc": 50465
+    },
+    {
+      "anchor": 50485,
+      "final_pc": 49452,
+      "function": "raw_hid_receive",
+      "line": 1231,
+      "module": "quantum/via.asm",
+      "new": "a3",
+      "old": "90090f",
+      "pc": 50492
+    },
+    {
+      "anchor": 50503,
+      "final_pc": 49466,
+      "function": "raw_hid_receive",
+      "line": 1240,
+      "module": "quantum/via.asm",
+      "new": "a3",
+      "old": "90053d",
+      "pc": 50508
+    },
+    {
+      "anchor": 50508,
+      "final_pc": 49470,
+      "function": "raw_hid_receive",
+      "line": 1243,
+      "module": "quantum/via.asm",
+      "new": "a3",
+      "old": "90053e",
+      "pc": 50514
+    },
+    {
+      "anchor": 50591,
+      "final_pc": 49544,
+      "function": "raw_hid_receive",
+      "line": 1300,
+      "module": "quantum/via.asm",
+      "new": "a3",
+      "old": "90090c",
+      "pc": 50596
+    },
+    {
+      "anchor": 50622,
+      "final_pc": 49579,
+      "function": "raw_hid_receive",
+      "line": 1329,
+      "module": "quantum/via.asm",
+      "new": "a3",
+      "old": "90090d",
+      "pc": 50634
+    },
+    {
+      "anchor": 52070,
+      "final_pc": 51010,
+      "function": "vial_keycode_event",
+      "line": 1677,
+      "module": "quantum/vial.asm",
+      "new": "1582",
+      "old": "900d1a",
+      "pc": 52076
+    },
+    {
+      "anchor": 52438,
+      "final_pc": 51366,
+      "function": "direct_get",
+      "line": 911,
+      "module": "quantum/vialrgb.asm",
+      "new": "a3",
+      "old": "900911",
+      "pc": 52443
+    },
+    {
+      "anchor": 52589,
+      "final_pc": 51510,
+      "function": "direct_get",
+      "line": 1014,
+      "module": "quantum/vialrgb.asm",
+      "new": "a3",
+      "old": "90090d",
+      "pc": 52593
+    },
+    {
+      "anchor": 52593,
+      "final_pc": 51513,
+      "function": "direct_get",
+      "line": 1017,
+      "module": "quantum/vialrgb.asm",
+      "new": "a3",
+      "old": "90090e",
+      "pc": 52598
+    },
+    {
+      "anchor": 52733,
+      "final_pc": 51645,
+      "function": "direct_set",
+      "line": 1135,
+      "module": "quantum/vialrgb.asm",
+      "new": "a3",
+      "old": "90090d",
+      "pc": 52741
+    },
+    {
+      "anchor": 52741,
+      "final_pc": 51651,
+      "function": "direct_set",
+      "line": 1139,
+      "module": "quantum/vialrgb.asm",
+      "new": "a3",
+      "old": "90090e",
+      "pc": 52749
+    },
+    {
+      "anchor": 52749,
+      "final_pc": 51654,
+      "function": "direct_set",
+      "line": 1142,
+      "module": "quantum/vialrgb.asm",
+      "new": "a3",
+      "old": "90090f",
+      "pc": 52754
+    },
+    {
+      "anchor": 52779,
+      "final_pc": 51683,
+      "function": "direct_set",
+      "line": 1164,
+      "module": "quantum/vialrgb.asm",
+      "new": "a3",
+      "old": "90090f",
+      "pc": 52786
+    },
+    {
+      "anchor": 52978,
+      "final_pc": 51873,
+      "function": "direct_set",
+      "line": 1294,
+      "module": "quantum/vialrgb.asm",
+      "new": "a3",
+      "old": "90090f",
+      "pc": 52983
+    },
+    {
+      "anchor": 53527,
+      "final_pc": 52412,
+      "function": "fast_set_leds",
+      "line": 1798,
+      "module": "quantum/vialrgb.asm",
+      "new": "a3",
+      "old": "900f1a",
+      "pc": 53540
+    },
+    {
+      "anchor": 53678,
+      "final_pc": 52552,
+      "function": "vialrgb_get_value",
+      "line": 1916,
+      "module": "quantum/vialrgb.asm",
+      "new": "a3",
+      "old": "90090d",
+      "pc": 53684
+    },
+    {
+      "anchor": 53684,
+      "final_pc": 52555,
+      "function": "vialrgb_get_value",
+      "line": 1920,
+      "module": "quantum/vialrgb.asm",
+      "new": "a3",
+      "old": "90090e",
+      "pc": 53689
+    },
+    {
+      "anchor": 53704,
+      "final_pc": 52574,
+      "function": "vialrgb_get_value",
+      "line": 1937,
+      "module": "quantum/vialrgb.asm",
+      "new": "a3",
+      "old": "90090d",
+      "pc": 53711
+    },
+    {
+      "anchor": 53752,
+      "final_pc": 52618,
+      "function": "vialrgb_get_value",
+      "line": 1974,
+      "module": "quantum/vialrgb.asm",
+      "new": "a3",
+      "old": "90090d",
+      "pc": 53758
+    },
+    {
+      "anchor": 53802,
+      "final_pc": 52664,
+      "function": "vialrgb_get_value",
+      "line": 2012,
+      "module": "quantum/vialrgb.asm",
+      "new": "a3",
+      "old": "90090e",
+      "pc": 53806
+    },
+    {
+      "anchor": 53821,
+      "final_pc": 52684,
+      "function": "vialrgb_get_value",
+      "line": 2026,
+      "module": "quantum/vialrgb.asm",
+      "new": "a3",
+      "old": "900910",
+      "pc": 53828
+    }
+  ],
+  "format": "ak820-opt-experiment-1",
+  "gross_bytes": 272,
+  "hardware_validated": false,
+  "identity": {
+    "ihx_sha256": "40971a100b25bd03cbc1cef05fae9015043c1d9c49ff1458ea12729277bfe245",
+    "map_sha256": "fffa4eac30ceb29f63262f564dfc9817070756c2fc65e355b5ff45484a3e158f",
+    "mem_sha256": "937bf2d63b13533d89edd5a86392c29d9ff918d5e11056c11c3be47a98d2e993"
+  },
+  "net_bytes": 388,
+  "optimizer": {
+    "Cargo.lock": "b6da3ec13b287f32921623a44141f800c88e0dedcea1eb83f013f7b604bb01a9",
+    "Cargo.toml": "1ae6d8cd836dd75e64bdecd27958c863c39436ede1aed59bc7de3c3403de1d70",
+    "compare.py": "a8eb3581182e75b4916716b498f67f4365366171853e21d97b94b7b1f92c14d5",
+    "experiment.py": "6730046f8d3de256143db283af220431999ae0fb391761d8b1cf3350d5a5711a",
+    "optimizer.py": "fb3ea4f8e58a02b9dab49949ea88518f61917c43896a34b83f448e8b7264110d",
+    "placement.py": "29e72500d312e24d251d7926e3a410d1610918c1920b00f80f416be73db59272",
+    "src/main.rs": "cf621383feb06d080f5022daeb94557baa9b2c35d59d0f017c27020c2b4a0c8d",
+    "src/pages.rs": "1fd02c4a804aa309658d10088b9e1eaeb4d4ec53b40ea955fd489ac7079cdec1",
+    "test_optimizer.py": "bd812fbea875533e2d51a1da698b9e24958ecd1330ce7059fb4507b844aa9de3"
+  },
+  "optimizer_binary_sha256": "c8b3cd9fcf71212955bfd6a515169fab919b948aa8cf432834f76e841fe186a5",
+  "optimizer_input": {
+    "build_report_sha256": "8fe271cc10ac61248e12a0d38df165934b57c51769cd0c868f0cf915f6d6d1a7",
+    "compiler_sha256": "52674c6db5a28928385394b309e74576d15f0d68e08135af94760060cbcb973a",
+    "compiler_version": "SDCC : mcs51 TD- 4.6.0/ak820-ra #16555 (Linux)\npublished under GNU General Public License (GPL)",
+    "ihx_sha256": "f5b4aa65ee18bafafd028945249f239f47a42c29529a9d552d74cb992db7d188",
+    "map_sha256": "3390b87f21ef11aed52d79ee491756e878dfcb96c20dd7feb166a11bddb545c2",
+    "mem_sha256": "380bca95f887da08c57f157ccda955494aa9d63638087a97b128b62a29eccb57"
+  },
+  "optimizer_saved_bytes": 321,
+  "physical_device_commands": 0,
+  "release_approved": false,
+  "relocation": {
+    "sites": [],
+    "uniform_hazard_sections": 4,
+    "verified_control_flow_edges": 5851
+  },
+  "resources": {
+    "code_bytes": 43063,
+    "code_windows": [
+      {
+        "end_exclusive": 12288,
+        "highest_address": 12260,
+        "name": "low",
+        "occupied_bytes": 1861,
+        "start": 10400,
+        "trailing_free_bytes": 27
+      },
+      {
+        "end_exclusive": 55040,
+        "highest_address": 53533,
+        "name": "main",
+        "occupied_bytes": 41202,
+        "start": 12327,
+        "trailing_free_bytes": 1506
+      }
+    ],
+    "internal_ram": {
+      "initial_sp": 79,
+      "runtime_stack_bound": null,
+      "stack_capacity": 176,
+      "stack_margin": null,
+      "stack_qualified": false,
+      "static_bytes": 80
+    },
+    "protected_windows_clear": true,
+    "xram": {
+      "bytes": 2883,
+      "capacity": 3008,
+      "end_inclusive": 3970,
+      "physical_capacity": 3072,
+      "reserved_bytes": 64,
+      "start": 1088,
+      "total_bytes": 2947
+    }
+  },
+  "short_calls_after": 848,
+  "short_calls_before": 816,
+  "short_calls_sha256": "2d98327765520730b54d6ddd4cb4061d2e0f12765ad33b3ca57629e763283e0f",
+  "tail_jumps": {
+    "gross_bytes": 29,
+    "relocation": {
+      "sites": [],
+      "uniform_hazard_sections": 4,
+      "verified_control_flow_edges": 5851
+    },
+    "runner_sha256": "441c7e24049e3c0d943ad8e4dcd98e6ca27fe49f85d684c0cfea588fd6bbf3d5",
+    "saved_bytes": 12,
+    "short_before": 865,
+    "sites": [
+      {
+        "deleted_ret_line": 745,
+        "final_bytes": "02adaa",
+        "final_pc": 12646,
+        "function": "as_mark_time",
+        "line": 744,
+        "module": "ak820_autoshift.asm",
+        "original_call_pc": 12646,
+        "original_ret_pc": 12649,
+        "target": "_ak820_outline_0011"
+      },
+      {
+        "deleted_ret_line": 1263,
+        "final_bytes": "211d",
+        "final_pc": 13290,
+        "function": "ak820_autoshift_forget",
+        "line": 1262,
+        "module": "ak820_autoshift.asm",
+        "original_call_pc": 13291,
+        "original_ret_pc": 13293,
+        "target": "_ak820_outline_0150"
+      },
+      {
+        "deleted_ret_line": 615,
+        "final_bytes": "025937",
+        "final_pc": 16596,
+        "function": "gui_pulse_reset",
+        "line": 613,
+        "module": "ak820_indicators.asm",
+        "original_call_pc": 16598,
+        "original_ret_pc": 16601,
+        "target": "_ak820_outline_0165"
+      },
+      {
+        "deleted_ret_line": 907,
+        "final_bytes": "4177",
+        "final_pc": 17243,
+        "function": "deactivate",
+        "line": 905,
+        "module": "ak820_key_override.asm",
+        "original_call_pc": 17246,
+        "original_ret_pc": 17248,
+        "target": "_ak820_outline_0170"
+      },
+      {
+        "deleted_ret_line": 1535,
+        "final_bytes": "0297c0",
+        "final_pc": 18012,
+        "function": "ak820_key_override_mods",
+        "line": 1533,
+        "module": "ak820_key_override.asm",
+        "original_call_pc": 18016,
+        "original_ret_pc": 18019,
+        "target": "_ak820_outline_0212"
+      },
+      {
+        "deleted_ret_line": 204,
+        "final_bytes": "025e62",
+        "final_pc": 21676,
+        "function": "word",
+        "line": 203,
+        "module": "ak820_settings.asm",
+        "original_call_pc": 21682,
+        "original_ret_pc": 21685,
+        "target": "_ak820_outline_0027"
+      },
+      {
+        "deleted_ret_line": 998,
+        "final_bytes": "c1e0",
+        "final_pc": 23096,
+        "function": "td_prepare",
+        "line": 996,
+        "module": "ak820_tap_dance.asm",
+        "original_call_pc": 23103,
+        "original_ret_pc": 23105,
+        "target": "_ak820_outline_0121"
+      },
+      {
+        "deleted_ret_line": 793,
+        "final_bytes": "0146",
+        "final_pc": 30846,
+        "function": "clear_reactive",
+        "line": 791,
+        "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+        "original_call_pc": 30854,
+        "original_ret_pc": 30856,
+        "target": "_ak820_outline_0103"
+      },
+      {
+        "deleted_ret_line": 899,
+        "final_bytes": "0146",
+        "final_pc": 30943,
+        "function": "mark_dirty",
+        "line": 897,
+        "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+        "original_call_pc": 30952,
+        "original_ret_pc": 30954,
+        "target": "_ak820_outline_0103"
+      },
+      {
+        "deleted_ret_line": 1767,
+        "final_bytes": "02a241",
+        "final_pc": 31987,
+        "function": "rgb_matrix_get_suspend_state",
+        "line": 1766,
+        "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+        "original_call_pc": 31997,
+        "original_ret_pc": 32000,
+        "target": "_ak820_outline_0155"
+      },
+      {
+        "deleted_ret_line": 898,
+        "final_bytes": "02a241",
+        "final_pc": 39844,
+        "function": "ak820_gui_lock_is_active",
+        "line": 897,
+        "module": "quantum/action_util.asm",
+        "original_call_pc": 39887,
+        "original_ret_pc": 39890,
+        "target": "_ak820_outline_0155"
+      },
+      {
+        "deleted_ret_line": 1065,
+        "final_bytes": "4141",
+        "final_pc": 41682,
+        "function": "ak820_extension_valid",
+        "line": 1064,
+        "module": "quantum/dynamic_keymap.asm",
+        "original_call_pc": 41730,
+        "original_ret_pc": 41732,
+        "target": "_ak820_outline_0155"
+      },
+      {
+        "deleted_ret_line": 1074,
+        "final_bytes": "4141",
+        "final_pc": 41697,
+        "function": "ak820_extension_valid",
+        "line": 1073,
+        "module": "quantum/dynamic_keymap.asm",
+        "original_call_pc": 41746,
+        "original_ret_pc": 41748,
+        "target": "_ak820_outline_0155"
+      },
+      {
+        "deleted_ret_line": 1083,
+        "final_bytes": "4141",
+        "final_pc": 41713,
+        "function": "ak820_extension_valid",
+        "line": 1082,
+        "module": "quantum/dynamic_keymap.asm",
+        "original_call_pc": 41763,
+        "original_ret_pc": 41765,
+        "target": "_ak820_outline_0155"
+      },
+      {
+        "deleted_ret_line": 1115,
+        "final_bytes": "029b20",
+        "final_pc": 41741,
+        "function": "ak820_extension_address",
+        "line": 1114,
+        "module": "quantum/dynamic_keymap.asm",
+        "original_call_pc": 41792,
+        "original_ret_pc": 41795,
+        "target": "_ak820_outline_0184"
+      },
+      {
+        "deleted_ret_line": 1133,
+        "final_bytes": "0237da",
+        "final_pc": 41767,
+        "function": "ak820_extension_address",
+        "line": 1132,
+        "module": "quantum/dynamic_keymap.asm",
+        "original_call_pc": 41819,
+        "original_ret_pc": 41822,
+        "target": "_ak820_outline_0136"
+      },
+      {
+        "deleted_ret_line": 2404,
+        "final_bytes": "02a241",
+        "final_pc": 43324,
+        "function": "dynamic_keymap_macro_set_buffer",
+        "line": 2402,
+        "module": "quantum/dynamic_keymap.asm",
+        "original_call_pc": 43379,
+        "original_ret_pc": 43382,
+        "target": "_ak820_outline_0155"
+      },
+      {
+        "deleted_ret_line": 2439,
+        "final_bytes": "024db1",
+        "final_pc": 43345,
+        "function": "decode_keycode",
+        "line": 2438,
+        "module": "quantum/dynamic_keymap.asm",
+        "original_call_pc": 43401,
+        "original_ret_pc": 43404,
+        "target": "_ak820_outline_0142"
+      },
+      {
+        "deleted_ret_line": 739,
+        "final_bytes": "a1aa",
+        "final_pc": 44500,
+        "function": "last_matrix_activity_trigger",
+        "line": 737,
+        "module": "quantum/keyboard.asm",
+        "original_call_pc": 44557,
+        "original_ret_pc": 44559,
+        "target": "_ak820_outline_0011"
+      },
+      {
+        "deleted_ret_line": 756,
+        "final_bytes": "a1aa",
+        "final_pc": 44516,
+        "function": "last_encoder_activity_trigger",
+        "line": 754,
+        "module": "quantum/keyboard.asm",
+        "original_call_pc": 44574,
+        "original_ret_pc": 44576,
+        "target": "_ak820_outline_0011"
+      },
+      {
+        "deleted_ret_line": 638,
+        "final_bytes": "02593c",
+        "final_pc": 44904,
+        "function": "ak820_keycode_at",
+        "line": 637,
+        "module": "quantum/keymap_common.asm",
+        "original_call_pc": 44963,
+        "original_ret_pc": 44966,
+        "target": "_ak820_outline_0183"
+      },
+      {
+        "deleted_ret_line": 750,
+        "final_bytes": "027257",
+        "final_pc": 45129,
+        "function": "keycode_at_keymap_location_raw",
+        "line": 748,
+        "module": "quantum/keymap_introspection.asm",
+        "original_call_pc": 45189,
+        "original_ret_pc": 45192,
+        "target": "_ak820_outline_0196"
+      },
+      {
+        "deleted_ret_line": 940,
+        "final_bytes": "024db1",
+        "final_pc": 46901,
+        "function": "get_record_keycode",
+        "line": 939,
+        "module": "quantum/quantum.asm",
+        "original_call_pc": 46959,
+        "original_ret_pc": 46962,
+        "target": "_ak820_outline_0142"
+      },
+      {
+        "deleted_ret_line": 1074,
+        "final_bytes": "02a241",
+        "final_pc": 47105,
+        "function": "pre_process_record_quantum",
+        "line": 1072,
+        "module": "quantum/quantum.asm",
+        "original_call_pc": 47168,
+        "original_ret_pc": 47171,
+        "target": "_ak820_outline_0155"
+      },
+      {
+        "deleted_ret_line": 666,
+        "final_bytes": "025937",
+        "final_pc": 47707,
+        "function": "repeat_key_cancel",
+        "line": 664,
+        "module": "quantum/repeat_key.asm",
+        "original_call_pc": 47771,
+        "original_ret_pc": 47774,
+        "target": "_ak820_outline_0165"
+      },
+      {
+        "deleted_ret_line": 1330,
+        "final_bytes": "024db1",
+        "final_pc": 48564,
+        "function": "get_alt_repeat_key_keycode",
+        "line": 1329,
+        "module": "quantum/repeat_key.asm",
+        "original_call_pc": 48629,
+        "original_ret_pc": 48632,
+        "target": "_ak820_outline_0142"
+      },
+      {
+        "deleted_ret_line": 714,
+        "final_bytes": "02a241",
+        "final_pc": 48829,
+        "function": "via_eeprom_is_valid",
+        "line": 712,
+        "module": "quantum/via.asm",
+        "original_call_pc": 48853,
+        "original_ret_pc": 48856,
+        "target": "_ak820_outline_0155"
+      },
+      {
+        "deleted_ret_line": 1609,
+        "final_bytes": "0108",
+        "final_pc": 52221,
+        "function": "qmk_id_to_vialrgb_id",
+        "line": 1608,
+        "module": "quantum/vialrgb.asm",
+        "original_call_pc": 52234,
+        "original_ret_pc": 52236,
+        "target": "_ak820_outline_0160"
+      },
+      {
+        "deleted_ret_line": 1651,
+        "final_bytes": "0108",
+        "final_pc": 52258,
+        "function": "vialrgb_id_to_qmk_id",
+        "line": 1650,
+        "module": "quantum/vialrgb.asm",
+        "original_call_pc": 52272,
+        "original_ret_pc": 52274,
+        "target": "_ak820_outline_0160"
+      }
+    ],
+    "skipped": [
+      {
+        "line": 1468,
+        "module": "quantum/vial.asm",
+        "reason": "computed or PC-relative caller"
+      },
+      {
+        "line": 1482,
+        "module": "quantum/vial.asm",
+        "reason": "computed or PC-relative caller"
+      },
+      {
+        "line": 1497,
+        "module": "quantum/vial.asm",
+        "reason": "computed or PC-relative caller"
+      },
+      {
+        "line": 1549,
+        "module": "quantum/vial.asm",
+        "reason": "computed or PC-relative caller"
+      },
+      {
+        "line": 1591,
+        "module": "quantum/vial.asm",
+        "reason": "computed or PC-relative caller"
+      }
+    ],
+    "source": {
+      "ihx_sha256": "f2fe5974f0c0cc09634847ee88829479c5570ccf97902cf1a6c1adbd7c813c26",
+      "map_sha256": "e5ee91ce492c29530c0bc1e1f7003527f5e498ea65fe5fa3062b29f08af62922",
+      "mem_sha256": "a9e9031a313db35b84d2ce378743a566ab317a7007698227fdfbc13ff0772a78"
+    },
+    "source_report_sha256": "ce1af75ea5a2bd674fd13e840540c607da09b362750c8d1b5c8dd3dc2e7185ca",
+    "survey_sha256": "eb030c024d956876179737545b85272d866a3e4131db297c3070b9d883d9ce64"
+  },
+  "versions": {
+    "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+    "python": "3.13.5",
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
+  }
+}

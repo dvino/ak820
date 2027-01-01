@@ -1,0 +1,70 @@
+{
+  "additional_removed": [
+    "ch555_ak820.asm:_keyboard_leds",
+    "ch555_ak820.asm:_send_mouse",
+    "lib/ch555/hal.asm:_getchar",
+    "lib/ch555/hal.asm:_putchar",
+    "quantum/logging/print.asm:_putchar_"
+  ],
+  "driver_references": {
+    "ch555_ak820.asm:protocol_post_init": 1,
+    "protocol/host.asm:host_extra_send": 1,
+    "protocol/host.asm:host_keyboard_send": 1,
+    "protocol/host.asm:host_set_driver": 1
+  },
+  "format": "ak820-main-roots-1",
+  "hardware_validated": false,
+  "identities": [
+    {
+      "ihx_sha256": "90601b25ee90cdb472cccc185f544ba89d95bb8b4351781863a363da8eb63299",
+      "map_sha256": "804b46cc8b096f029469901116c614d3e60073cd03e18d22c81c8e41a895d392",
+      "mem_sha256": "7845c8a9505ab5cdb50dc89ebdfd72eed4af2bf06cea49fb6b1f289c3f3367e1"
+    },
+    {
+      "ihx_sha256": "40971a100b25bd03cbc1cef05fae9015043c1d9c49ff1458ea12729277bfe245",
+      "map_sha256": "fffa4eac30ceb29f63262f564dfc9817070756c2fc65e355b5ff45484a3e158f",
+      "mem_sha256": "937bf2d63b13533d89edd5a86392c29d9ff918d5e11056c11c3be47a98d2e993"
+    }
+  ],
+  "libraries": {
+    "_startup.rel": {
+      "references": [],
+      "sha256": "83017b7b3df1e7f9d58a195fa117838b28c87c68c133381d18a7b6b31837082d"
+    },
+    "crtclear.rel": {
+      "references": [
+        "l_IRAM"
+      ],
+      "sha256": "4fc82be721dd9b9b138c1b868ac8476ea94bdac34271f875b9b282781bcc1e36"
+    },
+    "crtpagesfr.rel": {
+      "references": [],
+      "sha256": "27612f5708ca5ca5d1358dcc24ecbddcd09b91e864d96626a638878940b1b11c"
+    },
+    "crtstart.rel": {
+      "references": [
+        "__start__stack",
+        "__sdcc_program_startup",
+        "___sdcc_external_startup"
+      ],
+      "sha256": "e5de29226e0cad17a0d124c859fc96a2292beca925b1c709053330baccdf0b38"
+    },
+    "crtxclear.rel": {
+      "references": [
+        "s_PSEG",
+        "l_XSEG",
+        "s_XSEG",
+        "__XPAGE",
+        "l_PSEG"
+      ],
+      "sha256": "ba2fdf5c870716360eef3dc82bb5cbdb72dfeab4d4d41245966460a7c6b770c8"
+    }
+  },
+  "runner_sha256": "68a3dc2413befc8dbe97f3fb7d0ede51ca563875b941143ab5a8fafbf1f8909a",
+  "sources": {
+    "keyboards/ajazz/ak820/ak820_mousekey.c": "8ce2b765603d526782452f9d0cda087334391d975476f36b7e7b998d446465d3",
+    "tmk_core/protocol/ch555/ch555_ak820.c": "e5958752867e8a50aae51ef360eafe508bfbf7a6853fd0d654b3563686b69d2a",
+    "tmk_core/protocol/host.c": "02a5e5c2bc6c2161d584031fabad9da06936c384ef1e16f203509423c04802ad",
+    "util/ak820_dce.py": "b93e911b19f7d3ce553d6a4c83d08de14dd9f582909e5c6648d0790ab7590865"
+  }
+}

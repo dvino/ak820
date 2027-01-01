@@ -21,8 +21,8 @@ class WindowsInstallerBuildTests(unittest.TestCase):
             required.extend(builder.PUBLIC_ASSETS)
             contexts = []
             for profile in builder.ak820_profiles.RELEASE_PROFILES:
-                bundle = root / 'releases/beta7' / profile
-                required.extend(f'releases/beta7/{profile}/{name}' for name in files + ['installer-release.json','approved-release.json'])
+                bundle = root / 'releases/beta0701' / profile
+                required.extend(f'releases/beta0701/{profile}/{name}' for name in files + ['installer-release.json','approved-release.json'])
                 contexts.append(SimpleNamespace(profile=profile, bundle=bundle, approval=bundle/'approved-release.json',
                     manifest={'install_modes': ['permanent','trial'], 'files': {name: {} for name in files}}))
             for name in required + ['evidence/oem-backup/before-full-rom.bin', 'host/runs/private.bin']:
@@ -43,8 +43,8 @@ class WindowsInstallerBuildTests(unittest.TestCase):
                 builder.package_files()
 
     def test_old_trial_only_release_is_not_packaged_as_permanent(self):
-        contexts = tuple(SimpleNamespace(profile=profile, bundle=builder.ROOT/'releases/beta7'/profile,
-            approval=builder.ROOT/'releases/beta7'/profile/'approved-release.json', manifest={'trial_only': True})
+        contexts = tuple(SimpleNamespace(profile=profile, bundle=builder.ROOT/'releases/beta0701'/profile,
+            approval=builder.ROOT/'releases/beta0701'/profile/'approved-release.json', manifest={'trial_only': True})
             for profile in builder.ak820_profiles.RELEASE_PROFILES)
         with patch.object(builder.ak820, 'release_contexts', return_value=contexts):
             with self.assertRaisesRegex(ValueError, 'permanent'):
@@ -162,7 +162,7 @@ class WindowsInstallerBuildTests(unittest.TestCase):
                     builder.verify_collected(root / 'AK820', ['release/file.bin'])
 
     def _synthetic_package(self, root):
-        names = ['AK820.cmd', 'releases/beta7/main/installer-release.json', 'releases/beta7/main/approved-release.json']
+        names = ['AK820.cmd', 'releases/beta0701/main/installer-release.json', 'releases/beta0701/main/approved-release.json']
         for name in names + ['AK820.cmd']:
             path = root / name
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -183,7 +183,7 @@ class WindowsInstallerBuildTests(unittest.TestCase):
             root = Path(temporary)
             names, hashes, output = self._synthetic_package(root)
             archive = Path(str(output) + '.zip')
-            context = SimpleNamespace(profile='main', bundle=root/'releases/beta7/main')
+            context = SimpleNamespace(profile='main', bundle=root/'releases/beta0701/main')
             with patch.object(builder, 'ROOT', root), patch.object(builder.ak820, 'release_contexts', return_value=(context,)), patch.object(builder.sys, 'version', '3.12.0'), \
                  patch.object(builder.subprocess, 'run') as run:
                 builder.write_package(output, archive, names, hashes)
@@ -208,7 +208,7 @@ class WindowsInstallerBuildTests(unittest.TestCase):
             root = Path(temporary)
             names, hashes, output = self._synthetic_package(root)
             archive = Path(str(output) + '.zip')
-            context = SimpleNamespace(profile='main', bundle=root/'releases/beta7/main')
+            context = SimpleNamespace(profile='main', bundle=root/'releases/beta0701/main')
             with patch.object(builder, 'ROOT', root), patch.object(builder.ak820, 'release_contexts', return_value=(context,)), patch.object(builder.subprocess, 'run', side_effect=[None, None, RuntimeError('Tk failed')]):
                 with self.assertRaisesRegex(RuntimeError, 'Tk failed'):
                     builder.write_package(output, archive, names, hashes)
@@ -224,7 +224,7 @@ class WindowsInstallerBuildTests(unittest.TestCase):
                 archive = Path(str(output) + '.zip')
                 outcomes = [None, None, None]
                 outcomes[failing_call] = RuntimeError('smoke failed')
-                context = SimpleNamespace(profile='main', bundle=root/'releases/beta7/main')
+                context = SimpleNamespace(profile='main', bundle=root/'releases/beta0701/main')
                 with patch.object(builder, 'ROOT', root), patch.object(builder.ak820, 'release_contexts', return_value=(context,)), patch.object(builder.subprocess, 'run', side_effect=outcomes):
                     with self.assertRaisesRegex(RuntimeError, 'smoke failed'):
                         builder.write_package(output, archive, names, hashes)
@@ -239,7 +239,7 @@ class WindowsInstallerBuildTests(unittest.TestCase):
             def mutate_on_final_smoke(*args, **kwargs):
                 if args[0][1] == '--self-test':
                     (root / names[0]).write_bytes(b'changed')
-            context = SimpleNamespace(profile='main', bundle=root/'releases/beta7/main')
+            context = SimpleNamespace(profile='main', bundle=root/'releases/beta0701/main')
             with patch.object(builder, 'ROOT', root), patch.object(builder.ak820, 'release_contexts', return_value=(context,)), patch.object(builder.subprocess, 'run', side_effect=mutate_on_final_smoke):
                 with self.assertRaisesRegex(RuntimeError, 'changed during build'):
                     builder.write_package(output, archive, names, hashes)

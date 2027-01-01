@@ -28,7 +28,7 @@ from build_ci_release import PUBLIC_FILES as CI_PUBLIC_FILES, release_profile_na
 from build_windows_installer import guide_files
 from ak820_release_manifest import HOST_FILES
 
-RELEASE_TAG = 'v0.6.0-beta.7'
+RELEASE_TAG = 'v0.7.0-beta.1'
 FORMAT = 'ak820-beta-release-catalog-1'
 RELEASE_PROFILES = release_profile_names()
 
@@ -127,7 +127,7 @@ def python_package_files(contexts, payload) -> dict[str, bytes]:
         if any(files[name] != context.snapshot.host_files[name] for name in HOST_FILES):
             raise ValueError('Host code changed after release approval: ' + context.profile)
         for name in ('installer-release.json', *context.manifest['files'], 'approved-release.json'):
-            files[f'releases/beta7/{context.profile}/{name}'] = payload[f'profiles/{context.profile}/{name}']
+            files[f'releases/beta0701/{context.profile}/{name}'] = payload[f'profiles/{context.profile}/{name}']
     return files
 
 
@@ -171,7 +171,7 @@ def _identity_from_bundle(context) -> tuple[dict, dict]:
     if configuration != expected_configuration:
         raise ValueError('Bundle build configuration differs from selected profile: ' + context.profile)
     if configuration['nvm_schema'] != pack_ak820.EXTENSION_BUILD_ID:
-        raise ValueError('Beta.7 requires the exact schema 04 build configuration: ' + context.profile)
+        raise ValueError('Beta.1 requires the exact schema 04 build configuration: ' + context.profile)
     sources = report.get('sources')
     if not isinstance(sources, list):
         raise ValueError('Build report lacks source identity: ' + context.profile)
@@ -301,7 +301,7 @@ def validate_module_descriptions(value: dict | bytes) -> None:
 def build(bundles_root: Path, output: Path, tag: str) -> dict:
     if tag != RELEASE_TAG:
         raise ValueError('Expected the exact package tag ' + RELEASE_TAG)
-    archive_name = 'AK820-Beta7-Catalog.zip'
+    archive_name = 'AK820-Beta0701-Catalog.zip'
     contexts = ak820.release_contexts(approved=True)
     profile_ids = [context.profile for context in contexts]
     if tuple(profile_ids) != RELEASE_PROFILES or len(set(profile_ids)) != len(RELEASE_PROFILES):
@@ -352,7 +352,7 @@ def build(bundles_root: Path, output: Path, tag: str) -> dict:
     files = {name: {'sha256': sha(data), 'size': len(data)} for name, data in sorted(payload.items())}
     descriptor = {'format': FORMAT, 'tag': tag, 'status': 'beta', 'default_profile': 'main',
                   'installable_profiles': profile_ids, 'catalog_profiles': [r['profile'] for r in matrix['profiles']],
-                  'update_policy': {'update_protocol': 'ak820-wired-1'},
+                  'update_policy': {'update_protocol': 'ak820-wired-1', 'settings_backward_compatible': False},
                   'hardware_validated': False, 'flashing_authorized': False,
                   'settings_writes_authorized': False, 'assets': files}
     payload['release-catalog.json'] = canonical(descriptor)

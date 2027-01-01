@@ -1,0 +1,571 @@
+{
+  "control": {
+    "ihx_sha256": "691d35c129aba0b7c732e6f13ed350b2b7e9f360457a269c62d61b11d41f1597",
+    "map_sha256": "c9c560743a6f0bb7239c85e242a171c16aa699ae041e657d9609a832bece64b1",
+    "mem_sha256": "6327cfe94d9fa46c8ced56d603acb6368aedd30cba81424c5c7761d2b6ff139b"
+  },
+  "trial": {
+    "ihx_sha256": "2b1de275227b868f79e3428fb24fba305cd38beddba794f6f71e3832566c0d03",
+    "map_sha256": "6be072bcffd1c9dde5e0e0f30c386c3aef07e41dc1a88153d99a87d1504abe94",
+    "mem_sha256": "4967cb3f1979c2c4c1fdeb4489aeee5d4aacb8871f3866fac9b30db269216287"
+  },
+  "saved_bytes": 118,
+  "counts": {
+    "1": 66,
+    "2": 26
+  },
+  "removed": [
+    {
+      "module": "ak820_autoshift.asm",
+      "symbol": "_ak820_autoshift_configure_flags_10000_659",
+      "address": 1103,
+      "size": 1
+    },
+    {
+      "module": "ak820_board.asm",
+      "symbol": "_ak820_rgb_set_color_index_10000_203",
+      "address": 1136,
+      "size": 1
+    },
+    {
+      "module": "ak820_dynamic_macro.asm",
+      "symbol": "_ak820_dynamic_macro_process_code_10000_620",
+      "address": 1273,
+      "size": 2
+    },
+    {
+      "module": "ak820_flash.asm",
+      "symbol": "_ak820_flash_program_address_10000_35",
+      "address": 1302,
+      "size": 2
+    },
+    {
+      "module": "ak820_flash.asm",
+      "symbol": "_ak820_flash_read_address_10000_20",
+      "address": 1290,
+      "size": 2
+    },
+    {
+      "module": "ak820_key_override.asm",
+      "symbol": "_eligible_index_10000_644",
+      "address": 1328,
+      "size": 1
+    },
+    {
+      "module": "ak820_macro.asm",
+      "symbol": "_busy_write_value_10000_70",
+      "address": 1392,
+      "size": 1
+    },
+    {
+      "module": "ak820_macro.asm",
+      "symbol": "_commit_length_length_10000_72",
+      "address": 1393,
+      "size": 2
+    },
+    {
+      "module": "ak820_macro.asm",
+      "symbol": "_macro_byte_offset_10000_68",
+      "address": 1390,
+      "size": 2
+    },
+    {
+      "module": "ak820_oneshot.asm",
+      "symbol": "_ak820_oneshot_post_id_10000_618",
+      "address": 1513,
+      "size": 1
+    },
+    {
+      "module": "ak820_tap_dance.asm",
+      "symbol": "_td_map_get_id_10000_631",
+      "address": 1679,
+      "size": 1
+    },
+    {
+      "module": "ak820_tap_dance.asm",
+      "symbol": "_td_map_set_id_10000_633",
+      "address": 1681,
+      "size": 1
+    },
+    {
+      "module": "ak820_tapping.asm",
+      "symbol": "_hold_code_10000_692",
+      "address": 1859,
+      "size": 2
+    },
+    {
+      "module": "ch555_ak820.asm",
+      "symbol": "_ak820_usb_try_send_endpoint_10000_390",
+      "address": 2064,
+      "size": 1
+    },
+    {
+      "module": "ch555_ak820.asm",
+      "symbol": "_publish_mask_10000_370",
+      "address": 2049,
+      "size": 1
+    },
+    {
+      "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "symbol": "_ak820_rgb_adjust_action_10000_384",
+      "address": 2285,
+      "size": 1
+    },
+    {
+      "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "symbol": "_breathing_cie_value_10000_299",
+      "address": 2270,
+      "size": 1
+    },
+    {
+      "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "symbol": "_rgb_matrix_mode_mode_10000_440",
+      "address": 2286,
+      "size": 1
+    },
+    {
+      "module": "matrix.asm",
+      "symbol": "_matrix_get_row_row_10000_89",
+      "address": 2327,
+      "size": 1
+    },
+    {
+      "module": "matrix.asm",
+      "symbol": "_matrix_is_on_row_10000_87",
+      "address": 2326,
+      "size": 1
+    },
+    {
+      "module": "protocol/host.asm",
+      "symbol": "_host_consumer_send_usage_10000_209",
+      "address": 2458,
+      "size": 2
+    },
+    {
+      "module": "protocol/host.asm",
+      "symbol": "_host_system_send_usage_10000_206",
+      "address": 2456,
+      "size": 2
+    },
+    {
+      "module": "protocol/report.asm",
+      "symbol": "_KEYCODE2CONSUMER_key_10000_120",
+      "address": 2460,
+      "size": 1
+    },
+    {
+      "module": "protocol/usb_device_state.asm",
+      "symbol": "_notify_usb_device_state_change_kb_usb_device_state_10000_47",
+      "address": 2482,
+      "size": 1
+    },
+    {
+      "module": "protocol/usb_device_state.asm",
+      "symbol": "_notify_usb_device_state_change_usb_device_state_10000_52",
+      "address": 2483,
+      "size": 1
+    },
+    {
+      "module": "quantum/action.asm",
+      "symbol": "_process_record_handler_key_100001_792",
+      "address": 2516,
+      "size": 1
+    },
+    {
+      "module": "quantum/action.asm",
+      "symbol": "_register_mods_mods_10000_894",
+      "address": 2525,
+      "size": 1
+    },
+    {
+      "module": "quantum/action.asm",
+      "symbol": "_register_weak_mods_mods_10000_902",
+      "address": 2527,
+      "size": 1
+    },
+    {
+      "module": "quantum/action.asm",
+      "symbol": "_tap_code_code_10000_892",
+      "address": 2524,
+      "size": 1
+    },
+    {
+      "module": "quantum/action.asm",
+      "symbol": "_tap_code_delay_code_10000_885",
+      "address": 2523,
+      "size": 1
+    },
+    {
+      "module": "quantum/action.asm",
+      "symbol": "_unregister_mods_mods_10000_898",
+      "address": 2526,
+      "size": 1
+    },
+    {
+      "module": "quantum/action.asm",
+      "symbol": "_unregister_weak_mods_mods_10000_906",
+      "address": 2528,
+      "size": 1
+    },
+    {
+      "module": "quantum/action_layer.asm",
+      "symbol": "_ak820_cache_keycode_position_10000_427",
+      "address": 2751,
+      "size": 2
+    },
+    {
+      "module": "quantum/action_layer.asm",
+      "symbol": "_default_layer_set_state_10000_370",
+      "address": 2532,
+      "size": 1
+    },
+    {
+      "module": "quantum/action_layer.asm",
+      "symbol": "_default_layer_state_set_kb_state_10000_363",
+      "address": 2530,
+      "size": 1
+    },
+    {
+      "module": "quantum/action_layer.asm",
+      "symbol": "_default_layer_state_set_user_state_10000_361",
+      "address": 2529,
+      "size": 1
+    },
+    {
+      "module": "quantum/action_layer.asm",
+      "symbol": "_layer_and_state_10000_421",
+      "address": 2551,
+      "size": 1
+    },
+    {
+      "module": "quantum/action_layer.asm",
+      "symbol": "_layer_hold_off_layer_10000_387",
+      "address": 2546,
+      "size": 1
+    },
+    {
+      "module": "quantum/action_layer.asm",
+      "symbol": "_layer_hold_on_layer_10000_383",
+      "address": 2545,
+      "size": 1
+    },
+    {
+      "module": "quantum/action_layer.asm",
+      "symbol": "_layer_or_state_10000_419",
+      "address": 2550,
+      "size": 1
+    },
+    {
+      "module": "quantum/action_layer.asm",
+      "symbol": "_layer_state_set_kb_state_10000_396",
+      "address": 2548,
+      "size": 1
+    },
+    {
+      "module": "quantum/action_layer.asm",
+      "symbol": "_layer_state_set_state_10000_398",
+      "address": 2549,
+      "size": 1
+    },
+    {
+      "module": "quantum/action_layer.asm",
+      "symbol": "_layer_state_set_user_state_10000_394",
+      "address": 2547,
+      "size": 1
+    },
+    {
+      "module": "quantum/action_layer.asm",
+      "symbol": "_layer_xor_state_10000_423",
+      "address": 2552,
+      "size": 1
+    },
+    {
+      "module": "quantum/action_util.asm",
+      "symbol": "_add_owned_mods_mods_10000_408",
+      "address": 2810,
+      "size": 1
+    },
+    {
+      "module": "quantum/action_util.asm",
+      "symbol": "_add_owned_weak_mods_mods_10000_412",
+      "address": 2812,
+      "size": 1
+    },
+    {
+      "module": "quantum/action_util.asm",
+      "symbol": "_add_weak_mods_mods_10000_516",
+      "address": 3113,
+      "size": 1
+    },
+    {
+      "module": "quantum/action_util.asm",
+      "symbol": "_del_owned_mods_mods_10000_410",
+      "address": 2811,
+      "size": 1
+    },
+    {
+      "module": "quantum/action_util.asm",
+      "symbol": "_del_owned_weak_mods_mods_10000_414",
+      "address": 2813,
+      "size": 1
+    },
+    {
+      "module": "quantum/action_util.asm",
+      "symbol": "_del_weak_mods_mods_10000_518",
+      "address": 3114,
+      "size": 1
+    },
+    {
+      "module": "quantum/action_util.asm",
+      "symbol": "_owned_usage_key_code_10000_465",
+      "address": 3045,
+      "size": 1
+    },
+    {
+      "module": "quantum/caps_word.asm",
+      "symbol": "_caps_word_press_user_keycode_10000_263",
+      "address": 3119,
+      "size": 2
+    },
+    {
+      "module": "quantum/dynamic_keymap.asm",
+      "symbol": "_ak820_extension_address_kind_10000_480",
+      "address": 3141,
+      "size": 1
+    },
+    {
+      "module": "quantum/dynamic_keymap.asm",
+      "symbol": "_ak820_extension_valid_kind_10000_474",
+      "address": 3139,
+      "size": 1
+    },
+    {
+      "module": "quantum/dynamic_keymap.asm",
+      "symbol": "_decode_keycode_kc_10000_574",
+      "address": 3236,
+      "size": 2
+    },
+    {
+      "module": "quantum/dynamic_keymap.asm",
+      "symbol": "_dynamic_keymap_get_alt_repeat_index_10000_495",
+      "address": 3162,
+      "size": 1
+    },
+    {
+      "module": "quantum/dynamic_keymap.asm",
+      "symbol": "_dynamic_keymap_get_buffer_offset_10000_541",
+      "address": 3207,
+      "size": 2
+    },
+    {
+      "module": "quantum/dynamic_keymap.asm",
+      "symbol": "_dynamic_keymap_get_combo_index_10000_503",
+      "address": 3177,
+      "size": 1
+    },
+    {
+      "module": "quantum/dynamic_keymap.asm",
+      "symbol": "_dynamic_keymap_get_key_override_index_10000_507",
+      "address": 3185,
+      "size": 1
+    },
+    {
+      "module": "quantum/dynamic_keymap.asm",
+      "symbol": "_dynamic_keymap_get_tap_dance_index_10000_499",
+      "address": 3169,
+      "size": 1
+    },
+    {
+      "module": "quantum/dynamic_keymap.asm",
+      "symbol": "_dynamic_keymap_macro_set_buffer_offset_10000_570",
+      "address": 3234,
+      "size": 2
+    },
+    {
+      "module": "quantum/dynamic_keymap.asm",
+      "symbol": "_dynamic_keymap_set_alt_repeat_index_10000_497",
+      "address": 3165,
+      "size": 1
+    },
+    {
+      "module": "quantum/dynamic_keymap.asm",
+      "symbol": "_dynamic_keymap_set_combo_index_10000_505",
+      "address": 3181,
+      "size": 1
+    },
+    {
+      "module": "quantum/dynamic_keymap.asm",
+      "symbol": "_dynamic_keymap_set_key_override_index_10000_509",
+      "address": 3189,
+      "size": 1
+    },
+    {
+      "module": "quantum/dynamic_keymap.asm",
+      "symbol": "_dynamic_keymap_set_tap_dance_index_10000_501",
+      "address": 3173,
+      "size": 1
+    },
+    {
+      "module": "quantum/dynamic_keymap.asm",
+      "symbol": "_keycode_at_encodermap_location_layer_num_10000_562",
+      "address": 3223,
+      "size": 1
+    },
+    {
+      "module": "quantum/dynamic_keymap.asm",
+      "symbol": "_keycode_at_keymap_location_layer_num_10000_560",
+      "address": 3220,
+      "size": 1
+    },
+    {
+      "module": "quantum/eeconfig.asm",
+      "symbol": "_eeconfig_update_default_layer_val_10000_282",
+      "address": 3243,
+      "size": 1
+    },
+    {
+      "module": "quantum/encoder.asm",
+      "symbol": "_encoder_exec_mapping_index_10000_167",
+      "address": 3253,
+      "size": 1
+    },
+    {
+      "module": "quantum/keyboard.asm",
+      "symbol": "_switch_events_row_10000_509",
+      "address": 3262,
+      "size": 1
+    },
+    {
+      "module": "quantum/keymap_introspection.asm",
+      "symbol": "_keycode_at_encodermap_location_raw_layer_num_10000_644",
+      "address": 3308,
+      "size": 1
+    },
+    {
+      "module": "quantum/keymap_introspection.asm",
+      "symbol": "_keycode_at_keymap_location_raw_layer_num_10000_631",
+      "address": 3302,
+      "size": 1
+    },
+    {
+      "module": "quantum/logging/print.asm",
+      "symbol": "_putchar__character_10000_8",
+      "address": 3312,
+      "size": 1
+    },
+    {
+      "module": "quantum/process_keycode/process_caps_word.asm",
+      "symbol": "_ak820_caps_word_configure_ru_10000_270",
+      "address": 3313,
+      "size": 1
+    },
+    {
+      "module": "quantum/process_keycode/process_caps_word.asm",
+      "symbol": "_ak820_caps_word_select_keycode_10000_273",
+      "address": 3314,
+      "size": 2
+    },
+    {
+      "module": "quantum/process_keycode/process_grave_esc.asm",
+      "symbol": "_process_grave_esc_keycode_10000_295",
+      "address": 3324,
+      "size": 2
+    },
+    {
+      "module": "quantum/process_keycode/process_rgb.asm",
+      "symbol": "_process_rgb_keycode_10000_283",
+      "address": 3343,
+      "size": 2
+    },
+    {
+      "module": "quantum/process_keycode/process_tri_layer.asm",
+      "symbol": "_process_tri_layer_keycode_10000_271",
+      "address": 3348,
+      "size": 2
+    },
+    {
+      "module": "quantum/quantum.asm",
+      "symbol": "_extract_mod_bits_code_10000_675",
+      "address": 3351,
+      "size": 2
+    },
+    {
+      "module": "quantum/quantum.asm",
+      "symbol": "_process_ak820_nkro_keycode_10000_746",
+      "address": 3366,
+      "size": 2
+    },
+    {
+      "module": "quantum/repeat_key.asm",
+      "symbol": "_set_last_mods_mods_10000_173",
+      "address": 3396,
+      "size": 1
+    },
+    {
+      "module": "quantum/send_string/send_string.asm",
+      "symbol": "_send_char_ascii_code_10000_244",
+      "address": 3415,
+      "size": 1
+    },
+    {
+      "module": "quantum/tri_layer.asm",
+      "symbol": "_ak820_tri_layer_derived_state_10000_178",
+      "address": 3416,
+      "size": 1
+    },
+    {
+      "module": "quantum/vial.asm",
+      "symbol": "_vial_fill_packet_value_10000_687",
+      "address": 3436,
+      "size": 1
+    },
+    {
+      "module": "quantum/vial.asm",
+      "symbol": "_vial_keycode_down_keycode_10000_739",
+      "address": 3462,
+      "size": 2
+    },
+    {
+      "module": "quantum/vial.asm",
+      "symbol": "_vial_keycode_firewall_in_10000_684",
+      "address": 3434,
+      "size": 2
+    },
+    {
+      "module": "quantum/vial.asm",
+      "symbol": "_vial_keycode_tap_keycode_10000_743",
+      "address": 3466,
+      "size": 2
+    },
+    {
+      "module": "quantum/vial.asm",
+      "symbol": "_vial_keycode_up_keycode_10000_741",
+      "address": 3464,
+      "size": 2
+    },
+    {
+      "module": "quantum/vialrgb.asm",
+      "symbol": "_direct_generation_matches_offset_10000_269",
+      "address": 3970,
+      "size": 1
+    },
+    {
+      "module": "quantum/vialrgb.asm",
+      "symbol": "_qmk_id_to_vialrgb_id_id_10000_335",
+      "address": 3973,
+      "size": 2
+    },
+    {
+      "module": "quantum/vialrgb.asm",
+      "symbol": "_set_mode_mode_10000_348",
+      "address": 3977,
+      "size": 2
+    },
+    {
+      "module": "quantum/vialrgb.asm",
+      "symbol": "_vialrgb_id_to_qmk_id_id_10000_340",
+      "address": 3975,
+      "size": 2
+    }
+  ]
+}

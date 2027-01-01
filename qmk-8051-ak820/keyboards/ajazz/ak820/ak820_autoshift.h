@@ -12,3 +12,5 @@ void ak820_autoshift_forget(void);
 void ak820_autoshift_blocked_release(const keyevent_t AK820_STATE_MEM *event);
 /* Change admissions only; an existing owner retains its release. */
 void ak820_autoshift_configure(uint8_t flags);
+/* AS_ON, AS_OFF or AS_TOGG low byte on a single admitted press. */
+void ak820_autoshift_control(uint8_t code);

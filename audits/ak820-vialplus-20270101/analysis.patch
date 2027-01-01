@@ -1,0 +1,38 @@
+--- a/roots.py
++++ b/roots.py
+@@ -55,6 +55,8 @@
+         return set(items)
+
+-    require(removed(new) == removed(old) | REMOVED and
+-            set(old['roots']) >= REMOVED and not (set(new['roots']) & REMOVED) and
++    require(ids[0]['ihx_sha256'] == '9fd8fb374ed5ba33bcc044d14e54ae9f036e1ada996bed57fce8ca0831103365',
++            'Expected the reviewed 42705-byte parent')
++    require(removed(new) == removed(old)
++            and REMOVED <= removed(old) and not (set(new['roots']) & REMOVED) and
+             'protocol/host.asm:_host_get_driver' in new['removed'], 'Unreviewed reachability change')
+     code = short.ihx_bytes(build / 'ajazz_ak820_vial.ihx')
+--- a/reads.py
++++ b/reads.py
+@@ -51,5 +51,5 @@
+                      else data[:-1].hex() if edge is not None else data.hex())
+         rows[name, line] = operation, label(edge), label(fallthrough)
+-    require(reads == {'read_offset': 1, 'eligible': 2, 'ak820_outline_0036': 1}, 'New code read')
++    require(reads == {'read_offset': 1}, f'New code read {reads}')
+     return rows, reads
+
+@@ -100,9 +100,10 @@
+     require(fw.extract(log, 'rules', 0x3000, len(expected)) == expected, 'Override field offset')
+     cases['rules'] = len(expected)
+-    # There is a second local named _active in Combo. Use the actual
+-    # MOV DPTR operand in the override helper, never the first symbol match.
+-    ptr = fw.address('_ak820_outline_0149')
+-    require(fw.code[ptr] == 0x90, 'Unexpected _active load')
+-    active = (fw.code[ptr + 1] << 8) | fw.code[ptr + 2]
++    # Resolve the override-local symbol. Combo also defines _active.
++    import re
++    listing = (fw.build / 'dce/ak820_key_override.rst').read_text()
++    matches = re.findall(r'(?m)^ +([0-9A-F]{6}) +\d+ _active:', listing)
++    require(len(matches) == 1, 'Missing or ambiguous override state')
++    active = int(matches[0], 16)
+     cmd, expected = fw.initialize(), []
+     for i in range(8):

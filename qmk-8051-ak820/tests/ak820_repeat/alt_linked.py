@@ -47,6 +47,19 @@ def api(t, op, index, data=None, status=0, result=None, label='api'):
         reply[1:7] = result if result is not None else [0] * 6
     settings.observe(t, label, fw.address('_raw_buffer'), reply)
 
+def lookup(t, code, mods, expected, label):
+    # Call the exact linked scanner and capture its 16-bit return before DPTR
+    # is reused by the simulator trampoline. 0x3000 is simulator-only XRAM.
+    fw = t.fw
+    target = fw.address('_ak820_alt_repeat')
+    trampoline = [0x12, target >> 8, target & 255, 0xaf, 0x83, 0xe5, 0x82,
+                  0x90, 0x30, 0x00, 0xf0, 0xa3, 0xef, 0xf0, 0x02, 0x27, 0x00]
+    t.commands += fw.write('_ak820_alt_repeat_PARM_2', [mods])
+    t.commands += [linked.memory('rom', 0x2600, trampoline),
+                   linked.memory('sfr', 0x82, [code & 255, code >> 8]),
+                   'run 0x2600 0x2700']
+    settings.observe(t, label, 0x3000, [expected & 255, expected >> 8])
+
 def cases(fw):
     tests = []
     t = classic.Physical(fw, 'packets-and-clean-set')
@@ -62,6 +75,61 @@ def cases(fw):
         api(t, 8, 0, invalid, status=-1, label=f'invalid-row-{i}')
     settings.observe(t, 'unchanged-page', BASE, page, 'rom')
     tests.append(t.run())
+
+    # Independent boundary vectors for both fields. Clean SET uses identical
+    # ROM bytes, so it tests acceptance without pretending to program flash.
+    valid = (0, 4, 0xa4, 0xa5, 0xc2, 0xcd, 0xdf, 0x01a5,
+             0x0fc2, 0x11cd, 0x1fdf, 0x2004, 0x4fa4)
+    invalid = (1, 2, 3, 0xc3, 0xcc, 0xe0, 0xff, 0x1000,
+               0x10a5, 0x10df, 0x20a5, 0x1fc3, 0x1fcc, 0x50a4)
+    for field in (0, 1):
+        for code in valid:
+            fields = [4, 5]; fields[field] = code
+            value = row(*fields, options=8)
+            t = classic.Physical(fw, f'field-{field}-valid-{code:04x}')
+            page = fixture(t, [value])
+            api(t, 7, 0, result=value, label='get')
+            api(t, 8, 0, value, label='clean-set')
+            settings.observe(t, 'unchanged-rom', BASE, page, 'rom')
+            tests.append(t.run())
+        for code in invalid:
+            fields = [4, 5]; fields[field] = code
+            value = row(*fields, options=8)
+            t = classic.Physical(fw, f'field-{field}-invalid-{code:04x}')
+            page = fixture(t, [value])
+            api(t, 7, 0, result=[0] * 6, label='corrupt-get-zeroed')
+            api(t, 8, 0, value, status=-1, label='invalid-set-refused')
+            settings.observe(t, 'unchanged-rom', BASE, page, 'rom')
+            tests.append(t.run())
+
+    # Test the linked scanner's actual returned keycode, including non-keyboard
+    # actions that cannot be observed in the keyboard HID report fixture.
+    dispatch = (
+        ('bare-system', row(0xa5, 5, options=8), 0xa5, 0, 5),
+        ('bare-consumer', row(0xc2, 6, options=8), 0xc2, 0, 6),
+        ('bare-mouse', row(0xcd, 7, options=8), 0xcd, 0, 7),
+        ('modified-source', row(0x01df, 5, options=8), 0xdf, 1, 5),
+        ('modified-target', row(4, 0x11cd, options=8), 4, 0, 0x11cd),
+        ('bare-target', row(4, 0xdf, options=8), 4, 0, 0xdf),
+        ('extended-reverse', row(4, 0x01a5, options=10), 0xa5, 1, 4),
+    )
+    for name, value, code, mods, expected in dispatch:
+        t = classic.Physical(fw, 'lookup-' + name)
+        fixture(t, [value])
+        lookup(t, code, mods, expected, 'result')
+        tests.append(t.run())
+
+    # A corrupt field must reject the entire row, including when its other
+    # field matches. A later valid row still wins; no match is transparent.
+    for field in (0, 1):
+        for code in invalid:
+            fields = [4, 5]; fields[field] = code
+            corrupt = row(*fields, options=10)
+            source = 4 if field == 1 else 5
+            t = classic.Physical(fw, f'lookup-corrupt-{field}-{code:04x}')
+            fixture(t, [corrupt, row(source, 7, options=8)])
+            lookup(t, source, 0, 7, 'skip-corrupt')
+            tests.append(t.run())
 
     # A new CPU instance reads the same persisted ROM bytes. This models a
     # restart, not a successful physical flash program.
@@ -100,6 +168,9 @@ def cases(fw):
         ('empty-suppresses-j-to-k', [row(13,0,0,8)], 13, 0, packet()),
         ('disabled', [row(4,5,0,0)], 4, 0, packet()),
         ('malformed', [row(4,5,0,0x88)], 4, 0, packet()),
+        ('extended-source', [row(0xa5,5,0,8)], 0xa5, 0, packet(0,5)),
+        ('extended-modified-source', [row(0x1cd,6,0,8)], 0xcd, 0xe0, packet(1,6)),
+        ('corrupt-target-fallback', [row(13,0x10a5,0,8)], 13, 0, packet(0,14)),
         ('best-fit', [row(4,5,1,8), row(0x104,6,0,8)], 4, 0xe0, packet(1,6)),
         ('right-mod', [row(0x1104,0x1205,0,8)], 4, 0xe4, packet(0x30,5)),
         ('ignore-hand', [row(0x104,5,0,12)], 4, 0xe4, packet(0x10,5)),

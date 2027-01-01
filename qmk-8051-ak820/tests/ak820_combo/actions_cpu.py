@@ -27,7 +27,7 @@ typedef __bit ak820_predicate_t;
 typedef __bit ak820_combo_result_t;
 typedef struct { uint16_t input[4], output; } vial_combo_entry_t;
 #define AK820_STATE_MEM __xdata
-#define COMBO_INPUT_BYTE(k) ((uint8_t)((k) - 4) <= 160)
+#define COMBO_INPUT_BYTE(k) (((k) >= 4 && (k) <= 194) || ((k) >= 205 && (k) <= 223))
 ''' + assembly + portable + r'''
 static vial_combo_entry_t row;
 __xdata volatile uint8_t result[4];

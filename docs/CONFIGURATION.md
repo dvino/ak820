@@ -6,9 +6,25 @@ Use a compatible Vial client with this firmware. Close the OEM configurator
 before connecting. The old `AK820-Vial-v2` OEM adapter uses a different protocol
 and is not the configuration interface for this QMK/Vial firmware.
 
-Release 0.6.0 uses the single `main` profile with all 17 modules and settings record v4. Configure it using [AK Configurator](https://github.com/dvino/ak-configurator/releases/tag/v0.1.0) or classic Vial. Earlier versions' settings are not migrated. See [settings backup and restore](SETTINGS-BACKUP.md).
+Stable release 0.6.0 uses the single `main` profile with all 17 modules and settings record v4. Beta release v0.7.0-beta.1 also uses `main` with all 17 modules, as a clean reset. It does not migrate settings from 0.6.0 or earlier beta builds. Configure it using a compatible Vial client. See [settings backup and restore](SETTINGS-BACKUP.md).
 
 Select a key in Vial's keyboard picture and choose an action. Vial sends keymap and lighting changes to the keyboard as you make them. Keep the personal OEM recovery copy even if you have a Vial layout file.
+
+## Numeric commands in classic Vial
+
+Vial 0.7.5 displays some actions as numbers. Select a key or action field,
+choose **Any** and enter the code including `0x`. For example, `0x7C5C`
+toggles One Shot. Vial displays the numeric code when it reads the layout.
+
+| Action | Codes in the same order |
+| --- | --- |
+| One Shot on, off, toggle | `0x7C5A`, `0x7C5B`, `0x7C5C` |
+| Key Override toggle, on, off | `0x7C5D`, `0x7C5E`, `0x7C5F` |
+| Tapping Term print, increase, decrease | `0x7C70`, `0x7C71`, `0x7C72` |
+
+These commands work on physical keys and as Combo or Tap Dance outputs.
+The [four AK820 settings](QMK-SETTINGS.md) are outside the classic Vial
+QMK Settings form and Vial layout files.
 
 ## Keys, layers and encoder
 
@@ -131,9 +147,12 @@ PageUp/PageDown, Backspace/Delete, brackets, volume and media-track keys also
 have opposing pairs. The captured modifiers are applied to the alternate key.
 If the last key has no defined alternate, Alt Repeat sends nothing.
 
-Vial provides eight Alt Repeat rules. The match with the most required
-modifiers wins. Ties use the first row. A default row can have an empty
-source. An empty result on a matching row suppresses the built-in pair.
+Vial provides eight persistent Alt Repeat rules. A row can pair ordinary keys,
+supported system, consumer or Mouse Keys usages, and modifier-prefixed actions.
+Each row can match in one or both directions, restrict the held modifiers or
+act as a default for other keys. Among matching source rules, the one with the
+most required modifiers wins; ties use the first row. A default row can have
+an empty source. An empty result on a matching row suppresses the built-in pair.
 
 ## Grave Escape
 
@@ -219,7 +238,7 @@ keys before pressing again. The saved slots do not change.
 When all distinct inputs are pressed within the selected interval, the slot
 sends its configured output instead of the input keys. The interval defaults to
 40 ms; QSID 2 sets it from 0 to 10,000 ms. The first key may be delayed while
-the firmware checks for its partners. Combo inputs are ordinary keyboard keys.
+the firmware checks for its partners. Inputs may be keyboard, system, media or Mouse Keys codes.
 Outputs can be ordinary or modified keys, supported consumer keys or Caps Word
 toggle. For exact limits and examples, see [Combos](COMBOS.md).
 Modifiers, layer actions, macros, encoder events and other special actions

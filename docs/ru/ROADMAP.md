@@ -1,5 +1,7 @@
-English: [Roadmap](../ROADMAP.md).
+English source of truth: [Roadmap](../ROADMAP.md).
 
 # Планы
 
-Версия 0.6.0 — первый стабильный выпуск. Новые функции в этот выпуск не добавляются. См. [сведения о выпуске](STATUS.md) и [AK Configurator](https://github.com/dvino/ak-configurator).
+До стабильного выпуска 0.7.0 предстоит проверить на клавиатуре совместную
+работу Combo, Tap Dance и Auto Shift, заполнение обоих временных макросов,
+а также передачу по USB при обновлении подсветки. См. [сведения о выпуске](STATUS.md).

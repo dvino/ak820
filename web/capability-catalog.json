@@ -5,15 +5,15 @@
   "images": [
     {
       "build_identity": {
-        "build_report_sha256": "f2da0a16aaf1a1223d649ab1d4bedf55d0b26c02a67a3a1df3a1a3f956b7730c",
+        "build_report_sha256": "1349597f2d595643524e221fc37ab5aaca1cbe1d3a299751897d72dfeef7501d",
         "compiler_sha256": "3387975f6c295af8913065804c2f7f8d54a668849237ba98b119ad9b38d27891",
         "configuration_sha256": "16b5733f35c2863f6cb7f67c7fc738e83c787fd1755bc2ec6dba10adc19a6435",
-        "ihx_sha256": "f3e8c497a798fae2c953a73a880b589edf70401cd07cb5a23fcffa872cd32786",
-        "map_sha256": "a05cd54a3664532d39d1647d1c6294155e81bd743f0fffce98ff6adcb42ed9ab",
-        "mem_sha256": "12991982c7ddbf83d17cc202c78bb779215fa3af24b89a45e59f884869c7482e",
+        "ihx_sha256": "812c84353b2756f1739bf905368555fb204f5fa1821d396c11d1138e93cef82b",
+        "map_sha256": "a288f1cba7554c47adecfbfb0549390dd7ec8ee2712440f24901b7602a9522d4",
+        "mem_sha256": "e0510a304223b0925df234ac72579fe577b8a819276e49a0aea509607688c83c",
         "nvm_schema": 532484,
         "profile": "main",
-        "source_manifest_sha256": "ab2873e542c8a13a0e930e6f5235a20842888446a7f4811675f0cecb5d4b338f"
+        "source_manifest_sha256": "1d110045a273e334829cead5962773b618b8debc877bf2b2d53adec187d79709"
       },
       "code_identity": {
         "algorithm": "sha256-code-windows-zero-v1",
@@ -29,7 +29,7 @@
             "start": 12327
           }
         ],
-        "sha256": "469ff79efe4b4b1f3683837abf4cde7b8759dbe7e225e664332c5a73e0ff8267"
+        "sha256": "af220ba2834861efa6d588ce070d7337731b732d2c307898d3712395af26f6ac"
       },
       "compatible_transitions": [],
       "direct": {
@@ -49,10 +49,10 @@
         "version": 1
       },
       "evidence_sha256": {
-        "base_suites": "e9abecc0039187715c7b474b3dbace17468492c9645279e817095b0851829aa7",
-        "configuration": "07cd2e5ff828d07edb5146aa351c1257e7f90405e2c5406733ec9d08bf4317ac",
-        "runtime": "71c5e70c953cd940b186024c42148929175a1ecb49155fee74e5256e2a290d00",
-        "supplemental_suites": "4eb04ae2c11dd9c65e62298ed12b2649257eac7dacaa5dd1df0e514ccf30ad69"
+        "base_suites": "a7dcb07812e93dd1105fd8b87f0fe7c13a92d0fe33609a0f92018c75c7c59d4b",
+        "configuration": "7aafe2eed1592f31fa117258132da6d33fe7d1cd1aaa0b1088c6f35c95231f72",
+        "runtime": "b88ade655c4c1b50e2eae4c103ca6ec05615a80c78bc433fc777660524070a7a",
+        "supplemental_suites": "9e517c30143bf323088131628ac0b9c9d80a784a001fe24c0cc59327c9ea89db"
       },
       "features": [
         "alternate-repeat",
@@ -749,42 +749,42 @@
             "symbol": "_ak820_flash_stage"
           }
         ],
-        "code_bytes": 44216,
+        "code_bytes": 44552,
         "code_windows": [
           {
             "end_exclusive": 12288,
-            "highest_address": 12281,
+            "highest_address": 12260,
             "name": "low",
-            "occupied_bytes": 1882,
+            "occupied_bytes": 1861,
             "start": 10400,
-            "trailing_free_bytes": 6
+            "trailing_free_bytes": 27
           },
           {
             "end_exclusive": 55040,
-            "highest_address": 54665,
+            "highest_address": 55022,
             "name": "main",
-            "occupied_bytes": 42334,
+            "occupied_bytes": 42691,
             "start": 12327,
-            "trailing_free_bytes": 374
+            "trailing_free_bytes": 17
           }
         ],
         "internal_ram": {
           "initial_sp": 79,
-          "runtime_stack_bound": 167,
+          "runtime_stack_bound": 170,
           "stack_capacity": 176,
-          "stack_margin": 9,
+          "stack_margin": 6,
           "stack_qualified": true,
           "static_bytes": 80
         },
         "protected_windows_clear": true,
         "xram": {
-          "bytes": 3007,
+          "bytes": 2943,
           "capacity": 3008,
-          "end_inclusive": 4094,
+          "end_inclusive": 4030,
           "physical_capacity": 3072,
           "reserved_bytes": 64,
           "start": 1088,
-          "total_bytes": 3071
+          "total_bytes": 3007
         }
       },
       "runtime_ak820_settings": [

@@ -1,0 +1,92 @@
+diff --git a/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_indicators.c b/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_indicators.c
+index ac6a90cf..2f4e36ab 100644
+--- a/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_indicators.c
++++ b/qmk-8051-ak820/keyboards/ajazz/ak820/ak820_indicators.c
+@@ -33,5 +33,5 @@ static void gui_pulse_reset(void) {
+ #if defined(__SDCC_mcs51)
+-/* phase / 125 leaves r < 125. For every such r, floor(16*r/125)
+- * equals floor(131*r/1024), so one 8-bit multiply completes the fraction.
+- * Keep all R registers intact: callers may retain indicator values there. */
++/* q = phase >> 7, r = (phase & 127) + 3*q, so phase = 125*q + r.
++ * For 0 <= r <= 172, floor(16*r/125) = floor((131*r+9)/1024).
++ * Only A, B, DPTR and flags change. Keep R0..R7 for the caller. */
+ static uint8_t gui_pulse_angle(uint16_t phase) __naked {
+@@ -39,28 +39,27 @@ static uint8_t gui_pulse_angle(uint16_t phase) __naked {
+     __asm
+-        mov b, #192
++        mov a,dpl
++        rlc a
++        mov a,dph
++        rlc a
++        ; q == 0 implies DPH == 0 and DPL < 128. Skip both corrections.
++        jz 00001$
++        mov dph,a
++        add a,dph
++        add a,dph
++        anl dpl,#0x7f
+ 00001$:
+-        mov a, dpl
+-        clr c
+-        subb a, #125
+-        mov dpl, a
+-        mov a, dph
+-        subb a, #0
+-        jc 00002$
+-        mov dph, a
+-        mov a, b
+-        add a, #16
+-        mov b, a
+-        sjmp 00001$
+-00002$:
+-        mov a, dpl
+-        add a, #125
+-        mov dph, b
+-        mov b, #131
++        add a,dpl
++        mov b,#131
+         mul ab
+-        mov a, b
++        add a,#9
++        clr a
++        addc a,b
+         rr a
+         rr a
+-        anl a, #0x3f
+-        add a, dph
+-        mov dpl, a
++        anl a,#0x3f
++        xch a,dph
++        swap a
++        add a,#192
++        add a,dph
++        mov dpl,a
+         ret
+diff --git a/qmk-8051-ak820/tmk_core/protocol/ch555/ch555_ak820.c b/qmk-8051-ak820/tmk_core/protocol/ch555/ch555_ak820.c
+index badd61a3..d77a5891 100644
+--- a/qmk-8051-ak820/tmk_core/protocol/ch555/ch555_ak820.c
++++ b/qmk-8051-ak820/tmk_core/protocol/ch555/ch555_ak820.c
+@@ -123,3 +123,10 @@ void ak820_host_send_extra(report_extra_t *report) { send_extra(report); }
+
++#if defined(__SDCC_mcs51) && defined(AK820_BOARD)
++/* In this main image host.c tests only the address. It uses direct
++ * calls and no consumer of host_get_driver is linked. Keep the type
++ * and addressable object for initialization and the offline fixtures. */
++host_driver_t ch555_usb_stack_driver;
++#else
+ host_driver_t ch555_usb_stack_driver = {keyboard_leds, send_keyboard, send_mouse, send_extra};
++#endif
+
+diff --git a/qmk-8051-ak820/util/ak820_dce.py b/qmk-8051-ak820/util/ak820_dce.py
+index a08af5c4..157f61a2 100644
+--- a/qmk-8051-ak820/util/ak820_dce.py
++++ b/qmk-8051-ak820/util/ak820_dce.py
+@@ -109,5 +109,6 @@ def optimize(source: Path, target: Path, external_roots=()):
+                     root_reasons.setdefault(dst, []).append({'module': path, 'line': i + 1, 'text': c.strip()})
+-    # Runtime libraries can call these application entry points without a
+-    # relocation in an application ASM input. Keep them if compiled.
+-    for symbol in ('_main', '__sdcc_external_startup', '_putchar', '_putchar_', '_getchar'):
++    # Offline AK820 main only. This link uses just the startup library
++    # members. Check the actual map and library references after linking.
++    # Explicit ASM references to console functions still retain them.
++    for symbol in ('_main', '__sdcc_external_startup'):
+         if symbol in exports:

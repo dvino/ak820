@@ -1,0 +1,56 @@
+replace {
+ mov r0,a
+ mov b,r0
+} by {
+ mov r0,a
+ mov b,a
+}
+replace {
+ mov r1,a
+ mov b,r1
+} by {
+ mov r1,a
+ mov b,a
+}
+replace {
+ mov r2,a
+ mov b,r2
+} by {
+ mov r2,a
+ mov b,a
+}
+replace {
+ mov r3,a
+ mov b,r3
+} by {
+ mov r3,a
+ mov b,a
+}
+replace {
+ mov r4,a
+ mov b,r4
+} by {
+ mov r4,a
+ mov b,a
+}
+replace {
+ mov r5,a
+ mov b,r5
+} by {
+ mov r5,a
+ mov b,a
+}
+replace {
+ mov r6,a
+ mov b,r6
+} by {
+ mov r6,a
+ mov b,a
+}
+replace {
+ mov r7,a
+ mov b,r7
+} by {
+ mov r7,a
+ mov b,a
+}

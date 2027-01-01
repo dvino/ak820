@@ -4,17 +4,19 @@
 
 Record and replay two temporary keyboard sequences.
 
-The `main` release profile includes two temporary recording slots.
-Each slot stores up to 16 completed keyboard taps in RAM. Map `DM_REC1` or
-`DM_REC2` to start recording; starting again replaces that slot. Press
+The `main` profile has two temporary recording slots. They share RAM space for
+up to 255 completed keyboard taps: either slot can use all 255, or the two
+slots can divide the capacity. The 16 persistent Vial macros have separate
+storage. Map `DM_REC1` or `DM_REC2` to start recording; starting again replaces
+that slot. Press
 `DM_RSTP` to stop, or `DM_PLY1` / `DM_PLY2` to stop and play a slot.
 
-Recording captures ordinary keyboard usages from `0x04` through `0x7f` and the
+Recording captures ordinary keyboard usages from `0x04` through `0xA4` and the
 effective modifiers for each key. A key is saved after its final release.
 Unfinished keys are dropped when recording stops. Entries keep press order, but
 playback sends consecutive taps with at least 10 ms between press/release
-phases; original timing and held duration are not saved. At capacity, new key
-presses are ignored until recording stops.
+phases; original timing and held duration are not saved. When the shared
+capacity is full, new key presses are ignored until recording stops.
 
 The slots are cleared when the keyboard restarts or loses power. They are not
 stored in Vial macros or settings. Playback controls pressed while playback is
@@ -29,7 +31,7 @@ are captured before the GUI output filter: a recorded Win/GUI modifier is
 sent only while GUI output is enabled. Playback does not run Caps Word or
 Auto Shift again.
 
-This bounded feature is included in the `main` release profile; it is not the full
-QMK Dynamic Macro engine. The configured profile does not establish physical
+This bounded feature is included in the `main` profile; it is not the full QMK
+Dynamic Macro engine. The configured profile does not establish physical
 validation or installation. See [Build profiles](BUILD-PROFILES.md) for source
 build configurations and [Status](STATUS.md) for verification scope.

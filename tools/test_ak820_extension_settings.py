@@ -51,9 +51,9 @@ class Extensions(unittest.TestCase):
             with self.assertRaises(ValueError): e.decode_settings(e.settings_record(version=version, default_leader=517), version=4)
 
     def test_alt_repeat_validator_boundaries(self):
-        for code in (0, 4, 0x4fa4):
+        for code in (0, 4, 0xa5, 0x1fdf, 0x4fa4):
             e.validate_alt_repeat(struct.pack('<HHBB', code, code, 255, 15))
-        for code in (1, 0xa5, 0x5004, 0x7c73):
+        for code in (1, 0xc3, 0x10a5, 0x20a5, 0x5004, 0x7c73):
             with self.assertRaises(ValueError): e.validate_alt_repeat(struct.pack('<HHBB', code, 0, 0, 0))
         with self.assertRaises(ValueError): e.validate_alt_repeat(struct.pack('<HHBB', 4, 0, 0, 16))
 

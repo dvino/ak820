@@ -1,0 +1,20 @@
+--- a/ak820_iap/run.py
++++ b/ak820_iap/run.py
+@@ -296,5 +296,5 @@
+         if kind == "command-error": fixture.fault_at = 3
+         elif kind == "partial-journal-program": fixture.partial_at = 3
+-        elif kind == "partial-target-program": fixture.partial_at = 12
++        elif kind == "partial-target-program": fixture.partial_program_address = 0xD740
+         elif kind == "address-status-invalid": fixture.force_invalid_address_status = True
+         fixture.packet([5, 0, 0, 0, 1, 5])
+@@ -596,5 +596,9 @@
+              remap(build, simulator, args.output_dir, dense=True, byte_program_noop=True)]
+     assert all(event['mode'] == 0x3F for event in cases[1]['operations'] if event['opcode'] == 0x9A)
+-    assert cases[1]["iap_count"] <= 14
++    for case in cases:
++        assert case["iap_count"] == 8
++        assert [(op["address"], op["opcode"]) for op in case["operations"]] == [
++            (0xEF40, 0xA6), (0xEF00, 0xA6), (0xEF00, 0x9A), (0xEF40, 0x9A),
++            (0xEF40, 0x9A), (0xD740, 0xA6), (0xD740, 0x9A), (0xEF40, 0xA6)]
+     for kind in ("command-error", "partial-journal-program", "partial-target-program", "address-status-invalid"):
+         cases.append(fault(build, simulator, args.output_dir, kind))

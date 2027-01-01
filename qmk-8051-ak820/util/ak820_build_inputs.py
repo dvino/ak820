@@ -122,6 +122,8 @@ def collect_inputs(source: Path, toolchain: Path, build: Path, objects: list[str
                  "util/ak820_pointer_compile_policy.py", "util/ak820_pointer_compile_environment.py",
                  "util/ak820_profiles_compile_policy.py",
                  "util/ak820_outline_audit.py",
+                 "util/ak820_main_layout.py", "util/ak820_register_recipe.json",
+                 "util/ak820_storage_recipe.json",
                  "util/ak820_profiles.py", "util/ak820_shortcalls.py", "util/ak820_linked_inventory.py"):
         paths.add((source / name).resolve())
     for name in ("sdcc", "sdcpp", "sdas8051", "sdld"):

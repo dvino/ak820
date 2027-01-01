@@ -583,7 +583,6 @@ _Static_assert((uint16_t)pUSB_BUF_DEV0 == 0x1000 && RAW_IN_EPNUM == 3, "AK820 US
 static void stage_input(uint8_t base, uint8_t offset) __naked {
     base; offset;
     __asm
-        mov r5,dpl
         mov r2,dpl
         mov dptr,#_stage_input_PARM_2
         movx a,@dptr
@@ -594,7 +593,7 @@ static void stage_input(uint8_t base, uint8_t offset) __naked {
         mov r1,a
         mov dptr,#_ak820_usb_send_PARM_3
         movx a,@dptr
-        mov b,a
+        mov r5,a
         mov dptr,#_ak820_usb_send_PARM_2
         movx a,@dptr
         mov r3,a
@@ -605,24 +604,27 @@ static void stage_input(uint8_t base, uint8_t offset) __naked {
         mov dpl,r3
         mov dph,r4
         movx a,@dptr
-        inc dptr
-        mov r3,dpl
-        mov r4,dph
+        inc r3
+        cjne r3,#0,00834$
+        inc r4
+00834$:
         mov dpl,r2
         mov dph,#0x10
         movx @dptr,a
-        inc r2
-        cjne r5,#0xc0,00836$
-        sjmp 00837$
+        ; Compare the current FIFO byte against the EP3 base. CJNE
+        ; sets carry for EP1/2, even though both paths fall through.
+        cjne r2,#0xc0,00836$
 00836$:
+        inc r2
+        jnc 00837$
         mov dpl,r0
         mov dph,r1
         movx @dptr,a
-        inc dptr
-        mov r0,dpl
-        mov r1,dph
+        inc r0
+        cjne r0,#0,00837$
+        inc r1
 00837$:
-        djnz b,00835$
+        djnz r5,00835$
         ret
     __endasm;
 }
@@ -772,6 +774,14 @@ raw_done:
 }
 
 #ifdef AK820_COMPACT_DYNAMIC_MACRO
+#    ifdef AK820_QMK_SETTINGS
+/* A timer digit needs a free FIFO for its down edge. Leave the pending
+ * slot free for the release, even if the host stops polling. */
+ak820_predicate_t ak820_usb_digit_ready(uint8_t nkro) {
+    uint8_t ep = nkro && keyboard_protocol ? SHARED_IN_EPNUM : KEYBOARD_IN_EPNUM;
+    return (EP_RESPONSE(ep) & MASK_UEP_X_RES) == UEP_X_RES_NAK;
+}
+#    endif
 ak820_predicate_t ak820_usb_keyboard_blocked(void) {
     return !USB_EnumStatus || (USB_SleepStatus & 2) || keyboard_reset;
 }
