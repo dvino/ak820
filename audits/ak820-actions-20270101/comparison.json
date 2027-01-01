@@ -1,0 +1,771 @@
+{
+  "classifier": {
+    "combo_and_tap_dance": {
+      "accepted": 7255,
+      "cases": 65536,
+      "sha256": "6812d112eb49975053e1a8213edde147936d3fd7e60566662f6d82eef4f8911a"
+    },
+    "override_replacement": {
+      "accepted": 5431,
+      "cases": 65536,
+      "sha256": "52105005b104ada715b14692a46bcaf2b1a0f02caf12c6d484a06fb203586fff"
+    }
+  },
+  "format": "ak820-vial-actions-comparison-1",
+  "full_profile": true,
+  "hardware_validated": false,
+  "measurements": {
+    "beta": "7b4a072b4e9823ecc7f10505523673df182dfe5cc6a420cbba09a3d209b8c5f4",
+    "control": "745123307c02d552eac360e19a47dd01c4f9eb2b0d0e39b4cb9c20761fe77b43",
+    "folded": "b582b7b009d55b5488c22f86e0945f2901bc9538219f0e0c0d187f8cbb404747",
+    "matrix": "5fad446454fd79e034caaa4b34618ccb31de6630e66898a1794de91ee14fd507",
+    "override": "3111e2510cd81223146f5efafd3a6e07cc4b10564b707bd2d76b0ddbff592b5a",
+    "ranges": "8f4b524547e2ca2e28063777b99b60a9ffc4a145539820c4742f39a55cfd98ae",
+    "unit": "862932fe9d703cf6f9ed04da8d076a48695e39a648564efdc0c839352a2c8cf6"
+  },
+  "optimizer": {
+    "Cargo.lock": "b6da3ec13b287f32921623a44141f800c88e0dedcea1eb83f013f7b604bb01a9",
+    "Cargo.toml": "1ae6d8cd836dd75e64bdecd27958c863c39436ede1aed59bc7de3c3403de1d70",
+    "compare.py": "a8eb3581182e75b4916716b498f67f4365366171853e21d97b94b7b1f92c14d5",
+    "experiment.py": "6730046f8d3de256143db283af220431999ae0fb391761d8b1cf3350d5a5711a",
+    "optimizer.py": "fb3ea4f8e58a02b9dab49949ea88518f61917c43896a34b83f448e8b7264110d",
+    "placement.py": "29e72500d312e24d251d7926e3a410d1610918c1920b00f80f416be73db59272",
+    "src/main.rs": "cf621383feb06d080f5022daeb94557baa9b2c35d59d0f017c27020c2b4a0c8d",
+    "src/pages.rs": "1fd02c4a804aa309658d10088b9e1eaeb4d4ec53b40ea955fd489ac7079cdec1",
+    "test_optimizer.py": "bd812fbea875533e2d51a1da698b9e24958ecd1330ce7059fb4507b844aa9de3"
+  },
+  "optimizer_binary": "c8b3cd9fcf71212955bfd6a515169fab919b948aa8cf432834f76e841fe186a5",
+  "page_measurement_reference": "control",
+  "page_measurement_unit": "C52 machine cycles including test loop, 256 pages of 256 inputs",
+  "physical_device_commands": 0,
+  "regression": {
+    "actions": {
+      "accepted_edits": 7,
+      "autoshift": 42,
+      "combo_sweep": 1470,
+      "controls": 91,
+      "hold_sweep": 1470,
+      "layer_lock": 4,
+      "oneshot": 24,
+      "overlap": 26,
+      "rejected_edits": 78,
+      "replacements": 240,
+      "rgb": 96,
+      "wrapped": 158
+    },
+    "keyboard_suites": 36,
+    "profile_suites": 74,
+    "rgb_usb": {
+      "equal": 1377,
+      "faster": 0,
+      "frames": 303,
+      "slower": [],
+      "vial_reads": {
+        "combo_0": [
+          2727,
+          2727
+        ],
+        "combo_1": [
+          2760,
+          2760
+        ],
+        "combo_2": [
+          2819,
+          2815
+        ],
+        "combo_3": [
+          2770,
+          2770
+        ],
+        "combo_4": [
+          2769,
+          2765
+        ],
+        "combo_5": [
+          2766,
+          2764
+        ],
+        "combo_6": [
+          3148,
+          3148
+        ],
+        "combo_7": [
+          3047,
+          3047
+        ],
+        "key_override_0": [
+          2690,
+          2613
+        ],
+        "key_override_1": [
+          2713,
+          2617
+        ],
+        "key_override_2": [
+          2702,
+          2625
+        ],
+        "key_override_3": [
+          2712,
+          2613
+        ],
+        "key_override_4": [
+          2713,
+          2617
+        ],
+        "key_override_5": [
+          2713,
+          2617
+        ],
+        "key_override_6": [
+          3082,
+          2988
+        ],
+        "key_override_7": [
+          3036,
+          2995
+        ],
+        "tap_dance_0": [
+          2847,
+          2847
+        ],
+        "tap_dance_1": [
+          2849,
+          2849
+        ],
+        "tap_dance_2": [
+          2927,
+          2920
+        ],
+        "tap_dance_3": [
+          2867,
+          2867
+        ],
+        "tap_dance_4": [
+          2859,
+          2847
+        ],
+        "tap_dance_5": [
+          2880,
+          2869
+        ],
+        "tap_dance_6": [
+          3075,
+          3074
+        ],
+        "tap_dance_7": [
+          3237,
+          3237
+        ]
+      }
+    },
+    "unit_tests": {
+      "run": 450,
+      "skipped": 0
+    }
+  },
+  "regression_sha256": {
+    "actions/combo.json": "0a49658e49ebb0e84595d71de75df2d28685c48f33562cf9e04ec18f2348fa78",
+    "actions/hold.json": "2cdd612918d2bf98a83be01cd82d3b7e2e67aa96c0cf2a5a8513c69891720ea8",
+    "actions/results.json": "26b94f54e6683445a801db21325808f1642f5c76c6f7f0d7c0c1c049ad12fa0c",
+    "build-report.json": "954c31da407f117b44af782e6d7416c8687dda213566610e757714d61db5731b",
+    "configuration-report.json": "cf4d28ed3012c27699730f745423f18950bb2b39944c5ea25892f7fc800907fe",
+    "keyboard.json": "d86b3ffe24b6c1985f4eeeec05dc3f8f7fe93836d88f10278846efff9b11814a",
+    "profile-tests/results.json": "d763ca33f222d801ca8de119eb5e4efbcb4b175f4c988b39b607c2ba305f1984",
+    "rgb-usb/results.json": "9c3c6a2978f5f380f4c7f5abbe473bc1934d6236f156f91d04d175e64e5fa910"
+  },
+  "release_approved": false,
+  "safety": {
+    "dead": "a7e4acd7f435b67945055819f5f7abd37a862920c4a2d857216c5f8f27eefa5e",
+    "folded": "9c32b9d67e1e358ebb9927deec11df8ff6f56dc7e024e3880feea64f22ec36ce",
+    "matrix": "8344676e56730c46bc7c604903849b4e98e9e72fac7502139cf99a69335531f7",
+    "override": "e1a34b20e4f78255b20110bbd76b8f58338184ee7088abc334eeb28831078089",
+    "ranges": "ccaa6bba8d54e2914d890d960ad79a59d61fc0e961c5121158e36fe793d465b4",
+    "rust": "24a8f83d9432612dfd1cd5de8723a3f660d03272e8e0b904e33747121e4a197f",
+    "unit": "edbf1b5cea00caff976250bc0b4ee0b80e920d2ca4a6a0483040463dd20e3d08"
+  },
+  "sdcc": "3387975f6c295af8913065804c2f7f8d54a668849237ba98b119ad9b38d27891",
+  "selected": "unit",
+  "simulator": "61b7a6a84d3f5702c7e45df5b019cf0610d13f9d74046e69820291290d1e5cdd",
+  "sources": {
+    "audits/ak820-actions-20270101/ak820_vial_actions.asm": "2b8b58c02882ae98158dfe82d7200e23a95c4ef03757037d07464b2775c10b30",
+    "audits/ak820-actions-20270101/contracts.py": "3941f4df253b3d6a2566ddf361a07eaf4994b551f60ad3636a96b00c9ff285cc",
+    "audits/ak820-actions-20270101/generate.py": "3731ff75b26e817a402e4996536623be7ed79534ca17ac92a5b891bcea92ed52",
+    "audits/ak820-actions-20270101/link.py": "09e0bd0e5b43934897c81cfed77afe7ec7477695de06ffdaaa71a8d94a33025b",
+    "audits/ak820-actions-20270101/measure.py": "b3d5d249edba7fdbfe3d2cd8e6431647a52080f3fa676f2c27c8a762be4b345d",
+    "audits/ak820-actions-20270101/regression.py": "daec93fb160977bc58ab58320e2070cecae03eaf17ef2cd49aefa0b8c615578a",
+    "audits/ak820-actions-20270101/run.py": "24cca993439cd807de75cd3fe5e003d548d0617d7c3f074c40b2660d10afcd27",
+    "audits/ak820-actions-20270101/test_generator.py": "b1e519edcff2680056f08dc9a5b5630d6c89774c83d09d665a92a84e0b81af6d",
+    "audits/ak820-ralloc-20270101/rgb_usb.py": "07556a618c9b6e1e6828a9f15a017c6e8744fb8ad6cb57c51d2bdda489cfe33c",
+    "audits/ak820-stack-layout-20270101/replay.py": "08a458adf849bc6c8417df58c5f866aac81d366631711989dcfdad71ede8e427",
+    "audits/ak820-vialplus-20270101/domains.py": "374759c590adfddd40abbe63703607611eeb405099dd928a05249cde2d8164be",
+    "audits/ak820-vialplus-20270101/focus.py": "5085fd08aa62459e86bcafe4c9981e45fc2104b8e6c0c0d087244093e37e000e",
+    "audits/ak820-vialplus-20270101/linked_domains.py": "6d70410b728f8dd1b275cb763d6dc424a066247eeb6e67c91c021a74f3f484fa",
+    "audits/beta0701-20270101/configuration-report.json": "0c704a6d48d63ffeb769b38778dc8db67bb56b75cd7c09055bb5b722988c7b7a",
+    "audits/beta0701-20270101/extra.py": "18ada25ca4915a222803c4617830712d2daf2b8ad6267735684d214da90c9de0",
+    "audits/beta0701-20270101/linked-actions.json": "6508eb4ffcd5c4be583655944a962e59553a7f32b8372677f0314b1abcafdc20",
+    "audits/beta0701-20270101/measurements.json": "ec96a8e7307e6bddd93358cd5e3c709cd129bc5a97ae45745bdaddbdda90b506",
+    "audits/beta0701-20270101/sweep.py": "3f372a42aba7ef0de7e13d22ba28f99a037e728ccd7a9b7d41332aad626d5f43",
+    "qmk-8051-ak820/keyboards/ajazz/ak820/ak820_combo.c": "2f8a7848148b391cb0306e010a427dddb8abb1c4e18ff8e64c59be167482cf39",
+    "qmk-8051-ak820/keyboards/ajazz/ak820/ak820_key_override.c": "0d651fa95f6f4882e746d0d3a55fc7b28d2e8ca209d0dd04db8b98d454d07058",
+    "qmk-8051-ak820/quantum/vial.h": "8f7492728ed0a70afa71296bb0198fb970a470059a1f7943079b3133fddc9476",
+    "qmk-8051-ak820/tests/ak820_emitted/run.py": "6ee73ec68635a612cf7b304d9a1441f673ea0ff213df2c96d515f30e6b40deb1",
+    "qmk-8051-ak820/util/ak820_extension_settings.py": "d6cf8605c1f3e4abe728c090e4aebdbcea382e3bf4ebfe8985b9e04bd6d39338"
+  },
+  "unit_split_projection": {
+    "best_short_transfers": 912,
+    "fixed_other_objects": 59,
+    "joined_short_transfers": 912,
+    "layouts": 3540,
+    "model_only": true,
+    "ties_at_best": 6
+  },
+  "variants": {
+    "beta": {
+      "before_relaxation_bytes": 45153,
+      "code": 44552,
+      "contracts": {
+        "key_override": {
+          "accepted": 120,
+          "cases": 254,
+          "cycles": {
+            "max": 160,
+            "min": 61,
+            "sum": 32840,
+            "unit": "C52 machine cycles, including trampoline"
+          },
+          "results_sha256": "9174d247b055f5037e465e2ac1e1ffb596e80e2e3c69512da8d164d4e35a1cb8"
+        },
+        "options": {
+          "accepted": 128,
+          "cases": 256,
+          "results_sha256": "a2f6f86feddf4805f88cb2133821b9a1765ea72de34e79132c44cf53f377c0e6"
+        },
+        "output": {
+          "accepted": 68,
+          "cases": 112,
+          "cycles": {
+            "max": 45,
+            "min": 15,
+            "sum": 3142,
+            "unit": "C52 machine cycles, including trampoline"
+          },
+          "results_sha256": "1baf54e9a09b7e6a5a5b32c9403a207a74b5cd4ce712acbe75180e400c29a2e2"
+        },
+        "trigger": {
+          "accepted": 162,
+          "cases": 65536,
+          "results_sha256": "68d2897a3b6a7efb0755ba42ca740aaf9e21325a64f5fd2550406114a2856bb2"
+        }
+      },
+      "edges": 6025,
+      "foreground": 108,
+      "free_low": 27,
+      "free_main": 17,
+      "function_sha256": {
+        "ak820_key_override_valid": "321ae91d03012350f4fc90545e72be164b652edf987071ad85706d0d810f42b3",
+        "ak820_output_valid": "fe1024f9e5dff8283965244ace4a3934899beb8aff57db327f2e6be481c92d52"
+      },
+      "functions": {
+        "ak820_key_override_valid": 120,
+        "ak820_output_valid": 149
+      },
+      "ihx": "812c84353b2756f1739bf905368555fb204f5fa1821d396c11d1138e93cef82b",
+      "irq": 60,
+      "main_entry": 2,
+      "page_measurements": {
+        "combo_and_tap_dance": {
+          "cycles": 2735885,
+          "equal": 256,
+          "faster": 0,
+          "slower": 0
+        },
+        "override_replacement": {
+          "cycles": 10295708,
+          "equal": 256,
+          "faster": 0,
+          "slower": 0
+        }
+      },
+      "short_transfers": 601,
+      "stack_bound": 170,
+      "stack_capacity": 176,
+      "startup": 2,
+      "static_iram": 80,
+      "tables": {},
+      "validator_bytes": 269,
+      "xram": 2943,
+      "xram_capacity": 3008
+    },
+    "control": {
+      "before_relaxation_bytes": 44830,
+      "code": 44008,
+      "contracts": {
+        "key_override": {
+          "accepted": 120,
+          "cases": 254,
+          "cycles": {
+            "max": 160,
+            "min": 61,
+            "sum": 32840,
+            "unit": "C52 machine cycles, including trampoline"
+          },
+          "results_sha256": "9174d247b055f5037e465e2ac1e1ffb596e80e2e3c69512da8d164d4e35a1cb8"
+        },
+        "options": {
+          "accepted": 128,
+          "cases": 256,
+          "results_sha256": "a2f6f86feddf4805f88cb2133821b9a1765ea72de34e79132c44cf53f377c0e6"
+        },
+        "output": {
+          "accepted": 68,
+          "cases": 112,
+          "cycles": {
+            "max": 45,
+            "min": 15,
+            "sum": 3142,
+            "unit": "C52 machine cycles, including trampoline"
+          },
+          "results_sha256": "1baf54e9a09b7e6a5a5b32c9403a207a74b5cd4ce712acbe75180e400c29a2e2"
+        },
+        "trigger": {
+          "accepted": 162,
+          "cases": 65536,
+          "results_sha256": "68d2897a3b6a7efb0755ba42ca740aaf9e21325a64f5fd2550406114a2856bb2"
+        }
+      },
+      "edges": 6025,
+      "foreground": 102,
+      "free_low": 27,
+      "free_main": 561,
+      "function_sha256": {
+        "ak820_key_override_valid": "bd7ab7bd02fe0257dddaeaa85d353c2213920a439bb1035809a57639fa0ca711",
+        "ak820_output_valid": "fe1024f9e5dff8283965244ace4a3934899beb8aff57db327f2e6be481c92d52"
+      },
+      "functions": {
+        "ak820_key_override_valid": 120,
+        "ak820_output_valid": 149
+      },
+      "ihx": "0784992744cd894d3ff4911ea135b8b5f3747b11411c86a75d69714f3407c3f7",
+      "irq": 60,
+      "main_entry": 2,
+      "page_measurements": {
+        "combo_and_tap_dance": {
+          "cycles": 2735885,
+          "equal": 256,
+          "faster": 0,
+          "slower": 0
+        },
+        "override_replacement": {
+          "cycles": 10295708,
+          "equal": 256,
+          "faster": 0,
+          "slower": 0
+        }
+      },
+      "short_transfers": 822,
+      "stack_bound": 164,
+      "stack_capacity": 176,
+      "startup": 2,
+      "static_iram": 80,
+      "tables": {},
+      "validator_bytes": 269,
+      "xram": 2943,
+      "xram_capacity": 3008
+    },
+    "folded": {
+      "before_relaxation_bytes": 44734,
+      "code": 43892,
+      "contracts": {
+        "key_override": {
+          "accepted": 120,
+          "cases": 254,
+          "cycles": {
+            "max": 63,
+            "min": 15,
+            "sum": 11236,
+            "unit": "C52 machine cycles, including trampoline"
+          },
+          "results_sha256": "9174d247b055f5037e465e2ac1e1ffb596e80e2e3c69512da8d164d4e35a1cb8"
+        },
+        "options": {
+          "accepted": 128,
+          "cases": 256,
+          "results_sha256": "a2f6f86feddf4805f88cb2133821b9a1765ea72de34e79132c44cf53f377c0e6"
+        },
+        "output": {
+          "accepted": 68,
+          "cases": 112,
+          "cycles": {
+            "max": 41,
+            "min": 14,
+            "sum": 2868,
+            "unit": "C52 machine cycles, including trampoline"
+          },
+          "results_sha256": "1baf54e9a09b7e6a5a5b32c9403a207a74b5cd4ce712acbe75180e400c29a2e2"
+        },
+        "trigger": {
+          "accepted": 162,
+          "cases": 65536,
+          "results_sha256": "68d2897a3b6a7efb0755ba42ca740aaf9e21325a64f5fd2550406114a2856bb2"
+        }
+      },
+      "direct_saving": 96,
+      "edges": 5997,
+      "foreground": 102,
+      "free_low": 27,
+      "free_main": 677,
+      "function_sha256": {
+        "ak820_key_override_valid": "4319b6c071f5cfbdc90cb14e69663182911c7c23fd077b37e03f18a88db0023b",
+        "ak820_output_valid": "3b376838fa416943952c7faea40644cf79691a8689ad37a72080c87d2d2c1c8b"
+      },
+      "functions": {
+        "ak820_key_override_valid": 54,
+        "ak820_output_valid": 122
+      },
+      "ihx": "490d239c12c53c364b8150a2f5c63b6b18eae141b2e1b172fb2ae4aefb4711a9",
+      "irq": 60,
+      "main_entry": 2,
+      "net_saving": 116,
+      "page_measurements": {
+        "combo_and_tap_dance": {
+          "cycles": 2668225,
+          "equal": 0,
+          "faster": 256,
+          "slower": 0
+        },
+        "override_replacement": {
+          "cycles": 3429433,
+          "equal": 0,
+          "faster": 256,
+          "slower": 0
+        }
+      },
+      "short_transfers": 842,
+      "stack_bound": 164,
+      "stack_capacity": 176,
+      "startup": 2,
+      "static_iram": 80,
+      "tables": {},
+      "validator_bytes": 176,
+      "xram": 2943,
+      "xram_capacity": 3008
+    },
+    "matrix": {
+      "before_relaxation_bytes": 44794,
+      "code": 43982,
+      "contracts": {
+        "key_override": {
+          "accepted": 120,
+          "cases": 254,
+          "cycles": {
+            "max": 672,
+            "min": 15,
+            "sum": 35770,
+            "unit": "C52 machine cycles, including trampoline"
+          },
+          "results_sha256": "9174d247b055f5037e465e2ac1e1ffb596e80e2e3c69512da8d164d4e35a1cb8"
+        },
+        "options": {
+          "accepted": 128,
+          "cases": 256,
+          "results_sha256": "a2f6f86feddf4805f88cb2133821b9a1765ea72de34e79132c44cf53f377c0e6"
+        },
+        "output": {
+          "accepted": 68,
+          "cases": 112,
+          "cycles": {
+            "max": 655,
+            "min": 91,
+            "sum": 39996,
+            "unit": "C52 machine cycles, including trampoline"
+          },
+          "results_sha256": "1baf54e9a09b7e6a5a5b32c9403a207a74b5cd4ce712acbe75180e400c29a2e2"
+        },
+        "trigger": {
+          "accepted": 162,
+          "cases": 65536,
+          "results_sha256": "68d2897a3b6a7efb0755ba42ca740aaf9e21325a64f5fd2550406114a2856bb2"
+        }
+      },
+      "direct_saving": 36,
+      "edges": 5983,
+      "foreground": 102,
+      "free_low": 27,
+      "free_main": 587,
+      "function_sha256": {
+        "ak820_key_override_valid": "e1313a89a1dde92e70bcade2a555983fae1a8c4d80bd3edd7a19faefad950d8c",
+        "ak820_output_valid": "b53d0fdb7e1a6dcc10eefd29bd1766e25eae9712d2bbeb6763d287edf3f14937"
+      },
+      "functions": {
+        "ak820_key_override_valid": 36,
+        "ak820_output_valid": 75
+      },
+      "ihx": "658e5ef5d0cd107c30dd60ac9fb22f319181213615bbd89a6120224bd3bb2ca4",
+      "irq": 60,
+      "main_entry": 2,
+      "net_saving": 26,
+      "page_measurements": {
+        "combo_and_tap_dance": {
+          "cycles": 31114512,
+          "equal": 0,
+          "faster": 0,
+          "slower": 256
+        },
+        "override_replacement": {
+          "cycles": 32163088,
+          "equal": 0,
+          "faster": 0,
+          "slower": 256
+        }
+      },
+      "short_transfers": 812,
+      "stack_bound": 164,
+      "stack_capacity": 176,
+      "startup": 2,
+      "static_iram": 80,
+      "tables": {
+        "_action_bits": 34,
+        "_action_high": 30,
+        "_action_low": 58
+      },
+      "validator_bytes": 233,
+      "xram": 2943,
+      "xram_capacity": 3008
+    },
+    "override": {
+      "before_relaxation_bytes": 44761,
+      "code": 43932,
+      "contracts": {
+        "key_override": {
+          "accepted": 120,
+          "cases": 254,
+          "cycles": {
+            "max": 63,
+            "min": 15,
+            "sum": 11236,
+            "unit": "C52 machine cycles, including trampoline"
+          },
+          "results_sha256": "9174d247b055f5037e465e2ac1e1ffb596e80e2e3c69512da8d164d4e35a1cb8"
+        },
+        "options": {
+          "accepted": 128,
+          "cases": 256,
+          "results_sha256": "a2f6f86feddf4805f88cb2133821b9a1765ea72de34e79132c44cf53f377c0e6"
+        },
+        "output": {
+          "accepted": 68,
+          "cases": 112,
+          "cycles": {
+            "max": 45,
+            "min": 15,
+            "sum": 3142,
+            "unit": "C52 machine cycles, including trampoline"
+          },
+          "results_sha256": "1baf54e9a09b7e6a5a5b32c9403a207a74b5cd4ce712acbe75180e400c29a2e2"
+        },
+        "trigger": {
+          "accepted": 162,
+          "cases": 65536,
+          "results_sha256": "68d2897a3b6a7efb0755ba42ca740aaf9e21325a64f5fd2550406114a2856bb2"
+        }
+      },
+      "direct_saving": 69,
+      "edges": 6008,
+      "foreground": 102,
+      "free_low": 27,
+      "free_main": 637,
+      "function_sha256": {
+        "ak820_key_override_valid": "4319b6c071f5cfbdc90cb14e69663182911c7c23fd077b37e03f18a88db0023b",
+        "ak820_output_valid": "fe1024f9e5dff8283965244ace4a3934899beb8aff57db327f2e6be481c92d52"
+      },
+      "functions": {
+        "ak820_key_override_valid": 54,
+        "ak820_output_valid": 149
+      },
+      "ihx": "6c96ec05f4fc3e1ccbcb8506d17200f03782d3e8a1f62e0fef45d132c66b4d77",
+      "irq": 60,
+      "main_entry": 2,
+      "net_saving": 76,
+      "page_measurements": {
+        "combo_and_tap_dance": {
+          "cycles": 2735885,
+          "equal": 256,
+          "faster": 0,
+          "slower": 0
+        },
+        "override_replacement": {
+          "cycles": 3429433,
+          "equal": 0,
+          "faster": 256,
+          "slower": 0
+        }
+      },
+      "short_transfers": 829,
+      "stack_bound": 164,
+      "stack_capacity": 176,
+      "startup": 2,
+      "static_iram": 80,
+      "tables": {},
+      "validator_bytes": 203,
+      "xram": 2943,
+      "xram_capacity": 3008
+    },
+    "ranges": {
+      "before_relaxation_bytes": 44736,
+      "code": 43882,
+      "contracts": {
+        "key_override": {
+          "accepted": 120,
+          "cases": 254,
+          "cycles": {
+            "max": 63,
+            "min": 15,
+            "sum": 11236,
+            "unit": "C52 machine cycles, including trampoline"
+          },
+          "results_sha256": "9174d247b055f5037e465e2ac1e1ffb596e80e2e3c69512da8d164d4e35a1cb8"
+        },
+        "options": {
+          "accepted": 128,
+          "cases": 256,
+          "results_sha256": "a2f6f86feddf4805f88cb2133821b9a1765ea72de34e79132c44cf53f377c0e6"
+        },
+        "output": {
+          "accepted": 68,
+          "cases": 112,
+          "cycles": {
+            "max": 42,
+            "min": 15,
+            "sum": 2942,
+            "unit": "C52 machine cycles, including trampoline"
+          },
+          "results_sha256": "1baf54e9a09b7e6a5a5b32c9403a207a74b5cd4ce712acbe75180e400c29a2e2"
+        },
+        "trigger": {
+          "accepted": 162,
+          "cases": 65536,
+          "results_sha256": "68d2897a3b6a7efb0755ba42ca740aaf9e21325a64f5fd2550406114a2856bb2"
+        }
+      },
+      "direct_saving": 94,
+      "edges": 5997,
+      "foreground": 102,
+      "free_low": 27,
+      "free_main": 687,
+      "function_sha256": {
+        "ak820_key_override_valid": "4319b6c071f5cfbdc90cb14e69663182911c7c23fd077b37e03f18a88db0023b",
+        "ak820_output_valid": "cdbbc2e297f94f18275ad8109269d3bbe2ab526d91652c533ee99c8468db48df"
+      },
+      "functions": {
+        "ak820_key_override_valid": 54,
+        "ak820_output_valid": 124
+      },
+      "ihx": "3dc6e528a0957d3e75031559d4485f2c0a2665a69c81e3044d833327154ca922",
+      "irq": 60,
+      "main_entry": 2,
+      "net_saving": 126,
+      "page_measurements": {
+        "combo_and_tap_dance": {
+          "cycles": 2725569,
+          "equal": 220,
+          "faster": 36,
+          "slower": 0
+        },
+        "override_replacement": {
+          "cycles": 3429433,
+          "equal": 0,
+          "faster": 256,
+          "slower": 0
+        }
+      },
+      "short_transfers": 854,
+      "stack_bound": 164,
+      "stack_capacity": 176,
+      "startup": 2,
+      "static_iram": 80,
+      "tables": {},
+      "validator_bytes": 178,
+      "xram": 2943,
+      "xram_capacity": 3008
+    },
+    "unit": {
+      "before_relaxation_bytes": 44734,
+      "code": 43822,
+      "contracts": {
+        "key_override": {
+          "accepted": 120,
+          "cases": 254,
+          "cycles": {
+            "max": 63,
+            "min": 15,
+            "sum": 11236,
+            "unit": "C52 machine cycles, including trampoline"
+          },
+          "results_sha256": "9174d247b055f5037e465e2ac1e1ffb596e80e2e3c69512da8d164d4e35a1cb8"
+        },
+        "options": {
+          "accepted": 128,
+          "cases": 256,
+          "results_sha256": "a2f6f86feddf4805f88cb2133821b9a1765ea72de34e79132c44cf53f377c0e6"
+        },
+        "output": {
+          "accepted": 68,
+          "cases": 112,
+          "cycles": {
+            "max": 41,
+            "min": 14,
+            "sum": 2868,
+            "unit": "C52 machine cycles, including trampoline"
+          },
+          "results_sha256": "1baf54e9a09b7e6a5a5b32c9403a207a74b5cd4ce712acbe75180e400c29a2e2"
+        },
+        "trigger": {
+          "accepted": 162,
+          "cases": 65536,
+          "results_sha256": "68d2897a3b6a7efb0755ba42ca740aaf9e21325a64f5fd2550406114a2856bb2"
+        }
+      },
+      "direct_saving": 96,
+      "edges": 5997,
+      "foreground": 102,
+      "free_low": 27,
+      "free_main": 747,
+      "function_sha256": {
+        "ak820_key_override_valid": "4319b6c071f5cfbdc90cb14e69663182911c7c23fd077b37e03f18a88db0023b",
+        "ak820_output_valid": "3b376838fa416943952c7faea40644cf79691a8689ad37a72080c87d2d2c1c8b"
+      },
+      "functions": {
+        "ak820_key_override_valid": 54,
+        "ak820_output_valid": 122
+      },
+      "ihx": "45da8b0f96110de38864b0764741be88a2ae12dcb43cfae82f8176c1f725ef1e",
+      "irq": 60,
+      "main_entry": 2,
+      "net_saving": 186,
+      "page_measurements": {
+        "combo_and_tap_dance": {
+          "cycles": 2668225,
+          "equal": 0,
+          "faster": 256,
+          "slower": 0
+        },
+        "override_replacement": {
+          "cycles": 3429433,
+          "equal": 0,
+          "faster": 256,
+          "slower": 0
+        }
+      },
+      "short_transfers": 912,
+      "stack_bound": 164,
+      "stack_capacity": 176,
+      "startup": 2,
+      "static_iram": 80,
+      "tables": {},
+      "validator_bytes": 176,
+      "xram": 2943,
+      "xram_capacity": 3008
+    }
+  }
+}

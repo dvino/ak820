@@ -19,6 +19,11 @@ a key and both encoder directions during USB traffic and LED frame updates.
 Of 1,377 measurements against 0.6.0, 318 used fewer cycles and 1,059 were
 unchanged. Physical keyboard latency remains unmeasured.
 
+The [stack and placement experiment](../audits/ak820-stack-layout-20270101/README.md)
+reduced CODE to 44,008 bytes. Generating the [Vial action checks](../audits/ak820-actions-20270101/README.md)
+in a separate assembly module saved another 186 bytes. The experimental
+image has 747 contiguous bytes free in the main window. The release is unchanged.
+
 The experiments below start with the 0.6.0 source (`4a8f0604`). Each
 section reports the sizes and limits of its own experimental build.
 
