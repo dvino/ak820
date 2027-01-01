@@ -1,0 +1,149 @@
+{
+  "scope": "Offline relink of the 0.7.0-beta.1 main profile. Both experimental images use the same 17 modules. The measurements compare the final experiment with beta.1.",
+  "commit": "167a845a36d6c03f8dfd7f439cc2be2d829335a9",
+  "modules": 17,
+  "compiler": "3387975f6c295af8913065804c2f7f8d54a668849237ba98b119ad9b38d27891",
+  "hardware_validated": false,
+  "physical_device_commands": 0,
+  "full_regression": false,
+  "release_approved": false,
+  "images": [
+    {
+      "stage": "0.7.0-beta.1",
+      "ihx_sha256": "812c84353b2756f1739bf905368555fb204f5fa1821d396c11d1138e93cef82b",
+      "code": 44552,
+      "free_main": 17,
+      "free_low": 27,
+      "ordinary_xram": 2943,
+      "ordinary_xram_free": 65,
+      "static_iram": 80,
+      "stack_bound": 170,
+      "stack_capacity": 176,
+      "stack_free": 6,
+      "short_transfers": 601,
+      "checked_control_flow_edges": 6025
+    },
+    {
+      "stage": "Rust local and page optimizations",
+      "ihx_sha256": "03adc0e5e0cc76fe63211958cf29038f565878cc1860fe31453ba1371d36a6e9",
+      "code": 44081,
+      "free_main": 488,
+      "free_low": 27,
+      "ordinary_xram": 2943,
+      "ordinary_xram_free": 65,
+      "static_iram": 80,
+      "stack_bound": 170,
+      "stack_capacity": 176,
+      "stack_free": 6,
+      "short_transfers": 789,
+      "checked_control_flow_edges": 6025
+    },
+    {
+      "stage": "Rust plus elimination of overwritten register restores",
+      "ihx_sha256": "0784992744cd894d3ff4911ea135b8b5f3747b11411c86a75d69714f3407c3f7",
+      "code": 44008,
+      "free_main": 561,
+      "free_low": 27,
+      "ordinary_xram": 2943,
+      "ordinary_xram_free": 65,
+      "static_iram": 80,
+      "stack_bound": 164,
+      "stack_capacity": 176,
+      "stack_free": 12,
+      "short_transfers": 822,
+      "checked_control_flow_edges": 6025
+    }
+  ],
+  "repeat_link": {
+    "same_ihx_and_mem": true,
+    "same_map_and_noi_after_normalizing_only_build_directory": true,
+    "inputs": "Unmodified archived assembler input to short-call pass. No C recompilation."
+  },
+  "code_saved_bytes": {
+    "pointer_optimizations": 283,
+    "extra_short_transfers_first_stage": 188,
+    "redundant_pairs": 40,
+    "extra_short_transfers_second_stage": 33,
+    "total": 544
+  },
+  "removed_pairs_by_caller": {
+    "eeprom_update_byte": 4,
+    "ak820_eeprom_write_block_xdata": 2,
+    "ak820_macro_write": 2,
+    "ak820_dynamic_read_buffer": 2
+  },
+  "comparisons_to_beta": {
+    "faster": 259,
+    "equal": 1118,
+    "slower": [],
+    "dma_pairs": 303,
+    "action_checks": {
+      "combo_and_tap_dance": {
+        "accepted": 7255,
+        "cases": 65536,
+        "sha256": "6812d112eb49975053e1a8213edde147936d3fd7e60566662f6d82eef4f8911a",
+        "unique_pages": 9
+      },
+      "override_replacement": {
+        "accepted": 5431,
+        "cases": 65536,
+        "sha256": "52105005b104ada715b14692a46bcaf2b1a0f02caf12c6d484a06fb203586fff",
+        "unique_pages": 3
+      }
+    },
+    "unit": "C52 machine cycles",
+    "simulator": "61b7a6a84d3f5702c7e45df5b019cf0610d13f9d74046e69820291290d1e5cdd"
+  },
+  "targeted_checks": {
+    "startup_bound": 2,
+    "main_frame": 2,
+    "foreground_bound": 102,
+    "irq_bound": 60,
+    "nested_irq_orders": 15,
+    "classic_input_cases": 81,
+    "classic_storage_cases": 18,
+    "iap_model_cases": 12,
+    "eeprom_update_byte_abi_cases_each": 263,
+    "rewind_and_read_packets": 16,
+    "matched_model_operations": 32,
+    "matched_status_reads_at_relocated_instructions": 64,
+    "oneshot": 24,
+    "accepted_storage": 7,
+    "rejected_storage": 78
+  },
+  "evidence": {
+    "build_host_archive": "~/ak820-ideas-20270101/offline-evidence.tar.gz",
+    "sha256": "f5378a7066d075d915b09287a46e39928768b1678e12b811fb561fd30be364eb",
+    "report_root": "dead/"
+  },
+  "checksums": {
+    "rust_sources": {
+      "Cargo.lock": "b6da3ec13b287f32921623a44141f800c88e0dedcea1eb83f013f7b604bb01a9",
+      "Cargo.toml": "1ae6d8cd836dd75e64bdecd27958c863c39436ede1aed59bc7de3c3403de1d70",
+      "compare.py": "a8eb3581182e75b4916716b498f67f4365366171853e21d97b94b7b1f92c14d5",
+      "experiment.py": "6730046f8d3de256143db283af220431999ae0fb391761d8b1cf3350d5a5711a",
+      "optimizer.py": "fb3ea4f8e58a02b9dab49949ea88518f61917c43896a34b83f448e8b7264110d",
+      "placement.py": "29e72500d312e24d251d7926e3a410d1610918c1920b00f80f416be73db59272",
+      "src/main.rs": "cf621383feb06d080f5022daeb94557baa9b2c35d59d0f017c27020c2b4a0c8d",
+      "src/pages.rs": "1fd02c4a804aa309658d10088b9e1eaeb4d4ec53b40ea955fd489ac7079cdec1",
+      "test_optimizer.py": "bd812fbea875533e2d51a1da698b9e24958ecd1330ce7059fb4507b844aa9de3"
+    },
+    "reports": {
+      "classic-run/results.json": "af6fc31e6b250026769a8a65133b86b4eefe4a218089cb683954f7c57da06bdb",
+      "classic-storage/results.json": "57ba9d2fae4461a0ff6da32e284edef0a44a96082ee6f1f1c03b34f1dbc9b88e",
+      "focused3/results.json": "222c1c2f84543afdf897dd617f59d1073e43217d678c5e2287770503b4198780",
+      "irq/results.json": "091654513863313118f6a26f06a2f132760a0a9715e14a9b7959c107eb7b9e72",
+      "iap/results.json": "44632b71026591d948ecf3ca2421fe618380624efc168a35019ca361802e8b47",
+      "model/measurements.json": "9b52b78602150d4dfc15afe0f5525e6e1d0aa2f297cedf19c4ce11c88cf6e64f",
+      "safety.json": "de59551234a5f232c3e2c4598924c8e632cbd42e579e3952912ac5882bd46eb9",
+      "runtime-stack.json": "2f5fbbeda13c3c447788b6fba15da48e341ba608e3191af8ca82ad00616997e6",
+      "short-calls.json": "c510c692f3d350307335439adfaad133b540f940a38beed904d3572f091b677f",
+      "startup.json": "feaecc48ed3b9229bb8a41b94b3c8300f5ea44d8c82b805a27cfefccaa21c82d"
+    }
+  },
+  "limits": [
+    "Fixed input and four specific call sites. No general register elimination rule is inferred.",
+    "The status comparison uses the two-byte read instruction and relative location because code addresses change.",
+    "Full regression, release workflow, live Vial and physical keyboard checks were not run for these experiments."
+  ]
+}
