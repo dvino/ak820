@@ -1,0 +1,2133 @@
+{
+  "binaries": {
+    "ak820-opt": "c8b3cd9fcf71212955bfd6a515169fab919b948aa8cf432834f76e841fe186a5",
+    "s51": "61b7a6a84d3f5702c7e45df5b019cf0610d13f9d74046e69820291290d1e5cdd",
+    "sdas8051": "2ae1a62eb7454d80787352fc398ffe87847b1bb048988908f2241d1a4a37d877",
+    "sdcc": "3387975f6c295af8913065804c2f7f8d54a668849237ba98b119ad9b38d27891",
+    "search": "ddf47664031ebbaeaa9966b0416753fee536249e61d03982a0cb5941d4c89996"
+  },
+  "control": {
+    "before_relaxation_bytes": 44733,
+    "code": 43814,
+    "direct_saving": 1,
+    "edges": 5996,
+    "eligible": true,
+    "foreground": 102,
+    "free_low": 27,
+    "free_main": 755,
+    "function_sha256": {
+      "ak820_key_override_valid": "daace365445d7e3898768cdaa54756082980c411a45c9c1b082f9b3145527728",
+      "ak820_output_valid": "2e4f192c2dbe401ff926e95ec36a52960d5c48aa3fbb2683bb9f7d1ac437f903"
+    },
+    "functions": {
+      "ak820_key_override_valid": 54,
+      "ak820_output_valid": 121
+    },
+    "graph": "241ab5c83cf708231ffac0ab95376ac8bd230a2cc08775c19e1c008792eb1e1e",
+    "ihx": "b4b212e0e0a5854b1799eb5d627cdab4b9f55e4553e5566f00f6c2c1838dbd05",
+    "irq": 60,
+    "main_entry": 2,
+    "net_saving": 8,
+    "order_index": 1,
+    "order_scores": [
+      912,
+      919
+    ],
+    "page_measurements": {
+      "combo_and_tap_dance": {
+        "cycles": 2662821,
+        "equal": 223,
+        "faster": 33,
+        "slower": 0
+      },
+      "override_replacement": {
+        "cycles": 3369328,
+        "equal": 0,
+        "faster": 256,
+        "slower": 0
+      }
+    },
+    "probes": {
+      "cases": 6668,
+      "equal": 3384,
+      "faster": 3284,
+      "max_cycles": 0,
+      "min_cycles": -1,
+      "slower": []
+    },
+    "read_cycles": 67978,
+    "reads": {
+      "cases": 24,
+      "equal": 17,
+      "faster": 7,
+      "max_cycles": 0,
+      "min_cycles": -3,
+      "slower": []
+    },
+    "short_transfers": 919,
+    "stack_bound": 164,
+    "stack_capacity": 176,
+    "startup": 2,
+    "static_iram": 80,
+    "sweep_cycles": 6032149,
+    "validator_bytes": 175,
+    "witnesses": {
+      "build-report.json": "4ce8262187f80d44df301168019c948dababf00e886f1d1971098132fe270c3b",
+      "dce/ak820_vial_actions.asm": "05fcfe58a7df6b0a786131e86bc18bbc72b5d6357c7c7d5bdf2aef9704e1513c",
+      "measurements/checks.json": "68be723bed6475d573df72a8659720d1e80f66a4332cb4ea052f4743040f696f",
+      "probes/results.json": "931c6c1f6b905c89995fa1fab5c2a467b1d9b6d00d77622f7985e9afcf7958bf",
+      "safety.json": "a5532de7627ef7a62308acd9d8c60d8032cde9ea775fe0d33103b4744fd6153b",
+      "short-calls.json": "3e63d5378966b34a421a473355fdf63fe448c2499224dee1044c040fcad8628e"
+    },
+    "xram": 2943,
+    "xram_capacity": 3008
+  },
+  "control_entries": {
+    "changed": false,
+    "ihx": "b4b212e0e0a5854b1799eb5d627cdab4b9f55e4553e5566f00f6c2c1838dbd05",
+    "sites": [
+      {
+        "end_exclusive": 17348,
+        "line": 790,
+        "module": "ak820_indicators.asm",
+        "start": 17331
+      },
+      {
+        "end_exclusive": 17383,
+        "line": 816,
+        "module": "ak820_indicators.asm",
+        "start": 17369
+      },
+      {
+        "end_exclusive": 17402,
+        "line": 826,
+        "module": "ak820_indicators.asm",
+        "start": 17385
+      },
+      {
+        "end_exclusive": 17432,
+        "line": 845,
+        "module": "ak820_indicators.asm",
+        "start": 17418
+      },
+      {
+        "end_exclusive": 17468,
+        "line": 868,
+        "module": "ak820_indicators.asm",
+        "start": 17454
+      },
+      {
+        "end_exclusive": 19039,
+        "line": 927,
+        "module": "ak820_leader.asm",
+        "start": 19022
+      },
+      {
+        "end_exclusive": 26630,
+        "line": 2448,
+        "module": "ak820_tapping.asm",
+        "start": 26621
+      },
+      {
+        "end_exclusive": 45937,
+        "line": 854,
+        "module": "quantum/process_keycode/process_caps_word.asm",
+        "start": 45912
+      },
+      {
+        "end_exclusive": 46307,
+        "line": 1126,
+        "module": "quantum/process_keycode/process_caps_word.asm",
+        "start": 46296
+      },
+      {
+        "end_exclusive": 23463,
+        "line": 875,
+        "module": "ak820_tap_dance.asm",
+        "start": 23452
+      },
+      {
+        "end_exclusive": 23483,
+        "line": 885,
+        "module": "ak820_tap_dance.asm",
+        "start": 23472
+      },
+      {
+        "end_exclusive": 23502,
+        "line": 895,
+        "module": "ak820_tap_dance.asm",
+        "start": 23491
+      }
+    ],
+    "stack_sha256": "2b512df0b1568f269f2c3a64cc33079e1f25cb16e0d0327d750a091ad082edfc",
+    "startup_instructions": 89,
+    "startup_sha256": "25b8d2122ea1d652064c8069c0e5d76bcbce97d02d864d5241f3de0178a2eb3d",
+    "unlisted_runtime": 0,
+    "unlisted_startup": {
+      "3078": "12d124",
+      "307b": "e582",
+      "307d": "6003",
+      "307f": "023070",
+      "30ae": "e4",
+      "30af": "78ff",
+      "30b1": "f6",
+      "30b2": "d8fd",
+      "30b4": "7800",
+      "30b6": "e8",
+      "30b7": "4400",
+      "30b9": "600a",
+      "30bb": "7940",
+      "30bd": "75a004",
+      "30c0": "e4",
+      "30c1": "f3",
+      "30c2": "09",
+      "30c3": "d8fc",
+      "30c5": "7820",
+      "30c7": "e8",
+      "30c8": "440b",
+      "30ca": "600c",
+      "30cc": "790c",
+      "30ce": "900440",
+      "30d1": "e4",
+      "30d2": "f0",
+      "30d3": "a3",
+      "30d4": "d8fc",
+      "30d6": "d9fa",
+      "d124": "758200",
+      "d127": "22"
+    }
+  },
+  "control_regression_sha256": {
+    "actions/combo.json": "0a49658e49ebb0e84595d71de75df2d28685c48f33562cf9e04ec18f2348fa78",
+    "actions/hold.json": "2cdd612918d2bf98a83be01cd82d3b7e2e67aa96c0cf2a5a8513c69891720ea8",
+    "actions/results.json": "52e6e14a4d504a316b44bf339bcc357f0ec91b5cb85b4b17dddf57ed2cd40478",
+    "configuration-report.json": "7d01eee7797c293f227662c7e458ad54b2aea157d95fa9959c860253f7787134",
+    "keyboard.json": "989c12335e6258d4652631404ec68bd19b9bd4bfe86204ac2f8c9336761e38fb",
+    "profile-tests/results.json": "bc22535e4e7986ef48f5be22231bd9ed684a07b6d291916340490a8099c68aff",
+    "rgb-usb/results.json": "c7feae35ef4180750910c14669268e4f9004ea2d04be2b3aa5119cb24e38b886"
+  },
+  "format": "ak820-preserved-1",
+  "full_profile": true,
+  "hardware_validated": false,
+  "orders": [
+    [
+      "ak820_autoshift.asm",
+      "ak820_board.asm",
+      "ak820_boot.asm",
+      "ak820_combo.asm",
+      "ak820_dynamic_macro.asm",
+      "ak820_flash.asm",
+      "ak820_indicators.asm",
+      "ak820_key_override.asm",
+      "quantum/logging/sendchar.asm",
+      "ak820_keymap_words.asm",
+      "ak820_leader.asm",
+      "ak820_macro.asm",
+      "ak820_nvm.asm",
+      "ak820_nvm_update_block.asm",
+      "ak820_os_indicators.asm",
+      "ak820_settings.asm",
+      "ak820_tap_dance.asm",
+      "ak820_tapping.asm",
+      "ak820_timer.asm",
+      "ch555_ak820.asm",
+      "eeprom_driver.asm",
+      "keyboards/ajazz/ak820/ak820_mousekey.asm",
+      "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "matrix.asm",
+      "protocol/ch555/usb_ak820.asm",
+      "protocol/host.asm",
+      "protocol/report.asm",
+      "protocol/usb_device_state.asm",
+      "quantum/action.asm",
+      "quantum/action_layer.asm",
+      "quantum/action_util.asm",
+      "quantum/bitwise.asm",
+      "quantum/bootmagic/magic.asm",
+      "quantum/debounce/sym_defer_g.asm",
+      "quantum/dynamic_keymap.asm",
+      "quantum/eeconfig.asm",
+      "quantum/encoder.asm",
+      "quantum/keymap_common.asm",
+      "quantum/bootmagic/bootmagic_lite.asm",
+      "lib/ch555/hal.asm",
+      "quantum/keyboard.asm",
+      "quantum/keymap_introspection.asm",
+      "quantum/logging/print.asm",
+      "quantum/main.asm",
+      "quantum/process_keycode/process_caps_word.asm",
+      "quantum/process_keycode/process_grave_esc.asm",
+      "quantum/process_keycode/process_repeat_key.asm",
+      "quantum/process_keycode/process_rgb.asm",
+      "platforms/mcs51/platform.asm",
+      "quantum/process_keycode/process_tri_layer.asm",
+      "ak820_nvm_read_block.asm",
+      "quantum/quantum.asm",
+      "quantum/repeat_key.asm",
+      "quantum/send_string/send_string.asm",
+      "quantum/tri_layer.asm",
+      "quantum/via.asm",
+      "quantum/vial.asm",
+      "quantum/vialrgb.asm",
+      "quantum/color.asm",
+      "ak820_vial_actions.asm"
+    ],
+    [
+      "ak820_autoshift.asm",
+      "ak820_board.asm",
+      "ak820_boot.asm",
+      "ak820_combo.asm",
+      "ak820_dynamic_macro.asm",
+      "ak820_flash.asm",
+      "ak820_indicators.asm",
+      "ak820_key_override.asm",
+      "quantum/logging/sendchar.asm",
+      "ak820_keymap_words.asm",
+      "ak820_leader.asm",
+      "ak820_macro.asm",
+      "ak820_nvm.asm",
+      "ak820_nvm_update_block.asm",
+      "ak820_os_indicators.asm",
+      "ak820_settings.asm",
+      "ak820_tap_dance.asm",
+      "ak820_tapping.asm",
+      "ak820_timer.asm",
+      "ch555_ak820.asm",
+      "eeprom_driver.asm",
+      "keyboards/ajazz/ak820/ak820_mousekey.asm",
+      "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "matrix.asm",
+      "protocol/ch555/usb_ak820.asm",
+      "protocol/host.asm",
+      "protocol/report.asm",
+      "protocol/usb_device_state.asm",
+      "quantum/action.asm",
+      "quantum/action_layer.asm",
+      "quantum/action_util.asm",
+      "quantum/bootmagic/magic.asm",
+      "quantum/debounce/sym_defer_g.asm",
+      "quantum/dynamic_keymap.asm",
+      "quantum/eeconfig.asm",
+      "quantum/encoder.asm",
+      "quantum/keymap_common.asm",
+      "quantum/bootmagic/bootmagic_lite.asm",
+      "lib/ch555/hal.asm",
+      "quantum/bitwise.asm",
+      "quantum/color.asm",
+      "quantum/keyboard.asm",
+      "quantum/keymap_introspection.asm",
+      "quantum/logging/print.asm",
+      "quantum/main.asm",
+      "quantum/process_keycode/process_caps_word.asm",
+      "quantum/process_keycode/process_grave_esc.asm",
+      "quantum/process_keycode/process_repeat_key.asm",
+      "quantum/process_keycode/process_rgb.asm",
+      "platforms/mcs51/platform.asm",
+      "quantum/process_keycode/process_tri_layer.asm",
+      "ak820_nvm_read_block.asm",
+      "quantum/quantum.asm",
+      "quantum/repeat_key.asm",
+      "quantum/send_string/send_string.asm",
+      "quantum/tri_layer.asm",
+      "quantum/via.asm",
+      "quantum/vial.asm",
+      "quantum/vialrgb.asm",
+      "ak820_vial_actions.asm"
+    ],
+    [
+      "ak820_autoshift.asm",
+      "ak820_board.asm",
+      "ak820_boot.asm",
+      "ak820_combo.asm",
+      "ak820_dynamic_macro.asm",
+      "ak820_flash.asm",
+      "ak820_indicators.asm",
+      "ak820_key_override.asm",
+      "ak820_keymap_words.asm",
+      "ak820_leader.asm",
+      "ak820_macro.asm",
+      "ak820_nvm.asm",
+      "ak820_nvm_update_block.asm",
+      "ak820_os_indicators.asm",
+      "ak820_settings.asm",
+      "ak820_tap_dance.asm",
+      "ak820_tapping.asm",
+      "ak820_timer.asm",
+      "ch555_ak820.asm",
+      "eeprom_driver.asm",
+      "keyboards/ajazz/ak820/ak820_mousekey.asm",
+      "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "matrix.asm",
+      "protocol/ch555/usb_ak820.asm",
+      "protocol/host.asm",
+      "protocol/report.asm",
+      "protocol/usb_device_state.asm",
+      "quantum/action.asm",
+      "quantum/action_layer.asm",
+      "quantum/action_util.asm",
+      "quantum/bootmagic/magic.asm",
+      "quantum/debounce/sym_defer_g.asm",
+      "quantum/dynamic_keymap.asm",
+      "quantum/eeconfig.asm",
+      "quantum/encoder.asm",
+      "quantum/keymap_common.asm",
+      "quantum/bootmagic/bootmagic_lite.asm",
+      "lib/ch555/hal.asm",
+      "quantum/bitwise.asm",
+      "quantum/color.asm",
+      "quantum/keyboard.asm",
+      "quantum/keymap_introspection.asm",
+      "quantum/logging/print.asm",
+      "quantum/main.asm",
+      "quantum/process_keycode/process_caps_word.asm",
+      "quantum/process_keycode/process_grave_esc.asm",
+      "quantum/process_keycode/process_repeat_key.asm",
+      "quantum/process_keycode/process_rgb.asm",
+      "platforms/mcs51/platform.asm",
+      "quantum/process_keycode/process_tri_layer.asm",
+      "ak820_nvm_read_block.asm",
+      "quantum/quantum.asm",
+      "quantum/repeat_key.asm",
+      "quantum/send_string/send_string.asm",
+      "quantum/tri_layer.asm",
+      "quantum/via.asm",
+      "quantum/vial.asm",
+      "quantum/vialrgb.asm",
+      "ak820_vial_actions.asm",
+      "quantum/logging/sendchar.asm"
+    ]
+  ],
+  "pairs": [
+    {
+      "call_line": 790,
+      "callee": "_is_caps_word_on",
+      "function": "ak820_update_indicators",
+      "module": "ak820_indicators.asm",
+      "pop_line": 794,
+      "push_line": 787,
+      "register": "R6"
+    },
+    {
+      "call_line": 790,
+      "callee": "_is_caps_word_on",
+      "function": "ak820_update_indicators",
+      "module": "ak820_indicators.asm",
+      "pop_line": 793,
+      "push_line": 788,
+      "register": "R5"
+    },
+    {
+      "call_line": 790,
+      "callee": "_is_caps_word_on",
+      "function": "ak820_update_indicators",
+      "module": "ak820_indicators.asm",
+      "pop_line": 792,
+      "push_line": 789,
+      "register": "R4"
+    },
+    {
+      "call_line": 816,
+      "callee": "_gui_pulse_reset",
+      "function": "ak820_update_indicators",
+      "module": "ak820_indicators.asm",
+      "pop_line": 819,
+      "push_line": 813,
+      "register": "R7"
+    },
+    {
+      "call_line": 816,
+      "callee": "_gui_pulse_reset",
+      "function": "ak820_update_indicators",
+      "module": "ak820_indicators.asm",
+      "pop_line": 818,
+      "push_line": 814,
+      "register": "R6"
+    },
+    {
+      "call_line": 816,
+      "callee": "_gui_pulse_reset",
+      "function": "ak820_update_indicators",
+      "module": "ak820_indicators.asm",
+      "pop_line": 817,
+      "push_line": 815,
+      "register": "R5"
+    },
+    {
+      "call_line": 826,
+      "callee": "_ak820_gui_lock_is_active",
+      "function": "ak820_update_indicators",
+      "module": "ak820_indicators.asm",
+      "pop_line": 830,
+      "push_line": 823,
+      "register": "R7"
+    },
+    {
+      "call_line": 826,
+      "callee": "_ak820_gui_lock_is_active",
+      "function": "ak820_update_indicators",
+      "module": "ak820_indicators.asm",
+      "pop_line": 829,
+      "push_line": 824,
+      "register": "R6"
+    },
+    {
+      "call_line": 826,
+      "callee": "_ak820_gui_lock_is_active",
+      "function": "ak820_update_indicators",
+      "module": "ak820_indicators.asm",
+      "pop_line": 828,
+      "push_line": 825,
+      "register": "R5"
+    },
+    {
+      "call_line": 845,
+      "callee": "_gui_pulse_reset",
+      "function": "ak820_update_indicators",
+      "module": "ak820_indicators.asm",
+      "pop_line": 848,
+      "push_line": 842,
+      "register": "R7"
+    },
+    {
+      "call_line": 845,
+      "callee": "_gui_pulse_reset",
+      "function": "ak820_update_indicators",
+      "module": "ak820_indicators.asm",
+      "pop_line": 847,
+      "push_line": 843,
+      "register": "R6"
+    },
+    {
+      "call_line": 845,
+      "callee": "_gui_pulse_reset",
+      "function": "ak820_update_indicators",
+      "module": "ak820_indicators.asm",
+      "pop_line": 846,
+      "push_line": 844,
+      "register": "R5"
+    },
+    {
+      "call_line": 868,
+      "callee": "_gui_pulse_reset",
+      "function": "ak820_update_indicators",
+      "module": "ak820_indicators.asm",
+      "pop_line": 871,
+      "push_line": 865,
+      "register": "R7"
+    },
+    {
+      "call_line": 868,
+      "callee": "_gui_pulse_reset",
+      "function": "ak820_update_indicators",
+      "module": "ak820_indicators.asm",
+      "pop_line": 870,
+      "push_line": 866,
+      "register": "R6"
+    },
+    {
+      "call_line": 868,
+      "callee": "_gui_pulse_reset",
+      "function": "ak820_update_indicators",
+      "module": "ak820_indicators.asm",
+      "pop_line": 869,
+      "push_line": 867,
+      "register": "R5"
+    },
+    {
+      "call_line": 927,
+      "callee": "_ak820_leader_slot",
+      "function": "ak820_leader_process",
+      "module": "ak820_leader.asm",
+      "pop_line": 931,
+      "push_line": 924,
+      "register": "R5"
+    },
+    {
+      "call_line": 927,
+      "callee": "_ak820_leader_slot",
+      "function": "ak820_leader_process",
+      "module": "ak820_leader.asm",
+      "pop_line": 930,
+      "push_line": 925,
+      "register": "R4"
+    },
+    {
+      "call_line": 927,
+      "callee": "_ak820_leader_slot",
+      "function": "ak820_leader_process",
+      "module": "ak820_leader.asm",
+      "pop_line": 929,
+      "push_line": 926,
+      "register": "R3"
+    },
+    {
+      "call_line": 2448,
+      "callee": "_ak820_settings_tapping_flags",
+      "function": "commit_pending",
+      "module": "ak820_tapping.asm",
+      "pop_line": 2450,
+      "push_line": 2447,
+      "register": "R7"
+    },
+    {
+      "call_line": 854,
+      "callee": "_is_caps_word_on",
+      "function": "process_caps_word",
+      "module": "quantum/process_keycode/process_caps_word.asm",
+      "pop_line": 860,
+      "push_line": 849,
+      "register": "R7"
+    },
+    {
+      "call_line": 854,
+      "callee": "_is_caps_word_on",
+      "function": "process_caps_word",
+      "module": "quantum/process_keycode/process_caps_word.asm",
+      "pop_line": 859,
+      "push_line": 850,
+      "register": "R6"
+    },
+    {
+      "call_line": 854,
+      "callee": "_is_caps_word_on",
+      "function": "process_caps_word",
+      "module": "quantum/process_keycode/process_caps_word.asm",
+      "pop_line": 858,
+      "push_line": 851,
+      "register": "R5"
+    },
+    {
+      "call_line": 854,
+      "callee": "_is_caps_word_on",
+      "function": "process_caps_word",
+      "module": "quantum/process_keycode/process_caps_word.asm",
+      "pop_line": 857,
+      "push_line": 852,
+      "register": "R4"
+    },
+    {
+      "call_line": 854,
+      "callee": "_is_caps_word_on",
+      "function": "process_caps_word",
+      "module": "quantum/process_keycode/process_caps_word.asm",
+      "pop_line": 856,
+      "push_line": 853,
+      "register": "R3"
+    },
+    {
+      "call_line": 1126,
+      "callee": "_clear_weak_mods",
+      "function": "process_caps_word",
+      "module": "quantum/process_keycode/process_caps_word.asm",
+      "pop_line": 1128,
+      "push_line": 1124,
+      "register": "R7"
+    },
+    {
+      "call_line": 1126,
+      "callee": "_clear_weak_mods",
+      "function": "process_caps_word",
+      "module": "quantum/process_keycode/process_caps_word.asm",
+      "pop_line": 1127,
+      "push_line": 1125,
+      "register": "R6"
+    },
+    {
+      "call_line": 875,
+      "callee": "_ak820_output_valid",
+      "function": "ak820_tap_dance_valid",
+      "module": "ak820_tap_dance.asm",
+      "pop_line": 877,
+      "push_line": 873,
+      "register": "R7"
+    },
+    {
+      "call_line": 875,
+      "callee": "_ak820_output_valid",
+      "function": "ak820_tap_dance_valid",
+      "module": "ak820_tap_dance.asm",
+      "pop_line": 876,
+      "push_line": 874,
+      "register": "R6"
+    },
+    {
+      "call_line": 885,
+      "callee": "_ak820_output_valid",
+      "function": "ak820_tap_dance_valid",
+      "module": "ak820_tap_dance.asm",
+      "pop_line": 887,
+      "push_line": 883,
+      "register": "R7"
+    },
+    {
+      "call_line": 885,
+      "callee": "_ak820_output_valid",
+      "function": "ak820_tap_dance_valid",
+      "module": "ak820_tap_dance.asm",
+      "pop_line": 886,
+      "push_line": 884,
+      "register": "R6"
+    },
+    {
+      "call_line": 895,
+      "callee": "_ak820_output_valid",
+      "function": "ak820_tap_dance_valid",
+      "module": "ak820_tap_dance.asm",
+      "pop_line": 897,
+      "push_line": 893,
+      "register": "R7"
+    },
+    {
+      "call_line": 895,
+      "callee": "_ak820_output_valid",
+      "function": "ak820_tap_dance_valid",
+      "module": "ak820_tap_dance.asm",
+      "pop_line": 896,
+      "push_line": 894,
+      "register": "R6"
+    }
+  ],
+  "physical_device_commands": 0,
+  "plans": {
+    "combined": {
+      "best_index": 2,
+      "graph": "888fa2257308e347b7059960e7f49803b8ba2c383a1e82a81b48f3d46250d767",
+      "layouts": 13401,
+      "order_index": 2,
+      "scores": [
+        892,
+        951,
+        952
+      ],
+      "transfers": 952
+    },
+    "preserved": {
+      "best_index": 1,
+      "graph": "b16e53b456889d478649d3b7334d1a0b371909490b8178e63e87b3bb75fb9c3f",
+      "layouts": 12757,
+      "order_index": 1,
+      "scores": [
+        894,
+        950,
+        949
+      ],
+      "transfers": 950
+    },
+    "xdata": {
+      "best_index": 0,
+      "graph": "219140928c4b969129c59d906d15f638d53bcf95dffde46383cb9c9e35281d71",
+      "layouts": 11026,
+      "order_index": 0,
+      "scores": [
+        922,
+        913,
+        912
+      ],
+      "transfers": 922
+    }
+  },
+  "reference": "bit-borrow",
+  "regression": {
+    "actions": {
+      "accepted_edits": 7,
+      "autoshift": 42,
+      "combo_sweep": 1470,
+      "controls": 91,
+      "hold_sweep": 1470,
+      "layer_lock": 4,
+      "oneshot": 24,
+      "overlap": 26,
+      "rejected_edits": 78,
+      "replacements": 240,
+      "rgb": 96,
+      "wrapped": 158
+    },
+    "keyboard_suites": 36,
+    "profile_suites": 74,
+    "rgb_usb": {
+      "equal": 1071,
+      "faster": 306,
+      "frames": 303,
+      "slower": [],
+      "vial_reads": {
+        "combo_0": [
+          2727,
+          2727
+        ],
+        "combo_1": [
+          2759,
+          2759
+        ],
+        "combo_2": [
+          2814,
+          2814
+        ],
+        "combo_3": [
+          2770,
+          2770
+        ],
+        "combo_4": [
+          2765,
+          2765
+        ],
+        "combo_5": [
+          2764,
+          2764
+        ],
+        "combo_6": [
+          3148,
+          3148
+        ],
+        "combo_7": [
+          3047,
+          3047
+        ],
+        "key_override_0": [
+          2613,
+          2613
+        ],
+        "key_override_1": [
+          2617,
+          2617
+        ],
+        "key_override_2": [
+          2625,
+          2625
+        ],
+        "key_override_3": [
+          2613,
+          2613
+        ],
+        "key_override_4": [
+          2617,
+          2617
+        ],
+        "key_override_5": [
+          2617,
+          2617
+        ],
+        "key_override_6": [
+          2987,
+          2987
+        ],
+        "key_override_7": [
+          2995,
+          2995
+        ],
+        "tap_dance_0": [
+          2847,
+          2823
+        ],
+        "tap_dance_1": [
+          2847,
+          2823
+        ],
+        "tap_dance_2": [
+          2917,
+          2893
+        ],
+        "tap_dance_3": [
+          2865,
+          2841
+        ],
+        "tap_dance_4": [
+          2847,
+          2823
+        ],
+        "tap_dance_5": [
+          2869,
+          2845
+        ],
+        "tap_dance_6": [
+          3074,
+          3066
+        ],
+        "tap_dance_7": [
+          3234,
+          3210
+        ]
+      }
+    },
+    "unit_tests": {
+      "run": 450,
+      "skipped": 0
+    }
+  },
+  "regression_sha256": {
+    "actions/combo.json": "c324e8ac93910fe234dbd3b972950ab739bfbd62c5d31a7c8eea9585aee5d41a",
+    "actions/hold.json": "c3bd0562d3761db08f0d5e37b895c42eb14ccd0aaa1241db2d5c2ca2e98f367d",
+    "actions/results.json": "19f86da31f2adfa7623be0c452a3a1c995d64d9926906097c88c5a8bcc12805b",
+    "configuration-report.json": "da3838dab83edb16e008b67e920af545b0e6034011f023f8e66498d7677ae175",
+    "keyboard.json": "2d7f808dca8583b45c8cff021481cd0e79b447dc745f2876e89f606814554099",
+    "profile-tests/results.json": "a40d5fde4331d1274432d4156e2b3cc6b68f55e6e8d69616eac01f183859c161",
+    "rgb-usb/results.json": "cea805685544bc46166fbda62777e246d6f3d5af545f51844eafd2c7c9ebc2c6"
+  },
+  "release_approved": false,
+  "relocated_loads": [
+    {
+      "line": 683,
+      "module": "ak820_dynamic_macro.asm",
+      "new": "9006c1",
+      "old": "9006c2"
+    },
+    {
+      "line": 686,
+      "module": "ak820_dynamic_macro.asm",
+      "new": "9006c3",
+      "old": "9006c1"
+    },
+    {
+      "line": 1094,
+      "module": "ak820_dynamic_macro.asm",
+      "new": "9006c1",
+      "old": "9006c2"
+    },
+    {
+      "line": 1516,
+      "module": "ak820_dynamic_macro.asm",
+      "new": "9006c1",
+      "old": "9006c2"
+    },
+    {
+      "line": 1525,
+      "module": "ak820_dynamic_macro.asm",
+      "new": "9006c2",
+      "old": "9006c3"
+    },
+    {
+      "line": 1530,
+      "module": "ak820_dynamic_macro.asm",
+      "new": "9006c1",
+      "old": "9006c2"
+    },
+    {
+      "line": 1537,
+      "module": "ak820_dynamic_macro.asm",
+      "new": "9006c3",
+      "old": "9006c1"
+    },
+    {
+      "line": 1576,
+      "module": "ak820_dynamic_macro.asm",
+      "new": "9006c3",
+      "old": "9006c1"
+    },
+    {
+      "line": 1616,
+      "module": "ak820_dynamic_macro.asm",
+      "new": "9006c3",
+      "old": "9006c1"
+    },
+    {
+      "line": 1626,
+      "module": "ak820_dynamic_macro.asm",
+      "new": "9006c2",
+      "old": "9006c3"
+    },
+    {
+      "line": 1640,
+      "module": "ak820_dynamic_macro.asm",
+      "new": "9006c1",
+      "old": "9006c2"
+    },
+    {
+      "line": 1644,
+      "module": "ak820_dynamic_macro.asm",
+      "new": "9006c2",
+      "old": "9006c3"
+    },
+    {
+      "line": 831,
+      "module": "ak820_key_override.asm",
+      "new": "9006dd",
+      "old": "9006de"
+    },
+    {
+      "line": 920,
+      "module": "ak820_key_override.asm",
+      "new": "9006dd",
+      "old": "9006de"
+    },
+    {
+      "line": 1074,
+      "module": "ak820_key_override.asm",
+      "new": "9006dd",
+      "old": "9006de"
+    },
+    {
+      "line": 1080,
+      "module": "ak820_key_override.asm",
+      "new": "9006de",
+      "old": "9006dd"
+    },
+    {
+      "line": 1149,
+      "module": "ak820_key_override.asm",
+      "new": "9006dd",
+      "old": "9006de"
+    },
+    {
+      "line": 1378,
+      "module": "ak820_key_override.asm",
+      "new": "9006de",
+      "old": "9006dd"
+    },
+    {
+      "line": 1428,
+      "module": "ak820_key_override.asm",
+      "new": "9006de",
+      "old": "9006dd"
+    },
+    {
+      "line": 1992,
+      "module": "ak820_tapping.asm",
+      "new": "90088c",
+      "old": "900890"
+    },
+    {
+      "line": 2025,
+      "module": "ak820_tapping.asm",
+      "new": "90088c",
+      "old": "900890"
+    },
+    {
+      "line": 2602,
+      "module": "ak820_tapping.asm",
+      "new": "900890",
+      "old": "90088c"
+    },
+    {
+      "line": 3595,
+      "module": "ak820_tapping.asm",
+      "new": "900890",
+      "old": "90088c"
+    }
+  ],
+  "relocation_sha256": "be659db8443a659faaac6ffe57c19c7c985f06cb6466e88d2179ee5c1f21f2ec",
+  "repeat": {
+    "additional_short_transfers": 33,
+    "before_relaxation_bytes": 44599,
+    "code": 43647,
+    "direct_saving": 134,
+    "edges": 5996,
+    "eligible": true,
+    "entry_check": {
+      "changed": true,
+      "ihx": "f4ebae6f594387d2b0833f97af6c49a74cf2e46adca3c5d39825458c74baea2c",
+      "sites": [
+        {
+          "end_exclusive": 17335,
+          "line": 790,
+          "module": "ak820_indicators.asm",
+          "start": 17330
+        },
+        {
+          "end_exclusive": 17358,
+          "line": 816,
+          "module": "ak820_indicators.asm",
+          "start": 17356
+        },
+        {
+          "end_exclusive": 17365,
+          "line": 826,
+          "module": "ak820_indicators.asm",
+          "start": 17360
+        },
+        {
+          "end_exclusive": 17383,
+          "line": 845,
+          "module": "ak820_indicators.asm",
+          "start": 17381
+        },
+        {
+          "end_exclusive": 17407,
+          "line": 868,
+          "module": "ak820_indicators.asm",
+          "start": 17405
+        },
+        {
+          "end_exclusive": 18963,
+          "line": 927,
+          "module": "ak820_leader.asm",
+          "start": 18958
+        },
+        {
+          "end_exclusive": 26519,
+          "line": 2448,
+          "module": "ak820_tapping.asm",
+          "start": 26514
+        },
+        {
+          "end_exclusive": 45929,
+          "line": 854,
+          "module": "quantum/process_keycode/process_caps_word.asm",
+          "start": 45924
+        },
+        {
+          "end_exclusive": 46291,
+          "line": 1126,
+          "module": "quantum/process_keycode/process_caps_word.asm",
+          "start": 46288
+        },
+        {
+          "end_exclusive": 23378,
+          "line": 875,
+          "module": "ak820_tap_dance.asm",
+          "start": 23375
+        },
+        {
+          "end_exclusive": 23390,
+          "line": 885,
+          "module": "ak820_tap_dance.asm",
+          "start": 23387
+        },
+        {
+          "end_exclusive": 23401,
+          "line": 895,
+          "module": "ak820_tap_dance.asm",
+          "start": 23398
+        }
+      ],
+      "startup_instructions": 89,
+      "unlisted_runtime": 0,
+      "unlisted_startup": {
+        "3078": "12d07d",
+        "307b": "e582",
+        "307d": "6003",
+        "307f": "023070",
+        "30ae": "e4",
+        "30af": "78ff",
+        "30b1": "f6",
+        "30b2": "d8fd",
+        "30b4": "7800",
+        "30b6": "e8",
+        "30b7": "4400",
+        "30b9": "600a",
+        "30bb": "7940",
+        "30bd": "75a004",
+        "30c0": "e4",
+        "30c1": "f3",
+        "30c2": "09",
+        "30c3": "d8fc",
+        "30c5": "7820",
+        "30c7": "e8",
+        "30c8": "440b",
+        "30ca": "600c",
+        "30cc": "790c",
+        "30ce": "900440",
+        "30d1": "e4",
+        "30d2": "f0",
+        "30d3": "a3",
+        "30d4": "d8fc",
+        "30d6": "d9fa",
+        "d07d": "758200",
+        "d080": "22"
+      }
+    },
+    "foreground": 102,
+    "free_low": 27,
+    "free_main": 922,
+    "function_sha256": {
+      "ak820_key_override_valid": "daace365445d7e3898768cdaa54756082980c411a45c9c1b082f9b3145527728",
+      "ak820_output_valid": "2e4f192c2dbe401ff926e95ec36a52960d5c48aa3fbb2683bb9f7d1ac437f903"
+    },
+    "functions": {
+      "ak820_key_override_valid": 54,
+      "ak820_output_valid": 121
+    },
+    "ihx": "f4ebae6f594387d2b0833f97af6c49a74cf2e46adca3c5d39825458c74baea2c",
+    "irq": 60,
+    "main_entry": 2,
+    "net_saving": 167,
+    "page_measurements": {
+      "combo_and_tap_dance": {
+        "cycles": 2662821,
+        "equal": 256,
+        "faster": 0,
+        "slower": 0
+      },
+      "override_replacement": {
+        "cycles": 3369328,
+        "equal": 256,
+        "faster": 0,
+        "slower": 0
+      }
+    },
+    "probes": {
+      "cases": 6668,
+      "equal": 6668,
+      "faster": 0,
+      "max_cycles": 0,
+      "min_cycles": 0,
+      "slower": []
+    },
+    "read_cycles": 67802,
+    "reads": {
+      "cases": 24,
+      "equal": 16,
+      "faster": 8,
+      "max_cycles": 0,
+      "min_cycles": -24,
+      "slower": []
+    },
+    "runtime_files": {
+      "irq/results.json": "5dc3ab07946af3fd7d2a22265061218ea5475764f5de2d45ed309c5a39de88d4",
+      "runtime-stack.json": "2a026a6f29e58a288b8d7c25f9076ca219a5081ab767c5409e60731f2264a56f",
+      "startup.json": "8ff4584df8861c6d51066989ff24bbc4c56d4887e0202e971264bf1c5fc3b371"
+    },
+    "short_transfers": 952,
+    "stack_bound": 164,
+    "stack_capacity": 176,
+    "startup": 2,
+    "static_iram": 80,
+    "sweep_cycles": 6032149,
+    "validator_bytes": 175,
+    "witnesses": {
+      "build-report.json": "da665a65a8b997be8709e1f1f81245e6b65fcf4bcf2a74c4cce906f7122b7473",
+      "dce/ak820_vial_actions.asm": "05fcfe58a7df6b0a786131e86bc18bbc72b5d6357c7c7d5bdf2aef9704e1513c",
+      "measurements/checks.json": "87bc7dad9e0043e3b1f8f42639ff060dc7c01251098e274987b2b7234fa88580",
+      "probes/results.json": "16421068064a343fdb8ff65b6dae65589db73866186e6eca6e100f35ff270b64",
+      "safety.json": "0a93429242b255d95f32388daa5cffb936209ada643a8b9d9bc8d61258174bda",
+      "short-calls.json": "c19aaa374dd40b638bae2923570528f520d7961d956711ef78a2caf4278a3094"
+    },
+    "xdata_trace": {
+      "addresses": [
+        {
+          "_current_layer": 1759,
+          "_current_mods": 1758,
+          "_dm_down": 1730,
+          "_dm_index": 1729,
+          "_dm_mods": 1731,
+          "_dm_time": 1732,
+          "_oneshot_hold_time": 2188,
+          "_recent_code": 2192,
+          "_recent_time": 2190,
+          "_taps": 2187,
+          "_trigger": 1757
+        },
+        {
+          "_current_layer": 1759,
+          "_current_mods": 1757,
+          "_dm_down": 1729,
+          "_dm_index": 1731,
+          "_dm_mods": 1730,
+          "_dm_time": 1732,
+          "_oneshot_hold_time": 2192,
+          "_recent_code": 2188,
+          "_recent_time": 2190,
+          "_taps": 2187,
+          "_trigger": 1758
+        }
+      ],
+      "hardware_validated": false,
+      "images": [
+        "b4b212e0e0a5854b1799eb5d627cdab4b9f55e4553e5566f00f6c2c1838dbd05",
+        "f4ebae6f594387d2b0833f97af6c49a74cf2e46adca3c5d39825458c74baea2c"
+      ],
+      "level": "linked C52 simulator with fake peripherals",
+      "limitation": "Unknown computed pointer aliases are not proven absent.",
+      "passed": true,
+      "scenarios": [
+        "macro",
+        "override",
+        "tapping",
+        "oneshot"
+      ],
+      "simulator": "61b7a6a84d3f5702c7e45df5b019cf0610d13f9d74046e69820291290d1e5cdd"
+    },
+    "xdata_trace_sha256": "ab4f69a2d5470a15d3a73d58b797ea6b924154c324c967a724158250a6b80524",
+    "xram": 2943,
+    "xram_capacity": 3008
+  },
+  "scan_sha256": "6e43fbdcb0bc61bb04a92aa6c10a0b2f89d6d8c8c4d4c4642cb6852aac63ebcf",
+  "selected": "combined",
+  "sources": {
+    "audits/ak820-preserved-20270101/entry_guard.py": "936965ca7603545112cd3d7d47c3d593a097758857d520af8d4ec46f24de1a4f",
+    "audits/ak820-preserved-20270101/preserved.py": "7506f922f208ec3a15f2a7fd0471d3a440b2d75f083e5f99624d4fdf1f6a082a",
+    "audits/ak820-preserved-20270101/run_layout.py": "0c91b9b81c482fec293ca525c8da5f339533e042e6a9d23c872cf0a5a7f5d629",
+    "audits/ak820-preserved-20270101/test_entry_guard.py": "e3d65cf30b78a0ded392994ccae71a2201f2690762f387d5f6ad05fc0993fa13",
+    "audits/ak820-preserved-20270101/test_preserved.py": "54f1d22b9485b1c487b423698d20d283335e82f7c62184b705a24c05407a2cfa",
+    "audits/ak820-vial-selection-20270101/selection.json": "510cf0e46e3a57421805f4581b2aaaae147bf1e89d724423542492111ea2f365",
+    "audits/ak820-xdata-20270101/placement_scan.py": "32f0d1ced5d434c3770c91a947237a932edf5cc4d560d619beaa930e1fa3b5b8",
+    "audits/ak820-xdata-20270101/relocate_xdata.py": "0508298d4150f5a241cc577fa025b8ddbe9b428c0cb353dcd617c8645eefdf64",
+    "audits/ak820-xdata-20270101/scan.json": "6e43fbdcb0bc61bb04a92aa6c10a0b2f89d6d8c8c4d4c4642cb6852aac63ebcf",
+    "audits/ak820-xdata-20270101/test_placement_scan.py": "ca142b945ba8580dc4b4cdec58d0142dc3cb1a4af20596caf27bae4748482d62",
+    "audits/ak820-xdata-20270101/test_relocate_xdata.py": "4d946125a60a98f531f88d5b0fca333d779341c0d665aaa19bdb873cead90d0c",
+    "audits/ak820-xdata-20270101/trace_xdata.py": "16b55a735558c5875bac6c566d348b5f52a5fb7399fa37104562634d985bb775",
+    "qmk-8051-ak820/tests/ak820_dynamic_macro/linked.py": "d8c1205f97cef91fa10b8a1f80a6e7a8b5f5a2a260732b5440a106761b7aa700",
+    "qmk-8051-ak820/tests/ak820_key_overrides/linked.py": "3b4856979915b8af7a5aaa930ea931b72c1eef319d51ffb7e61ad77fe90aa5bb",
+    "qmk-8051-ak820/tests/ak820_stack/analyze.py": "461f9437ea47dfd62a21f34c5120f743370b3223785213d72e0abfde6e92bcc9",
+    "qmk-8051-ak820/tests/ak820_tapping/emitted.py": "1b8ce48265983be8259019e609ce4f36da542986cd664a6948014dee99de9972"
+  },
+  "variants": {
+    "combined": {
+      "additional_short_transfers": 33,
+      "before_relaxation_bytes": 44599,
+      "code": 43647,
+      "direct_saving": 134,
+      "edges": 5996,
+      "eligible": true,
+      "entry_check": {
+        "changed": true,
+        "ihx": "f4ebae6f594387d2b0833f97af6c49a74cf2e46adca3c5d39825458c74baea2c",
+        "sites": [
+          {
+            "end_exclusive": 17335,
+            "line": 790,
+            "module": "ak820_indicators.asm",
+            "start": 17330
+          },
+          {
+            "end_exclusive": 17358,
+            "line": 816,
+            "module": "ak820_indicators.asm",
+            "start": 17356
+          },
+          {
+            "end_exclusive": 17365,
+            "line": 826,
+            "module": "ak820_indicators.asm",
+            "start": 17360
+          },
+          {
+            "end_exclusive": 17383,
+            "line": 845,
+            "module": "ak820_indicators.asm",
+            "start": 17381
+          },
+          {
+            "end_exclusive": 17407,
+            "line": 868,
+            "module": "ak820_indicators.asm",
+            "start": 17405
+          },
+          {
+            "end_exclusive": 18963,
+            "line": 927,
+            "module": "ak820_leader.asm",
+            "start": 18958
+          },
+          {
+            "end_exclusive": 26519,
+            "line": 2448,
+            "module": "ak820_tapping.asm",
+            "start": 26514
+          },
+          {
+            "end_exclusive": 45929,
+            "line": 854,
+            "module": "quantum/process_keycode/process_caps_word.asm",
+            "start": 45924
+          },
+          {
+            "end_exclusive": 46291,
+            "line": 1126,
+            "module": "quantum/process_keycode/process_caps_word.asm",
+            "start": 46288
+          },
+          {
+            "end_exclusive": 23378,
+            "line": 875,
+            "module": "ak820_tap_dance.asm",
+            "start": 23375
+          },
+          {
+            "end_exclusive": 23390,
+            "line": 885,
+            "module": "ak820_tap_dance.asm",
+            "start": 23387
+          },
+          {
+            "end_exclusive": 23401,
+            "line": 895,
+            "module": "ak820_tap_dance.asm",
+            "start": 23398
+          }
+        ],
+        "startup_instructions": 89,
+        "unlisted_runtime": 0,
+        "unlisted_startup": {
+          "3078": "12d07d",
+          "307b": "e582",
+          "307d": "6003",
+          "307f": "023070",
+          "30ae": "e4",
+          "30af": "78ff",
+          "30b1": "f6",
+          "30b2": "d8fd",
+          "30b4": "7800",
+          "30b6": "e8",
+          "30b7": "4400",
+          "30b9": "600a",
+          "30bb": "7940",
+          "30bd": "75a004",
+          "30c0": "e4",
+          "30c1": "f3",
+          "30c2": "09",
+          "30c3": "d8fc",
+          "30c5": "7820",
+          "30c7": "e8",
+          "30c8": "440b",
+          "30ca": "600c",
+          "30cc": "790c",
+          "30ce": "900440",
+          "30d1": "e4",
+          "30d2": "f0",
+          "30d3": "a3",
+          "30d4": "d8fc",
+          "30d6": "d9fa",
+          "d07d": "758200",
+          "d080": "22"
+        }
+      },
+      "foreground": 102,
+      "free_low": 27,
+      "free_main": 922,
+      "function_sha256": {
+        "ak820_key_override_valid": "daace365445d7e3898768cdaa54756082980c411a45c9c1b082f9b3145527728",
+        "ak820_output_valid": "2e4f192c2dbe401ff926e95ec36a52960d5c48aa3fbb2683bb9f7d1ac437f903"
+      },
+      "functions": {
+        "ak820_key_override_valid": 54,
+        "ak820_output_valid": 121
+      },
+      "ihx": "f4ebae6f594387d2b0833f97af6c49a74cf2e46adca3c5d39825458c74baea2c",
+      "irq": 60,
+      "main_entry": 2,
+      "net_saving": 167,
+      "page_measurements": {
+        "combo_and_tap_dance": {
+          "cycles": 2662821,
+          "equal": 256,
+          "faster": 0,
+          "slower": 0
+        },
+        "override_replacement": {
+          "cycles": 3369328,
+          "equal": 256,
+          "faster": 0,
+          "slower": 0
+        }
+      },
+      "probes": {
+        "cases": 6668,
+        "equal": 6668,
+        "faster": 0,
+        "max_cycles": 0,
+        "min_cycles": 0,
+        "slower": []
+      },
+      "read_cycles": 67802,
+      "reads": {
+        "cases": 24,
+        "equal": 16,
+        "faster": 8,
+        "max_cycles": 0,
+        "min_cycles": -24,
+        "slower": []
+      },
+      "runtime_files": {
+        "irq/results.json": "02fadeec5cfd2c7c24ae059b9f711a7eb655443381450308fa964e793af1b72c",
+        "runtime-stack.json": "80544c33aef24453c038615448b93a0bcf0b8cbae10f66c899a6b0eb91989aae",
+        "startup.json": "61dde9d2b41a6be16aabcd48edd34453b20edb0297171682f5a7d1acfef61c2c"
+      },
+      "short_transfers": 952,
+      "stack_bound": 164,
+      "stack_capacity": 176,
+      "startup": 2,
+      "static_iram": 80,
+      "sweep_cycles": 6032149,
+      "validator_bytes": 175,
+      "witnesses": {
+        "build-report.json": "dc930363ad03f6cb397a3802e59148190db05a9b156afc181386198a6d80ce23",
+        "dce/ak820_vial_actions.asm": "05fcfe58a7df6b0a786131e86bc18bbc72b5d6357c7c7d5bdf2aef9704e1513c",
+        "measurements/checks.json": "87bc7dad9e0043e3b1f8f42639ff060dc7c01251098e274987b2b7234fa88580",
+        "probes/results.json": "16421068064a343fdb8ff65b6dae65589db73866186e6eca6e100f35ff270b64",
+        "safety.json": "5af3552a4b6c8711e7f2b9284a74d4d04d6e47f127826cae285cf9fc166d7d17",
+        "short-calls.json": "7c3b259beb0493aac23d408813e550de2aaacd37a10c39c20d015166e4d928c6"
+      },
+      "xdata_trace": {
+        "addresses": [
+          {
+            "_current_layer": 1759,
+            "_current_mods": 1758,
+            "_dm_down": 1730,
+            "_dm_index": 1729,
+            "_dm_mods": 1731,
+            "_dm_time": 1732,
+            "_oneshot_hold_time": 2188,
+            "_recent_code": 2192,
+            "_recent_time": 2190,
+            "_taps": 2187,
+            "_trigger": 1757
+          },
+          {
+            "_current_layer": 1759,
+            "_current_mods": 1757,
+            "_dm_down": 1729,
+            "_dm_index": 1731,
+            "_dm_mods": 1730,
+            "_dm_time": 1732,
+            "_oneshot_hold_time": 2192,
+            "_recent_code": 2188,
+            "_recent_time": 2190,
+            "_taps": 2187,
+            "_trigger": 1758
+          }
+        ],
+        "hardware_validated": false,
+        "images": [
+          "b4b212e0e0a5854b1799eb5d627cdab4b9f55e4553e5566f00f6c2c1838dbd05",
+          "f4ebae6f594387d2b0833f97af6c49a74cf2e46adca3c5d39825458c74baea2c"
+        ],
+        "level": "linked C52 simulator with fake peripherals",
+        "limitation": "Unknown computed pointer aliases are not proven absent.",
+        "passed": true,
+        "scenarios": [
+          "macro",
+          "override",
+          "tapping",
+          "oneshot"
+        ],
+        "simulator": "61b7a6a84d3f5702c7e45df5b019cf0610d13f9d74046e69820291290d1e5cdd"
+      },
+      "xdata_trace_sha256": "ab4f69a2d5470a15d3a73d58b797ea6b924154c324c967a724158250a6b80524",
+      "xram": 2943,
+      "xram_capacity": 3008
+    },
+    "preserved": {
+      "additional_short_transfers": 31,
+      "before_relaxation_bytes": 44605,
+      "code": 43655,
+      "direct_saving": 128,
+      "edges": 5996,
+      "eligible": true,
+      "entry_check": {
+        "changed": true,
+        "ihx": "3f47747f730a40b48f3cd003e1f9a044125f577f38628c525cbe41f6a28a1f63",
+        "sites": [
+          {
+            "end_exclusive": 17336,
+            "line": 790,
+            "module": "ak820_indicators.asm",
+            "start": 17331
+          },
+          {
+            "end_exclusive": 17359,
+            "line": 816,
+            "module": "ak820_indicators.asm",
+            "start": 17357
+          },
+          {
+            "end_exclusive": 17366,
+            "line": 826,
+            "module": "ak820_indicators.asm",
+            "start": 17361
+          },
+          {
+            "end_exclusive": 17384,
+            "line": 845,
+            "module": "ak820_indicators.asm",
+            "start": 17382
+          },
+          {
+            "end_exclusive": 17408,
+            "line": 868,
+            "module": "ak820_indicators.asm",
+            "start": 17406
+          },
+          {
+            "end_exclusive": 18967,
+            "line": 927,
+            "module": "ak820_leader.asm",
+            "start": 18962
+          },
+          {
+            "end_exclusive": 26526,
+            "line": 2448,
+            "module": "ak820_tapping.asm",
+            "start": 26521
+          },
+          {
+            "end_exclusive": 45940,
+            "line": 854,
+            "module": "quantum/process_keycode/process_caps_word.asm",
+            "start": 45935
+          },
+          {
+            "end_exclusive": 46302,
+            "line": 1126,
+            "module": "quantum/process_keycode/process_caps_word.asm",
+            "start": 46299
+          },
+          {
+            "end_exclusive": 23383,
+            "line": 875,
+            "module": "ak820_tap_dance.asm",
+            "start": 23380
+          },
+          {
+            "end_exclusive": 23395,
+            "line": 885,
+            "module": "ak820_tap_dance.asm",
+            "start": 23392
+          },
+          {
+            "end_exclusive": 23406,
+            "line": 895,
+            "module": "ak820_tap_dance.asm",
+            "start": 23403
+          }
+        ],
+        "startup_instructions": 89,
+        "unlisted_runtime": 0,
+        "unlisted_startup": {
+          "3078": "12d085",
+          "307b": "e582",
+          "307d": "6003",
+          "307f": "023070",
+          "30ae": "e4",
+          "30af": "78ff",
+          "30b1": "f6",
+          "30b2": "d8fd",
+          "30b4": "7800",
+          "30b6": "e8",
+          "30b7": "4400",
+          "30b9": "600a",
+          "30bb": "7940",
+          "30bd": "75a004",
+          "30c0": "e4",
+          "30c1": "f3",
+          "30c2": "09",
+          "30c3": "d8fc",
+          "30c5": "7820",
+          "30c7": "e8",
+          "30c8": "440b",
+          "30ca": "600c",
+          "30cc": "790c",
+          "30ce": "900440",
+          "30d1": "e4",
+          "30d2": "f0",
+          "30d3": "a3",
+          "30d4": "d8fc",
+          "30d6": "d9fa",
+          "d085": "758200",
+          "d088": "22"
+        }
+      },
+      "foreground": 102,
+      "free_low": 27,
+      "free_main": 914,
+      "function_sha256": {
+        "ak820_key_override_valid": "daace365445d7e3898768cdaa54756082980c411a45c9c1b082f9b3145527728",
+        "ak820_output_valid": "2e4f192c2dbe401ff926e95ec36a52960d5c48aa3fbb2683bb9f7d1ac437f903"
+      },
+      "functions": {
+        "ak820_key_override_valid": 54,
+        "ak820_output_valid": 121
+      },
+      "ihx": "3f47747f730a40b48f3cd003e1f9a044125f577f38628c525cbe41f6a28a1f63",
+      "irq": 60,
+      "main_entry": 2,
+      "net_saving": 159,
+      "page_measurements": {
+        "combo_and_tap_dance": {
+          "cycles": 2662821,
+          "equal": 256,
+          "faster": 0,
+          "slower": 0
+        },
+        "override_replacement": {
+          "cycles": 3369328,
+          "equal": 256,
+          "faster": 0,
+          "slower": 0
+        }
+      },
+      "probes": {
+        "cases": 6668,
+        "equal": 6668,
+        "faster": 0,
+        "max_cycles": 0,
+        "min_cycles": 0,
+        "slower": []
+      },
+      "read_cycles": 67802,
+      "reads": {
+        "cases": 24,
+        "equal": 16,
+        "faster": 8,
+        "max_cycles": 0,
+        "min_cycles": -24,
+        "slower": []
+      },
+      "rgb_usb": {
+        "equal": 1071,
+        "faster": 306,
+        "frames": 303,
+        "slower": [],
+        "vial_reads": {
+          "combo_0": [
+            2727,
+            2727
+          ],
+          "combo_1": [
+            2759,
+            2759
+          ],
+          "combo_2": [
+            2814,
+            2814
+          ],
+          "combo_3": [
+            2770,
+            2770
+          ],
+          "combo_4": [
+            2765,
+            2765
+          ],
+          "combo_5": [
+            2764,
+            2764
+          ],
+          "combo_6": [
+            3148,
+            3148
+          ],
+          "combo_7": [
+            3047,
+            3047
+          ],
+          "key_override_0": [
+            2613,
+            2613
+          ],
+          "key_override_1": [
+            2617,
+            2617
+          ],
+          "key_override_2": [
+            2625,
+            2625
+          ],
+          "key_override_3": [
+            2613,
+            2613
+          ],
+          "key_override_4": [
+            2617,
+            2617
+          ],
+          "key_override_5": [
+            2617,
+            2617
+          ],
+          "key_override_6": [
+            2987,
+            2987
+          ],
+          "key_override_7": [
+            2995,
+            2995
+          ],
+          "tap_dance_0": [
+            2847,
+            2823
+          ],
+          "tap_dance_1": [
+            2847,
+            2823
+          ],
+          "tap_dance_2": [
+            2917,
+            2893
+          ],
+          "tap_dance_3": [
+            2865,
+            2841
+          ],
+          "tap_dance_4": [
+            2847,
+            2823
+          ],
+          "tap_dance_5": [
+            2869,
+            2845
+          ],
+          "tap_dance_6": [
+            3074,
+            3066
+          ],
+          "tap_dance_7": [
+            3234,
+            3210
+          ]
+        }
+      },
+      "rgb_usb_sha256": "26bc7925285c6c4ff82d437fa1b1e79a7d04e69d650f499b11201568b56baa92",
+      "runtime_files": {
+        "irq/results.json": "bc90e040b9893c617df292bdcc2e6ec020997b0142f279a5c2dca4ad725b6465",
+        "runtime-stack.json": "39a5671377720563f2554bf6c3f541030c8c02de219dded7c7071d435577fe5a",
+        "startup.json": "eef54a7d9067f6400d76f1735b150d7df083201ddd5f5af8fa3bb236909b30f2"
+      },
+      "short_transfers": 950,
+      "stack_bound": 164,
+      "stack_capacity": 176,
+      "startup": 2,
+      "static_iram": 80,
+      "sweep_cycles": 6032149,
+      "validator_bytes": 175,
+      "witnesses": {
+        "build-report.json": "c3246b84ea552545c0e818a5f8f670db02e4312f582ac1be2ea04e7cc95550f3",
+        "dce/ak820_vial_actions.asm": "05fcfe58a7df6b0a786131e86bc18bbc72b5d6357c7c7d5bdf2aef9704e1513c",
+        "measurements/checks.json": "3a8733940c4627fdd413aec09774db88688f05b833d74d2855649f6f44ae0ce0",
+        "probes/results.json": "87704b898f205225d57dbd9a04969789cc5b23143f072378462cff11a14bbfc2",
+        "safety.json": "63717930f6d1f673120b9f63b5d1a890017b08d6c9a23bdf300b353699baa08b",
+        "short-calls.json": "67a514184f15519be91e3db73dbb2ac7245e7e8e41dab53d591e147d7a94e97e"
+      },
+      "xram": 2943,
+      "xram_capacity": 3008
+    },
+    "xdata": {
+      "additional_short_transfers": 3,
+      "before_relaxation_bytes": 44727,
+      "code": 43805,
+      "direct_saving": 6,
+      "edges": 5996,
+      "eligible": true,
+      "entry_check": {
+        "changed": false,
+        "ihx": "73aaff81d78889fa62b513b5a1ff643047a748b050923f0295cf59ebfc971a24",
+        "sites": [
+          {
+            "end_exclusive": 17347,
+            "line": 790,
+            "module": "ak820_indicators.asm",
+            "start": 17330
+          },
+          {
+            "end_exclusive": 17382,
+            "line": 816,
+            "module": "ak820_indicators.asm",
+            "start": 17368
+          },
+          {
+            "end_exclusive": 17401,
+            "line": 826,
+            "module": "ak820_indicators.asm",
+            "start": 17384
+          },
+          {
+            "end_exclusive": 17431,
+            "line": 845,
+            "module": "ak820_indicators.asm",
+            "start": 17417
+          },
+          {
+            "end_exclusive": 17467,
+            "line": 868,
+            "module": "ak820_indicators.asm",
+            "start": 17453
+          },
+          {
+            "end_exclusive": 19037,
+            "line": 927,
+            "module": "ak820_leader.asm",
+            "start": 19020
+          },
+          {
+            "end_exclusive": 26625,
+            "line": 2448,
+            "module": "ak820_tapping.asm",
+            "start": 26616
+          },
+          {
+            "end_exclusive": 45928,
+            "line": 854,
+            "module": "quantum/process_keycode/process_caps_word.asm",
+            "start": 45903
+          },
+          {
+            "end_exclusive": 46298,
+            "line": 1126,
+            "module": "quantum/process_keycode/process_caps_word.asm",
+            "start": 46287
+          },
+          {
+            "end_exclusive": 23460,
+            "line": 875,
+            "module": "ak820_tap_dance.asm",
+            "start": 23449
+          },
+          {
+            "end_exclusive": 23480,
+            "line": 885,
+            "module": "ak820_tap_dance.asm",
+            "start": 23469
+          },
+          {
+            "end_exclusive": 23499,
+            "line": 895,
+            "module": "ak820_tap_dance.asm",
+            "start": 23488
+          }
+        ],
+        "startup_instructions": 89,
+        "unlisted_runtime": 0,
+        "unlisted_startup": {
+          "3078": "12d11b",
+          "307b": "e582",
+          "307d": "6003",
+          "307f": "023070",
+          "30ae": "e4",
+          "30af": "78ff",
+          "30b1": "f6",
+          "30b2": "d8fd",
+          "30b4": "7800",
+          "30b6": "e8",
+          "30b7": "4400",
+          "30b9": "600a",
+          "30bb": "7940",
+          "30bd": "75a004",
+          "30c0": "e4",
+          "30c1": "f3",
+          "30c2": "09",
+          "30c3": "d8fc",
+          "30c5": "7820",
+          "30c7": "e8",
+          "30c8": "440b",
+          "30ca": "600c",
+          "30cc": "790c",
+          "30ce": "900440",
+          "30d1": "e4",
+          "30d2": "f0",
+          "30d3": "a3",
+          "30d4": "d8fc",
+          "30d6": "d9fa",
+          "d11b": "758200",
+          "d11e": "22"
+        }
+      },
+      "foreground": 102,
+      "free_low": 27,
+      "free_main": 764,
+      "function_sha256": {
+        "ak820_key_override_valid": "daace365445d7e3898768cdaa54756082980c411a45c9c1b082f9b3145527728",
+        "ak820_output_valid": "2e4f192c2dbe401ff926e95ec36a52960d5c48aa3fbb2683bb9f7d1ac437f903"
+      },
+      "functions": {
+        "ak820_key_override_valid": 54,
+        "ak820_output_valid": 121
+      },
+      "ihx": "73aaff81d78889fa62b513b5a1ff643047a748b050923f0295cf59ebfc971a24",
+      "irq": 60,
+      "main_entry": 2,
+      "net_saving": 9,
+      "page_measurements": {
+        "combo_and_tap_dance": {
+          "cycles": 2662821,
+          "equal": 256,
+          "faster": 0,
+          "slower": 0
+        },
+        "override_replacement": {
+          "cycles": 3369328,
+          "equal": 256,
+          "faster": 0,
+          "slower": 0
+        }
+      },
+      "probes": {
+        "cases": 6668,
+        "equal": 6668,
+        "faster": 0,
+        "max_cycles": 0,
+        "min_cycles": 0,
+        "slower": []
+      },
+      "read_cycles": 67978,
+      "reads": {
+        "cases": 24,
+        "equal": 24,
+        "faster": 0,
+        "max_cycles": 0,
+        "min_cycles": 0,
+        "slower": []
+      },
+      "rgb_usb": {
+        "equal": 1377,
+        "faster": 0,
+        "frames": 303,
+        "slower": [],
+        "vial_reads": {
+          "combo_0": [
+            2727,
+            2727
+          ],
+          "combo_1": [
+            2759,
+            2759
+          ],
+          "combo_2": [
+            2814,
+            2814
+          ],
+          "combo_3": [
+            2770,
+            2770
+          ],
+          "combo_4": [
+            2765,
+            2765
+          ],
+          "combo_5": [
+            2764,
+            2764
+          ],
+          "combo_6": [
+            3148,
+            3148
+          ],
+          "combo_7": [
+            3047,
+            3047
+          ],
+          "key_override_0": [
+            2613,
+            2613
+          ],
+          "key_override_1": [
+            2617,
+            2617
+          ],
+          "key_override_2": [
+            2625,
+            2625
+          ],
+          "key_override_3": [
+            2613,
+            2613
+          ],
+          "key_override_4": [
+            2617,
+            2617
+          ],
+          "key_override_5": [
+            2617,
+            2617
+          ],
+          "key_override_6": [
+            2987,
+            2987
+          ],
+          "key_override_7": [
+            2995,
+            2995
+          ],
+          "tap_dance_0": [
+            2847,
+            2847
+          ],
+          "tap_dance_1": [
+            2847,
+            2847
+          ],
+          "tap_dance_2": [
+            2917,
+            2917
+          ],
+          "tap_dance_3": [
+            2865,
+            2865
+          ],
+          "tap_dance_4": [
+            2847,
+            2847
+          ],
+          "tap_dance_5": [
+            2869,
+            2869
+          ],
+          "tap_dance_6": [
+            3074,
+            3074
+          ],
+          "tap_dance_7": [
+            3234,
+            3234
+          ]
+        }
+      },
+      "rgb_usb_sha256": "2022ec5b4b63cc5a3aad75c3ef4a2e90b762169c4ede215264653104836f6444",
+      "runtime_files": {
+        "irq/results.json": "2a621c681e2cc29bd745a125dfda9d66d6f989b7d13d1f6dd26c47bd86b5a5c8",
+        "runtime-stack.json": "7916e3bbaf117c36efa3abccede20905a08a3ffead9d879cac1efd4ef932c20e",
+        "startup.json": "891474ceb043ca913e13f86a009e481ceb40c7fb38a86981739615c1a6578998"
+      },
+      "short_transfers": 922,
+      "stack_bound": 164,
+      "stack_capacity": 176,
+      "startup": 2,
+      "static_iram": 80,
+      "sweep_cycles": 6032149,
+      "validator_bytes": 175,
+      "witnesses": {
+        "build-report.json": "a4c0231f6e873501d06cbcda5d91602b460455b73f7bf44fcc5257b3199ffb37",
+        "dce/ak820_vial_actions.asm": "05fcfe58a7df6b0a786131e86bc18bbc72b5d6357c7c7d5bdf2aef9704e1513c",
+        "measurements/checks.json": "dc190e77e0a28d69d3e524363137fe1099842016f0bd0f6e21c6e55ffd03e758",
+        "probes/results.json": "9a0421b8bdb41428db0dd7688392de848e23feec93ac37accff8ad0fc7a1875b",
+        "safety.json": "c9245f57bf7c61f465f2fee95e6d22d00264fae3acd8f7f403b70e0ae5ae7201",
+        "short-calls.json": "4bbe32cd7e8398319e7bbce7b8dd54f7d2012b32e504d636f2cd014b4cfdd19b"
+      },
+      "xdata_trace": {
+        "addresses": [
+          {
+            "_current_layer": 1759,
+            "_current_mods": 1758,
+            "_dm_down": 1730,
+            "_dm_index": 1729,
+            "_dm_mods": 1731,
+            "_dm_time": 1732,
+            "_oneshot_hold_time": 2188,
+            "_recent_code": 2192,
+            "_recent_time": 2190,
+            "_taps": 2187,
+            "_trigger": 1757
+          },
+          {
+            "_current_layer": 1759,
+            "_current_mods": 1757,
+            "_dm_down": 1729,
+            "_dm_index": 1731,
+            "_dm_mods": 1730,
+            "_dm_time": 1732,
+            "_oneshot_hold_time": 2192,
+            "_recent_code": 2188,
+            "_recent_time": 2190,
+            "_taps": 2187,
+            "_trigger": 1758
+          }
+        ],
+        "hardware_validated": false,
+        "images": [
+          "b4b212e0e0a5854b1799eb5d627cdab4b9f55e4553e5566f00f6c2c1838dbd05",
+          "73aaff81d78889fa62b513b5a1ff643047a748b050923f0295cf59ebfc971a24"
+        ],
+        "level": "linked C52 simulator with fake peripherals",
+        "limitation": "Unknown computed pointer aliases are not proven absent.",
+        "passed": true,
+        "scenarios": [
+          "macro",
+          "override",
+          "tapping",
+          "oneshot"
+        ],
+        "simulator": "61b7a6a84d3f5702c7e45df5b019cf0610d13f9d74046e69820291290d1e5cdd"
+      },
+      "xdata_trace_sha256": "b8e32b0d90d93c559c01078f22a23f7cc9fa187945c023ea36867d52e9432a92",
+      "xram": 2943,
+      "xram_capacity": 3008
+    }
+  }
+}

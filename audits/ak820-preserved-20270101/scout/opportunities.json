@@ -1,0 +1,319 @@
+{
+  "call_then_return": [
+    {
+      "caller": "as_mark_time",
+      "helper": "_ak820_outline_0010",
+      "line": 745,
+      "module": "ak820_autoshift.asm",
+      "pc": 12646
+    },
+    {
+      "caller": "last_matrix_activity_trigger",
+      "helper": "_ak820_outline_0010",
+      "line": 737,
+      "module": "quantum/keyboard.asm",
+      "pc": 45120
+    },
+    {
+      "caller": "last_encoder_activity_trigger",
+      "helper": "_ak820_outline_0010",
+      "line": 754,
+      "module": "quantum/keyboard.asm",
+      "pc": 45137
+    },
+    {
+      "caller": "vial_handle_cmd",
+      "helper": "_ak820_outline_0047",
+      "line": 1465,
+      "module": "quantum/vial.asm",
+      "pc": 51088
+    },
+    {
+      "caller": "vial_handle_cmd",
+      "helper": "_ak820_outline_0047",
+      "line": 1479,
+      "module": "quantum/vial.asm",
+      "pc": 51109
+    },
+    {
+      "caller": "vial_handle_cmd",
+      "helper": "_ak820_outline_0047",
+      "line": 1494,
+      "module": "quantum/vial.asm",
+      "pc": 51132
+    },
+    {
+      "caller": "vial_handle_cmd",
+      "helper": "_ak820_outline_0047",
+      "line": 1546,
+      "module": "quantum/vial.asm",
+      "pc": 51224
+    },
+    {
+      "caller": "vial_handle_cmd",
+      "helper": "_ak820_outline_0047",
+      "line": 1588,
+      "module": "quantum/vial.asm",
+      "pc": 51293
+    },
+    {
+      "caller": "clear_reactive",
+      "helper": "_ak820_outline_0094",
+      "line": 776,
+      "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "pc": 31269
+    },
+    {
+      "caller": "mark_dirty",
+      "helper": "_ak820_outline_0094",
+      "line": 884,
+      "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "pc": 31369
+    },
+    {
+      "caller": "td_prepare",
+      "helper": "_ak820_outline_0124",
+      "line": 985,
+      "module": "ak820_tap_dance.asm",
+      "pc": 23513
+    },
+    {
+      "caller": "ak820_extension_address",
+      "helper": "_ak820_outline_0137",
+      "line": 1142,
+      "module": "quantum/dynamic_keymap.asm",
+      "pc": 41973
+    },
+    {
+      "caller": "decode_keycode",
+      "helper": "_ak820_outline_0144",
+      "line": 2384,
+      "module": "quantum/dynamic_keymap.asm",
+      "pc": 43465
+    },
+    {
+      "caller": "get_record_keycode",
+      "helper": "_ak820_outline_0144",
+      "line": 941,
+      "module": "quantum/quantum.asm",
+      "pc": 47372
+    },
+    {
+      "caller": "rgb_matrix_get_suspend_state",
+      "helper": "_ak820_outline_0155",
+      "line": 1753,
+      "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "pc": 32408
+    },
+    {
+      "caller": "ak820_gui_lock_is_active",
+      "helper": "_ak820_outline_0155",
+      "line": 901,
+      "module": "quantum/action_util.asm",
+      "pc": 40197
+    },
+    {
+      "caller": "ak820_print_blocked",
+      "helper": "_ak820_outline_0155",
+      "line": 1217,
+      "module": "quantum/action_util.asm",
+      "pc": 40522
+    },
+    {
+      "caller": "ak820_extension_valid",
+      "helper": "_ak820_outline_0155",
+      "line": 1074,
+      "module": "quantum/dynamic_keymap.asm",
+      "pc": 41884
+    },
+    {
+      "caller": "ak820_extension_valid",
+      "helper": "_ak820_outline_0155",
+      "line": 1083,
+      "module": "quantum/dynamic_keymap.asm",
+      "pc": 41900
+    },
+    {
+      "caller": "ak820_extension_valid",
+      "helper": "_ak820_outline_0155",
+      "line": 1092,
+      "module": "quantum/dynamic_keymap.asm",
+      "pc": 41917
+    },
+    {
+      "caller": "dynamic_keymap_macro_set_buffer",
+      "helper": "_ak820_outline_0155",
+      "line": 2348,
+      "module": "quantum/dynamic_keymap.asm",
+      "pc": 43443
+    },
+    {
+      "caller": "pre_process_record_quantum",
+      "helper": "_ak820_outline_0155",
+      "line": 1074,
+      "module": "quantum/quantum.asm",
+      "pc": 47577
+    },
+    {
+      "caller": "via_eeprom_is_valid",
+      "helper": "_ak820_outline_0155",
+      "line": 712,
+      "module": "quantum/via.asm",
+      "pc": 49257
+    },
+    {
+      "caller": "gui_pulse_reset",
+      "helper": "_ak820_outline_0166",
+      "line": 613,
+      "module": "ak820_indicators.asm",
+      "pc": 17125
+    },
+    {
+      "caller": "repeat_key_cancel",
+      "helper": "_ak820_outline_0166",
+      "line": 647,
+      "module": "quantum/repeat_key.asm",
+      "pc": 48141
+    },
+    {
+      "caller": "ak820_extension_address",
+      "helper": "_ak820_outline_0167",
+      "line": 1124,
+      "module": "quantum/dynamic_keymap.asm",
+      "pc": 41946
+    },
+    {
+      "caller": "ak820_keycode_at",
+      "helper": "_ak820_outline_0187",
+      "line": 637,
+      "module": "quantum/keymap_common.asm",
+      "pc": 44625
+    }
+  ],
+  "direct_calls": 1484,
+  "format": "ak820-foreground-outline-screen-1",
+  "gross_bytes": {
+    "after": 4,
+    "copies": 16,
+    "inside": 12,
+    "tail": 27
+  },
+  "hardware_validated": false,
+  "helpers": 213,
+  "image": "f4ebae6f594387d2b0833f97af6c49a74cf2e46adca3c5d39825458c74baea2c",
+  "note": "Static candidates can overlap. No edits, placement, stack proof or net savings were tested.",
+  "page_copies": [
+    {
+      "copy_bytes": 6,
+      "gross_bytes": 2,
+      "helper": "_ak820_outline_0066",
+      "long_calls": 8,
+      "page": 47104
+    },
+    {
+      "copy_bytes": 5,
+      "gross_bytes": 3,
+      "helper": "_ak820_outline_0128",
+      "long_calls": 8,
+      "page": 47104
+    },
+    {
+      "copy_bytes": 5,
+      "gross_bytes": 1,
+      "helper": "_ak820_outline_0134",
+      "long_calls": 6,
+      "page": 45056
+    },
+    {
+      "copy_bytes": 5,
+      "gross_bytes": 2,
+      "helper": "_ak820_outline_0134",
+      "long_calls": 7,
+      "page": 51200
+    },
+    {
+      "copy_bytes": 5,
+      "gross_bytes": 2,
+      "helper": "_ak820_outline_0138",
+      "long_calls": 7,
+      "page": 26624
+    },
+    {
+      "copy_bytes": 5,
+      "gross_bytes": 4,
+      "helper": "_ak820_outline_0143",
+      "long_calls": 9,
+      "page": 26624
+    },
+    {
+      "copy_bytes": 5,
+      "gross_bytes": 2,
+      "helper": "_ak820_outline_0189",
+      "long_calls": 7,
+      "page": 26624
+    }
+  ],
+  "physical_device_commands": 0,
+  "pointer_after": [
+    {
+      "caller": "vial_handle_cmd",
+      "helper": "_ak820_outline_0062",
+      "line": 1115,
+      "module": "quantum/vial.asm",
+      "pc": 50631
+    },
+    {
+      "caller": "vial_handle_cmd",
+      "helper": "_ak820_outline_0062",
+      "line": 1228,
+      "module": "quantum/vial.asm",
+      "pc": 50788
+    }
+  ],
+  "pointer_inside": [
+    {
+      "caller": "ak820_outline_0062",
+      "helper": "_ak820_outline_0062",
+      "line": 668,
+      "module": "quantum/vial.asm",
+      "pc": 50229
+    },
+    {
+      "caller": "ak820_outline_0085",
+      "helper": "_ak820_outline_0085",
+      "line": 699,
+      "module": "quantum/vialrgb.asm",
+      "pc": 51603
+    },
+    {
+      "caller": "ak820_outline_0089",
+      "helper": "_ak820_outline_0089",
+      "line": 636,
+      "module": "quantum/via.asm",
+      "pc": 49190
+    },
+    {
+      "caller": "ak820_outline_0089",
+      "helper": "_ak820_outline_0089",
+      "line": 639,
+      "module": "quantum/via.asm",
+      "pc": 49195
+    },
+    {
+      "caller": "ak820_outline_0097",
+      "helper": "_ak820_outline_0097",
+      "line": 576,
+      "module": "quantum/keymap_common.asm",
+      "pc": 44590
+    },
+    {
+      "caller": "ak820_outline_0100",
+      "helper": "_ak820_outline_0100",
+      "line": 570,
+      "module": "quantum/bitwise.asm",
+      "pc": 44860
+    }
+  ],
+  "scanner": "4367d1f322f2577b5dfcfd80c3884ac8520765a1aa4583ad53df8bfc98dc742d",
+  "screened_helpers": 167
+}

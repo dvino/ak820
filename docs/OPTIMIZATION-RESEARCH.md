@@ -30,6 +30,13 @@ and one from the checks. The main window has 755 contiguous bytes free.
 The C52 model caught a one-cycle slowdown on three codes in one of the
 alternatives. The total for the whole group had improved.
 
+[Checking which registers callees preserve and moving private XRAM variables](../audits/ak820-preserved-20270101/README.md)
+saved another 167 bytes after code placement. The experimental image uses
+43,647 bytes of CODE, 905 fewer than beta.1. The main window has 922
+contiguous bytes free and the low window has 27. XRAM usage stayed at
+2,943 bytes and the stack bound at 164 of 176 bytes. These results cover
+the host and the C52 model. The release build is unchanged.
+
 The experiments below start with the 0.6.0 source (`4a8f0604`). Each
 section reports the sizes and limits of its own experimental build.
 

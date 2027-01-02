@@ -1,0 +1,1438 @@
+{
+  "assumptions": [
+    "Projection only; no relink or hardware test.",
+    "Disjoint runs of at most four validated adjacent private XSEG declarations; greedy sequential selection is not a global optimum.",
+    "Only recognized local symbolic DPTR references are modeled; external numeric aliases are not proven absent.",
+    "CODE addresses and eligible blocks are held at baseline; post-link and branch relaxation effects are unmeasured."
+  ],
+  "baseline_optimizer_bytes": 283,
+  "candidate_count": 32,
+  "combined_added_bytes": 9,
+  "combined_net_bytes": 6,
+  "combined_optimizer_bytes": 289,
+  "combined_proposals_added": [
+    {
+      "anchor": 16026,
+      "function": "ak820_dynamic_macro_cancel",
+      "line": 1097,
+      "module": "ak820_dynamic_macro.asm",
+      "new": "1582",
+      "old": "9006c0",
+      "pc": 16031
+    },
+    {
+      "anchor": 16748,
+      "function": "ak820_dynamic_macro_task",
+      "line": 1644,
+      "module": "ak820_dynamic_macro.asm",
+      "new": "a3",
+      "old": "9006c2",
+      "pc": 16753
+    },
+    {
+      "anchor": 18233,
+      "function": "activate",
+      "line": 1080,
+      "module": "ak820_key_override.asm",
+      "new": "a3",
+      "old": "9006de",
+      "pc": 18241
+    },
+    {
+      "anchor": 26728,
+      "function": "prepare_gesture",
+      "line": 2000,
+      "module": "ak820_tapping.asm",
+      "new": "a3",
+      "old": "90088e",
+      "pc": 26740
+    },
+    {
+      "anchor": 29003,
+      "function": "ak820_oneshot_process",
+      "line": 3595,
+      "module": "ak820_tapping.asm",
+      "new": "a3",
+      "old": "900890",
+      "pc": 29011
+    }
+  ],
+  "combined_proposals_removed": [
+    {
+      "anchor": 16748,
+      "function": "ak820_dynamic_macro_task",
+      "line": 1644,
+      "module": "ak820_dynamic_macro.asm",
+      "new": "a3",
+      "old": "9006c3",
+      "pc": 16753
+    },
+    {
+      "anchor": 18233,
+      "function": "activate",
+      "line": 1080,
+      "module": "ak820_key_override.asm",
+      "new": "1582",
+      "old": "9006dd",
+      "pc": 18241
+    }
+  ],
+  "combined_removed_bytes": 3,
+  "format": "ak820-xdata-run-scan-2",
+  "input_identity": "v0.7.0-beta.1 baseline IHX SHA256",
+  "inputs": {
+    "optimizer_binary": "c8b3cd9fcf71212955bfd6a515169fab919b948aa8cf432834f76e841fe186a5",
+    "parameter-spills-context.json": "c47eee6dbb7cdf965a838a98f9967da62828f3c91d4a1dc69570148b659d17a4",
+    "shortcalls/baseline.ihx": "e38b1693879fc66fa7d5b8fdda0ce04e04b78b6e20f32c5d836c796e51b61525",
+    "shortcalls/baseline.map": "ee5e30e115d5c48e2f85e6009881821a5bd8117267ed99ec899fc93c14c684a2",
+    "shortcalls/baseline.noi": "206874ac51cbe48319f4526f4a84bf6d20758b4cf5a3deca8cad80fcd3db32cc"
+  },
+  "mapping_columns": [
+    "symbol",
+    "old_address",
+    "new_address",
+    "size",
+    "one_based_declaration_line"
+  ],
+  "selected_mapping": {
+    "ak820_dynamic_macro.asm": [
+      [
+        "_dm_down",
+        1730,
+        1729,
+        1,
+        579
+      ],
+      [
+        "_dm_index",
+        1729,
+        1731,
+        1,
+        577
+      ],
+      [
+        "_dm_mods",
+        1731,
+        1730,
+        1,
+        581
+      ],
+      [
+        "_dm_time",
+        1732,
+        1732,
+        2,
+        583
+      ]
+    ],
+    "ak820_key_override.asm": [
+      [
+        "_current_layer",
+        1759,
+        1759,
+        1,
+        574
+      ],
+      [
+        "_current_mods",
+        1758,
+        1757,
+        1,
+        572
+      ],
+      [
+        "_trigger",
+        1757,
+        1758,
+        1,
+        570
+      ]
+    ],
+    "ak820_tapping.asm": [
+      [
+        "_oneshot_hold_time",
+        2188,
+        2192,
+        2,
+        626
+      ],
+      [
+        "_recent_code",
+        2192,
+        2188,
+        2,
+        630
+      ],
+      [
+        "_recent_time",
+        2190,
+        2190,
+        2,
+        628
+      ],
+      [
+        "_taps",
+        2187,
+        2187,
+        1,
+        624
+      ]
+    ]
+  },
+  "selected_runs": [
+    {
+      "module": "ak820_dynamic_macro.asm",
+      "optimizer_bytes": 284,
+      "prior_optimizer_bytes": 283
+    },
+    {
+      "module": "ak820_key_override.asm",
+      "optimizer_bytes": 285,
+      "prior_optimizer_bytes": 284
+    },
+    {
+      "module": "ak820_tapping.asm",
+      "optimizer_bytes": 289,
+      "prior_optimizer_bytes": 285
+    }
+  ],
+  "source_snapshot": {
+    ".build/va-input-0101/profiles/main/obj_ajazz_ak820_vial/src/default_keyboard.asm": "e630ad417372c26e19bf2f54c6e9df8a984182314e85ee8edc15b30f45a9e33a",
+    "ak820_autoshift.asm": "78ae5fa944ed47e70cc766d1e820f93ada1b70ab64ed9016b62ce41c4d86a561",
+    "ak820_board.asm": "ba2c648ac9c71842583e715c95328beea17d419984702fce7395c23097ededf6",
+    "ak820_boot.asm": "6f2c601a7b459187b2824200b2d195e9dab03482e68703b5cd5ad9d14dd1d1d2",
+    "ak820_combo.asm": "28abd03d6772eab6c1ccc532b84243eac02c55724f114d1b54199953fd332645",
+    "ak820_crc.asm": "8a5f8a7254c961ebeafcf0c3181f58129aba2f89fe74a6fb445219bdeef361c7",
+    "ak820_dynamic_macro.asm": "ca3b1468ebabe0df7393878165bed234314b0c40e4ca2cda2096adbc4c6f32fc",
+    "ak820_flash.asm": "018ad44e3d79c59f13b52b09103054fc3a55fefd871567a743d2815d2057a5a7",
+    "ak820_indicators.asm": "8f0cf8b0333d6f66a039d7a4ed3f844b0ab4e5f7c5ba42ea1ddf233f354afa97",
+    "ak820_key_override.asm": "e9d5054878e3fb9a605ae3c8da1b3f8dbdf611418024368fe5ac3b5c6ddd9db1",
+    "ak820_keymap_words.asm": "888e05a5690fa0f13531ab0d5e942a11aef5b3bbe8a4eefbb12fcb51658b687a",
+    "ak820_leader.asm": "ab2e2300a9714b884e239758b31fb3f4c33172994d82f01e480b77833201bec0",
+    "ak820_macro.asm": "89cae325d99a2542567b176fd8a05c4e795f66d2c92a9c71b3fd10a9265cc5f3",
+    "ak820_nvm.asm": "bae6189e15dd3b4ba9f620ad111d86312f53db98e5a024238d77d629190fc3a9",
+    "ak820_nvm_read_block.asm": "e20952d130f21bb74b4fdc1385db40aa11ac29d50272ce75ee6ceb1e58456006",
+    "ak820_nvm_update_block.asm": "e625f3787a8a7cf2ca35dbdd315b438c05588e384ae43adea0c1d5d7213a7984",
+    "ak820_oneshot.asm": "2fe8d40382bd513d594afba89d610667b70b67d701eb747f5fe1da0b99cc683b",
+    "ak820_os_indicators.asm": "4bfadd33a0eaceb68562a285af3e34a79f15d366422cf2b02cc4009764ea48e3",
+    "ak820_rgb_shared.asm": "0d6c620ffcf5f4e4e244f605ca7c88bd7bbee6c866ff59e70d0daeb3ba764c61",
+    "ak820_settings.asm": "dc0b0c757fea490c8e35fde62f645860971b1cd5c5f98b8b713f0659ac1988ff",
+    "ak820_startup.asm": "c0bb8bc5009b120f9a32f35c70d41ec585f738118e7ccbf3cf925e2404cd893b",
+    "ak820_tap_dance.asm": "20042b6023cf281d486a2ae81b6508cf9055e5514ed996c82a36114c41aa4e91",
+    "ak820_tapping.asm": "d64844c67a66ea34c532f11087075fdaa6b438ad8079084675fcf636ec51e946",
+    "ak820_timer.asm": "5df0c259725a9458c8d5e9931caf65fc9b93c45794f463f16eacfe98c3fd8d6d",
+    "ch555_ak820.asm": "833214771707e5403d11ccb4ea10b267fb98d59b421060ef4eb5eb847e967795",
+    "eeprom_driver.asm": "34e7c94db843c9a45286b68ff87da5e42e0ebf979d3e51fc741c95e562feca5e",
+    "keyboards/ajazz/ak820/ak820_mousekey.asm": "72cf63196a92e63fcaa88c08d6f7b6f3860c2168cdd10ce25d1aeaf6beba0c1d",
+    "keyboards/ajazz/ak820/ak820_rgb.asm": "8d224f0908f278f7f4e95ecc40be9af503813f180a2e82c6ed4ce22db06e5284",
+    "lib/ch555/gpio.asm": "8c4c1857899517205a3d56b77c393fcb76bb11f6868157f18c307bd5b83236d4",
+    "lib/ch555/hal.asm": "d7d642d320ad4b9e5a4d63ceccd22c7d6bd783cc3d92cfd67b2b96e9a49c6a1c",
+    "matrix.asm": "e10bb216eff2df1f4127a4535f1e9d81c27a1b9346aba0afdc3b5ef43a03a83c",
+    "outlining.json": "8c95efce1902c780ddb750c6a44363a1d264aadf969b60f3fda7b67a6197c79d",
+    "platforms/mcs51/hardware_id.asm": "84d9698887843d5d0d98ff5f8b5714f2f4884d92d6403de03e15ba6381e58958",
+    "platforms/mcs51/platform.asm": "df52b9302aa16e9b2f2502b600cee45734ba0803875809e9ab47d4ab16845726",
+    "platforms/mcs51/suspend.asm": "f0a659d857a50e89d06b082149feb166c630c962aff54741e12718c04c989b9e",
+    "platforms/suspend.asm": "9fd427aa672074107a1378dccf04864cda285fb7864143bc0a431b612cea97ab",
+    "platforms/synchronization_util.asm": "f352d29692ee622bc59cfac1cdb1b27f231f6be2f295eaa687d25b8f2e7de10d",
+    "platforms/timer.asm": "17efaba4918563b73d115f01495169c03dc785816a64ae3072852475c452cfde",
+    "protocol/ch555/usb_ak820.asm": "3b959915468d2a8e36366724a97fd44bc71bca7c54e9d7e6e9377224f642f1fb",
+    "protocol/ch555/usb_util.asm": "7f4332a082f6dc083f28f3c8e49f3009142416bac93542d3868d197c1b51343a",
+    "protocol/host.asm": "d7ed454d32334694b9f2deacc830984865961e5a0231d972452d298cbe924491",
+    "protocol/report.asm": "b649db0ebde0d8a43c1c23765cc77ebcacb81d3c4cfc5ba2f0c106bb870fa5f5",
+    "protocol/usb_device_state.asm": "e77354808e290cb2d6ab004836212c96dd6618e14208a98ee42c3bf7fd3ec47c",
+    "protocol/usb_util.asm": "d3bc2605c8f117c7395099464b5942f6adcaf2d6c569f9370cee0f6948be7ee9",
+    "quantum/action.asm": "5d44582926c507b4c0aeda574c8332cb6c3a22f651b58178d39e71dcb407dd14",
+    "quantum/action_layer.asm": "1c10160c2d2a585afdc81bb197bd245a9eaba2d6de98d410a1b839d7b3b06617",
+    "quantum/action_tapping.asm": "717d62870db4e486212b0e3ed50efb0b05925d699bea291400d28c068ab1be90",
+    "quantum/action_util.asm": "2a8a5e00f1148188f7721f82e38633f2cb2c4145feeef00cbb8945348029e446",
+    "quantum/bitwise.asm": "42b932f8f3b5e5f92f8565393f94937318c023bdacf09064adb75281204c9590",
+    "quantum/bootmagic/bootmagic_lite.asm": "3040ed8ec4a7685d87a30c7d2d97d698b9ce6f0616cd48f8840e494f1a133a03",
+    "quantum/bootmagic/magic.asm": "2c17770567a79ff0d37c40d82064d0b4943de3d8da1481f9a01c72f7532e0476",
+    "quantum/caps_word.asm": "5b155a2a6f380a9093a59bec46ef76fd3720e6e8c7ea151c72d726cae6cb292f",
+    "quantum/color.asm": "1bf41a3b1aead54e032831003fdc47e1ee19a2646fff2054fd1237392a94784a",
+    "quantum/debounce/sym_defer_g.asm": "457336aa121c473b6960dd92548cfaa76ff04757afc089e10b947f311b384a16",
+    "quantum/dynamic_keymap.asm": "38577224e552de8a4238bb225ad8f0cbd9948c20a440198231af9e420d080347",
+    "quantum/eeconfig.asm": "554ee0e1e533ff4edf92cd3dd4a13203079d60306f961f01cee2b2cba14f7585",
+    "quantum/encoder.asm": "2dcc9e0dc76e8ab9108b67f229bbd9d64336236f28ab69466c6d15b859d5e687",
+    "quantum/keyboard.asm": "e86eb8ad4fdc8d001d95c87a046b5025abc0ed16adc0cb59df1d09beadd60894",
+    "quantum/keycode_config.asm": "138a9eacc2a8bdd5f2ef83660e4aecf71c1f335c70de16ebd94daf3c60f87991",
+    "quantum/keymap_common.asm": "f422bafedb5d318eeed5b3aba6fb13da543bd77c18ba0bdc2a9f9ad13ca6354a",
+    "quantum/keymap_introspection.asm": "ba73211afab012433f3df460af2b2b7e974e2c3bb5177887192d01ad30190c5d",
+    "quantum/led.asm": "1ea37262c126dc91801d054f56ab3cf938a598c910fa4b0282d07cc60f5b255f",
+    "quantum/led_tables.asm": "27f76ab2b89c00db0d73003d737da159f98cb865b7a4859b369ab1ff26a4218c",
+    "quantum/logging/debug.asm": "1129a949dd1444cc5d51cbfcb632b3bff51f54c6b66cc1a8e6a0069f15f32c79",
+    "quantum/logging/print.asm": "d500dc79f67020d2905da865adc973018beddfe39eff83690ab054cadd75bb55",
+    "quantum/logging/sendchar.asm": "ef97827266f9f92b7231502f8e789b784eb8ad6015167942509a663b2005f207",
+    "quantum/main.asm": "21d14edaf4f1f1d2c6f593a4f95a7ddfb13c8e8a5e072c29ef77206941ebee25",
+    "quantum/process_keycode/process_caps_word.asm": "5758d8a6e04a04ea076e7d19d6624f5618c76af46b0d898c5d1d8170c6da2f08",
+    "quantum/process_keycode/process_grave_esc.asm": "208aa0aec53c2648a9366f933196e0714e1409466f5d0026a36842ff29a9728b",
+    "quantum/process_keycode/process_repeat_key.asm": "e57594d7cdc94521753a0b25ea6351b5d1e4438e760855c75984463292a8c07b",
+    "quantum/process_keycode/process_rgb.asm": "a8a2c16771b723d6fbfb2e82acadf55b2f94d7c240ef3d6cf928c9a7dd315e20",
+    "quantum/process_keycode/process_tri_layer.asm": "84436ef93a12e461263463b2ed49952cad127c9fc36c739fe89a51cb9d157733",
+    "quantum/quantum.asm": "197f54af1296b3a3531d60fafd7df955fe1d4bd41b704cfd14a3d3384631b585",
+    "quantum/repeat_key.asm": "a25fce6d8c20b7ce953b83a7543afbd46d503cafdf846f99555cf62b7e9bb2e8",
+    "quantum/rgb_matrix/rgb_matrix_drivers.asm": "59e2ab4b8f657582d40035325a4434e6000df2762acc81db679784c2dfc99888",
+    "quantum/send_string/send_string.asm": "d3c901e56fc4f3f95fa8f4876c84b072b427f17a8f44cd1f0aa6eba4f2f3de2d",
+    "quantum/sync_timer.asm": "c89cd736669c012f7e4d5d9095177560eafb95cd0cc21e09c5508c6936ed11e6",
+    "quantum/tri_layer.asm": "63c4452f5a5f810fd0d4ead0ef57bb36e81a4421e3c7374f4ce9f30010fef0a2",
+    "quantum/via.asm": "6621bec715ef9c7d14dacba5f0a65b3fb0cd0e720ad4dd37b78eeb5609e01394",
+    "quantum/vial.asm": "a8a2c297c776cd493846498ddda18b7f122a4b6a00cd74aa32e864ed051b2101",
+    "quantum/vialrgb.asm": "da069a0b4e2bcbb728800a1f9e0bbf36e117a65ab4c55e853dba8f9ace9c3271",
+    "reachability.json": "c38fd46b0574e47276187c998e0bef7c8afaae146786dc47deb3963e72efdf55",
+    "usb_descriptor.asm": "6c2210b20a48204f3653a96e8a52520a96bf663d39eb2ce5682f7d5ec92e3171"
+  },
+  "variants": [
+    {
+      "changed_proposals_added": [
+        {
+          "anchor": 29003,
+          "function": "ak820_oneshot_process",
+          "line": 3595,
+          "module": "ak820_tapping.asm",
+          "new": "a3",
+          "old": "90088e",
+          "pc": 29011
+        }
+      ],
+      "changed_proposals_removed": [],
+      "first": "_oneshot_hold_time",
+      "first_line": 626,
+      "first_size": 2,
+      "module": "ak820_tapping.asm",
+      "net_bytes": 2,
+      "new_first": 2190,
+      "new_second": 2188,
+      "old_first": 2188,
+      "old_second": 2190,
+      "optimizer_bytes": 285,
+      "second": "_recent_time",
+      "second_line": 628,
+      "second_size": 2
+    },
+    {
+      "changed_proposals_added": [
+        {
+          "anchor": 26728,
+          "function": "prepare_gesture",
+          "line": 2000,
+          "module": "ak820_tapping.asm",
+          "new": "a3",
+          "old": "900890",
+          "pc": 26740
+        }
+      ],
+      "changed_proposals_removed": [],
+      "first": "_recent_time",
+      "first_line": 628,
+      "first_size": 2,
+      "module": "ak820_tapping.asm",
+      "net_bytes": 2,
+      "new_first": 2192,
+      "new_second": 2190,
+      "old_first": 2190,
+      "old_second": 2192,
+      "optimizer_bytes": 285,
+      "second": "_recent_code",
+      "second_line": 630,
+      "second_size": 2
+    },
+    {
+      "changed_proposals_added": [
+        {
+          "anchor": 18233,
+          "function": "activate",
+          "line": 1080,
+          "module": "ak820_key_override.asm",
+          "new": "a3",
+          "old": "9006de",
+          "pc": 18241
+        }
+      ],
+      "changed_proposals_removed": [
+        {
+          "anchor": 18233,
+          "function": "activate",
+          "line": 1080,
+          "module": "ak820_key_override.asm",
+          "new": "1582",
+          "old": "9006dd",
+          "pc": 18241
+        }
+      ],
+      "first": "_trigger",
+      "first_line": 570,
+      "first_size": 1,
+      "module": "ak820_key_override.asm",
+      "net_bytes": 1,
+      "new_first": 1758,
+      "new_second": 1757,
+      "old_first": 1757,
+      "old_second": 1758,
+      "optimizer_bytes": 284,
+      "second": "_current_mods",
+      "second_line": 572,
+      "second_size": 1
+    },
+    {
+      "changed_proposals_added": [
+        {
+          "anchor": 17490,
+          "function": "gui_pulse_value",
+          "line": 727,
+          "module": "ak820_indicators.asm",
+          "new": "1582",
+          "old": "9006d1",
+          "pc": 17500
+        }
+      ],
+      "changed_proposals_removed": [
+        {
+          "anchor": 17490,
+          "function": "gui_pulse_value",
+          "line": 727,
+          "module": "ak820_indicators.asm",
+          "new": "1582",
+          "old": "9006d3",
+          "pc": 17500
+        }
+      ],
+      "first": "_gui_pulse_last",
+      "first_line": 550,
+      "first_size": 2,
+      "module": "ak820_indicators.asm",
+      "net_bytes": 0,
+      "new_first": 1747,
+      "new_second": 1745,
+      "old_first": 1745,
+      "old_second": 1747,
+      "optimizer_bytes": 283,
+      "second": "_gui_pulse_phase",
+      "second_line": 552,
+      "second_size": 2
+    },
+    {
+      "changed_proposals_added": [
+        {
+          "anchor": 19869,
+          "function": "ak820_macro_init",
+          "line": 510,
+          "module": "ak820_macro.asm",
+          "new": "1582",
+          "old": "9006f1",
+          "pc": 19874
+        },
+        {
+          "anchor": 20588,
+          "function": "ak820_macro_write",
+          "line": 980,
+          "module": "ak820_macro.asm",
+          "new": "1582",
+          "old": "9006f0",
+          "pc": 20592
+        }
+      ],
+      "changed_proposals_removed": [
+        {
+          "anchor": 19869,
+          "function": "ak820_macro_init",
+          "line": 510,
+          "module": "ak820_macro.asm",
+          "new": "1582",
+          "old": "9006ef",
+          "pc": 19874
+        },
+        {
+          "anchor": 20275,
+          "function": "ak820_macro_write",
+          "line": 798,
+          "module": "ak820_macro.asm",
+          "new": "1582",
+          "old": "9006f0",
+          "pc": 20279
+        }
+      ],
+      "first": "_parsed",
+      "first_line": 76,
+      "first_size": 2,
+      "module": "ak820_macro.asm",
+      "net_bytes": 0,
+      "new_first": 1777,
+      "new_second": 1775,
+      "old_first": 1775,
+      "old_second": 1777,
+      "optimizer_bytes": 283,
+      "second": "_pending_parse",
+      "second_line": 78,
+      "second_size": 2
+    },
+    {
+      "changed_proposals_added": [],
+      "changed_proposals_removed": [],
+      "first": "_covered",
+      "first_line": 80,
+      "first_size": 2,
+      "module": "ak820_macro.asm",
+      "net_bytes": 0,
+      "new_first": 1781,
+      "new_second": 1779,
+      "old_first": 1779,
+      "old_second": 1781,
+      "optimizer_bytes": 283,
+      "second": "_used_length",
+      "second_line": 82,
+      "second_size": 2
+    },
+    {
+      "changed_proposals_added": [],
+      "changed_proposals_removed": [],
+      "first": "_live_tapping",
+      "first_line": 99,
+      "first_size": 2,
+      "module": "ak820_settings.asm",
+      "net_bytes": 0,
+      "new_first": 1985,
+      "new_second": 1983,
+      "old_first": 1983,
+      "old_second": 1985,
+      "optimizer_bytes": 283,
+      "second": "_live_auto",
+      "second_line": 101,
+      "second_size": 2
+    },
+    {
+      "changed_proposals_added": [],
+      "changed_proposals_removed": [],
+      "first": "_td_wait",
+      "first_line": 564,
+      "first_size": 2,
+      "module": "ak820_tap_dance.asm",
+      "net_bytes": 0,
+      "new_first": 2022,
+      "new_second": 2020,
+      "old_first": 2020,
+      "old_second": 2022,
+      "optimizer_bytes": 283,
+      "second": "_td_work",
+      "second_line": 566,
+      "second_size": 2
+    },
+    {
+      "changed_proposals_added": [],
+      "changed_proposals_removed": [],
+      "first": "_taps",
+      "first_line": 624,
+      "first_size": 1,
+      "module": "ak820_tapping.asm",
+      "net_bytes": 0,
+      "new_first": 2189,
+      "new_second": 2187,
+      "old_first": 2187,
+      "old_second": 2188,
+      "optimizer_bytes": 283,
+      "second": "_oneshot_hold_time",
+      "second_line": 626,
+      "second_size": 2
+    },
+    {
+      "changed_proposals_added": [],
+      "changed_proposals_removed": [],
+      "first": "_recent_code",
+      "first_line": 630,
+      "first_size": 2,
+      "module": "ak820_tapping.asm",
+      "net_bytes": 0,
+      "new_first": 2193,
+      "new_second": 2192,
+      "old_first": 2192,
+      "old_second": 2194,
+      "optimizer_bytes": 283,
+      "second": "_locked_mods",
+      "second_line": 632,
+      "second_size": 1
+    },
+    {
+      "changed_proposals_added": [],
+      "changed_proposals_removed": [],
+      "first": "_locked_mods",
+      "first_line": 632,
+      "first_size": 1,
+      "module": "ak820_tapping.asm",
+      "net_bytes": 0,
+      "new_first": 2198,
+      "new_second": 2194,
+      "old_first": 2194,
+      "old_second": 2195,
+      "optimizer_bytes": 283,
+      "second": "_os_layer_time",
+      "second_line": 634,
+      "second_size": 4
+    },
+    {
+      "changed_proposals_added": [],
+      "changed_proposals_removed": [],
+      "first": "_head",
+      "first_line": 652,
+      "first_size": 1,
+      "module": "ak820_tapping.asm",
+      "net_bytes": 0,
+      "new_first": 2296,
+      "new_second": 2295,
+      "old_first": 2295,
+      "old_second": 2296,
+      "optimizer_bytes": 283,
+      "second": "_count",
+      "second_line": 654,
+      "second_size": 1
+    },
+    {
+      "changed_proposals_added": [],
+      "changed_proposals_removed": [],
+      "first": "_count",
+      "first_line": 654,
+      "first_size": 1,
+      "module": "ak820_tapping.asm",
+      "net_bytes": 0,
+      "new_first": 2298,
+      "new_second": 2296,
+      "old_first": 2296,
+      "old_second": 2297,
+      "optimizer_bytes": 283,
+      "second": "_flow_time",
+      "second_line": 656,
+      "second_size": 2
+    },
+    {
+      "changed_proposals_added": [],
+      "changed_proposals_removed": [],
+      "first": "_changed_at",
+      "first_line": 604,
+      "first_size": 2,
+      "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "net_bytes": 0,
+      "new_first": 2427,
+      "new_second": 2425,
+      "old_first": 2425,
+      "old_second": 2427,
+      "optimizer_bytes": 283,
+      "second": "_frame_at",
+      "second_line": 606,
+      "second_size": 2
+    },
+    {
+      "changed_proposals_added": [
+        {
+          "anchor": 32658,
+          "function": "rgb_matrix_task",
+          "line": 1245,
+          "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+          "new": "1582",
+          "old": "90097b",
+          "pc": 32666
+        }
+      ],
+      "changed_proposals_removed": [
+        {
+          "anchor": 32658,
+          "function": "rgb_matrix_task",
+          "line": 1245,
+          "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+          "new": "1582",
+          "old": "90097d",
+          "pc": 32666
+        }
+      ],
+      "first": "_frame_at",
+      "first_line": 606,
+      "first_size": 2,
+      "module": "keyboards/ajazz/ak820/ak820_rgb.asm",
+      "net_bytes": 0,
+      "new_first": 2429,
+      "new_second": 2427,
+      "old_first": 2427,
+      "old_second": 2429,
+      "optimizer_bytes": 283,
+      "second": "_phase",
+      "second_line": 608,
+      "second_size": 2
+    },
+    {
+      "changed_proposals_added": [],
+      "changed_proposals_removed": [],
+      "first": "_alt_gui_mask",
+      "first_line": 595,
+      "first_size": 1,
+      "module": "quantum/action_util.asm",
+      "net_bytes": 0,
+      "new_first": 2837,
+      "new_second": 2836,
+      "old_first": 2836,
+      "old_second": 2837,
+      "optimizer_bytes": 283,
+      "second": "_ctrl_gui_mask",
+      "second_line": 597,
+      "second_size": 1
+    },
+    {
+      "changed_proposals_added": [],
+      "changed_proposals_removed": [],
+      "first": "_registered_record",
+      "first_line": 559,
+      "first_size": 9,
+      "module": "quantum/repeat_key.asm",
+      "net_bytes": 0,
+      "new_first": 3267,
+      "new_second": 3266,
+      "old_first": 3266,
+      "old_second": 3275,
+      "optimizer_bytes": 283,
+      "second": "_registered_repeat_count",
+      "second_line": 561,
+      "second_size": 1
+    },
+    {
+      "changed_proposals_added": [],
+      "changed_proposals_removed": [],
+      "first": "_registered_repeat_count",
+      "first_line": 561,
+      "first_size": 1,
+      "module": "quantum/repeat_key.asm",
+      "net_bytes": 0,
+      "new_first": 3276,
+      "new_second": 3275,
+      "old_first": 3275,
+      "old_second": 3276,
+      "optimizer_bytes": 283,
+      "second": "_registered_mods",
+      "second_line": 563,
+      "second_size": 1
+    },
+    {
+      "changed_proposals_added": [
+        {
+          "anchor": 16026,
+          "function": "ak820_dynamic_macro_cancel",
+          "line": 1097,
+          "module": "ak820_dynamic_macro.asm",
+          "new": "1582",
+          "old": "9006c0",
+          "pc": 16031
+        }
+      ],
+      "changed_proposals_removed": [
+        {
+          "anchor": 16748,
+          "function": "ak820_dynamic_macro_task",
+          "line": 1644,
+          "module": "ak820_dynamic_macro.asm",
+          "new": "a3",
+          "old": "9006c3",
+          "pc": 16753
+        }
+      ],
+      "first": "_dm_index",
+      "first_line": 577,
+      "first_size": 1,
+      "module": "ak820_dynamic_macro.asm",
+      "net_bytes": -1,
+      "new_first": 1730,
+      "new_second": 1729,
+      "old_first": 1729,
+      "old_second": 1730,
+      "optimizer_bytes": 282,
+      "second": "_dm_down",
+      "second_line": 579,
+      "second_size": 1
+    },
+    {
+      "changed_proposals_added": [
+        {
+          "anchor": 16748,
+          "function": "ak820_dynamic_macro_task",
+          "line": 1644,
+          "module": "ak820_dynamic_macro.asm",
+          "new": "1582",
+          "old": "9006c2",
+          "pc": 16753
+        }
+      ],
+      "changed_proposals_removed": [
+        {
+          "anchor": 16748,
+          "function": "ak820_dynamic_macro_task",
+          "line": 1644,
+          "module": "ak820_dynamic_macro.asm",
+          "new": "a3",
+          "old": "9006c3",
+          "pc": 16753
+        }
+      ],
+      "first": "_dm_down",
+      "first_line": 579,
+      "first_size": 1,
+      "module": "ak820_dynamic_macro.asm",
+      "net_bytes": -1,
+      "new_first": 1731,
+      "new_second": 1730,
+      "old_first": 1730,
+      "old_second": 1731,
+      "optimizer_bytes": 282,
+      "second": "_dm_mods",
+      "second_line": 581,
+      "second_size": 1
+    },
+    {
+      "changed_proposals_added": [],
+      "changed_proposals_removed": [
+        {
+          "anchor": 18233,
+          "function": "activate",
+          "line": 1080,
+          "module": "ak820_key_override.asm",
+          "new": "1582",
+          "old": "9006dd",
+          "pc": 18241
+        }
+      ],
+      "first": "_current_mods",
+      "first_line": 572,
+      "first_size": 1,
+      "module": "ak820_key_override.asm",
+      "net_bytes": -1,
+      "new_first": 1759,
+      "new_second": 1758,
+      "old_first": 1758,
+      "old_second": 1759,
+      "optimizer_bytes": 282,
+      "second": "_current_layer",
+      "second_line": 574,
+      "second_size": 1
+    },
+    {
+      "changed_proposals_added": [],
+      "changed_proposals_removed": [
+        {
+          "anchor": 20275,
+          "function": "ak820_macro_write",
+          "line": 798,
+          "module": "ak820_macro.asm",
+          "new": "1582",
+          "old": "9006f0",
+          "pc": 20279
+        }
+      ],
+      "first": "_pending_parse",
+      "first_line": 78,
+      "first_size": 2,
+      "module": "ak820_macro.asm",
+      "net_bytes": -1,
+      "new_first": 1779,
+      "new_second": 1777,
+      "old_first": 1777,
+      "old_second": 1779,
+      "optimizer_bytes": 282,
+      "second": "_covered",
+      "second_line": 80,
+      "second_size": 2
+    },
+    {
+      "changed_proposals_added": [
+        {
+          "anchor": 41672,
+          "function": "change_owned",
+          "line": 1070,
+          "module": "quantum/action_util.asm",
+          "new": "1582",
+          "old": "900b26",
+          "pc": 41678
+        },
+        {
+          "anchor": 41769,
+          "function": "clear_owned_mods",
+          "line": 1174,
+          "module": "quantum/action_util.asm",
+          "new": "a3",
+          "old": "900b27",
+          "pc": 41773
+        },
+        {
+          "anchor": 41807,
+          "function": "ak820_print_blocked",
+          "line": 1209,
+          "module": "quantum/action_util.asm",
+          "new": "1582",
+          "old": "900b26",
+          "pc": 41813
+        },
+        {
+          "anchor": 42389,
+          "function": "send_keyboard_report",
+          "line": 1726,
+          "module": "quantum/action_util.asm",
+          "new": "a3",
+          "old": "900b27",
+          "pc": 42394
+        }
+      ],
+      "changed_proposals_removed": [
+        {
+          "anchor": 41672,
+          "function": "change_owned",
+          "line": 1070,
+          "module": "quantum/action_util.asm",
+          "new": "a3",
+          "old": "900b27",
+          "pc": 41678
+        },
+        {
+          "anchor": 41765,
+          "function": "clear_owned_mods",
+          "line": 1172,
+          "module": "quantum/action_util.asm",
+          "new": "1582",
+          "old": "900b27",
+          "pc": 41769
+        },
+        {
+          "anchor": 41769,
+          "function": "clear_owned_mods",
+          "line": 1174,
+          "module": "quantum/action_util.asm",
+          "new": "1582",
+          "old": "900b26",
+          "pc": 41773
+        },
+        {
+          "anchor": 41807,
+          "function": "ak820_print_blocked",
+          "line": 1209,
+          "module": "quantum/action_util.asm",
+          "new": "a3",
+          "old": "900b27",
+          "pc": 41813
+        },
+        {
+          "anchor": 42389,
+          "function": "send_keyboard_report",
+          "line": 1726,
+          "module": "quantum/action_util.asm",
+          "new": "1582",
+          "old": "900b26",
+          "pc": 42394
+        }
+      ],
+      "first": "_owned_mods",
+      "first_line": 605,
+      "first_size": 1,
+      "module": "quantum/action_util.asm",
+      "net_bytes": -1,
+      "new_first": 2855,
+      "new_second": 2854,
+      "old_first": 2854,
+      "old_second": 2855,
+      "optimizer_bytes": 282,
+      "second": "_owned_weak_mods",
+      "second_line": 607,
+      "second_size": 1
+    },
+    {
+      "changed_proposals_added": [
+        {
+          "anchor": 14845,
+          "function": "settle",
+          "line": 1101,
+          "module": "ak820_combo.asm",
+          "new": "a3",
+          "old": "90049b",
+          "pc": 14851
+        },
+        {
+          "anchor": 14882,
+          "function": "settle",
+          "line": 1124,
+          "module": "ak820_combo.asm",
+          "new": "1582",
+          "old": "90049a",
+          "pc": 14887
+        }
+      ],
+      "changed_proposals_removed": [
+        {
+          "anchor": 14814,
+          "function": "match",
+          "line": 1068,
+          "module": "ak820_combo.asm",
+          "new": "a3",
+          "old": "90049a",
+          "pc": 14821
+        },
+        {
+          "anchor": 14845,
+          "function": "settle",
+          "line": 1101,
+          "module": "ak820_combo.asm",
+          "new": "1582",
+          "old": "90049a",
+          "pc": 14851
+        },
+        {
+          "anchor": 14882,
+          "function": "settle",
+          "line": 1124,
+          "module": "ak820_combo.asm",
+          "new": "a3",
+          "old": "90049b",
+          "pc": 14887
+        }
+      ],
+      "first": "_prefix",
+      "first_line": 579,
+      "first_size": 1,
+      "module": "ak820_combo.asm",
+      "net_bytes": -2,
+      "new_first": 1179,
+      "new_second": 1178,
+      "old_first": 1178,
+      "old_second": 1179,
+      "optimizer_bytes": 281,
+      "second": "_replay_end",
+      "second_line": 581,
+      "second_size": 1
+    },
+    {
+      "changed_proposals_added": [],
+      "changed_proposals_removed": [
+        {
+          "anchor": 16748,
+          "function": "ak820_dynamic_macro_task",
+          "line": 1644,
+          "module": "ak820_dynamic_macro.asm",
+          "new": "a3",
+          "old": "9006c3",
+          "pc": 16753
+        }
+      ],
+      "first": "_dm_mods",
+      "first_line": 581,
+      "first_size": 1,
+      "module": "ak820_dynamic_macro.asm",
+      "net_bytes": -2,
+      "new_first": 1733,
+      "new_second": 1731,
+      "old_first": 1731,
+      "old_second": 1732,
+      "optimizer_bytes": 281,
+      "second": "_dm_time",
+      "second_line": 583,
+      "second_size": 2
+    },
+    {
+      "changed_proposals_added": [
+        {
+          "anchor": 12659,
+          "function": "as_end",
+          "line": 767,
+          "module": "ak820_autoshift.asm",
+          "new": "a3",
+          "old": "90044a",
+          "pc": 12663
+        },
+        {
+          "anchor": 12798,
+          "function": "ak820_autoshift_before",
+          "line": 887,
+          "module": "ak820_autoshift.asm",
+          "new": "1582",
+          "old": "900449",
+          "pc": 12804
+        },
+        {
+          "anchor": 13364,
+          "function": "ak820_autoshift_cancel",
+          "line": 1320,
+          "module": "ak820_autoshift.asm",
+          "new": "1582",
+          "old": "900449",
+          "pc": 13369
+        }
+      ],
+      "changed_proposals_removed": [
+        {
+          "anchor": 12659,
+          "function": "as_end",
+          "line": 767,
+          "module": "ak820_autoshift.asm",
+          "new": "1582",
+          "old": "900449",
+          "pc": 12663
+        },
+        {
+          "anchor": 12798,
+          "function": "ak820_autoshift_before",
+          "line": 887,
+          "module": "ak820_autoshift.asm",
+          "new": "a3",
+          "old": "90044a",
+          "pc": 12804
+        },
+        {
+          "anchor": 12804,
+          "function": "ak820_autoshift_before",
+          "line": 895,
+          "module": "ak820_autoshift.asm",
+          "new": "a3",
+          "old": "90044b",
+          "pc": 12816
+        },
+        {
+          "anchor": 13364,
+          "function": "ak820_autoshift_cancel",
+          "line": 1320,
+          "module": "ak820_autoshift.asm",
+          "new": "a3",
+          "old": "90044a",
+          "pc": 13369
+        }
+      ],
+      "first": "_as_state",
+      "first_line": 570,
+      "first_size": 1,
+      "module": "ak820_autoshift.asm",
+      "net_bytes": -3,
+      "new_first": 1098,
+      "new_second": 1097,
+      "old_first": 1097,
+      "old_second": 1098,
+      "optimizer_bytes": 280,
+      "second": "_as_last",
+      "second_line": 572,
+      "second_size": 1
+    },
+    {
+      "changed_proposals_added": [
+        {
+          "anchor": 14716,
+          "function": "match",
+          "line": 995,
+          "module": "ak820_combo.asm",
+          "new": "1582",
+          "old": "900498",
+          "pc": 14721
+        }
+      ],
+      "changed_proposals_removed": [
+        {
+          "anchor": 14716,
+          "function": "match",
+          "line": 995,
+          "module": "ak820_combo.asm",
+          "new": "a3",
+          "old": "900499",
+          "pc": 14721
+        },
+        {
+          "anchor": 14814,
+          "function": "match",
+          "line": 1068,
+          "module": "ak820_combo.asm",
+          "new": "a3",
+          "old": "90049a",
+          "pc": 14821
+        }
+      ],
+      "first": "_valid",
+      "first_line": 575,
+      "first_size": 1,
+      "module": "ak820_combo.asm",
+      "net_bytes": -3,
+      "new_first": 1177,
+      "new_second": 1176,
+      "old_first": 1176,
+      "old_second": 1177,
+      "optimizer_bytes": 280,
+      "second": "_possible",
+      "second_line": 577,
+      "second_size": 1
+    },
+    {
+      "changed_proposals_added": [],
+      "changed_proposals_removed": [
+        {
+          "anchor": 14845,
+          "function": "settle",
+          "line": 1101,
+          "module": "ak820_combo.asm",
+          "new": "1582",
+          "old": "90049a",
+          "pc": 14851
+        },
+        {
+          "anchor": 14882,
+          "function": "settle",
+          "line": 1124,
+          "module": "ak820_combo.asm",
+          "new": "a3",
+          "old": "90049b",
+          "pc": 14887
+        }
+      ],
+      "first": "_replay_end",
+      "first_line": 581,
+      "first_size": 1,
+      "module": "ak820_combo.asm",
+      "net_bytes": -3,
+      "new_first": 1181,
+      "new_second": 1179,
+      "old_first": 1179,
+      "old_second": 1180,
+      "optimizer_bytes": 280,
+      "second": "_winner",
+      "second_line": 583,
+      "second_size": 2
+    },
+    {
+      "changed_proposals_added": [],
+      "changed_proposals_removed": [
+        {
+          "anchor": 12659,
+          "function": "as_end",
+          "line": 767,
+          "module": "ak820_autoshift.asm",
+          "new": "1582",
+          "old": "900449",
+          "pc": 12663
+        },
+        {
+          "anchor": 12798,
+          "function": "ak820_autoshift_before",
+          "line": 887,
+          "module": "ak820_autoshift.asm",
+          "new": "a3",
+          "old": "90044a",
+          "pc": 12804
+        },
+        {
+          "anchor": 13364,
+          "function": "ak820_autoshift_cancel",
+          "line": 1320,
+          "module": "ak820_autoshift.asm",
+          "new": "a3",
+          "old": "90044a",
+          "pc": 13369
+        }
+      ],
+      "first": "_as_saved",
+      "first_line": 568,
+      "first_size": 9,
+      "module": "ak820_autoshift.asm",
+      "net_bytes": -5,
+      "new_first": 1089,
+      "new_second": 1088,
+      "old_first": 1088,
+      "old_second": 1097,
+      "optimizer_bytes": 278,
+      "second": "_as_state",
+      "second_line": 570,
+      "second_size": 1
+    },
+    {
+      "changed_proposals_added": [
+        {
+          "anchor": 14814,
+          "function": "match",
+          "line": 1068,
+          "module": "ak820_combo.asm",
+          "new": "1582",
+          "old": "900499",
+          "pc": 14821
+        }
+      ],
+      "changed_proposals_removed": [
+        {
+          "anchor": 14716,
+          "function": "match",
+          "line": 995,
+          "module": "ak820_combo.asm",
+          "new": "a3",
+          "old": "900499",
+          "pc": 14721
+        },
+        {
+          "anchor": 14814,
+          "function": "match",
+          "line": 1068,
+          "module": "ak820_combo.asm",
+          "new": "a3",
+          "old": "90049a",
+          "pc": 14821
+        },
+        {
+          "anchor": 14845,
+          "function": "settle",
+          "line": 1101,
+          "module": "ak820_combo.asm",
+          "new": "1582",
+          "old": "90049a",
+          "pc": 14851
+        },
+        {
+          "anchor": 14882,
+          "function": "settle",
+          "line": 1124,
+          "module": "ak820_combo.asm",
+          "new": "a3",
+          "old": "90049b",
+          "pc": 14887
+        }
+      ],
+      "first": "_possible",
+      "first_line": 577,
+      "first_size": 1,
+      "module": "ak820_combo.asm",
+      "net_bytes": -6,
+      "new_first": 1178,
+      "new_second": 1177,
+      "old_first": 1177,
+      "old_second": 1178,
+      "optimizer_bytes": 277,
+      "second": "_prefix",
+      "second_line": 579,
+      "second_size": 1
+    },
+    {
+      "changed_proposals_added": [],
+      "changed_proposals_removed": [
+        {
+          "anchor": 12659,
+          "function": "as_end",
+          "line": 767,
+          "module": "ak820_autoshift.asm",
+          "new": "1582",
+          "old": "900449",
+          "pc": 12663
+        },
+        {
+          "anchor": 12798,
+          "function": "ak820_autoshift_before",
+          "line": 887,
+          "module": "ak820_autoshift.asm",
+          "new": "a3",
+          "old": "90044a",
+          "pc": 12804
+        },
+        {
+          "anchor": 12804,
+          "function": "ak820_autoshift_before",
+          "line": 895,
+          "module": "ak820_autoshift.asm",
+          "new": "a3",
+          "old": "90044b",
+          "pc": 12816
+        },
+        {
+          "anchor": 13364,
+          "function": "ak820_autoshift_cancel",
+          "line": 1320,
+          "module": "ak820_autoshift.asm",
+          "new": "a3",
+          "old": "90044a",
+          "pc": 13369
+        }
+      ],
+      "first": "_as_last",
+      "first_line": 572,
+      "first_size": 1,
+      "module": "ak820_autoshift.asm",
+      "net_bytes": -7,
+      "new_first": 1102,
+      "new_second": 1098,
+      "old_first": 1098,
+      "old_second": 1099,
+      "optimizer_bytes": 276,
+      "second": "_as_last_time",
+      "second_line": 574,
+      "second_size": 4
+    },
+    {
+      "changed_proposals_added": [
+        {
+          "anchor": 41760,
+          "function": "clear_owned_mods",
+          "line": 1170,
+          "module": "quantum/action_util.asm",
+          "new": "1582",
+          "old": "900b27",
+          "pc": 41765
+        }
+      ],
+      "changed_proposals_removed": [
+        {
+          "anchor": 41672,
+          "function": "change_owned",
+          "line": 1070,
+          "module": "quantum/action_util.asm",
+          "new": "a3",
+          "old": "900b27",
+          "pc": 41678
+        },
+        {
+          "anchor": 41760,
+          "function": "clear_owned_mods",
+          "line": 1170,
+          "module": "quantum/action_util.asm",
+          "new": "1582",
+          "old": "900b28",
+          "pc": 41765
+        },
+        {
+          "anchor": 41765,
+          "function": "clear_owned_mods",
+          "line": 1172,
+          "module": "quantum/action_util.asm",
+          "new": "1582",
+          "old": "900b27",
+          "pc": 41769
+        },
+        {
+          "anchor": 41769,
+          "function": "clear_owned_mods",
+          "line": 1174,
+          "module": "quantum/action_util.asm",
+          "new": "1582",
+          "old": "900b26",
+          "pc": 41773
+        },
+        {
+          "anchor": 41807,
+          "function": "ak820_print_blocked",
+          "line": 1209,
+          "module": "quantum/action_util.asm",
+          "new": "a3",
+          "old": "900b27",
+          "pc": 41813
+        },
+        {
+          "anchor": 42389,
+          "function": "send_keyboard_report",
+          "line": 1726,
+          "module": "quantum/action_util.asm",
+          "new": "1582",
+          "old": "900b26",
+          "pc": 42394
+        }
+      ],
+      "first": "_owned_weak_mods",
+      "first_line": 607,
+      "first_size": 1,
+      "module": "quantum/action_util.asm",
+      "net_bytes": -7,
+      "new_first": 2857,
+      "new_second": 2855,
+      "old_first": 2855,
+      "old_second": 2856,
+      "optimizer_bytes": 276,
+      "second": "_macro_mods",
+      "second_line": 609,
+      "second_size": 2
+    }
+  ]
+}
