@@ -27,12 +27,31 @@ class StorageV4(unittest.TestCase):
                            set(range(0x7700, 0x7710)) | set(range(0x7820, 0x782e)) |
                            set(range(0x7c10, 0x7c16)) | set(range(0x7c53, 0x7c58)) |
                            set(range(0x7c5a, 0x7c60)) | set(range(0x7c70, 0x7c73)) |
-                           set(range(0x7c79, 0x7c7c)))
+                           set(range(0x7c79, 0x7c7c)) | set(range(0x5280, 0x5286)) |
+                           set(range(0x52a1, 0x52b0)) | set(range(0x52b1, 0x52c0)) |
+                           set(range(0x52c0, 0x52c6)) | set(range(0x52e0, 0x52e6)) |
+                           set(range(0x7011, 0x7014)) | set(range(0x7020, 0x7023)) | set(range(0x7c50, 0x7c53)) |
+                           set(range(0x7800, 0x7807)) | set(range(0x7e00, 0x7e03)) |
+                           set(range(0x7c18, 0x7c1f)) | {0x7c16, 0x7c58, 0x7c77, 0x7c78})
         override_delta = {h * 256 + k for h in prefixes | {0} for k in range(0xe0, 0xe8)} | {h * 256 for h in prefixes}
         alt_stable = {0} | {h * 256 + k for h in range(0x50) for k in range(4, 0xa5)}
         alt_expected = alt_stable | {h * 256 + k for h in prefixes | {0} for k in new_mouse}
         self.assertEqual({v for v in range(65536) if ext.generated_output_valid(v)}, stable_generated | generated_delta)
         self.assertEqual({v for v in range(65536) if ext.output_valid(v, False)}, keyboard | override_delta)
+        # Independently enumerate the full trigger and replacement fields.
+        expected_trigger = {0} | set(range(4, 0xc3)) | set(range(0xcd, 0xe0))
+        expected_replacement = keyboard | override_delta | {h * 256 + k for h in prefixes | {0} for k in new_mouse}
+        for field, expected in ((0, expected_trigger), (1, expected_replacement)):
+            accepted = set()
+            for value in range(65536):
+                values = [4, 4]
+                values[field] = value
+                try:
+                    ext.validate_entry('key_overrides', struct.pack('<HHHBBBB', *values, 1, 0, 0, 0, 0))
+                except ValueError:
+                    continue
+                accepted.add(value)
+            self.assertEqual(accepted, expected)
         for field in (0, 1):
             accepted = set()
             for value in range(65536):
@@ -46,7 +65,7 @@ class StorageV4(unittest.TestCase):
             self.assertEqual(accepted, alt_expected)
 
     def test_extension_malformed_boundaries(self):
-        for value in (0x1000, 0x10a5, 0x10df, 0x20a5, 0x00c3, 0x00cc, 0x7011, 0x782e, 0x7c7c):
+        for value in (0x1000, 0x10a5, 0x10df, 0x20a5, 0x00c3, 0x00cc, 0x701e, 0x701f, 0x7023, 0x782e, 0x7c7c):
             with self.subTest(value=hex(value)), self.assertRaises(ValueError):
                 ext.validate_entry('tap_dance', struct.pack('<5H', value, 0, 0, 0, 0))
         for value in (0x1000, 0x10e0, 0x20e0, 0x00e8):

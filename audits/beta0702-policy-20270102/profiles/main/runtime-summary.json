@@ -1,0 +1,71 @@
+{
+  "foreground_bound": 107,
+  "format": "ak820-runtime-safety-1",
+  "hardware_validated": false,
+  "identity": {
+    "build_report_sha256": "cd79ba948eb3ad8f542a77588c03e62cafb416ed9492e82772b6c71a0fba08d3",
+    "compiler_sha256": "3387975f6c295af8913065804c2f7f8d54a668849237ba98b119ad9b38d27891",
+    "configuration_sha256": "16b5733f35c2863f6cb7f67c7fc738e83c787fd1755bc2ec6dba10adc19a6435",
+    "ihx_sha256": "e81bac8484072147357e74580e96d12677b969545d7707f47c9a86106441e661",
+    "map_sha256": "4204cb3d1530f10dd56ac04f3fa6c3a7fb55e073f24b9886292aab213c88c5b4",
+    "mem_sha256": "b09ef7acf9027c32478e617f961d1279cc2f6fec25ce5e9383c02060080c6571",
+    "nvm_schema": 532484,
+    "profile": "main",
+    "source_manifest_sha256": "9d73aa1acc90106b1fbf5c7a2ccaeb779c01d33670b05a4c1200c634ad01b011"
+  },
+  "irq_bound": 60,
+  "limits": [
+    "Control-stack bound from CRT entry with IE=IE_EX=0, valid memory accesses and the bank-0 SDCC ABI.",
+    "MCS-51 in-service/RETI semantics bound all three distinct interrupt sources; no priority-count assumption.",
+    "OEM wrapper instructions are a pinned public reference, not a connected-device identity check.",
+    "The packer supplies disabled IRQs at CRT entry; pre-CRT trial erase is checked separately.",
+    "No physical timing, flash, power-loss or device test; release and settings-transition approval are separate."
+  ],
+  "logs": {
+    "irq": "d1318a9edab392e60ff1cf33f44bca158d4f5a8bb93fc3d251c1065ad2f900cc",
+    "startup": "2baef7341b0a9288591a3d8a0444bb7fe6687e44f49b9824868626f04258f7c5"
+  },
+  "main_entry_frame_bound": 2,
+  "passed": true,
+  "physical_device_commands": 0,
+  "pre_main_bound": 2,
+  "release_approved": false,
+  "reports": {
+    "foreground": {
+      "path": "runtime-stack.json",
+      "sha256": "60a412e343a474a4d62ca23da640b6101151ae8fdeb9b2722c26f718b14262a2"
+    },
+    "irq": {
+      "path": "runtime-safety/irq/results.json",
+      "sha256": "d1318a9edab392e60ff1cf33f44bca158d4f5a8bb93fc3d251c1065ad2f900cc"
+    },
+    "startup": {
+      "path": "runtime-safety/startup.json",
+      "sha256": "0d7a87679cab023c800d552a0cacaaef1b3c4168101bf1f57cfe767c10724153"
+    }
+  },
+  "root_bounds": {
+    "_USB_DeviceInterrupt": 5,
+    "_ak820_led_irq": 2,
+    "_ak820_timer_irq": 2,
+    "_main": 107
+  },
+  "simulator_sha256": "61b7a6a84d3f5702c7e45df5b019cf0610d13f9d74046e69820291290d1e5cdd",
+  "source_files": {
+    "qmk-8051-ak820/tests/ak820_emitted/run.py": "6ee73ec68635a612cf7b304d9a1441f673ea0ff213df2c96d515f30e6b40deb1",
+    "qmk-8051-ak820/tests/ak820_iap/run.py": "07885cc7158bb54c1b1dee343dc22c97360bb472337b777c784b0458eadf6d33",
+    "qmk-8051-ak820/tests/ak820_irq/oem-wrappers.json": "7c0cf2c9853e8ad8153a7e3abc95c246b4a485c410c7bdf3804236370933b0ab",
+    "qmk-8051-ak820/tests/ak820_irq/run.py": "9423f4b07973440e682bd78b9d7f4493f5c668abed10070687a6d153e2d971e4",
+    "qmk-8051-ak820/tests/ak820_stack/analyze.py": "461f9437ea47dfd62a21f34c5120f743370b3223785213d72e0abfde6e92bcc9",
+    "qmk-8051-ak820/tests/ak820_startup/stack_contract.py": "5f607382c0aa7d9f1deeb309cb44243d2657f9d73db30cbe9d6df9a56b34b4ed",
+    "qmk-8051-ak820/util/ak820_linked_inventory.py": "b2cd080da7dcce101105c9a3ed1e22aa35fab63b26d6d0d1628428f61dd189b1",
+    "qmk-8051-ak820/util/pack_ak820.py": "39ffabebcdaf7bbf51d32f474bc376b99fecc3bc14fc5c90170f76a8ff809ef8",
+    "tools/ak820_runtime_safety.py": "09276f2659e53dfbee17e59887ef8e4d6052fb3e3c4232d617d9c6f4ccbe1503",
+    "tools/configure_firmware.py": "d10c6dadac49759787074ba53b64081f0270b6658a750ffe184c383bcb1cc649"
+  },
+  "stack_bound": 169,
+  "stack_capacity": 176,
+  "stack_margin": 7,
+  "unresolved_roots": [],
+  "whole_program_stack_qualified": true
+}

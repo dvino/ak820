@@ -70,17 +70,15 @@ class Application:
                 request[5:7]=((addr-0x7077)&65535).to_bytes(2,'little')
                 request[1:3]=(sum(request[3:])&65535).to_bytes(2,'little')
                 reply=None
-                for attempt in range(3):
-                    if self.dev.write(request)!=64:
-                        raise OSError('Short native HID write')
-                    end=time.monotonic()+2
-                    while time.monotonic()<end:
-                        candidate=bytes(self.dev.read(64,200))
-                        if len(candidate)==64 and candidate[0]==4 and candidate[3:7]==request[3:7]:
-                            if candidate[7]:
-                                raise OSError('Native ROM read rejected')
-                            reply=candidate;break
-                    if reply is not None:
+                if self.dev.write(request)!=64:
+                    raise OSError('Short native HID write')
+                end=time.monotonic()+2
+                while time.monotonic()<end:
+                    candidate=bytes(self.dev.read(64,200))
+                    if len(candidate)==64 and candidate[0]==4 and candidate[3:7]==request[3:7]:
+                        if candidate[7]:
+                            raise OSError('Native ROM read rejected')
+                        reply=candidate
                         break
                 if reply is None:
                     raise TimeoutError('Native ROM read timed out')
@@ -369,6 +367,14 @@ def flash(session,name,enter_loader,accept_hardware_check,*,reference_dir=None,
             app.enter_native_loader()
         finally:
             app.close()
+    _write_loader(payload, name, loader_descriptor, phase_guard, record,
+                  (lambda: payload_guard(payload, backup)) if payload_guard is not None else None)
+
+
+def _write_loader(payload, name, loader_descriptor, phase_guard, record, check_payload):
+    """Common one-shot loader transfer after operation-specific checks and consent."""
+    if len(payload) != APP_END-APP_START or name not in IMAGES:
+        raise ValueError('Expected a complete AK820 application payload')
     deadline=time.monotonic()+10
     loader=None
     while time.monotonic()<deadline:
@@ -400,8 +406,8 @@ def flash(session,name,enter_loader,accept_hardware_check,*,reference_dir=None,
         if phase_guard is not None:
             phase_guard('erase_and_flash',image=name,sha256=digest(payload),
                         loader_path=loader['path'])
-        if payload_guard is not None:
-            payload_guard(payload, backup)
+        if check_payload is not None:
+            check_payload()
         command(2,7.0)
         command(3,.1,APP_START,len(payload)//64)
         for offset in range(0,len(payload),64):

@@ -1,0 +1,261 @@
+{
+  "pass": true,
+  "physical_device_commands": 0,
+  "hardware_validated": false,
+  "runner_sha256": "20544f85d9951e06b7ffd668f1fb4bd5b7e7d5610ed1afa8fdfcb455a03b4454",
+  "scope": "Generic C52 CRT plus linked keyboard_setup, keyboard_init and action_exec; modeled IAP, direct physical key events; no OEM ROM, physical device, real interrupts, USB or persistence.",
+  "image_sha256": "e81bac8484072147357e74580e96d12677b969545d7707f47c9a86106441e661",
+  "symbols_sha256": "aee39a5ce27cf17801c02f4cb56753c7394d6c1f90c5fc7a06fb16fc818714e8",
+  "packer_sha256": "39ffabebcdaf7bbf51d32f474bc376b99fecc3bc14fc5c90170f76a8ff809ef8",
+  "s51_sha256": "61b7a6a84d3f5702c7e45df5b019cf0610d13f9d74046e69820291290d1e5cdd",
+  "factory_nvm_sha256": "0efc1eac05120e49850912cbd13e618391d401302cd571a30f5416c9612db8af",
+  "nvm_length": 6144,
+  "after_crt": {
+    "sha256": "0efc1eac05120e49850912cbd13e618391d401302cd571a30f5416c9612db8af",
+    "changed_bytes": 0,
+    "operations": []
+  },
+  "after_keyboard_setup": {
+    "sha256": "0efc1eac05120e49850912cbd13e618391d401302cd571a30f5416c9612db8af",
+    "changed_bytes": 0,
+    "operations": []
+  },
+  "after_keyboard_init": {
+    "sha256": "0efc1eac05120e49850912cbd13e618391d401302cd571a30f5416c9612db8af",
+    "changed_bytes": 0,
+    "operations": []
+  },
+  "key_positions": [
+    [
+      1,
+      3
+    ],
+    [
+      8,
+      3
+    ],
+    [
+      8,
+      1
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      10,
+      1
+    ],
+    [
+      13,
+      3
+    ]
+  ],
+  "key_reports": [
+    {
+      "key": 4,
+      "down": 1,
+      "report": [
+        0,
+        0,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "key": 4,
+      "down": 0,
+      "report": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "key": 14,
+      "down": 1,
+      "report": [
+        0,
+        0,
+        14,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "key": 14,
+      "down": 0,
+      "report": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "key": 37,
+      "down": 1,
+      "report": [
+        0,
+        0,
+        37,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "key": 37,
+      "down": 0,
+      "report": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "key": 31,
+      "down": 1,
+      "report": [
+        0,
+        0,
+        31,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "key": 31,
+      "down": 0,
+      "report": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "key": 39,
+      "down": 1,
+      "report": [
+        0,
+        0,
+        39,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "key": 39,
+      "down": 0,
+      "report": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "key": 40,
+      "down": 1,
+      "report": [
+        0,
+        0,
+        40,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "key": 40,
+      "down": 0,
+      "report": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "after_typing": {
+    "sha256": "0efc1eac05120e49850912cbd13e618391d401302cd571a30f5416c9612db8af",
+    "changed_bytes": 0,
+    "operations": []
+  },
+  "operations": [],
+  "status_reads": 0,
+  "source_sha256": {
+    "AK820.cmd": "6cfdd309cf29674baa9bd5b8101da5da67e3a5137d27ad4f47409321c356d82c",
+    "AK820.sh": "ad4c1afa952bb561106e4b12b6306c8bbd9f8b2023de378d23ee8852b9e916f0",
+    "audits/beta0702-20270102/cpu_inputs.py": "a5166f20802c1a4a3dcffd52a8ffee21fc7d4b134089051c14d6f85e1eac74ca",
+    "audits/beta0702-20270102/factory_boot.py": "20544f85d9951e06b7ffd668f1fb4bd5b7e7d5610ed1afa8fdfcb455a03b4454",
+    "qmk-8051-ak820/tests/ak820_emitted/run.py": "6ee73ec68635a612cf7b304d9a1441f673ea0ff213df2c96d515f30e6b40deb1",
+    "qmk-8051-ak820/tests/ak820_iap/run.py": "07885cc7158bb54c1b1dee343dc22c97360bb472337b777c784b0458eadf6d33",
+    "qmk-8051-ak820/util/ak820_ci_authorization.py": "ca020a89f46738aaadf9f5780ea94d915a78504fb2eda4ac55686e09ec99416a",
+    "qmk-8051-ak820/util/ak820_diagnose.py": "88fd6ca8badc34e4c816f401e9971b043ea6a9554c03f9e76469fb13615bd48d",
+    "qmk-8051-ak820/util/ak820_extension_settings.py": "d7931e808f39aa0c182b98a95ccc6d314c69d2f2299add7fb4d468c290325230",
+    "qmk-8051-ak820/util/ak820_leader_marker.py": "9029e6c1ef1bffd456955cd22199eb79fd8f273c7030cb843e5b9cf41499affc",
+    "qmk-8051-ak820/util/ak820_profiles.py": "fbdcfb39fc15b865e7d4015fff8f81d1a9782e509e02d7fb27aa75f28635b641",
+    "qmk-8051-ak820/util/ak820_release_manifest.py": "c4508b76ebd69cfaf9107be15a4b35b5bb8bde8a0a71500e4698e2ddaf072e8d",
+    "qmk-8051-ak820/util/ak820_tool.py": "22e0e383e1084e870328c52cef5e9abdd912685a49ebbb349cc499bb0037a029",
+    "qmk-8051-ak820/util/native_macro_import.py": "572f153de6ec9a71eefa8fd87c5ba2bd7da602619131e3ec66fa63d9a742b07f",
+    "qmk-8051-ak820/util/pack_ak820.py": "39ffabebcdaf7bbf51d32f474bc376b99fecc3bc14fc5c90170f76a8ff809ef8",
+    "qmk-8051-ak820/util/prepare_ak820_trial.py": "d9dc7156b94de69672a43d7243001bc6bbfc5e1a7f934e0acfa6c96a0b8c0076",
+    "tools/ak820_device_protocol.py": "1aefb4ce11da2e79529db9e3e7350bd857da647278fd5ef325591b2d8aefe3fb",
+    "tools/build_ci_release.py": "bce28a0d0ef9f64e26bb14d38a5004ccf5b5a0193673f88ba3737fa4aa0fcccf",
+    "tools/build_release_bundle.py": "70ffb0ed2c2b1e770764f328e02c3ebb6957cc4d4a70a8ac9bf6cbc87c61451f",
+    "tools/installer/70-ak820.rules": "f0b85bb730963057350a6a9cfe35e1f17e2859a5bfbcebfce9fccaa6534a3a52",
+    "tools/installer/ak820.py": "ace428474392cd7f4fff26e9c2b753cf6de3c5da8964fc42a7384a8095cf40d4",
+    "tools/installer/firmware.py": "8538180f1f4c519fe42107402a5b34643b71383e3035752487dbe4d5625b4eae",
+    "tools/installer/i18n.py": "57b2775d2d9345e47cd8d2d2f54ee3dd50265d6d5bcd0a599e942e18ee8c5d4a",
+    "tools/installer/profile-catalog.json": "38c027f128a383af5647509a4505c7833a0bfbb6ebf6fee22cb2b6a5f10147de",
+    "tools/installer/requirements.txt": "6e78c6c5a61dbebf36f570a14685c795efcdb3d8bb6b6118b6aa78dd0aca54d4",
+    "tools/installer/settings-catalog.json": "fa7df6987eb803b123844cafb05e90ce9ce3ea03ed6a84dc5d50f60049617763",
+    "tools/installer/settings_backup.py": "48603ba156749883691e2b2326dcf27c39e4694472a2148dd55cc7f8b34746b3",
+    "tools/installer/settings_workflow.py": "3696f94d1b7b07241227847a14b271695884babd2e9daa5a105f70f7ced31f8e"
+  }
+}

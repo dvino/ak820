@@ -28,10 +28,11 @@ class LinkedComboTests(unittest.TestCase):
             ('plain', plain, linked.report(6), linked.report(6)),
             ('shifted', shifted, linked.report(), linked.report(6, 2)),
         ):
-            def result(packets, passed=True, first=combo, second=held):
+            def result(packets, passed=True, first=combo, second=held, after_release=held):
                 return linked.combo_trace_result({'pass_': passed, 'hid_send_trace': packets, 'checks': [
                     {'label': 'combo_report', 'actual': first, 'expected': None},
                     {'label': 'combo_held_report', 'actual': second, 'expected': None},
+                    {'label': 'combo_first_up_report', 'actual': after_release, 'expected': None},
                 ]})
             with self.subTest(mode=mode):
                 valid = result(trace)
@@ -44,6 +45,20 @@ class LinkedComboTests(unittest.TestCase):
                 self.assertFalse(result(trace, passed=False)['pass'])
                 self.assertFalse(result(trace, first=linked.report(99))['pass'])
                 self.assertFalse(result(trace, second=linked.report(99))['pass'])
+                self.assertFalse(result(trace, after_release=linked.report())['pass'])
+
+    def test_main_requires_one_shifted_combo_observation(self):
+        basic = {'pass': True, 'fixture_auto_shift': 'enabled-with-AS_ON', 'name': 'other'}
+        shifted = dict(basic, name='as-combo-fallback-and-output', observed_combo_behavior='shifted')
+        plain = dict(shifted, observed_combo_behavior='plain')
+        self.assertTrue(linked.suite_passed([basic, shifted], require_combo_shift=True))
+        self.assertTrue(linked.suite_passed([basic, plain], require_combo_shift=False))
+        for tests in ([], [basic], [plain], [shifted, shifted], [shifted, plain],
+                      [dict(shifted, observed_combo_behavior=None)],
+                      [shifted, {**basic, 'pass': False}],
+                      [dict(shifted, fixture_auto_shift='disabled')]):
+            with self.subTest(tests=tests):
+                self.assertFalse(linked.suite_passed(tests, require_combo_shift=True))
 
     def test_alternative_checks_are_deferred_not_ignored(self):
         choice = linked.ComboReportAlternatives(linked.report(6), linked.report())

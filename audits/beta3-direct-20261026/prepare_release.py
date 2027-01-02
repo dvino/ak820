@@ -33,7 +33,7 @@ import ak820_beta_transition_policy as beta_policy
 import ak820_ci_authorization as authorization
 import ak820_release_safety as safety
 sys.path.insert(0, str(ROOT / 'tools'))
-from build_windows_installer import guide_files
+from release_guides import guide_files
 from ak820_release_manifest import host_manifest
 
 from ak820_profiles import RELEASE_PROFILES
@@ -297,8 +297,8 @@ def main():
                     'level': 'Offline exact-profile packing using private OEM references; no device operation'}}
             write(dest / 'packing-validation.json', receipt)
             required = set(host_manifest(ROOT)) | set(sources) | set(guide_files()) | {
-                '.github/workflows/windows-installer.yml', '.github/workflows/firmware-catalog.yml',
-                'ci/beta41_catalog.py', 'ci/test_beta41_catalog.py', 'ci/beta0701-release-notes.md',
+                '.github/workflows/firmware.yml', '.github/workflows/firmware-catalog.yml',
+                'ci/beta41_catalog.py', 'ci/test_beta41_catalog.py', 'ci/beta0702-release-notes.md',
                 'tools/ci_checks.py', 'tools/test_keyboard.py', 'tools/build_ci_release.py', 'tools/build_ci_profiles.py',
                 'qmk-8051-ak820/dependencies/lufa.json', relative(policy_dest / 'release-safety.json')}
             required |= {relative(evidence / (name + '.json')) for name in ('stack', 'startup', 'irq', 'transition')}

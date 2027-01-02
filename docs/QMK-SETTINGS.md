@@ -31,7 +31,7 @@ and selector numbers follow the [Vial 0.7.5 settings definition](https://github.
 | Tap-Hold · Tap Code Delay | 18 | 0–1,000 | 0 | Hold a generated macro tap before release. |
 | Tap-Hold · Tap Hold Caps Delay | 19 | 0–1,000 | 80 | Hold a basic Caps Lock macro tap before release. |
 | Tap-Hold · Tapping Toggle | 20 | 0–100 | 5 | Consecutive taps of `TT(n)` to toggle a layer. Zero leaves only temporary inversion. |
-| Magic · ten keymap options | 21 | Ten checkboxes | All off | Swap Caps Lock and Left Control, treat Caps Lock as Control, swap left or right Alt and GUI, disable GUI keys, swap grave and Escape or backslash and Backspace, enable NKRO, and swap left or right Control and GUI. |
+| Magic · ten keymap options | 21 | Ten checkboxes | All off | Saved bits 0–9 swap Caps Lock and Left Control, treat Caps Lock as Control, swap left or right Alt and GUI, disable GUI keys, swap grave and Escape or backslash and Backspace, enable NKRO, and swap left or right Control and GUI. The session-only Escape/Caps Lock swap is not a QSID 21 option. |
 | Tap-Hold · Permissive Hold | 22 | Checkbox | Off | Select hold if another key is pressed and released while the first is down. |
 | Tap-Hold · Hold On Other Key Press | 23 | Checkbox | Off | Select hold as soon as another key goes down. |
 | Tap-Hold · Retro Tapping | 24 | Checkbox | Off | Send the tap action when an unused hold ends. |
@@ -63,14 +63,22 @@ layout files. Their protocol fields and storage are described in
 - A layout import can send standard selectors directly. Unsupported selectors
   are rejected. The `FD` AK820-only values are not transferred by layout files.
 
+The Escape/Caps Lock swap lasts for the session. QSID 21 has no saved bit
+for this swap. Changing QSID 21, using **Reset** or restarting the keyboard
+clears it. Writing the same QSID 21 value or changing another field preserves
+the swap.
+
 `AS_ON`, `AS_OFF` and `AS_TOGG` select Auto Shift for the current session.
 Saving other settings leaves that choice in effect if the Auto Shift options
 are unchanged. Changing an option in group 3 applies its saved Enable state.
 
 Physical Auto Shift, Mod-Tap, Layer-Tap, Space Cadet and Tap Dance actions skip
 macro tap delays. An extended Vial macro Tap uses field 18, including for Caps
-Lock. Separate macro Down and Up commands use neither delay. Combo inputs and
-outputs bypass Auto Shift. A held physical Shift remains active.
+Lock. Separate macro Down and Up commands use neither delay.
+
+When Auto Shift is enabled, an eligible basic key sent by a successful
+[Combo](COMBOS.md) can acquire Shift. Combo inputs bypass Auto Shift, even
+when replayed after a failed match. A held physical Shift remains active.
 
 The table describes source behavior. It does not establish USB behavior,
 physical operation or qualification of a particular image.

@@ -7,6 +7,15 @@ and documentation links. It does not import an upstream application or change
 firmware, installer code, release policy or device settings. No browser or
 desktop configurator was built or deployed by this work package.
 
+Current firmware note, 2027-01-02. The beta.2 pilot has one `main` image with
+all 17 modules, schema `0x082004` and QS v4. Its exact IHX SHA256 is
+`e81bac8484072147357e74580e96d12677b969545d7707f47c9a86106441e661`. This is
+an image identity only. No publication or physical validation is claimed. The
+firmware package definition lists only `firmware-bundle.zip`, `firmware-matrix.json`,
+`capability-catalog.json`, `release-catalog.json` and `SHA256SUMS`. There is no
+standalone installer. Manual commands are documented in `docs/MANUAL.md`.
+OEM backup is optional and is not required for first installation or updates.
+
 ## Sources for the implementation plan
 
 | Source | Inspected revision | Relevant result |
@@ -27,11 +36,13 @@ window does not demonstrate GUI memory release. The source contains some
 write readback, but its retry policy must be changed for AK820. Package sizes
 are not measurements of running memory or speed.
 
-The existing AK820 installer permits only its exact qualified images and
-requires personal source data. New custom-build support and installation
-without a saved OEM archive require a separately defined, tested policy.
-These requirements do not relax the existing installer gates. Safe source
-reads, protected-region checks and device identity remain necessary.
+At the time of this review, the AK820 installer policy permitted only exact
+qualified images and required personal source data. That is historical context,
+not the beta.2 package contract. The beta.2 firmware package has no standalone
+installer and does not require an OEM backup file for first installation or
+updates. Any future custom-image or device workflow needs its own defined policy.
+Fresh device reads, protected-region checks and device identity remain distinct
+from an optional saved backup.
 
 ## Checks and remaining work
 
@@ -42,7 +53,9 @@ or device tests were run for this documentation package.
 
 Hardware work requires separate operation-specific permission.
 
-## Documentation verification and finding closure
+## Documentation verification and historical finding closure
+
+Review conclusion dated 2027-01-02: the branch-role statement below records the earlier document review and is not current repository guidance.
 
 The package contains eight new EN/RU Markdown documents and navigation updates
 in README, Index, Roadmap and Status. The local link/language check covers all
@@ -59,12 +72,8 @@ and verification limits before commit. Findings and closure:
 
 | Finding | Correction | Recheck |
 | --- | --- | --- |
-| D1: firmware installer packages could be mistaken for the later configurator application | Existing firmware installers and shared configurator packages are separate in requirements and plan. | Closed in EN/RU. |
+| D1: firmware installer packages could be mistaken for the later configurator application | The dated requirements and plan distinguished the then-current firmware installer packages from a proposed shared configurator. The beta.2 package now has no standalone installer. | Closed in EN/RU. |
 | D2: Pipette comparison was mandatory in requirements but conditional in the plan | The bounded comparison is always required; a larger fallback prototype remains conditional. | Closed in EN/RU. |
 | D3: the revised native-first schedule retained browser-first wording | Entropy starts natively with parallel web development and independent applicable release gates; the stale introduction was corrected. | Closed in EN/RU. |
 
-The final recheck found no blocking findings and confirmed the agreed branch
-roles: browser `web-dev`, native development `desktop-dev`, native release
-preparation `desktop`. Shared code changes are merged and checked for both
-targets. This records review of the documentation, not qualification of a
-configurator, firmware image or deployed site.
+The final recheck at that time found no blocking findings and recorded the then-agreed branch roles: browser `web-dev`, native development `desktop-dev`, and native release preparation `desktop`, with shared changes checked for both targets. Those roles are historical and do not describe the separate native AK Configurator project. This records review of the documentation, not qualification of a configurator, firmware image or deployed site.

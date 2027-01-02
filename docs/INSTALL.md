@@ -2,151 +2,50 @@
 
 # Installation
 
-Version 0.7.0-beta.1 has one profile, `main`, with all 17 modules. Use the installer only with a wired AJAZZ AK820 with the supported VS11K28A
-controller and PCB revision. V2, Pro and Max are not supported. The model
-name and USB ID `320F:505B` alone do not confirm compatibility.
+This beta is for the **wired AJAZZ AK820** with a VS11K28A controller
+and the `SG-8976 VS11K28A RGB, Ver:01` PCB. Compare your board with the
+[photos](../README.md#hardware-compatibility). The USB ID `320F:505B`
+alone is insufficient. AK820 V2, Pro and Max use different hardware.
 
-## Release packages
+**Installation resets all settings**, including macros and lighting.
+Keep another way to type available and use stable USB power. Connect
+one AK820 and close other keyboard utilities. This firmware has only
+been tested offline.
 
-For a branch build, follow the [GitHub Actions instructions](#branch-builds-in-github-actions).
-Download both files for your system from the
-[beta release 0.7.0-beta.1](https://github.com/dvino/ak820/releases/tag/v0.7.0-beta.1) into the same folder. Check the archive before extracting or
-running it.
+## AK Configurator
 
-| System | Python package | Checksum |
-| --- | --- | --- |
-| Windows | `AK820-Windows.zip` | `AK820-Windows.zip.sha256` |
-| Linux x86_64 | `AK820-Linux-x86_64.tar.gz` | `AK820-Linux-x86_64.tar.gz.sha256` |
+Choose an [AK Configurator release](https://github.com/dvino/ak-configurator/releases)
+that lists firmware `0.7.0-beta.2`. It includes the Main image with all
+17 modules. There is no need to download the firmware separately.
 
-On Windows, open PowerShell in that folder and run the check.
+- **First installation** — select the factory keyboard and choose
+  **Install firmware**. Choose **Save original firmware as…** to keep
+  a personal copy, or **Continue without a copy**. Check the image
+  and choose **Install and reset settings**. Factory firmware has no
+  Vial unlock.
+- **Update** — select **Update firmware** on a recognized Vial keyboard.
+  **Save settings as…** creates a [report for manual setup](SETTINGS-BACKUP.md).
+  You can skip it. Release Esc and left Ctrl. After choosing Update,
+  follow the prompt and hold both keys together for three seconds
+  to confirm the displayed image.
 
-```powershell
-function Test-Sha256($Name) {
-    $expected = (Get-Content ".\$Name.sha256" -Raw -ErrorAction Stop).Trim().Split()[0]
-    $actual = (Get-FileHash ".\$Name" -Algorithm SHA256 -ErrorAction Stop).Hash
-    if ($actual -ne $expected) { throw "SHA256 mismatch for $Name" }
-}
-Test-Sha256 'AK820-Windows.zip'
-```
+Cancel before erase if the target or checksum differs. Once erasing starts,
+keep the keyboard connected until the application reports the result.
+On failure, stop and check the device state. Do not retry automatically.
+After a successful installation, [set up the keyboard](CONFIGURATION.md).
 
-On Linux, run the following command in the download folder.
+## OEM backup and recovery
 
-```sh
-sha256sum -c AK820-Linux-x86_64.tar.gz.sha256
-```
+A saved factory image is optional for both installation and updates.
+To return to the original firmware, keep a complete copy from your own
+keyboard. Store it privately and label it. The model, USB port and common
+loader checksum cannot identify which keyboard a copy came from.
+Recovery depends on access to a working loader and is not guaranteed.
 
-If the check fails, stop. Download both files again and repeat the check.
-The release `SHA256SUMS` lists the other 15 files uploaded by the workflow.
-You only need the matching `.sha256` file to check a single archive.
+## Without AK Configurator
 
-The release contains the catalog for [AK Configurator](https://github.com/dvino/ak-configurator/releases).
-Keep a record of your assignments. Installation resets settings, including those from 0.6.0.
-The archive includes a checksum and identifies the exact `main` image.
-
-## Branch builds in GitHub Actions
-
-For a branch build, open its completed successful
-[workflow run](https://github.com/dvino/ak820/actions/workflows/windows-installer.yml)
-and download `ak820-beta0701-version-assets` if that artifact is available.
-Extract the outer ZIP first. Check the inner archive as described above.
-The branch catalog is read-only.
-
-The artifact has a separate `SHA256SUMS` for the catalog contents and
-archives. It excludes the outer ZIP and the `.sha256` files. On Linux,
-verify the whole extracted artifact from its folder.
-
-```sh
-sha256sum -c SHA256SUMS
-```
-
-## Windows
-
-Install Python 3.10 or newer. Extract the verified `AK820-Windows.zip`, open
-`AK820-Python`, then create and check its local Python environment:
-
-```powershell
-cd AK820-Python
-.\AK820.cmd setup
-.\AK820.cmd verify
-```
-
-`setup` installs the package's pinned `hidapi` dependency. The launcher uses
-the local environment automatically. `verify` checks the package offline and
-does not access USB. `.\AK820.cmd diagnose` lists matching USB interfaces
-without opening them.
-
-## Linux
-
-Install Python 3.10 or newer, `python3-venv`, a C compiler, Python development
-headers, and `libudev` development files. On Debian or Ubuntu, install
-`python3`, `python3-venv`, `python3-dev`, `build-essential`, and `libudev-dev`.
-Extract the verified `AK820-Linux-x86_64.tar.gz`, open `AK820-Python`, then run:
-
-```sh
-cd AK820-Python
-./AK820.sh setup
-./AK820.sh verify
-```
-
-`setup` creates a local environment and installs the pinned `hidapi`
-dependency. `verify` checks the package offline and does not access USB. The
-installer needs ordinary user access to the keyboard. If access is denied,
-`./AK820.sh udev --install` installs the supplied rules. Do not run the
-installer with `sudo`.
-
-## Prepare and install
-
-Before device access, close the OEM configurator, connect one supported
-keyboard, prepare alternate input, and provide stable power. The optional
-`prepare` command reads the OEM ROM and creates a personal recovery session
-without resetting, erasing, or writing the keyboard. Keep the complete session
-directory private. It does not replace the fresh backup made by `install`.
-
-The `install` command writes the image. It starts only from OEM firmware and
-asks for `y` before reading and saving a fresh full OEM ROM. It then prepares
-and displays the exact image. After selecting **Update**, make a fresh
-three-second hold of Esc and left Control to confirm that displayed image.
-The installer then unlocks the keyboard, enters its loader, writes once and
-verifies the image. Cancel before erase if the displayed identity or SHA256 is
-not the expected one. Prepare for the keyboard to stop responding during the
-operation.
-The installer checks the image readback and asks you to check keyboard typing afterward. Stop on any error. Do not retry,
-reset, restore, or use a loader recovery route blindly.
-
-Run the commands from `AK820-Python`:
-
-```powershell
-.\AK820.cmd prepare
-.\AK820.cmd install
-```
-
-On Linux, use `./AK820.sh prepare` and `./AK820.sh install`. Each command
-creates a separate session. The `install` command prints `Personal recovery
-session:` followed by the path to its `permanent-session` directory. Back up
-the entire parent directory privately, including `permanent-session` and the
-original OEM copy.
-
-## OEM recovery
-
-The recovery command requires the keyboard to already be in its loader. When
-the installed application still responds, use Vial Unlock and Bootloader to
-enter the loader. Replace `OEM_DIR` below with the path printed by `install`.
-It ends in `permanent-session` and contains `images.json`. Enclose the path in
-quotes if it contains spaces.
-
-```powershell
-.\AK820.cmd recover --session OEM_DIR
-```
-
-On Linux, use `./AK820.sh recover --session OEM_DIR`. The command does not send
-a reset to enter the loader. Recovery is not guaranteed if the application has
-failed. The command displays the exact OEM image and asks for typed `yes`
-before erase, write, and restart. Stop if the session, image, or device does
-not match the expected OEM recovery.
-
-## Settings backup and update
-
-Use an AK Configurator version that explicitly supports this beta and its catalog.
-The Python installer does not support live settings backup/export, restore, or settings transfer.
-Updating from earlier firmware resets keyboard settings. Keep the original OEM recovery files. Do not use the Python `backup`, `restore`, or `update` commands. See [settings backup and restore](SETTINGS-BACKUP.md).
-The same guide is in `docs/SETTINGS-BACKUP.md` in the extracted package.
+The [manual guide](MANUAL.md) covers the tagged sources, download and
+checksum checks, Python setup, optional backup, flashing and recovery on
+Windows and Linux x86-64. The [firmware release](https://github.com/dvino/ak820/releases/tag/v0.7.0-beta.2)
+contains `firmware-bundle.zip`, `SHA256SUMS` and three JSON catalogs for
+applications. There are no separate installers.

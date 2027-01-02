@@ -2,7 +2,7 @@
 
 # Module settings storage
 
-The 0.7.0-beta.1 source defines one `main` profile with all 17 modules. Its target
+The 0.7.0-beta.2 source defines one `main` profile with all 17 modules. Its target
 NVM schema is `0x082004`. NVM occupies `[0xd700, 0xef00)`, or 6 KiB. Journal
 pages begin at `0xef00` and `0xef40`. Addresses in the tables below are
 offsets from the start of NVM.
@@ -28,7 +28,7 @@ For all eight rows of Combo, Tap Dance and Key Override, the offset from the sta
 
 The QS record is 52 bytes. Its marker begins `51 53 04 2d ff`. Fields use
 little-endian encoding where applicable. CRC16-CCITT starts at `0xffff`,
-covers bytes 0–49 and is stored little-endian in bytes 50–51. The 0.7.0-beta.1
+covers bytes 0–49 and is stored little-endian in bytes 50–51. The 0.7.0-beta.2
 target requires this v4 record; blank, erased, older or malformed records are
 not treated as valid saved settings.
 
@@ -79,19 +79,21 @@ keycodes described in [Combos](COMBOS.md) and [Key Overrides](COMPACT-KEY-OVERRI
 An invalid or incomplete entry remains inactive. Refer to those guides for
 the user-facing input, output and timing limits.
 
-## Initialization and transfer limits
+## Initial settings
 
-Initial OEM conversion creates the 0.7.0-beta.1 target schema and a fresh QS v4
-record. It preserves the six keymap layers, encoder assignments, Combo
-entries and published macros as supported by the conversion path. This does
-not migrate saved settings from earlier AK820 firmware. Do not copy NVM from
-0.6.0 or another image into the 0.7.0-beta.1 target.
+The [manual flash command](MANUAL.md) and AK Configurator start with
+the defaults of the target image. This applies to first installation
+and to updates, including a reinstall of beta.2. The two built-in layers
+and their encoder directions come from the linked keymap and encoder
+tables. The other four layers start transparent. The 6 KiB area includes
+a new QS v4 record. Previous assignments, macros and lighting settings
+are not imported. The Direct palette lives in RAM.
 
-Live backup, export, restore and update with settings transfer are disabled.
-The offline settings tools accept only an exact schema04/v4 image identity;
-this check does not enable a live device operation. Volatile Direct RGB
-palette data is outside NVM. A storage error stops the operation without
-blind retry, reset or recovery. See [settings backup limits](SETTINGS-BACKUP.md).
+The old conversion routines in the packing tests exercise historical
+fixtures. They are separate from `factory_nvm`, which creates the defaults
+for installation. Do not copy NVM from another image. A report saved
+before updating is for [manual setup](SETTINGS-BACKUP.md).
 
-This page describes the 0.7.0-beta.1 source contract. It does not qualify a built
-image or establish physical storage behavior.
+An OEM copy is optional. It is needed only for restoring the original
+firmware. Stop on a storage error without retrying, resetting or
+restoring automatically.

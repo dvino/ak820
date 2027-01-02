@@ -55,12 +55,14 @@ can act again after that cancellation.
 
 ## Other features
 
-Leader accepts physical matrix keys only. Encoder and virtual Leader triggers
-are unsupported. Macro-generated keys, Repeat output and Combo output cannot
-start or select a Leader sequence. Prefix and selector keys bypass Combo,
-Repeat, Caps Word and One Shot processing. Any earlier buffered Combo input is
-resolved before the prefix starts. Existing tap-hold handling resolves a prior
-pending hold before admitting the prefix.
+A physical `QK_LEAD` key starts the sequence. A `QK_LEAD` action generated
+by Combo, Tap Dance, a Vial macro `EXT_TAP` or an encoder action can also start
+it. The selector must be a basic physical matrix key; an encoder turn,
+generated action, macro output or Repeat output cannot select a macro. Prefix
+and selector keys bypass Combo, Repeat, Caps Word and One Shot processing.
+Any earlier buffered Combo input is resolved before the prefix starts.
+Existing tap-hold handling resolves a prior pending hold before admitting the
+prefix.
 
 A queued One Shot modifier remains queued until the next ordinary consuming
 key. Leader controls do not consume it. Macro output follows the existing Vial

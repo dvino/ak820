@@ -1185,10 +1185,6 @@ class DirectBackupTests(unittest.TestCase):
                 '1'*64,'2'*64,'3'*64,direct_protocol=1, leader_default={'format': 'ak820-leader-default-1', 'milliseconds': 350})
 
 
-if __name__ == '__main__':
-    unittest.main()
-
-
 class V4ProductionGateTests(unittest.TestCase):
     def test_candidate_session_controls_and_rgb_sources(self):
         new = {'ihx_sha256': settings.EXPANDED_ACTIONS_IHX, 'features': ['dynamic-macros'],
@@ -1312,3 +1308,65 @@ class V4ProductionGateTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, 'neighboring bytes'):
                         api.set_extension(kind, index, value)
                     api.exchange.assert_called_once()
+
+class Beta2AdmissionTests(unittest.TestCase):
+    def test_exact_identity_physical_domains(self):
+        catalog = json.loads((settings.ROOT / 'tools/installer/settings-catalog.json').read_text())
+        image = catalog['profiles'][0]['settings_identity']
+        image['supported_keycodes'] = frozenset(image['supported_keycodes'])
+        beta1 = {**image, 'ihx_sha256': settings.EXPANDED_ACTIONS_IHX}
+        beta2 = {**image, 'ihx_sha256': settings.BETA2_ACTIONS_IHX}
+        added_encoder = set(range(0x7c50, 0x7c53)) | {0x7c58} | set(range(0x7e00, 0x7e03))
+        paired = (added_encoder | set(range(0x5280, 0x5286)) | set(range(0x52c0, 0x52c6)) |
+                  set(range(0x52e0, 0x52e6)) | set(range(0x7c10, 0x7c16)) | set(range(0x7c18, 0x7c1f)) |
+                  set(range(0x7c53, 0x7c58)) | set(range(0x7c5a, 0x7c5d)) | set(range(0x7c70, 0x7c73)) |
+                  {0x7c7b})
+        self.assertEqual(len(paired), 50)
+        backlight = set(range(0x7800, 0x7807))
+        for context in ('matrix', 'encoder', 'macro', 'macro-tap', 'macro-down', 'macro-up'):
+            for code in range(65536):
+                expected = (settings.image_keycode_supported(code, beta1, context=context) or
+                            code in backlight or 0x7020 <= code <= 0x7022 or (context == 'encoder' and code in added_encoder) or
+                            (context == 'macro-tap' and code in paired))
+                self.assertEqual(settings.image_keycode_supported(code, beta2, context=context), expected, (context, hex(code)))
+            for code in (0x701e, 0x701f, 0x7023):
+                self.assertFalse(settings.image_keycode_supported(code, beta2, context=context))
+            for code in range(0x7020, 0x7023):
+                self.assertFalse(settings.image_keycode_supported(code, beta1, context=context))
+        self.assertFalse(settings.image_keycode_supported(0x7c58, {**beta2, 'features': []}, context='encoder'))
+        self.assertFalse(settings.image_keycode_supported(0x7800, {**beta2, 'ihx_sha256': 'b' * 64}))
+
+    def test_generated_and_override_domains_are_identity_scoped(self):
+        b1 = {'ihx_sha256': settings.EXPANDED_ACTIONS_IHX}
+        b2 = {'ihx_sha256': settings.BETA2_ACTIONS_IHX}
+        old = {'ihx_sha256': 'b' * 64}
+        for code in range(65536):
+            if settings.extensions.generated_output_valid(code) and not settings.extensions.beta1_generated_output_valid(code):
+                combo = {'entries_hex': [struct.pack('<5H', 4, 5, 0, 0, code).hex()]}
+                data = {'tap_dance': [struct.pack('<5H', code, 0, 0, 0, 0).hex()], 'key_overrides': [], 'alt_repeat_keys': []}
+                settings._validate_combo_actions(combo, b2)
+                settings._validate_extension_actions(data, b2)
+                with self.assertRaises(ValueError): settings._validate_combo_actions(combo, b1)
+                with self.assertRaises(ValueError): settings._validate_extension_actions(data, b1)
+        for trigger, replacement in ((0xa5, 4), (0xcd, 4), (4, 0x1a5), (4, 0x1cd)):
+            raw = struct.pack('<HHHBBBB', trigger, replacement, 1, 0, 0, 0, 0)
+            settings.extensions.validate_entry('key_overrides', raw)
+            data = {'tap_dance': [], 'key_overrides': [raw.hex()], 'alt_repeat_keys': []}
+            settings._validate_extension_actions(data, b2)
+            for image in (b1, old):
+                with self.assertRaises(ValueError): settings._validate_extension_actions(data, image)
+
+    def test_profile_identity_and_live_guard(self):
+        profile = synthetic_profile()
+        image = next(iter(profile['compatible_images'].values()))
+        image['ihx_sha256'] = settings.BETA2_ACTIONS_IHX
+        profile['ihx_sha256'] = settings.BETA2_ACTIONS_IHX
+        profile['compatible_images'] = {settings.BETA2_ACTIONS_IHX: image}
+        settings._profile_images(profile)
+        with patch.object(settings, '_profile_images', return_value=profile['compatible_images']):
+            with self.assertRaisesRegex(ValueError, 'qualification'):
+                settings._require_live_settings_qualified(profile)
+
+
+if __name__ == '__main__':
+    unittest.main()

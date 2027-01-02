@@ -6,9 +6,15 @@ Use a compatible Vial client with this firmware. Close the OEM configurator
 before connecting. The old `AK820-Vial-v2` OEM adapter uses a different protocol
 and is not the configuration interface for this QMK/Vial firmware.
 
-Stable release 0.6.0 uses the single `main` profile with all 17 modules and settings record v4. Beta release v0.7.0-beta.1 also uses `main` with all 17 modules, as a clean reset. It does not migrate settings from 0.6.0 or earlier beta builds. Configure it using a compatible Vial client. See [settings backup and restore](SETTINGS-BACKUP.md).
+Stable release 0.6.0 remains the stable release. Beta v0.7.0-beta.2 uses the
+single `main` profile with all 17 modules and settings record v4. It resets
+settings and does not migrate them from 0.6.0 or earlier beta builds. Configure
+it with a compatible Vial client. There is no standalone platform installer.
+AK Configurator handles first installation and updates for compatible existing
+Vial firmware; an OEM backup file is optional. See
+[settings backup and restore](SETTINGS-BACKUP.md).
 
-Select a key in Vial's keyboard picture and choose an action. Vial sends keymap and lighting changes to the keyboard as you make them. Keep the personal OEM recovery copy even if you have a Vial layout file.
+Select a key in Vial's keyboard picture and choose an action. Vial sends keymap and lighting changes to the keyboard as you make them. OEM recovery data and a Vial layout file serve different purposes; see [settings backup and restore](SETTINGS-BACKUP.md).
 
 ## Numeric commands in classic Vial
 
@@ -21,8 +27,14 @@ toggles One Shot. Vial displays the numeric code when it reads the layout.
 | One Shot on, off, toggle | `0x7C5A`, `0x7C5B`, `0x7C5C` |
 | Key Override toggle, on, off | `0x7C5D`, `0x7C5E`, `0x7C5F` |
 | Tapping Term print, increase, decrease | `0x7C70`, `0x7C71`, `0x7C72` |
+| Escape/Caps Lock swap, normal, toggle | `0x7020`, `0x7021`, `0x7022` |
 
 These commands work on physical keys and as Combo or Tap Dance outputs.
+Escape/Caps Lock commands can also be assigned to either encoder direction or
+used in macro Tap and Down actions. Macro Up only releases a key and does not
+run these commands. See [GUI controls](GUI-CONTROL.md#escapecaps-lock-swap).
+Key Override rows can match keyboard, system, consumer and Mouse Keys trigger
+codes. See [Key Overrides](COMPACT-KEY-OVERRIDES.md) for rule limits.
 The [four AK820 settings](QMK-SETTINGS.md) are outside the classic Vial
 QMK Settings form and Vial layout files.
 
@@ -57,19 +69,21 @@ behavior](TAP-HOLD.md) for timing and related actions.
 
 ### Tri Layer
 
-Layer 3 activates when both configured layer keys are held.
+Assign `TL_LOWR` and `TL_UPPR` to hold layers 1 and 2. When both layers
+are active, layer 3 also becomes active. For example, place configuration
+actions on layer 3 and hold the two keys together to use them.
 
-Assign `TL_LOWR` and `TL_UPPR` to two keys. They hold layers 1 and 2; when both
-are held, the firmware also activates layer 3. Releasing either key removes
-its layer and derived layer 3. For example, place configuration actions on
-layer 3 and use the two keys together to reach it. The lower and upper target
-layers are fixed to 1 and 2 in this build.
+Releasing a key ends that key's hold. Another hold, a toggle or the default
+layer can keep its layer active. Tri Layer continues to supply layer 3 as
+long as both layers 1 and 2 are active.
+
+### Encoder
 
 Set the two turn directions and the push switch separately on each layer.
 The built-in layout raises the volume clockwise and lowers it counterclockwise
 on layer 0. On layer 1 (Fn), clockwise is fast forward and counterclockwise
-is rewind. Import keeps explicit assignments from a supported OEM Fn table.
-A missing direction takes its own built-in action.
+is rewind. Installation starts with these defaults, regardless of earlier
+encoder assignments.
 
 ## Key actions
 
@@ -114,21 +128,23 @@ underscore. Other ordinary keys that are not letters or listed word characters
 end it. The mode also ends after five seconds without a key press. For example, type `user_name7` with
 Caps Word on, then press Space to turn the mode off as the next word begins.
 
-New settings default to Russian. The saved Caps Word language is an AK820-specific
-setting and is not shown or transferred by classic Vial QMK Settings. Use keycodes
-`0x7e00`, `0x7e01` or `0x7e02` to select English, select Russian or toggle the
-language for the current session. The firmware cannot detect or switch the host
-keyboard layout. Russian rules
-add `х`, `ъ`, `ж`, `э`, `б`, `ю` and `ё` on `LBRC`, `RBRC`, `SCLN`, `QUOT`,
-`COMM`, `DOT` and `GRV`. These seven key positions act as letters for Caps Word;
-their punctuation output still follows the computer's layout. The firmware does
-not change that layout. Minus becomes underscore in both rulesets. Changing the language ends active Caps Word only when the
-selection differs; it also removes temporary Shift. Re-selecting the current
-language preserves the active word and its timer. The language selectors
-`0x7e00`, `0x7e01` and `0x7e02` choose English, choose Russian and toggle the
-selection for the session; they do not output OS layout changes. The indicator
-light mode is not a language indicator. Language selection preserves queued One
-Shot modifiers and held-action ownership.
+New settings default to Russian. The saved Caps Word language is an AK820
+setting and is not shown in classic Vial QMK Settings. Assign `0x7e00`,
+`0x7e01` or `0x7e02` to select English, select Russian or toggle the local
+selection for the session. With language sync enabled, AK Configurator can
+supply the active English or Russian layout even during a word.
+The local choice takes effect again when the application releases
+control or three seconds pass without an update. This works independently
+of the OS light. It preserves saved settings, queued One Shot modifiers
+and held actions. The keyboard does not change the computer's layout.
+See [C, W and OS indicators](INDICATORS.md).
+
+Russian rules add `х`, `ъ`, `ж`, `э`, `б`, `ю` and `ё` on `LBRC`, `RBRC`,
+`SCLN`, `QUOT`, `COMM`, `DOT` and `GRV`. These positions act as letters for
+Caps Word; punctuation output still follows the computer's layout. Minus
+becomes underscore in both rule sets. Changing the local language ends active
+Caps Word only when the selection differs and removes temporary Shift.
+Selecting the current language preserves the active word and timer.
 
 ## Repeat and Alt Repeat
 
@@ -186,11 +202,13 @@ Assign `SC_LSPO` for left Shift with `(` on tap, `SC_RSPC` for right Shift with
 for left or right Control with parentheses, and `SC_LAPO` or `SC_RAPC` for left
 or right Alt with parentheses. Parentheses use
 Shift+9 and Shift+0; the resulting characters depend on the host layout. These
-actions use the configurable 200 ms Tapping Term by default and select hold
-as soon as another key is pressed. They are not the full QMK Space Cadet
-engine. Space Cadet keycodes
-cannot be used as Combo inputs. See [Build profiles](BUILD-PROFILES.md) for
-tested limits.
+actions use the configurable 200 ms Tapping Term by default. A press followed
+by release within the term sends the selected tap; an interruption by another
+key selects hold. The beta.2 main image supports all seven codes
+`0x7C18`–`0x7C1E` as generated Combo and Tap Dance outputs, including their
+press and release behavior. Combo inputs remain limited to supported basic
+keyboard, system, media and Mouse Keys codes. This is not the full QMK Space
+Cadet engine. See [Build profiles](BUILD-PROFILES.md) for limits.
 
 ### NKRO control
 
@@ -207,7 +225,8 @@ Tap a modifier key once, then tap a key to apply it to that keystroke.
 Assign an `OSM(...)` action to a physical matrix key or either encoder direction,
 tap and release it, then press a consuming matrix key or turn the encoder. The
 queued modifier remains active through the consuming action's release. Several
-queued OSM modifier sets combine. If another OSM is pressed while a consuming
+queued OSM modifier sets combine. Paired OSM tap actions can arm or lock the
+one-shot state, which times out if unused. If another OSM is pressed while a consuming
 action is still held, it acts as a held modifier only and does not queue another
 set. Matrix keys and both encoder directions can set or consume One Shot.
 `OSL(layer)` is also supported for a one-shot layer. A tap selects the layer for
@@ -220,11 +239,10 @@ choice is saved across restart. Disabling clears queued or locked One Shot
 state, while modifiers or layers already consumed by a held action remain until
 that action is released.
 
-Virtually injected OSM events do not arm the One Shot queue. They retain the
-ordinary held-modifier fallback: macro down/up holds and releases the modifier;
-a macro tap does not leave it queued for the next key. QSID 6 sets the saved timeout from 0
-to 60,000 ms; zero means unlimited. The timer starts or refreshes when an unused
-OSM key is released.
+Macro key-down/key-up commands hold and release OSM as an ordinary modifier.
+They do not arm or lock the One Shot queue. A macro tap uses the paired OSM tap
+behavior. QSID 6 sets the saved timeout from 0 to 60,000 ms; zero disables the
+timeout. The timer starts or refreshes when an unused OSM key is released.
 
 ## Combos
 
@@ -232,15 +250,16 @@ Configure up to eight combinations, each with two to four input keys.
 
 `CM_ON`, `CM_OFF` and `CM_TOGG` control Combos for the session from physical
 keys; they start enabled after restart. Changing the actual state sends a
-buffered key first, then clears held actions across the keyboard. Release held
-keys before pressing again. The saved slots do not change.
+buffered key first, then clears pressed keys and any remaining macro playback.
+Release held keys before pressing again. The saved slots do not change.
 
 When all distinct inputs are pressed within the selected interval, the slot
 sends its configured output instead of the input keys. The interval defaults to
 40 ms; QSID 2 sets it from 0 to 10,000 ms. The first key may be delayed while
-the firmware checks for its partners. Inputs may be keyboard, system, media or Mouse Keys codes.
-Outputs can be ordinary or modified keys, supported consumer keys or Caps Word
-toggle. For exact limits and examples, see [Combos](COMBOS.md).
+the firmware checks for its partners. Inputs may be supported keyboard, system,
+media or Mouse Keys codes. Outputs include ordinary and modified keys,
+supported controls, generated gesture actions and Caps Word toggle. For exact
+limits and examples, see [Combos](COMBOS.md).
 Modifiers, layer actions, macros, encoder events and other special actions
 cannot be inputs.
 
@@ -255,13 +274,21 @@ Macros can include key taps, held key-down/key-up commands, delays and text.
 Text is limited to ASCII bytes; Unicode text is not supported. For example, a
 Ctrl+C macro presses Ctrl, presses C, releases C, then releases Ctrl. Include
 a release for each key-down that should not remain held. The 4096-byte limit is
-shared by all slots, so long scripts leave less space for the others. See [Settings backup and restore](SETTINGS-BACKUP.md)
-before replacing firmware or moving a layout.
+shared by all slots, so long scripts leave less space for the others. For
+optional OEM recovery and settings reports, see
+[Settings backup and restore](SETTINGS-BACKUP.md).
 
-The current source adds a macro-on-tap, layer-on-hold action for
-physical matrix keys. Enter its AK820 keycode in an editor that accepts numeric
-values; see [Tap and hold](TAP-HOLD.md#macro-on-tap-layer-on-hold) for the
-formula, example and limits. Earlier firmware does not support this action.
+The beta.2 main image supports macro-on-tap, layer-on-hold on physical matrix
+keys. Enter its AK820 keycode in an editor that accepts numeric values; see
+[Tap and hold](TAP-HOLD.md#macro-on-tap-layer-on-hold) for the formula, example
+and limits.
+
+Macro `EXT_TAP` supports the 50 extended controls beyond the backlight keys
+and every action supported on an encoder, except Tap Dance codes `0x5700`–
+`0x5707`. Ordinary Mod-Tap and Layer-Tap codes contribute only their low-byte
+tap key. Space Cadet macro taps send the selected fixed chord (Shift+9,
+Shift+0 or Enter). Record, stop and play controls ignore busy playback and do
+not record themselves. Leader cannot start while it is running or pending.
 
 ## Caps and layer indicators
 
@@ -287,26 +314,56 @@ Release both keys after the unlock. Lock Vial again when finished configuring.
 
 ## Lighting
 
-Use the keyboard’s built-in RGB lighting effects.
-Adjust supported RGB settings through VialRGB; changes apply in RAM.
+In Vial, select solid color, breathing, color cycle, horizontal color cycle,
+VialRGB Direct or Solid Reactive Simple. Color, brightness and speed are
+global settings. Brightness is limited to 160.
 
-Supported modes are solid color, breathing, color cycle, horizontal color
-cycle, VialRGB Direct and Solid Reactive Simple. Use Vial's lighting controls
-or assign the available RGB keycodes to keys. Brightness, color and speed are
-global settings. Direct uses an 82-entry HSV8 palette in RAM. Its protocol can
-read a coherent snapshot and apply a complete frame; it does not enable or
-select RGB mode, and the palette is lost when the keyboard restarts. See the
-[Direct palette guide](DIRECT.md) for host API and restore details. Global
-lighting settings are saved separately.
+- `BL_ON`, `BL_OFF` and `BL_TOGG` turn lighting on, off or toggle it.
+- `BL_DOWN` and `BL_UP` adjust brightness in steps of 16.
+- `BL_STEP` cycles through all six modes, including Direct.
+- `BL_BRTG` switches breathing to solid color and any other mode to breathing.
 
-In Solid Reactive Simple, pressing a key lights its LED and starts that LED's
-fade. Each press fades independently; holding the key does not keep it lit, and
-releasing the key does not shorten the fade. It does not create a wave across
-the keyboard. Changing modes, turning lighting off, suspending the keyboard or
-reloading settings clears the previous presses. The speed setting selects one
-of four fade times: 0–63 is 2048 ms, 64–127 is 1024 ms, 128–191 is 512 ms, and
-192–255 is 256 ms. A lighting option displayed by Vial does not by itself
-mean that the firmware supports it.
+Each of these controls acts once on press. Holding it does not repeat the action.
+
+### Highlight active layers
+
+With a built-in effect, hold Fn or activate another upper layer. The keyboard
+shows the current assignments without a computer. For each key it checks
+active layers from 5 down to 1, including the default layer. `KC_TRNS` lets
+the next active layer decide the color. For example, if layer 3 is transparent
+and layer 1 assigns volume up, the key is cyan.
+
+| First assignment found | Light |
+| --- | --- |
+| System or media action, `0x00A5–0x00C2` | Cyan |
+| Lighting control, `0x7800–0x7806` or `0x7820–0x7834` | Magenta |
+| Disabled key, `KC_NO` | Off |
+| Other assignment | White |
+| All active upper layers are transparent | White at one eighth brightness |
+
+Turning off key lighting or suspending USB hides the hints. The Vial unlock
+animation takes priority. The separate [C, W and OS lights](INDICATORS.md)
+continue to indicate status.
+
+### Direct
+
+In Direct mode the computer chooses all 82 colors. A compatible application can
+read the active layers and update the palette itself. Without those updates the
+stored colors stay the same when layers change. The palette lives in RAM and
+is lost on restart. See [Direct palette](DIRECT.md) for the controls and protocol.
+
+### Solid Reactive Simple
+
+Press a key to light its LED. Each LED fades independently. Holding or
+releasing the key does not change the fade time. Switching modes, turning
+off the lights, suspending USB or reloading settings clears the effect.
+
+| Speed | Fade time |
+| --- | ---: |
+| 0–63 | 2,048 ms |
+| 64–127 | 1,024 ms |
+| 128–191 | 512 ms |
+| 192–255 | 256 ms |
 
 ## Limits
 

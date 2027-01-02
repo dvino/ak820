@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Authorize a verified beta.1 catalog payload."""
+"""Authorize a verified beta.2 catalog payload."""
 from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 from pathlib import Path
 import re
+import shutil
 import tempfile
 import sys
 import zipfile
@@ -14,8 +16,9 @@ import zipfile
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'qmk-8051-ak820' / 'util'))
 from ak820_profiles import RELEASE_PROFILES as PROFILES
 
-TARGET_TAG = 'v0.7.0-beta.1'
-ARCHIVE = 'AK820-Beta0701-Catalog.zip'
+TARGET_TAG = 'v0.7.0-beta.2'
+ARCHIVE = 'AK820-Beta0702-Catalog.zip'
+METADATA = ('release-catalog.json', 'capability-catalog.json', 'release-manifest.json', 'firmware-matrix.json')
 
 
 def canonical(value: object) -> bytes:
@@ -34,7 +37,7 @@ def file_records(payload: dict[str, bytes]) -> dict[str, dict[str, object]]:
 
 def promote(directory: Path, tag: str = TARGET_TAG) -> str:
     if tag != TARGET_TAG:
-        raise ValueError('Only the exact beta.1 catalog may authorize flashing')
+        raise ValueError('Only the exact beta.2 catalog may authorize flashing')
     source_tag = tag
     archive_path = directory / ARCHIVE
     if archive_path.is_symlink() or not archive_path.is_file():
@@ -50,7 +53,7 @@ def promote(directory: Path, tag: str = TARGET_TAG) -> str:
     matrix = json.loads(payload['firmware-matrix.json'])
     capabilities = json.loads(payload['capability-catalog.json'])
     manifest = json.loads(payload['release-manifest.json'])
-    for name in ('release-catalog.json', 'capability-catalog.json', 'release-manifest.json'):
+    for name in METADATA:
         path = directory / name
         if path.is_symlink() or not path.is_file() or path.read_bytes() != payload[name]:
             raise ValueError('Standalone metadata differs from its catalog archive: ' + name)
@@ -87,7 +90,7 @@ def promote(directory: Path, tag: str = TARGET_TAG) -> str:
             raise ValueError('Missing exact image identity: ' + profile)
         if (row.get('configuration', {}).get('nvm_schema') != 0x082004
                 or identity.get('nvm_schema') != 0x082004):
-            raise ValueError('Beta.1 requires schema 04: ' + profile)
+            raise ValueError('Beta.2 requires schema 04: ' + profile)
         ihx = payload.get(f'profiles/{profile}/firmware/application.ihx')
         if ihx is None or sha(ihx) != identity.get('ihx_sha256'):
             raise ValueError('IHX does not match matrix identity: ' + profile)
@@ -164,13 +167,66 @@ def promote(directory: Path, tag: str = TARGET_TAG) -> str:
     return sha(archive_path.read_bytes())
 
 
+def stage_public(directory: Path, bundle: Path, output: Path, tag: str) -> None:
+    """Publish only the checked firmware, its three companion catalogs and sums."""
+    if bundle.is_symlink() or not bundle.is_file() or bundle.name != 'firmware-bundle.zip':
+        raise ValueError('Expected the CI firmware bundle')
+    public = {name: (directory / name).read_bytes() for name in
+              ('firmware-matrix.json', 'capability-catalog.json', 'release-catalog.json')}
+    catalog = json.loads(public['release-catalog.json'])
+    if (tag != TARGET_TAG or catalog.get('tag') != tag or catalog.get('default_profile') != 'main'
+            or catalog.get('installable_profiles') != ['main'] or catalog.get('release_approved') is not True
+            or catalog.get('flashing_authorized') is not True or catalog.get('hardware_validated') is not False
+            or catalog.get('settings_writes_authorized') is not False):
+        raise ValueError('The public release requires the approved Main catalog')
+    assets = catalog['assets']
+    for name in ('firmware-matrix.json', 'capability-catalog.json'):
+        if (directory / name).is_symlink() or file_records({name: public[name]})[name] != assets.get(name):
+            raise ValueError('Standalone firmware metadata does not match approval: ' + name)
+    expected = {name: row for name, row in assets.items() if name.startswith('profiles/')}
+    public[bundle.name] = bundle.read_bytes()
+    with zipfile.ZipFile(io.BytesIO(public[bundle.name])) as archive:
+        members = archive.namelist()
+        if (len(members) != len(expected) or set(members) != set(expected)
+                or 'profiles/main/firmware/application.ihx' not in members
+                or any(not name.startswith('profiles/main/') for name in members)):
+            raise ValueError('Unexpected public firmware file set')
+        for entry in archive.infolist():
+            row = expected[entry.filename]
+            if entry.file_size != row['size'] or sha(archive.read(entry)) != row['sha256']:
+                raise ValueError('Firmware bundle differs from the approved catalog: ' + entry.filename)
+    checksums = ''.join(f'{sha(data)}  {name}\n' for name, data in sorted(public.items()))
+    if output.exists() or output.is_symlink():
+        raise ValueError('Public firmware output must be new')
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=output.parent) as temp:
+        staging = Path(temp) / 'published'
+        staging.mkdir()
+        for name, data in public.items():
+            (staging / name).write_bytes(data)
+        (staging / 'SHA256SUMS').write_bytes(checksums.encode('ascii'))
+        staging.rename(output)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--catalog-dir', required=True, type=Path)
     parser.add_argument('--tag', required=True)
+    parser.add_argument('--bundle', required=True, type=Path)
+    parser.add_argument('--output', required=True, type=Path)
     args = parser.parse_args()
-    print(json.dumps({'tag': args.tag, 'archive_sha256': promote(args.catalog_dir, args.tag)},
-                     sort_keys=True))
+    # Both the rehearsal and the tag job start with the same unapproved inputs.
+    # Keep their checksums valid even if staging the public files fails.
+    with tempfile.TemporaryDirectory() as tmp:
+        working = Path(tmp)
+        for name in (ARCHIVE, *METADATA):
+            source = args.catalog_dir / name
+            if source.is_symlink() or not source.is_file():
+                raise ValueError('Expected a regular catalog input: ' + name)
+            shutil.copyfile(source, working / name, follow_symlinks=False)
+        digest = promote(working, args.tag)
+        stage_public(working, args.bundle, args.output, args.tag)
+    print(json.dumps({'tag': args.tag, 'archive_sha256': digest}, sort_keys=True))
     return 0
 
 

@@ -2,6 +2,10 @@
 
 # Source audit and plan, 2026-12-26
 
+This is the historical audit and work plan from 2026-12-26. Its findings and
+planned steps describe that review, not the current beta.2 state. Current image
+measurements are in [Compression results](MAXIMUM-FUNCTIONALITY-STATUS.md).
+
 The starting revision was `61fc8c5a`. The catalog in the verified beta.5 ZIP
 matches the tracked settings catalog byte for byte. Its SHA256 is
 `83864a0276fb4892253f1897c95fafbd4a750ada211a6aa868b09d083d9e2a41`.
@@ -32,7 +36,7 @@ interfaces. Historical evidence and vendored sources were inventoried.
 | Host writes | An explicitly empty verification tuple, intended for doubles, is also accepted without an injected application. | Reject that combination before selecting a device. |
 | Build checks | Two test files outside the CI lint list have a missing type import and an implicit first-loop initialization. The beta.5 transition checks select beta.4.1. | Expand lint coverage. Admit only current exact images. Test missing and duplicate sources, changed manifests and wrong version tags. |
 
-## Work plan
+## Work plan recorded on 2026-12-26
 
 1. Reproduce storage, reset, USB and compiler defects. Add failure cases before
    changing the implementation. Keep the installation checks in place.

@@ -10,6 +10,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'util'))
+from ak820_main_asm import MAIN_INPUTS
 from ak820_build_inputs import FORMAT, collect_inputs, dependency_paths, input_snapshot, validate_inputs
 
 
@@ -34,8 +35,8 @@ class BuildInputTests(unittest.TestCase):
             'util/ak820_capture_compile.py': '', 'util/ak820_pointer_compile_policy.py': '',
             'util/ak820_pointer_compile_environment.py': '', 'util/ak820_profiles_compile_policy.py': '',
             'util/ak820_outline_audit.py': '', 'util/ak820_profiles.py': '',
-            'util/ak820_main_layout.py': '', 'util/ak820_storage_recipe.json': '{}',
-            'util/ak820_register_recipe.json': '{}', 'util/ak820_shortcalls.py': '', 'util/ak820_linked_inventory.py': '',
+            **{'util/' + name: '' for name in MAIN_INPUTS},
+            'util/ak820_shortcalls.py': '', 'util/ak820_linked_inventory.py': '',
             'quantum/effects.inc': 'EFFECT(test)\n',
         }.items():
             path = self.source / name
@@ -67,6 +68,8 @@ class BuildInputTests(unittest.TestCase):
     def test_constant_only_header_and_inc_and_toolchain_are_bound(self):
         report = self.report()
         names = {(item['origin'], item['path']) for item in report['sources']}
+        for name in MAIN_INPUTS:
+            self.assertIn(('source', 'util/' + name), names)
         for item in (('source', 'constants.h'), ('source', 'quantum/effects.inc'),
                      ('source', 'util/ak820_main_layout.py'), ('source', 'util/ak820_storage_recipe.json'),
                      ('source', 'util/ak820_register_recipe.json'), ('source', 'util/ak820_outline_audit.py'), ('source', 'util/ak820_capture_compile.py'),

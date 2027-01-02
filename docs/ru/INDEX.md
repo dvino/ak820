@@ -9,6 +9,7 @@ English source of truth: [Documentation](../INDEX.md).
 | Задача | Руководство |
 | --- | --- |
 | Установка, копия и восстановление | [Установка](INSTALL.md) |
+| Сохранить заводскую прошивку или установить Main без AK Configurator | [Установка вручную](MANUAL.md) |
 | Клавиши, слои, энкодер и RGB | [Настройка](CONFIGURATION.md) |
 | Настроить комбинации из двух–четырёх клавиш | [Combo](COMBOS.md) |
 | Caps Word, Repeat, Grave Escape и Tri Layer | [Действия клавиш](CONFIGURATION.md) |

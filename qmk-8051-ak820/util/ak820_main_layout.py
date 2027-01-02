@@ -10,7 +10,7 @@ def registers(tree):
     The auxiliary compiler is needed to regenerate, never to consume the
     recipe. Keep the three interrupt modules on the pinned stock compiler.
     """
-    recipe = json.loads(Path(__file__).with_name('ak820_register_recipe.json').read_text())
+    recipe = json.loads(Path(__file__).with_name('ak820_register_recipe.json').read_bytes())
     for module, row in recipe.items():
         path = tree / module
         if (module in ('ak820_board.asm', 'ak820_timer.asm', 'protocol/ch555/usb_ak820.asm')
@@ -36,7 +36,9 @@ def snapshot(tree):
     result = {}
     for path in sorted(tree.rglob('*.asm')):
         name = path.relative_to(tree).as_posix()
-        if name.startswith('.build/') and name.endswith('/src/default_keyboard.asm'):
+        if path.name == 'default_keyboard.asm':
+            if not name.endswith('/obj_ajazz_ak820_vial/src/default_keyboard.asm'):
+                raise ValueError('Unexpected generated keyboard module')
             name = 'generated/default_keyboard.asm'
         if name in result:
             raise ValueError('Duplicate assembly module ' + name)
@@ -47,7 +49,7 @@ def snapshot(tree):
 def storage(source, target):
     """Overlay proven foreground temporaries and keep page-local USB/RGB buffers."""
     import ak820_shortcalls as short
-    plan = json.loads(Path(__file__).with_name('ak820_storage_recipe.json').read_text())
+    plan = json.loads(Path(__file__).with_name('ak820_storage_recipe.json').read_bytes())
     if snapshot(source) != plan['assembly']:
         raise ValueError('Recheck foreground lifetimes for changed assembler output')
     short.write_tree(source, target, [])
@@ -57,7 +59,7 @@ def storage(source, target):
         if name not in plan['assembly']:
             raise ValueError('Unexpected XDATA module ' + name)
         if name not in modules:
-            modules[name] = (target / name).read_text().splitlines(keepends=True)
+            modules[name] = (target / name).read_bytes().decode('utf-8').splitlines(keepends=True)
         lines = modules[name]
         i = line - 1
         if (lines[i].strip() not in (label + ':', label + '::')
@@ -78,7 +80,7 @@ def storage(source, target):
         if offset is None:
             rgb.extend([label + '::\n', f'\t.ds {size}\n'])
     usb = 'protocol/ch555/usb_ak820.asm'
-    lines = (target / usb).read_text().splitlines(keepends=True)
+    lines = (target / usb).read_bytes().decode('utf-8').splitlines(keepends=True)
     first, start = plan['usb']
     if (lines[start].strip() != '_raw_buffer::' or lines[start+2].strip() != '_input_snapshot:'
             or usb in modules):
@@ -86,4 +88,4 @@ def storage(source, target):
     lines[first:start+4] = lines[start:start+4] + lines[first:start]
     modules[usb] = lines
     for name, lines in modules.items():
-        (target / name).write_text(''.join(lines))
+        (target / name).write_bytes(''.join(lines).encode('utf-8'))

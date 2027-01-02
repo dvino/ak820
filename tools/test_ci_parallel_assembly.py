@@ -41,8 +41,9 @@ class ParallelAssemblyTests(unittest.TestCase):
     def test_main_layout_requires_cross_module_proof_and_exact_recipes(self):
         layout = wrapper.configured.main_layout_hashes()
         self.report.update(tail_share_xmod={}, main_layout=layout)
-        self.assertEqual(set(layout), {'ak820_main_layout.py', 'ak820_register_recipe.json',
-                                       'ak820_storage_recipe.json'})
+        from ak820_main_asm import MAIN_INPUTS
+        self.assertEqual(set(layout), set(MAIN_INPUTS))
+        self.assertEqual(len(layout), 41)
         valid = entry()
         valid[1]['reports'].update(tail_share_xmod='d' * 64, main_layout=layout.copy())
         wrapper._accept(self.key, (self.key, valid))
@@ -60,6 +61,8 @@ class ParallelAssemblyTests(unittest.TestCase):
             {'tail_share_xmod': 'd' * 64, 'main_layout': {**layout, 'extra': 'a' * 64}},
         ]
         for name in layout:
+            failures.append({'tail_share_xmod': 'd' * 64,
+                             'main_layout': {k: v for k, v in layout.items() if k != name}})
             failures.append({'tail_share_xmod': 'd' * 64,
                              'main_layout': {**layout, name: '0' * 64}})
         for change in failures:

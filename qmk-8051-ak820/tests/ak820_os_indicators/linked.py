@@ -9,6 +9,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 spec=importlib.util.spec_from_file_location('os_unlock',ROOT/'tests/ak820_unlock/run.py')
@@ -177,11 +178,22 @@ def cases(fw):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--build-dir',required=True,type=Path);p.add_argument('--s51',required=True,type=Path)
-    p.add_argument('--output-dir',required=True,type=Path);args=p.parse_args()
+    p.add_argument('--output-dir',required=True,type=Path)
+    p.add_argument('--caps-word-sync', action='store_true')
+    args=p.parse_args()
     fw=emitted.Firmware(args.build_dir.resolve(),args.s51.resolve(),args.output_dir.resolve())
     result={'linked_image_sha256':hashlib.sha256(fw.image.read_bytes()).hexdigest(),
             'level':'uCsim C52 production instructions; simulated timer/USB registers, no hardware validation',
             'tests':list(cases(fw)),'hardware_validated':False}
+    if args.caps_word_sync:
+        import caps_sync
+        import lease_v2
+        for module, count in ((lease_v2, 14), (caps_sync, 66)):
+            cases_v2 = list(module.cases(fw, sys.modules[__name__]))
+            if len(cases_v2) != count:
+                raise ValueError('Incomplete ' + module.__name__ + ' cases')
+            result['tests'].extend(cases_v2)
+            result[module.__name__ + '_cases'] = count
     result['pass']=all(t['pass'] for t in result['tests'])
     (fw.output/'results.json').write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps(result,indent=2));raise SystemExit(0 if result['pass'] else 1)

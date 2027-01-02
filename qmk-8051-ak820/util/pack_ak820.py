@@ -208,8 +208,6 @@ def validate_native(live, stock=None, native=None):
         raise ValueError('Unsupported native application: expected known factory or Fn-layer OEM code')
     if live[0x27C0:0x27C4] != bytes.fromhex('aa5533cc'):
         raise ValueError('OEM boot marker is missing')
-    if live[0xA040] != 0:
-        raise ValueError('Select native profile 0 before migration')
     if stock is not None:
         if stock != live:
             validate_native(stock)
@@ -306,7 +304,7 @@ def nvm_for_target(nvm, source_build_id, *, target_build_id, code, map_bytes):
 
 
 def initial_nvm_for_target(nvm, *, target_build_id, code, map_bytes):
-    """Convert only the fresh schema02 intermediate produced by migrate(OEM)."""
+    """Convert a fresh layout, either factory defaults or a legacy OEM import."""
     if target_build_id != EXTENSION_BUILD_ID:
         raise ValueError('Unsupported initial target')
     validate_nvm(nvm, BUILD_ID)
@@ -332,8 +330,24 @@ def migrate_vial_nvm(nvm, source_build_id, *, target_build_id=BUILD_ID, default_
     return bytes(nvm), {'mode': 'byte_exact_nvm_copy', 'target_build_id': target_build_id}
 
 
+def factory_nvm(code, map_bytes):
+    """Materialize the default layout from this image, with no imported user data."""
+    symbols = parse_symbols_bytes(map_bytes)
+    nvm = empty_nvm()
+    nvm[24:32] = bytes((5, 0, 255, 80, 96, 255, 0, 0))
+    keys = factory_keymaps(code, symbols)
+    encoders = code_bytes(code, symbols['_encoder_map'], 8)
+    # Both tables store CW then CCW. Only the byte order changes.
+    struct.pack_into('>256H', nvm, KEYMAP_ADDR, *struct.unpack('<256H', keys))
+    struct.pack_into('>4H', nvm, ENCODER_ADDR, *struct.unpack('<4H', encoders))
+    return initial_nvm_for_target(nvm, target_build_id=EXTENSION_BUILD_ID,
+                                  code=code, map_bytes=map_bytes)[0]
+
+
 def migrate(live,data,symbols):
     factory = validate_native(live) == 'factory'
+    if live[0xA040] != 0:
+        raise ValueError('Select native profile 0 before migration')
     # EEPROM keycodes are big endian, compiled uint16_t constants little endian.
     keys=struct.unpack('<256H',factory_keymaps(data,symbols))
     encoders=struct.unpack('<4H',code_bytes(data,symbols['_encoder_map'],8))
@@ -425,9 +439,34 @@ def validate_image_nvm(nvm, build_id, *, allow_blank=False):
 def pack(data,symbols,stock,nvm,trial, *, target_build_id=EXTENSION_BUILD_ID):
     if target_build_id != EXTENSION_BUILD_ID:
         raise ValueError('Packaging earlier image schemas is unsupported')
+    validate_native(stock)
+    return _assemble(data, symbols, stock, nvm, trial, stock[0xE650:0xE6A7], target_build_id)
+
+
+def validate_update_source(rom, allowed_code):
+    """Check a running permanent schema 04 application independently of its initial settings."""
+    if (len(rom) != 65536 or digest(rom[:0x27C0] + rom[APP_END:]) != PROTECTED_SHA
+            or rom[0x27C0:0x27C4] != bytes.fromhex('aa5533cc')):
+        raise ValueError('Incorrect wired AK820 hardware or boot marker')
+    measured = digest(rom[APP_START:CODE_END])
+    expected = MAGIC + bytes((1, 0, 0, 0)) + EXTENSION_BUILD_ID.to_bytes(4, 'little') + bytes.fromhex(measured)
+    if measured not in allowed_code or rom[MANIFEST_START:MANIFEST_START+48] != expected:
+        raise ValueError('Expected an approved permanent AK820 application')
+    if any(rom[NVM_END+64:MANIFEST_START]):
+        raise ValueError('Pending storage journal')
+    validate_image_nvm(rom[NVM_START:NVM_END], EXTENSION_BUILD_ID, allow_blank=True)
+    return measured
+
+
+def pack_update(data, symbols, live, nvm, allowed_code):
+    """Reuse the verified native routine already present in the running Vial application."""
+    validate_update_source(live, allowed_code)
+    return _assemble(data, symbols, live, nvm, False, live[ERASE_START:ERASE_START+87], EXTENSION_BUILD_ID)
+
+
+def _assemble(data, symbols, stock, nvm, trial, erase, target_build_id):
     if len(nvm)!=NVM_END-NVM_START:
         raise ValueError('Incorrect settings/reference size')
-    validate_native(stock)
     validate_image_nvm(nvm, target_build_id)
     if any(not (CODE_START <= address < CODE_END or LOW_START <= address < LOW_END)
            for address in data):
@@ -450,7 +489,8 @@ def pack(data,symbols,stock,nvm,trial, *, target_build_id=EXTENSION_BUILD_ID):
     # Run before the CRT, with interrupts disabled. This is the exact native
     # page-erase routine; its internal branches are all relative and it has no
     # absolute calls. R6:R7=27C0 selects only the boot validity marker page.
-    erase = stock[0xE650:0xE6A7]
+    if len(erase) != 87:
+        raise ValueError('Incomplete native erase routine')
     full[ERASE_START:ERASE_START+len(erase)] = erase
     # The AK820 CRT uses explicit DPTR for XINIT. Pin DPTR0 and disable MOVX
     # auto-increment before the CRT or its native erase helper can use DPTR.

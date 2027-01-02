@@ -11,4 +11,4 @@ else
     echo 'Python 3.10+ is required. Install python3 and python3-venv, then retry.' >&2
     exit 1
 fi
-exec "$AK820_PYTHON" -B "$AK820_ROOT/tools/installer/ak820.py" "$@"
+exec "$AK820_PYTHON" -B "$AK820_ROOT/tools/installer/firmware.py" "$@"

@@ -2,10 +2,18 @@ English: [AK Configurator firmware interface](../../README.md).
 
 # Интерфейс прошивки для AK Configurator
 
-Приложение [AK Configurator](https://github.com/dvino/ak-configurator/releases/tag/v0.1.0) разрабатывается в отдельном репозитории. Здесь находятся каталоги прошивки, описания модулей и протокол.
+[AK Configurator](https://github.com/dvino/ak-configurator) разрабатывается
+в отдельном репозитории. Здесь находятся каталоги прошивки, описания
+модулей и протокол обмена с приложением.
 
-В [0.7.0-beta.1](https://github.com/dvino/ak820/releases/tag/v0.7.0-beta.1) используется схема `0x082004` с записью QS v4. Настройки из предыдущих версий не переносятся. Для установки нужен каталог именно этого выпуска.
+Каталоги в репозитории описывают Main 0.7.0-beta.2 со схемой `0x082004`
+и QS v4. Они не разрешают установку. Для установки нужны
+[файлы выпуска](https://github.com/dvino/ak820/releases/tag/v0.7.0-beta.2).
+Копия OEM необязательна. При установке настройки сбрасываются без переноса.
 
+- [Идентификация образа, действия и сохранённые настройки](FIRMWARE-HANDOFF.md)
 - [Каталог возможностей](CAPABILITY-CATALOG.md)
-- [Протокол индикаторов OS](OS-INDICATOR-PROTOCOL.md)
-- [Установка прошивки](../../../docs/ru/INSTALL.md)
+- [Direct и маска активных слоёв](../../../docs/ru/DIRECT.md)
+- [Индикатор OS и язык Caps Word](OS-INDICATOR-PROTOCOL.md)
+- [Установка](../../../docs/ru/INSTALL.md) и [ручные команды](../../../docs/ru/MANUAL.md)
+- [Проверки и ограничения по оборудованию](../../../docs/ru/STATUS.md)

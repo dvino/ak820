@@ -1,58 +1,108 @@
-Русский перевод: [Передача для разработки приложения](ru/FIRMWARE-HANDOFF.md).
+Русский перевод: [Интерфейс прошивки](ru/FIRMWARE-HANDOFF.md).
 
-# Desktop development handoff
+# Firmware interface for AK Configurator
 
-The current release configuration has one selectable image profile, `main`, containing all 17 selectable modules. The repository and branch builds provide read-only catalogs. For 0.7.0-beta.1, require the published [v0.7.0-beta.1](https://github.com/dvino/ak820/releases/tag/v0.7.0-beta.1) catalog and explicit installation authorization for the exact `main` image. If either is missing, block installation. The app must still check the keyboard, image and recovery copy and request fresh confirmation. The catalog does not authorize settings writes or establish hardware behavior. [Firmware status](../../docs/STATUS.md) records the current release state.
+[AK Configurator](https://github.com/dvino/ak-configurator) is a separate
+project. This document describes the wired AK820 Ver:01 with the VS11K28A.
+Main 0.7.0-beta.2 includes all 17 modules, schema `0x082004` and QS v4.
+The IHX SHA256 is
+`e81bac8484072147357e74580e96d12677b969545d7707f47c9a86106441e661`.
 
-## Firmware and profile contract
+## Image and installation
 
-Version 0.7.0-beta.1 has one selectable `main` profile with all 17 modules. Its storage schema is `0x082004` and its settings record is version 4. A Vial layer cannot enable a module absent from the exact image. Determine capabilities from a catalog generated for that image and the runtime protocol, not from stale beta.6 catalogs or the profile name.
+The [development catalogs](../../docs/DEVELOPMENT-CATALOG.md) describe
+the build. They grant no installation or settings permissions. The release
+has five files, `firmware-bundle.zip`, `firmware-matrix.json`,
+`capability-catalog.json`, `release-catalog.json` and `SHA256SUMS`.
+There is no standalone installer.
 
-Two Dynamic Macro slots share 255 taps. After Leader, F1–F16 select M0–M15, digits 1–9 on the number row or keypad select M0–M8, either zero selects M9 and A–F select M10–M15.
+Verify the files and match `main`, the IHX hash and the packed CODE hash
+against `flashing_authorized_images`. Check `release_approved` and
+`flashing_authorized` in the release descriptor, capability catalog and
+selected image. A branch build can list `main` in `installable_profiles`
+without release approval. The [linked CODE fingerprint](CAPABILITY-CATALOG.md)
+covers only the two linked windows. Guide paths in `guide.en` and `guide.ru`
+are relative to `web/`.
 
-## Direct v1
+First installation and updates reset settings. No saved OEM backup is
+required for either operation. The voluntary OEM copy is for recovery.
+A separate settings report helps recreate the layout by hand.
+The offline `ak820-settings-backup-2` codec requires matching image identity,
+including the definition, schema and capabilities. A shared profile or
+schema cannot establish compatibility across images.
 
-Direct v1 exposes an 82-entry HSV8 palette (246 bytes), using Vial LED indices. Negotiate capabilities before use; do not infer support from the profile name. `direct_snapshot()` reads a coherent palette generation. `set_direct_frame()` sends all entries in sequential chunks of at most eight LEDs, then commits once against the snapshot generation. The host clamps V to 160. An unfinished upload expires after 1000 ms; incomplete, malformed or conflicting uploads do not replace the active palette. A committed frame advances generation. Conversion and scan-boundary publication can still be pending when the commit returns.
+For beta.2, the Python tools block live export and restore of settings
+backups, including the Direct RAM sidecar. The separate `settings-report`
+command writes a readable `ak820-settings-report-1` file for manual use.
+It cannot be imported. See [installation](../../docs/INSTALL.md), [manual commands](../../docs/MANUAL.md)
+and [backups](../../docs/SETTINGS-BACKUP.md).
 
-The palette is RAM-only. Snapshot and frame operations do not select Direct, enable RGB, or write EEPROM. Suspend or USB keyboard reset cancels pending work. Physical LED and DMA behavior still needs device validation. See the [Direct guide](../../docs/DIRECT.md) for packet fields and the complete API.
+Identify the connected keyboard and verify its current state before
+asking for confirmation. A VID/PID pair or filename alone cannot identify
+the device and image. Stop on disconnect, timeout, storage fault or
+readback mismatch. Never retry a write or restore automatically.
 
-The checked-in [matrix](../firmware-matrix.json) and [capability catalog](../capability-catalog.json) describe an earlier build and do not establish v4 capabilities or authorize a device write. Match entries by exact image identity, and negotiate runtime support with Direct before using it. Do not infer capabilities from a profile name.
+## Actions and saved settings
 
-A branch package can list `main` in `installable_profiles`. Require `flashing_authorized=true` in the release descriptor, capability catalog and selected image. Match the profile, IHX SHA256 and CODE SHA256 against the entry in `flashing_authorized_images` before offering installation. See the [catalog checks](../../docs/DEVELOPMENT-CATALOG.md).
+Each of the six layers has 83 key positions and two encoder directions.
+Use `image_keycode_supported` for the exact image and input context.
+The generic `supported_keycodes` list omits some image-specific actions.
+Check macro Tap, Down and Up separately. A Space Cadet `EXT_TAP` sends
+Shift+9, Shift+0 or Enter. Key Override mode controls accept macro Tap
+only. A Combo mode change clears held actions. Release held keys before
+resuming input. See [configuration](../../docs/CONFIGURATION.md).
 
-The `guide.en` and `guide.ru` paths are relative to `web/`. During development, resolve them against the current checkout; a published companion package must include matching guides for offline help. Match every catalog to its exact image hashes.
+A key, either encoder direction, a Combo or Tap Dance output or a Vial
+`EXT_TAP` can start [Leader](../../docs/COMPACT-LEADER.md). Select the
+macro with a basic physical key. F1–F16 select M0–M15, digits 1–9 on the
+number row or keypad select M0–M8, either zero selects M9 and A–F select
+M10–M15. The default timeout is 300 ms. The two temporary Dynamic Macro
+slots share 255 taps. Recordings, pending One Shot actions and session
+switches such as the Escape/Caps Lock swap are lost on restart.
 
-## Typed settings and validation
+Offsets are relative to [NVM](../../docs/MODULE-STORAGE.md).
 
-Keep six layers, both encoder directions, macros, Combo and RGB. Enable editors only for modules supported by the exact image.
+| Data | Offset | Limits |
+| --- | --- | --- |
+| [Combo](../../docs/COMBOS.md) | `0x658` | Eight 10-byte rows. Two to four distinct inputs in `0x04–0xc2` or `0xcd–0xdf`. Zero marks an empty field. QSID 2 sets the shared term. |
+| [Tap Dance](../../docs/COMPACT-TAP-DANCE.md) | `0x6c4` | Eight 10-byte rows. Each has a term, initially 200 ms. Output codes match Combo. |
+| [Key Overrides](../../docs/COMPACT-KEY-OVERRIDES.md) | `0x718` | Eight 10-byte rows. Trigger zero or the Combo input ranges. A 16-bit layer mask. Option bit `0x40` must be clear even in disabled rows. |
+| [QMK Settings](../../docs/QMK-SETTINGS.md) | `0x780` | 52 bytes including CRC. Standard QSID 1–7 and 9–27. QSID 21 stores ten Magic options. |
+| Alt Repeat | `0x7c0` | Eight 6-byte rows. Two keycodes, modifiers and options. The upper four option bits must be clear. |
 
-- **Tap Dance** has eight ten-byte entries at NVM offsets `0x6c4`–`0x713`. Each has its own term, initially 200 ms. Actions match Combo outputs. See [Tap Dance](../../docs/COMPACT-TAP-DANCE.md).
-- **Combo** has eight ten-byte entries at `0x658`–`0x6a7`. Activation requires two to four distinct inputs in `0x04`–`0xc2` or `0xcd`–`0xdf`. Zero marks an empty field. QSID 2 sets the shared term. See [Combo actions](../../docs/COMBOS.md).
-- **Key Override** has eight ten-byte rows at `0x718`–`0x767`. The trigger is zero or `0x04`–`0xa4`. A replacement can suppress the trigger or send an ordinary key or modifier with optional additional modifiers. The layer mask is 16 bits. Reject reserved option bit `0x40` even for disabled rows.
-- **Alt Repeat** has eight six-byte entries at `0x7c0`–`0x7ef`. Each stores two keycodes, modifiers and options. Accept zero or a code below `0x5000` with low byte `0x04`–`0xa4`. For low bytes `0xa5`–`0xc2` or `0xcd`–`0xdf`, require a code below `0x2000` and a high byte other than `0x10`. Reject the high four option bits.
-- **QMK Settings v4** supports standard QSID 1–7 and 9–27, with 8 absent. Query with `FE 09`, Get and Set with `FE 0A` and `FE 0B`, and reset standard fields with `FE 0C`. The 52-byte record starts at `0x780`. Standard selectors 22 and 23 are distinct from AK820 private `FD` selectors 22 and 23. Private selectors set Caps Word language and Leader timeout. Read the latter default from the exact image marker. Private selectors 24 and 25 address the default layer mask and One Shot enable bit in the NVM header. Standard reset preserves all four private settings. See [ranges and defaults](../../docs/QMK-SETTINGS.md).
-- **Mouse Keys** support four cursor directions, eight buttons, four wheel directions and three acceleration keys. Mouse timing and speed fields use QSID 9–17. Layer actions include `MO`, `TG`, `TO`, `DF`, `LM`, `TT` and `OSL` for the six layers. Validate each action against the exact image. Magic QSID 21 contains ten options, including NKRO and modifier swaps.
+For each Alt Repeat key, accept zero or a code below `0x5000` with low byte
+`0x04–0xa4`. For low bytes `0xa5–0xc2` or `0xcd–0xdf`, require a code
+below `0x2000` with high byte other than `0x10`. Validate reserved bytes
+and CRC. Check the reply, getter and readback including adjacent bytes
+after a settings write.
 
-Use the shared typed codec for row ranges, reserved bytes and CRC. A write must check the response, getter and full NVM readback including adjacent bytes. Stop at the first error or mismatch. Do not retry or blindly restore. Preserve blank default storage when the effective value is unchanged. See [Key Overrides](../../docs/COMPACT-KEY-OVERRIDES.md) and [Mouse Keys](../../docs/COMPACT-MOUSE-KEYS.md).
+Use `FE 09` to query standard fields, `FE 0A` and `FE 0B` to read and write.
+Standard reset `FE 0C` preserves private `FD` selectors 22–25 for Caps Word
+language, Leader timeout, default layer and One Shot enable. Public
+selectors with the same numbers are separate.
 
-## Image matching, connection, and backups
+## Temporary lighting and language
 
-Validate the selected source and exact image identity against a matching catalog before enabling a write path. Unknown or ambiguous device identity blocks mutation. Connect explicitly in read-only mode first. A user action is required for each change. Disconnect, timeout, storage fault or readback mismatch stops the operation without retry or automatic continuation. These requirements do not authorize device operations.
+The keyboard can highlight active layers without an application.
+For PC control, negotiate [Direct v1](../../docs/DIRECT.md) with `08 45`.
+To request the effective layer mask, send `08 47` with byte 11 set to
+`01`. Accept bits 0–5 of reply byte 11 only if bit 7 is set and bit 6
+is clear. The ordinary status reply and the busy reply during unlock do
+not confirm this capability.
 
-The offline codec uses backup format `ak820-settings-backup-2` for schema 04, extension JSON version 1 and settings version 4. Previous formats may be decoded offline. Migration to or from v4 is forbidden. Settings source and target must be the same exact current image, including a source candidate when that is the current image. A shared schema, profile name or transition record does not permit migration between images. The identity includes IHX and packed CODE hashes, definition hash, schema, features and supported keycodes.
+A snapshot reads 82 HSV8 entries in Vial LED order. Send a frame in
+consecutive chunks of up to eight LEDs with V limited to 160. Commit once
+against the snapshot generation. The generation advances on commit.
+Conversion and publication at a scan boundary can finish later.
+An incomplete upload expires after 1,000 ms of inactivity. Suspend and
+USB keyboard reset cancel pending work. Frame updates use RAM and do not
+select Direct or enable RGB.
 
-Live backup, export, update transfer and restore remain blocked for v4. Offline `load_profile(bundle, native_backup, trusted_catalog=matrix)` and candidate catalogs do not provide a live path or prove device behavior. Initial OEM installation is separate. OEM recovery requires source ownership and protected-region checks. A filename or USB VID/PID alone does not establish ownership. See [backup requirements](REQUIREMENTS.md#5-settings-backups-and-oem-firmware).
+[FD 02 v2](OS-INDICATOR-PROTOCOL.md) controls the OS light and Caps Word
+language independently. English and Russian apply from the next key,
+even mid-word. Synchronization does not activate Caps Word. Release the
+language choice for an unknown layout. Without a refresh for three seconds
+the keyboard resumes its local choice. The saved setting stays unchanged.
 
-Validate matrix and encoder mappings and key-bearing macro commands using `image_keycode_supported` in their actual context. Both encoder directions accept Tap Dance, Dynamic Macro and Auto Shift controls. Leader requires a physical matrix key. The generic `supported_keycodes` list does not include every image-specific action. Apply the exact-image and context checks even for codes missing from that list. Macro actions cannot invoke Space Cadet. Key Override mode controls allow macro tap but not explicit down or up. Temporary dynamic recordings, held or queued One Shot state and session mode switches are not durable settings. Combo state changes clear held actions and require release of held keys.
-
-## Desktop implementation sequence
-
-Follow [the agreed plan](PLAN.md) without selecting a new UI foundation in this handoff:
-
-1. Test the Entropy native Rust/egui editor and browser/Wasm path with recorded AK820 replies and a fake transport. Compare the bounded Pipette baseline against the same required features and fixture failures. Separately prove browser permission and a read-only request; assess the native loader separately. Do not reset, enter a loader, or write during this stage. Record the working end-to-end result, maintenance, license, coverage and adaptation cost before choosing a base.
-2. Define shared model, protocol, firmware, backup and release/catalog data contracts. Reuse the current catalog/configuration generators and the Python packer/workflows as behavioral references. Add fixtures for exact-image acceptance, rejection, migration, limits, and backup compatibility. Keep catalog generation and image qualification explicit; do not infer capabilities from a release label or a profile name.
-3. Adapt the selected native client and shared editor for Windows, Linux x86_64, macOS arm64 and x86_64. Implement exact-image capability display, complete reads, supported editors, help in Russian and English, local backup history, offline firmware/catalog/help, and fail-stop USB behavior. Verify each OS build, USB path, startup, and memory use separately.
-4. Add live backup, export, update transfer, restore and OEM rollback only after source ownership, device matching, and the operation sequence are proven. OEM-only initial installation is separate. A catalog does not establish that these operations work on hardware. Keep exact-image checks, confirmation, cancellation before erase, post-write verification and stop conditions.
-5. Treat the OS-layout helper as a separate optional stage. Profiles that provide the OS indicator or Mac/PC support require exact-image offline qualification before release. The desktop helper, platform layout detection and end-to-end integration with a physical keyboard remain to be implemented and tested. Pause helper device access during firmware operations.
-
-Requirements and acceptance gates remain in [REQUIREMENTS.md](REQUIREMENTS.md); stage dependencies and stop conditions remain in [PLAN.md](PLAN.md). Current published firmware and verification state are recorded in [firmware status](../../docs/STATUS.md).
+[Verification results](../../docs/STATUS.md) cover the linked image and
+offline models. Physical USB, LED and storage behavior remains untested.

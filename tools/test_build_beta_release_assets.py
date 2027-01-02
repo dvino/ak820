@@ -1,9 +1,6 @@
 import json
-import posixpath
-import re
 from pathlib import Path
 import tempfile
-import tarfile
 import unittest
 from unittest.mock import patch
 import zipfile
@@ -41,20 +38,6 @@ class BundleValidationTests(unittest.TestCase):
 
 
 class PromotionTests(unittest.TestCase):
-    def assert_packaged_markdown_links_resolve(self, members, prefix):
-        files = {name[len(prefix):] for name in members if name.startswith(prefix)}
-        for name in sorted(files):
-            if not name.lower().endswith('.md'):
-                continue
-            content = members[prefix + name].decode('utf-8')
-            for target in re.findall(r'\[[^\]\n]*\]\(([^)\s]+)\)', content):
-                if re.match(r'\w+:', target) or target.startswith('#'):
-                    continue
-                local = target.split('#', 1)[0]
-                resolved = posixpath.normpath(posixpath.join(posixpath.dirname(name), local))
-                if not resolved.startswith('../'):
-                    self.assertIn(resolved, files, f'{name} links to absent {target}')
-
     profiles = assets.RELEASE_PROFILES
 
     @staticmethod
@@ -139,15 +122,6 @@ class PromotionTests(unittest.TestCase):
                 'settings_schema': configuration['nvm_schema'],
                 'code_identity': linked_identity,
                 'features': sorted(configuration['base_features'] + configuration['optional_features'])})
-        (root / 'docs/ru').mkdir(parents=True)
-        (root / 'docs/INSTALL.md').write_text('AK820-Beta0701-Catalog.zip')
-        (root / 'docs/ru/INSTALL.md').write_text('AK820-Beta0701-Catalog.zip')
-        for name in assets.guide_files():
-            path = root / name
-            path.parent.mkdir(parents=True, exist_ok=True)
-            # Real guide text makes the archive link-closure check catch a
-            # missing guide newly referenced by another public document.
-            path.write_bytes((Path(__file__).resolve().parents[1] / name).read_bytes())
         (root / 'tools/installer').mkdir(parents=True)
         (root / 'tools/installer/profile-catalog.json').write_text('{}')
         settings_catalog = assets.transition_policy.compose_catalog(
@@ -173,7 +147,7 @@ class PromotionTests(unittest.TestCase):
                          for feature in sorted(feature_ids)], 'profiles': module_profiles}
         (root / 'web/module-descriptions.json').write_bytes(assets.canonical(module_descriptions))
         (root / 'web/capability-catalog.json').write_bytes(assets.canonical(capability_catalog))
-        for name in assets.PYTHON_PACKAGE_FILES:
+        for name in assets.HOST_FILES:
             path = root / name
             path.parent.mkdir(parents=True, exist_ok=True)
             if not path.exists(): path.write_bytes(('fixture:' + name).encode())
@@ -218,7 +192,7 @@ class PromotionTests(unittest.TestCase):
                 assets.approved_files(context)
 
     def test_archive_version_must_match_the_selected_release(self):
-        for tag in ('v0.6.0-beta.7', '0.7.0-beta.1', 'v0.7.0-beta.2', 'v0.7.1-beta.1', 'v0.7.0'):
+        for tag in ('v0.6.0-beta.7', '0.7.0-beta.2', 'v0.7.0-beta.1', 'v0.7.0-beta.3', 'v0.7.1-beta.1', 'v0.7.0'):
             with self.subTest(tag=tag), patch.object(assets.ak820, 'release_contexts') as select:
                 with self.assertRaisesRegex(ValueError, 'exact package tag'):
                     assets.build(Path('missing'), Path('missing'), tag)
@@ -227,50 +201,26 @@ class PromotionTests(unittest.TestCase):
     def test_installer_catalog_binds_current_package_paths(self):
         catalog = assets.ak820.profile_catalog()
         self.assertEqual([row['id'] for row in catalog['profiles']], list(assets.RELEASE_PROFILES))
-        self.assertEqual(catalog['release_dir'], 'beta0701')
-        self.assertEqual(assets.RELEASE_TAG, 'v0.7.0-beta.1')
+        self.assertEqual(catalog['release_dir'], 'beta0702')
+        self.assertEqual(assets.RELEASE_TAG, 'v0.7.0-beta.2')
 
-    def test_build_emits_all_bundles_and_full_public_dependency_closure(self):
+    def test_catalog_contains_only_firmware_and_metadata(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             bundles, contexts, *_ = self.make_inputs(root)
             output = root / 'output'
             with patch.object(assets, 'ROOT', root), patch.object(
                     assets.ak820, 'release_contexts', return_value=contexts):
-                result = assets.build(bundles, output, 'v0.7.0-beta.1')
+                result = assets.build(bundles, output, 'v0.7.0-beta.2')
             self.assertEqual(result['profiles'], len(self.profiles))
-            archive = output / 'AK820-Beta0701-Catalog.zip'
-            self.assertEqual((output / 'AK820-Beta0701-Catalog.zip.sha256').read_text().split()[0],
+            archive = output / 'AK820-Beta0702-Catalog.zip'
+            self.assertEqual((output / 'AK820-Beta0702-Catalog.zip.sha256').read_text().split()[0],
                              assets.sha(archive.read_bytes()))
-            for package_name in ('AK820-Windows.zip', 'AK820-Linux-x86_64.tar.gz'):
-                package = output / package_name
-                checksum = output / (package_name + '.sha256')
-                self.assertEqual(checksum.read_text().split()[0], assets.sha(package.read_bytes()))
-            with zipfile.ZipFile(output / 'AK820-Windows.zip') as zf:
-                package_members = zf.namelist()
-                self.assertIn('AK820-Python/AK820.cmd', package_members)
-                self.assertIn('AK820-Python/INSTALL-en.md', package_members)
-                self.assertIn('AK820-Python/INSTALL-ru.md', package_members)
-                self.assertIn('AK820-Python/releases/beta0701/main/firmware/application.ihx', package_members)
-                self.assertFalse(any(name.endswith('.exe') for name in package_members))
-                self.assertFalse(any(name.endswith(('/gui.py', '/build_windows_installer.py',
-                    '/build_linux_installer.py', '/requirements-build-windows.txt',
-                    '/requirements-build-linux.txt')) for name in package_members))
-                package_payload = {name: zf.read(name) for name in package_members}
-            self.assert_packaged_markdown_links_resolve(package_payload, 'AK820-Python/')
-            with tarfile.open(output / 'AK820-Linux-x86_64.tar.gz', 'r:gz') as tf:
-                package_members = tf.getnames()
-                self.assertIn('AK820-Python/AK820.sh', package_members)
-                self.assertIn('AK820-Python/INSTALL-en.md', package_members)
-                self.assertIn('AK820-Python/INSTALL-ru.md', package_members)
-                self.assertIn('AK820-Python/releases/beta0701/main/firmware/application.ihx', package_members)
-                self.assertFalse(any(name.endswith('.exe') for name in package_members))
-                self.assertFalse(any(name.endswith(('/gui.py', '/build_windows_installer.py',
-                    '/build_linux_installer.py', '/requirements-build-windows.txt',
-                    '/requirements-build-linux.txt')) for name in package_members))
-                package_payload = {name: tf.extractfile(name).read()
-                                   for name in package_members if tf.getmember(name).isfile()}
-            self.assert_packaged_markdown_links_resolve(package_payload, 'AK820-Python/')
+            self.assertEqual({p.name for p in output.iterdir() if p.is_file()},
+                {'AK820-Beta0702-Catalog.zip', 'AK820-Beta0702-Catalog.zip.sha256',
+                 'SHA256SUMS', 'firmware-matrix.json', 'release-catalog.json',
+                 'capability-catalog.json', 'profile-catalog.json', 'settings-catalog.json',
+                 'module-descriptions.json', 'release-manifest.json'})
             with zipfile.ZipFile(archive) as zf:
                 members = {name: zf.read(name) for name in zf.namelist()}
             descriptor = json.loads(members['release-catalog.json'])
@@ -283,8 +233,15 @@ class PromotionTests(unittest.TestCase):
                 self.assertIn(prefix + 'reports/qualification.json', members)
                 self.assertIn(prefix + 'reviews/program-review.md', members)
                 self.assertIn(prefix + 'approved-release.json', members)
-            for name in assets.guide_files():
-                self.assertIn(name, members)
+            expected = {'firmware-matrix.json', 'module-descriptions.json', 'settings-catalog.json',
+                        'profile-catalog.json', 'capability-catalog.json', 'release-catalog.json',
+                        'release-manifest.json'}
+            for profile in self.profiles:
+                expected.update(f'profiles/{profile}/{name}' for name in
+                                (*assets.CI_PUBLIC_FILES, 'approved-release.json'))
+            self.assertEqual(set(members), expected)
+            self.assertEqual({line.split('  ')[1] for line in (output / 'SHA256SUMS').read_text().splitlines()},
+                             expected | {archive.name})
             manifest = json.loads(members['release-manifest.json'])
             for name, item in manifest['files'].items():
                 self.assertEqual({'sha256': assets.sha(members[name]), 'size': len(members[name])}, item)
@@ -300,16 +257,12 @@ class PromotionTests(unittest.TestCase):
                 bundles, contexts, *_ = self.make_inputs(root)
                 with patch.object(assets, 'ROOT', root), patch.object(
                         assets.ak820, 'release_contexts', return_value=contexts):
-                    result = assets.build(bundles, root / 'out', 'v0.7.0-beta.1')
+                    result = assets.build(bundles, root / 'out', 'v0.7.0-beta.2')
                 self.assertEqual(result['installable_profiles'], list(selected))
-                with zipfile.ZipFile(root / 'out/AK820-Beta0701-Catalog.zip') as archive:
+                with zipfile.ZipFile(root / 'out/AK820-Beta0702-Catalog.zip') as archive:
                     for profile in selected:
                         self.assertIn(f'profiles/{profile}/installer-release.json', archive.namelist())
                         self.assertIn(f'profiles/{profile}/approved-release.json', archive.namelist())
-                with zipfile.ZipFile(root / 'out/AK820-Windows.zip') as archive:
-                    for profile in selected:
-                        self.assertIn(f'AK820-Python/releases/beta0701/{profile}/installer-release.json', archive.namelist())
-                        self.assertIn(f'AK820-Python/releases/beta0701/{profile}/approved-release.json', archive.namelist())
 
     def test_rejects_wrong_configuration_identity_settings_or_capability_rows(self):
         for mutation, expected in (
@@ -353,7 +306,7 @@ class PromotionTests(unittest.TestCase):
                 with patch.object(assets, 'ROOT', root), patch.object(
                         assets.ak820, 'release_contexts', return_value=contexts), \
                      self.assertRaisesRegex(ValueError, expected):
-                    assets.build(bundles, output, 'v0.7.0-beta.1')
+                    assets.build(bundles, output, 'v0.7.0-beta.2')
                 self.assertFalse(output.exists())
 
     def test_asset_builder_fails_closed_without_all_approved_contexts(self):
@@ -362,7 +315,7 @@ class PromotionTests(unittest.TestCase):
             bundles.mkdir()
             with patch.object(assets.ak820, 'release_contexts', return_value=()):
                 with self.assertRaisesRegex(ValueError, 'exact ordered release'):
-                    assets.build(bundles, output, 'v0.7.0-beta.1')
+                    assets.build(bundles, output, 'v0.7.0-beta.2')
             self.assertFalse(output.exists())
 
     def test_rejects_duplicate_or_reordered_contexts(self):
@@ -371,7 +324,7 @@ class PromotionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact ordered release'):
                 with patch.object(assets.ak820, 'release_contexts', return_value=contexts + (contexts[0],)):
                     with patch.object(assets, 'ROOT', root):
-                        assets.build(bundles, root / 'out', 'v0.7.0-beta.1')
+                        assets.build(bundles, root / 'out', 'v0.7.0-beta.2')
 
     def test_capability_image_order_is_irrelevant_but_profiles_must_be_unique_and_complete(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -380,7 +333,7 @@ class PromotionTests(unittest.TestCase):
             (root / 'web/capability-catalog.json').write_bytes(assets.canonical(capability))
             with patch.object(assets, 'ROOT', root), patch.object(
                     assets.ak820, 'release_contexts', return_value=contexts):
-                assets.build(bundles, root / 'out', 'v0.7.0-beta.1')
+                assets.build(bundles, root / 'out', 'v0.7.0-beta.2')
             for invalid in ('duplicate', 'missing'):
                 with self.subTest(invalid=invalid), tempfile.TemporaryDirectory() as temp2:
                     root = Path(temp2); bundles, contexts, _, _, capability = self.make_inputs(root)
@@ -392,7 +345,7 @@ class PromotionTests(unittest.TestCase):
                     with patch.object(assets, 'ROOT', root), patch.object(
                             assets.ak820, 'release_contexts', return_value=contexts), \
                          self.assertRaisesRegex(ValueError, 'capability catalog needs unique release'):
-                        assets.build(bundles, root / 'out', 'v0.7.0-beta.1')
+                        assets.build(bundles, root / 'out', 'v0.7.0-beta.2')
 
     def test_linked_code_identity_uses_complete_windows_algorithm_not_settings_code_hash(self):
         import build_capability_catalog as capability_builder
@@ -425,21 +378,5 @@ class PromotionTests(unittest.TestCase):
                 assets.validate_module_descriptions(value)
 
 
-class StandaloneGuideTests(unittest.TestCase):
-    def test_rebases_english_and_russian_links_preserving_external_and_anchors(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            for language, directory in [('en', 'docs'), ('ru', 'docs/ru')]:
-                source = root / directory / 'INSTALL.md'
-                source.parent.mkdir(parents=True, exist_ok=True)
-                source.write_text('[profiles](profiles/README.md#limits) [status](STATUS.md) '
-                                  '[web](https://example.com) [anchor](#local)')
-                with patch.object(assets, 'ROOT', root):
-                    data = assets.standalone_guide(source).decode()
-                self.assertIn('](' + directory + '/profiles/README.md#limits)', data)
-                self.assertIn('](' + directory + '/STATUS.md)', data)
-                self.assertIn('](https://example.com)', data)
-                self.assertIn('](#local)', data)
-
-
-if __name__ == '__main__': unittest.main()
+if __name__ == "__main__":
+    unittest.main()

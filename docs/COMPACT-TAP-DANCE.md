@@ -25,7 +25,11 @@ down until release.
 
 The [available outputs](COMBOS.md#outputs) are shared with Combo, including
 modifier-prefixed system, consumer and Mouse Keys actions, RGB actions and
-the supported macro and session controls.
+the supported macro and session controls. Generated outputs also include
+`OSM`, `OSL`, `TT`, Layer Lock, Space Cadet, Grave Escape, Leader start, Combo
+and NKRO controls, `PDF` and language commands. Generated One Shot actions can
+queue a modifier or layer. A generated Leader action starts the wait, but a
+macro selector must still be a basic physical matrix key.
 For example, set Tap to Space and Hold to `MO(1)` for a temporary layer.
 To use the Mod-Tap and Layer-Tap interruption settings instead, assign
 [Layer-Tap](TAP-HOLD.md) directly.
@@ -34,4 +38,6 @@ Only one gesture can wait at a time. Resolved holds from different entries
 can overlap. One entry cannot be held by two physical keys at once. The
 keyboard reads the entry at the start of the gesture. Each encoder direction counts as a separate source. One step selects Tap
 and two quick steps in the same direction select Double Tap. A turn
-has no sustained hold. A generated macro event cannot start a dance.
+has no sustained hold. A generated macro event cannot start a dance. These
+outputs use gesture ownership and do not turn macro events into physical
+inputs.

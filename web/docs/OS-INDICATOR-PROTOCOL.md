@@ -1,92 +1,84 @@
-Русский перевод: [Протокол индикатора OS](ru/OS-INDICATOR-PROTOCOL.md).
+Русский перевод: [Протокол индикатора OS и языка Caps Word](ru/OS-INDICATOR-PROTOCOL.md).
 
-# OS indicator protocol
+# OS indicator and Caps Word language
 
-This development contract implements the firmware part of AKW-063.
-`AK820_OS_INDICATORS` overrides only **OS**; C and W keep their existing roles.
-Optional `AK820_MAC_PC` supplies normal OS state. Without it, normal is off.
+In Main 0.7.0-beta.2, `FD 02` lets an application set the OS indicator and
+the input language used by Caps Word. The two options are independent.
+A language change applies to the next key, even within a word. It does
+not turn Caps Word on, change the system layout or overwrite the saved
+language. C and W keep their usual functions.
 
-The desktop helper and platform layout detectors are separate planned work.
-Before sending FD02, the client must identify the exact image. VID/PID or an
-arbitrary reply cannot establish support. Listing an image for installation
-in the 0.7.0-beta.1 release catalog does not authorize settings writes.
+Check the exact firmware identity before sending this command. VID and PID
+alone do not establish support. Use one 32-byte Raw HID request at a time.
+The command neither unlocks Vial nor starts or flushes a settings
+transaction. It cannot clear a storage fault or confirm another command.
 
-## Transport and request
+## Request
 
-Use the existing 32-byte Raw HID exchange. FD00, FD01 and USB descriptors are
-unchanged. There is no new Feature Report or GETFEATURES. Other report lengths
-are rejected by the existing USB handler.
+All offsets start at byte zero. Numbers in the packet tables are hexadecimal.
 
-FD02 bypasses NVM transactions and flushing, including malformed requests
-and replies after an existing NVM fault. It neither unlocks Vial nor clears a
-storage error or acknowledges another saved setter.
+| Byte | Version 1 | Version 2 |
+| --- | --- | --- |
+| 0–1 | `FD 02` | `FD 02` |
+| 2 | `01` | `02` |
+| 3 | `00` GET or `01` SET | `00` GET or `01` SET |
+| 4 | OS mode | OS mode plus language offset |
+| 5 | `00` | `A8` |
+| 6–31 | All zero | All zero |
 
-| Byte | Request value |
-| --- | --- |
-| 0–1 | `FD 02` |
-| 2 | Version `01` |
-| 3 | Action: `00` query, `01` set/refresh |
-| 4 | Mode: `00` normal/release, `01` off, `02` on, `03` breathing |
-| 5–31 | Zero |
+The OS modes are `00` for normal Mac/PC behavior, `01` for off, `02` for on
+and `03` for breathing. Version 2 adds `00` for the keyboard's local
+language selection, `04` for English or `08` for Russian. For example, `FD 02 02 01 09 A8`
+followed by 26 zeros selects Russian and turns OS off. Values above `0B`
+are invalid.
 
-Query requires mode zero and never refreshes the lease. Undefined versions,
-actions, modes and nonzero reserved bytes are malformed: they do not change
-or refresh the override. Expiry/unlock cancellation still applies independently.
+GET requires byte 4 to be zero. It reads the current state without
+extending it. SET replaces both selections. A zero value releases both.
+A version 1 SET always restores local language selection. A version 1 GET
+reports only the OS mode and preserves both selections.
 
 ## Reply
 
-| Byte | Reply value |
+| Byte | Meaning |
 | --- | --- |
 | 0–1 | `FD 02` |
-| 2 | Version `01` |
-| 3 | Status: `00` accepted, `01` malformed, `02` unavailable |
-| 4 | Effective override mode after expiry/cancellation |
-| 5 | Marker `A8` |
-| 6–7 | Lease, little endian: `B8 0B` = 3000 ms |
-| 8–9 | Breathing period, little endian: `00 10` = 4096 ms |
-| 10–31 | Zero |
+| 2 | Request version, or `01` for an unknown version or wrong marker |
+| 3 | `00` accepted, `01` malformed, `02` unavailable |
+| 4 | Current selection in the reply version's format |
+| 5 | `A8` |
+| 6–7 | `B8 0B`, 3,000 ms, little endian |
+| 8–9 | `00 10`, 4,096 ms, little endian |
+| 10–31 | All zero |
 
-Normal mode describes policy, not brightness: Mac mode may keep OS on.
-A set requires ownership of the same Raw HID request, configured/awake USB
-and no Vial unlock in progress. Check, timestamp and mode publication use a
-saved/restored interrupt mask. A cancelled request cannot revive an override.
+An invalid version 2 request with a correct marker receives a version 2
+error. A rejected request leaves the previous selection and its deadline
+unchanged. Normal OS mode can light the indicator in Mac mode.
 
-A disconnected or sleeping transport may not deliver a reply. Timeout is
-failure; the client does not retry blindly. It validates version, marker,
-zero status, expected mode, durations and reserved bytes. A scheduled heartbeat
-follows a successful previous exchange; errors stop it until connection and
-image identity are checked again. Future versions need a supported parser.
+SET requires the same pending Raw HID request, configured and awake USB and
+no Vial unlock in progress. The firmware checks these conditions and sets
+the timestamp and value with interrupts masked, then restores the previous
+mask. A timeout does not confirm success. Stop on a timeout or inconsistent
+reply. Check the version, marker, status, value, durations and reserved bytes.
 
-## Lifetime
+## Timing and fallback
 
-Refresh every 1000 ms or sooner, with no parallel requests. Every accepted set
-starts a 3000-ms lease; query does not. The 32-bit millisecond clock and latched
-expiry avoid revival after a 16-bit wrap or long macro. Unsigned elapsed time
-assumes the foreground is serviced within one full 32-bit wrap (about 49.7 days).
+Send SET once a second while either option is active. Both selections
+expire three seconds after the last accepted SET. USB reset, reconfiguration,
+suspend and Vial unlock also cancel them. For an unknown layout, remove
+the language offset. On exit, release both selections. Pause communication
+while another operation owns the keyboard.
 
-Breathing is a 4096-ms triangle with 16-ms steps and component values 0–254;
-continuous on uses 255. Heartbeats do not restart its phase. These are nominal
-firmware intervals, not measured physical timing.
+The firmware uses a 32-bit millisecond clock and latches expiry so a
+16-bit wrap cannot revive an earlier value. It assumes the foreground runs
+at least once per full 32-bit wrap, about 49.7 days. USB suspend blanks the
+indicators. Otherwise a temporary OS mode takes priority over Mac/PC state.
+Breathing uses a 4,096 ms triangle with 16 ms steps and levels 0–254. A
+refresh preserves the phase. Continuous light uses level 255.
 
-Priority is USB dark state, live helper override, then Mac/PC state.
-Reset, configuration changes, suspend/resume, expiry or Vial unlock cancel the
-helper mode. Unknown layout, helper disable and orderly exit send normal;
-sudden loss expires automatically. Mac/PC survives USB/suspend key cleanup
-and supplies the fallback until firmware restart.
+OS uses component 3 of slot 79 at DMA index `0x13F`. W uses component 1 at
+`0x13D`. Intensity at `0x13C` is full when either is active. Component 2
+is untouched. C uses slot 71.
 
-The host pauses the helper while configuration, update or rollback owns the
-device (AKW-064). Firmware cancellation does not replace exclusive ownership
-or confirmation for those operations.
-
-## Channels and evidence
-
-OEM OS state reaches slot 79 component 3, DMA index `0x13F`.
-W uses component 1 at `0x13D`; their shared intensity is `0x13C`.
-Intensity is full when either is active, with independent component values.
-Component 2 is untouched. C uses slot 71.
-
-The [work report](https://github.com/dvino/ak820/blob/v0.6.0-beta.2/audits/rc6/web-firmware-20261024/README.md) records
-the OEM dataflow and exact-image checks. They do not prove the physical
-light connection, brightness, timing or helper behavior on a real OS.
-Each advertised profile requires its own memory, foreground-stack and IRQ
-proof before its regression gates.
+The [linked tests](../../qmk-8051-ak820/tests/ak820_os_indicators/) cover
+both protocol versions and language selection on the CPU model. Physical
+brightness, USB latency and system layout detection need separate checks.

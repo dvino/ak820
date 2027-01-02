@@ -27,7 +27,7 @@ def full_qualification_tests(hashes):
     commands = []
     for directory, pattern in (
         ('tools/installer', 'test_*.py'), ('tools', 'test_build_release_bundle.py'),
-        ('tools', 'test_build_windows_installer.py'), ('tools', 'test_keyboard_runner.py'),
+        ('tools', 'test_build_beta_release_assets.py'), ('tools', 'test_keyboard_runner.py'),
         ('tools', 'test_ak820_device_tests.py'), ('tools', 'test_ak820_device_protocol.py'),
         ('qmk-8051-ak820/tests/ak820_package', 'test_*.py'),
         ('qmk-8051-ak820/tests/ak820_inventory', 'test_*.py')):

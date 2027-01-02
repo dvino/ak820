@@ -41,24 +41,24 @@ and defaults to 200 ms. The computer controls the repeat rate.
 
 ## Limits
 
-- Only direct physical keys in the three groups above can start Auto Shift.
-  Space, Enter, Backspace, arrows and function keys keep their ordinary
-  behavior. With the modifier option off, shortcuts bypass the delay.
+- Direct physical keys in the three groups above and eligible basic outputs
+  from successful Combos can start Auto Shift. Space, Enter, Backspace, arrows
+  and function keys keep their ordinary behavior. With the modifier option off,
+  shortcuts bypass the delay.
 - One key can be pending or held by Auto Shift. While a shifted key repeats,
   its Shift also applies to other keys. Releasing it keeps any separately
   held Shift active. Caps Word, Repeat and Alternate Repeat see the emitted
   key.
-- Combo inputs, including a failed pair, and Combo outputs bypass Auto Shift
-  in `main`. Mod-Tap, Layer-Tap and Space Cadet taps, encoder actions,
-  macros and generated repeats also bypass it.
+- Combo inputs bypass Auto Shift. When Auto Shift is enabled, an eligible
+  basic output from a successful Combo uses it. Earlier inputs replayed after
+  an unsuccessful match bypass it. Tap Dance, macros, encoder actions and
+  generated repeats also bypass Auto Shift.
 - Unlike [Vial QMK](https://github.com/vial-kb/vial-qmk/blob/dd43959ae5c08d8a28d38a1acf7b04e86b14a344/quantum/process_keycode/process_auto_shift.c),
   this implementation skips **Tap Code Delay** for Auto Shift. A long
   macro delay will not pause the next physical key after an Auto Shift tap.
 - The action chosen at press is retained through release. Clearing the
   keyboard, starting Vial unlock or changing NKRO cancels pending actions.
-  `AS_UP`, `AS_DOWN`, `AS_RPT`, Retro Shift and per-key callbacks are
+  `AS_UP` and `AS_DOWN` adjust the session timeout by 5 ms, clipped to
+  0–1,000 ms. `AS_RPT` types the current timeout when Dynamic Macro is idle
+  and printing is not blocked. Retro Shift and per-key callbacks are
   unsupported.
-
-The experimental source option `AK820_COMBO_AUTOSHIFT` covers eligible
-successful Combo outputs only. It has host tests and is outside the release
-profile. It still needs its own linked stack, interrupt and regression checks.

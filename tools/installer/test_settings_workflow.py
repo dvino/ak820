@@ -152,45 +152,7 @@ class WorkflowTests(unittest.TestCase):
 
 import contextlib
 import io
-import multiprocessing
 import test_installer as fixtures
-
-
-def _run_gui_scenario_child(test_method_name, operation, failure, result_queue):
-    """Run the complete mocked backend scenario in a killable child process."""
-    try:
-        test_case = EndToEndWorkflowTests(test_method_name)
-        result_queue.put((True, test_case.run_scenario(
-            gui=True, operation=operation, failure=failure, _isolated_child=True)))
-    except BaseException as error:
-        result_queue.put((False, (type(error).__name__, str(error))))
-
-
-def _hang_child():
-    import time
-    while True:
-        time.sleep(1)
-
-
-def _stop_child(process, timeout):
-    process.join(timeout)
-    timed_out = process.is_alive()
-    if timed_out:
-        process.terminate()
-        process.join(5)
-    if process.is_alive():
-        process.kill()
-        process.join()
-    return timed_out, not process.is_alive()
-
-
-def _test_case_id_child(test_method_name, result_queue):
-    result_queue.put(EndToEndWorkflowTests(test_method_name).id())
-
-
-def _process_context():
-    methods = multiprocessing.get_all_start_methods()
-    return multiprocessing.get_context('fork' if 'fork' in methods else 'spawn')
 
 
 class HostUpdateTransportTests(fixtures.BaseCase):
@@ -251,70 +213,8 @@ class HostUpdateTransportTests(fixtures.BaseCase):
 
 
 class EndToEndWorkflowTests(unittest.TestCase):
-    def test_gui_timeout_stops_and_joins_child(self):
-        process = multiprocessing.get_context('spawn').Process(target=_hang_child)
-        process.start()
-        timed_out, stopped = _stop_child(process, 0.05)
-        self.assertTrue(timed_out)
-        self.assertTrue(stopped)
-        self.assertFalse(process.is_alive())
-        process.close()
-
-    def test_spawn_can_transfer_test_case_to_scenario_worker(self):
-        context = multiprocessing.get_context('spawn')
-        result_queue = context.Queue()
-        process = context.Process(target=_test_case_id_child,
-                                  args=(self._testMethodName, result_queue))
-        try:
-            process.start()
-            timed_out, stopped = _stop_child(process, 10)
-            self.assertFalse(timed_out)
-            self.assertTrue(stopped)
-            self.assertEqual(result_queue.get(timeout=2), self.id())
-            self.assertEqual(process.exitcode, 0)
-        finally:
-            if process.pid is not None and process.is_alive():
-                _stop_child(process, 0)
-            result_queue.close()
-            result_queue.join_thread()
-            if not process.is_alive():
-                process.close()
-
-    def run_scenario(self, gui=False, operation='restore', failure=None,
-                     _isolated_child=False):
-        if gui and not _isolated_child:
-            # A stuck GUI worker can outlive unittest fixture teardown. Run the
-            # whole scenario in a forked process so timeout cleanup can kill
-            # every thread and discard its inherited mocks safely.
-            context = _process_context()
-            result_queue = context.Queue()
-            process = context.Process(target=_run_gui_scenario_child,
-                                      args=(self._testMethodName, operation, failure, result_queue))
-            try:
-                process.start()
-                timed_out, stopped = _stop_child(process, 90)
-                if timed_out:
-                    self.fail('GUI end-to-end scenario exceeded 90 seconds; child process was stopped and joined')
-                if not stopped:
-                    self.fail('GUI end-to-end child could not be stopped and joined')
-                try:
-                    succeeded, result = result_queue.get(timeout=2)
-                except Exception as error:
-                    self.fail(f'GUI end-to-end child exited without a result (exit={process.exitcode}): {error}')
-            finally:
-                if process.pid is not None and process.is_alive():
-                    _stop_child(process, 0)
-                exitcode = process.exitcode if process.pid is not None else None
-                result_queue.close()
-                result_queue.join_thread()
-                if not process.is_alive():
-                    process.close()
-            if not succeeded:
-                self.fail(f'GUI end-to-end child failed: {result[0]}: {result[1]}')
-            self.assertEqual(exitcode, 0)
-            return result
+    def run_scenario(self, operation='restore', failure=None):
         import ak820 as app
-        import gui as installer_gui
         import test_settings_backup as wire
         import threading
         with tempfile.TemporaryDirectory() as folder, contextlib.ExitStack() as stack:
@@ -376,18 +276,6 @@ class EndToEndWorkflowTests(unittest.TestCase):
             actual_flash = app.transport.flash
             stack.enter_context(patch.object(app.transport, 'flash', side_effect=flash))
             def run(args):
-                if gui:
-                    controller = installer_gui.Controller(runner=app.main, language='en')
-                    controller.start(args)
-                    controller.worker.join()
-                    status = None
-                    while not controller.events.empty():
-                        kind, value = controller.events.get_nowait()
-                        if kind == 'finished':
-                            status = value
-                        elif kind == 'progress':
-                            progress.append(value)
-                    return status
                 with patch.object(sys, 'stdin', Mock(isatty=Mock(return_value=True))), \
                      contextlib.redirect_stdout(io.StringIO()):
                     return app.main(args, progress=lambda stage, payload: progress.append((stage, payload)),
@@ -678,13 +566,11 @@ class EndToEndWorkflowTests(unittest.TestCase):
                 stages = self.run_scenario(failure=failure)
                 self.assertEqual(stages.count('complete'), 1)  # The earlier source backup only.
 
-    def test_cli_and_gui_use_same_actual_backup_restore_backend(self):
-        cli = self.run_scenario(gui=False)
-        gui = self.run_scenario(gui=True)
-        self.assertEqual(cli, gui)
-        self.assertIn('restore_unlock_wait', cli)
-        self.assertIn('restoring', cli)
-        self.assertIn('complete', cli)
+    def test_cli_uses_actual_backup_restore_backend(self):
+        stages = self.run_scenario()
+        self.assertIn('restore_unlock_wait', stages)
+        self.assertIn('restoring', stages)
+        self.assertIn('complete', stages)
 
     def test_changed_manifest_config_hash_stops_before_restore_unlock(self):
         stages = self.run_scenario(operation='update', failure='manifest')

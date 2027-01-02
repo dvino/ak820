@@ -192,8 +192,8 @@ def output_valid(value, modifiers=True):
         (0xE0 <= (value & 255) <= 0xE7 and (modifiers or value >> 8 != 16))))
 
 
-def generated_output_valid(code):
-    """Outputs that run without a new physical key or another macro."""
+def beta1_generated_output_valid(code):
+    """The original v0.7.0-beta.1 output set, retained for identity checks."""
     return (output_valid(code) or (0 <= code < 0x2000 and code >> 8 != 16 and
             (0xA5 <= (code & 255) <= 0xC2 or 0xCD <= (code & 255) <= 0xDF))
             or 0x5000 <= code < 0x50C0 or (0x5200 <= code < 0x5280 and (code & 31) < 6)
@@ -204,6 +204,23 @@ def generated_output_valid(code):
             or 0x7C79 <= code <= 0x7C7B)
 
 
+def generated_output_valid(code):
+    """Combo and Tap Dance share the main image's dispatch table."""
+    return (beta1_generated_output_valid(code) or 0x5280 <= code <= 0x5285
+            or (0x52A0 <= code <= 0x52BF and (code & 15) != 0)
+            or 0x52C0 <= code <= 0x52C5 or 0x52E0 <= code <= 0x52E5
+            or 0x7011 <= code <= 0x7013 or 0x7020 <= code <= 0x7022
+            or 0x7C18 <= code <= 0x7C1E or 0x7C50 <= code <= 0x7C52
+            or 0x7800 <= code <= 0x7806 or 0x7E00 <= code <= 0x7E02
+            or code in (0x7C16, 0x7C58, 0x7C77, 0x7C78))
+
+
+def override_replacement_valid(value):
+    return (output_valid(value, False) or
+            (0 <= value < 0x2000 and value >> 8 != 16 and
+             (0xA5 <= (value & 255) <= 0xC2 or 0xCD <= (value & 255) <= 0xDF)))
+
+
 def validate_entry(kind, raw):
     require(type(raw) is bytes and len(raw) == 10, 'Extension entry requires ten bytes')
     require(kind in ('tap_dance', 'key_overrides'), 'Unknown extension kind')
@@ -212,7 +229,8 @@ def validate_entry(kind, raw):
         require(all(generated_output_valid(v) for v in outputs) and term <= 32767, 'Invalid Tap Dance output or term')
     elif raw != bytes(10):
         trigger, replacement, layers, mods, negative, suppressed, options = struct.unpack('<HHHBBBB', raw)
-        require((trigger == 0 or 4 <= trigger <= 0xA4) and output_valid(replacement, False)
+        require((trigger == 0 or 4 <= trigger <= 0xC2 or 0xCD <= trigger <= 0xDF)
+                and override_replacement_valid(replacement)
                 and not options & 0x40, 'Invalid Key Override entry')
     return raw
 

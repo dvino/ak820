@@ -126,8 +126,7 @@ class OwnerRecoveryTests(fixtures.BaseCase):
                 flash.assert_not_called(); application.rom.assert_not_called()
                 self.assertEqual(hid.writes, [])
 
-    def test_real_cli_and_gui_report_oem_present_as_unverified(self):
-        import gui
+    def test_real_cli_reports_oem_present_as_unverified(self):
         source = self.session(self.root / 'entry-source', self.stock)
         folder = self.root / 'entry-log'; folder.mkdir()
         hid = fixtures.FakeHid([fixtures.descriptor('OEM_APP')])
@@ -136,15 +135,6 @@ class OwnerRecoveryTests(fixtures.BaseCase):
              patch.object(app, 'hid_module', return_value=hid), \
              patch.object(app.transport, 'flash') as flash, contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(app.main(args, interactive=True), app.OEM_PRESENT_UNVERIFIED_EXIT)
-            controller = gui.Controller(language='en')
-            self.assertTrue(controller.start(args)); controller.worker.join(timeout=5)
-            self.assertFalse(controller.worker.is_alive())
-            events = []
-            while not controller.events.empty(): events.append(controller.events.get_nowait())
-        self.assertIn(('finished', app.OEM_PRESENT_UNVERIFIED_EXIT), events)
-        self.assertIn('not performed or verified', gui.finished_text(app.OEM_PRESENT_UNVERIFIED_EXIT, 'en'))
-        self.assertIn('не выполнено и не проверено', gui.finished_text(app.OEM_PRESENT_UNVERIFIED_EXIT, 'ru'))
-        self.assertNotIn('Finished', gui.finished_text(app.OEM_PRESENT_UNVERIFIED_EXIT, 'en'))
         flash.assert_not_called(); self.assertEqual(hid.writes, [])
 
     def test_recovery_postflash_verifies_retained_original(self):

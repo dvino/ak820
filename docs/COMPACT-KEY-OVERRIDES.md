@@ -9,8 +9,9 @@ The `main` profile has eight Key Override rows in Vial. Each row uses a 16-bit l
 
 ## Supported settings
 
-A trigger is an ordinary key from `KC_A` through `KC_EXSEL`. A replacement can
-be an ordinary key or modifier key, optionally with a modifier prefix such as
+A trigger can be a keyboard, system, consumer or Mouse Keys code from
+`0x04`–`0xC2` or `0xCD`–`0xDF`. A replacement can be an ordinary key, a
+modifier key or a modifier-prefixed key such as
 `LSFT(KC_A)` or `LCTL(RALT)`. Repeated modifier bits count once. `KC_NO`
 suppresses the trigger. Select one or more layers. All 16 layer bits
 round-trip through Vial. Only layers 0–5 exist on the keyboard. If both sides
@@ -20,7 +21,9 @@ All six Vial options are supported. An override can activate on trigger press, r
 
 Only one physical trigger is captured at a time. Other keys work normally. A second non-modifier key ends the replacement unless the row keeps it active. The original trigger returns until release unless the row suppresses re-registration. `KO_ON`, `KO_OFF` and `KO_TOGG` control the feature until restart.
 
-Vial can save a row while it is being edited. A row without a trigger,
-enabled activation or available layer stays inactive. An all-zero row clears
-the slot. Unsupported trigger and replacement keycodes and the reserved
-option bit are rejected.
+Vial can save a row while it is being edited. A row without a nonzero
+trigger, enabled activation or available layer stays inactive. Trigger zero is
+accepted as an empty row. An all-zero row clears the slot. The image accepts
+only the trigger ranges above and the supported replacement codes, including
+modifier-prefixed ordinary keys. It rejects unsupported codes and the reserved
+option bit.

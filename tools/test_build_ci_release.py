@@ -98,10 +98,11 @@ class PolicySourceTests(unittest.TestCase):
             root = Path(directory)
             path = root / 'source.c'
             path.write_bytes(b'original')
-            required_names = {'.github/workflows/windows-installer.yml', 'tools/ci_checks.py',
+            required_names = {'.github/workflows/firmware.yml', 'tools/ci_checks.py',
                               'tools/test_keyboard.py', 'tools/build_ci_release.py',
                               'tools/build_ci_profiles.py'}
-            required_names |= set(ci.HOST_FILES) if hasattr(ci, 'HOST_FILES') else set()
+            required_names.update(ci.host_manifest(ci.ROOT))
+            self.assertIn('tools/installer/firmware.py', required_names)
             for name in required_names:
                 item = root / name
                 item.parent.mkdir(parents=True, exist_ok=True)
@@ -118,37 +119,39 @@ class PolicySourceTests(unittest.TestCase):
                     'size': lock.stat().st_size, 'sha256': sha(lock.read_bytes())}}
             policy = {'source_files': required_records}
             with patch.object(ci, 'ROOT', root):
-                with patch.object(ci, 'host_manifest', return_value={}), \
-                     patch.object(ci, 'HOST_FILES', set(), create=True), \
-                     patch.object(ci, '_git_blob', side_effect=lambda file: file.read_bytes()):
+                with patch.object(ci, '_git_blob', side_effect=lambda file: file.read_bytes()):
                     with self.assertRaisesRegex(ValueError, 'omits required'):
                         ci._validate_policy_sources(policy, {'sources': []})
                 path.write_bytes(b'mutated')
-                with patch.object(ci, 'host_manifest', return_value={}), \
-                     patch.object(ci, 'HOST_FILES', set(), create=True), \
-                     patch.object(ci, '_git_blob', side_effect=lambda file: file.read_bytes()):
+                with patch.object(ci, '_git_blob', side_effect=lambda file: file.read_bytes()):
                     with self.assertRaisesRegex(ValueError, 'differs from reviewed policy'):
                         ci._validate_policy_sources(policy, {'sources': []})
                 policy['source_files']['source.c'] = {'size': 7, 'sha256': sha(b'mutated')}
-                with patch.object(ci, 'host_manifest', return_value={}), \
-                     patch.object(ci, 'HOST_FILES', set(), create=True), \
-                     patch.object(ci, '_git_blob', return_value=b'original'):
+                with patch.object(ci, '_git_blob', return_value=b'original'):
                     with self.assertRaisesRegex(ValueError, 'differs from committed HEAD'):
                         ci._validate_policy_sources(policy, {'sources': []})
                 policy['source_files'].update({name: {'size': 1, 'sha256': sha(b'x')}
                                                for name in required_names})
                 report = {'sources': [{'origin': 'source', 'path': 'source.c',
                                        'sha256': sha(b'other')}]}
-                with patch.object(ci, 'host_manifest', return_value={}), \
-                     patch.object(ci, 'HOST_FILES', set(), create=True), \
-                     patch.object(ci, '_git_blob', side_effect=lambda file: file.read_bytes()):
+                with patch.object(ci, '_git_blob', side_effect=lambda file: file.read_bytes()):
                     with self.assertRaisesRegex(ValueError, 'absent from the reviewed policy'):
                         ci._validate_policy_sources(policy, report)
+
+                    ci._validate_policy_sources(policy, {'sources': []})
+                    name = 'tools/installer/firmware.py'
+                    record = policy['source_files'].pop(name)
+                    with self.assertRaisesRegex(ValueError, 'omits required'):
+                        ci._validate_policy_sources(policy, {'sources': []})
+                    policy['source_files'][name] = record
+                    (root / name).write_bytes(b'y')
+                    with self.assertRaisesRegex(ValueError, 'differs from reviewed policy'):
+                        ci._validate_policy_sources(policy, {'sources': []})
 
     def test_only_committed_lock_files_may_be_untracked_lufa_sources(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            required_names = {'.github/workflows/windows-installer.yml', 'tools/ci_checks.py',
+            required_names = {'.github/workflows/firmware.yml', 'tools/ci_checks.py',
                               'tools/test_keyboard.py', 'tools/build_ci_release.py',
                               'tools/build_ci_profiles.py'}
             for name in required_names:

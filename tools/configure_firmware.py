@@ -457,16 +457,17 @@ _PASS30_CACHE = {}
 
 
 def main_layout_hashes():
-    """Bind the placement code and both recipes used to reproduce main."""
-    return {name: sha(QMK / 'util' / name) for name in (
-        'ak820_main_layout.py', 'ak820_register_recipe.json', 'ak820_storage_recipe.json')}
+    """Bind allocator, outliner projection, assembly sources and placement."""
+    from ak820_main_asm import MAIN_INPUTS
+    return {name: sha(QMK / 'util' / name) for name in MAIN_INPUTS}
 
 
 _PASS30_TREES = (
     'obj_ajazz_ak820_vial', 'default-keymap', 'parameter-spills-metadata',
     'parameter-spills-input', 'parameter-spills-output',
     'register-saves-input', 'register-saves-output', 'dce-input', 'dce',
-    'tailshare-input', 'tailshare-xmod-input', 'layout-input', 'shortcalls-input',
+    'tailshare-input', 'tailshare-xmod-input', 'layout-input', 'storage-output',
+    'compact-output', 'shortcalls-input', 'shortcalls',
 )
 
 
@@ -765,18 +766,55 @@ def _replay_pass30(report, build, toolchain):
             summaries['tail_share_xmod'] = sha(proof_path)
             if main_layout:
                 ak820_main_layout.storage(target, temporary / 'layout')
-                same_asm(temporary / 'layout', build / 'shortcalls-input')
+                storage = build / 'storage-output'
+                tree(storage, ('.asm',))
+                same_asm(temporary / 'layout', storage)
+                for name in ('reachability.json', 'outlining.json'):
+                    require((temporary / 'layout' / name).read_bytes() == saved(storage / name).read_bytes(),
+                            'Stored layout report differs: ' + name)
+                import ak820_compact
+                projected = ak820_compact.assemble_inputs(storage, temporary / 'compact',
+                    build / 'register-saves-output', temporary / 'inline')
+                compact = build / 'compact-output'
+                tree(compact, ('.asm',))
+                same_asm(temporary / 'compact', compact)
+                same_asm(temporary / 'inline', build / 'dce-input')
+                import ak820_main_asm
+                ak820_main_asm.apply(temporary / 'compact', temporary / 'firmware')
+                same_asm(temporary / 'firmware', build / 'shortcalls-input')
+                # Every untouched report must remain byte-identical across the chain.
+                for folder in ('register-saves-output', 'dce-input', 'tailshare-input',
+                               'tailshare-xmod-input', 'layout-input', 'storage-output',
+                               'compact-output', 'shortcalls-input', 'dce'):
+                    require(saved(build / folder / 'reachability.json').read_bytes() ==
+                            (storage / 'reachability.json').read_bytes(), 'Changed reachability: ' + folder)
+                for folder in ('tailshare-input', 'tailshare-xmod-input', 'layout-input'):
+                    require(saved(build / folder / 'outlining.json').read_bytes() ==
+                            (storage / 'outlining.json').read_bytes(), 'Changed original outline: ' + folder)
+                for folder in ('compact-output', 'shortcalls-input', 'dce'):
+                    require(saved(build / folder / 'outlining.json').read_bytes() ==
+                            ak820_compact.canonical(projected), 'Changed projected outline: ' + folder)
+                import ak820_frozen_order
+                recipe = load_json(QMK / 'util/ak820_frozen_order.json')
+                # verify() binds the baseline IHX, MAP, NOI and all baseline
+                # *.rst listings via the authenticated short-calls.json.
+                saved(build / 'short-calls.json')
+                ak820_frozen_order.verify(build, recipe)
+                ak820_main_asm.verify(build / ak820_frozen_order.IMAGE)
                 summaries['main_layout'] = report['main_layout']
         # The replayed stages must be adjacent, without an unrecorded rewrite.
         same_asm(build / 'parameter-spills-output', build / 'register-saves-input')
-        same_asm(build / 'register-saves-output', build / 'dce-input')
+        if not main_layout:
+            same_asm(build / 'register-saves-output', build / 'dce-input')
         tree(build / 'dce-input')
         outlined = temporary / 'outlined'
-        replay = outlines.outline_assembled(build / 'dce-input', outlined, max_helpers=400, min_saving=1)
-        require(replay == load_json(saved(build / 'dce/outlining.json')), 'Outlining replay differs')
+        outline_input = build / ('register-saves-output' if main_layout else 'dce-input')
+        replay = outlines.outline_assembled(outline_input, outlined, max_helpers=400, min_saving=1)
+        outline_report = build / ('storage-output/outlining.json' if main_layout else 'dce/outlining.json')
+        require(replay == load_json(saved(outline_report)), 'Outlining replay differs')
         same_asm(outlined, build / 'tailshare-input')
         summary = report.get('outlining', {})
-        require(summary.get('report') == (build / 'dce/outlining.json').relative_to(QMK).as_posix() and
+        require(summary.get('report') == outline_report.relative_to(QMK).as_posix() and
                 summary.get('algorithm') == replay['algorithm'] and
                 summary.get('helpers') == len(replay['selected_exact']) and
                 summary.get('call_sites') == sum(row['occurrences'] for row in replay['selected_exact']) and
@@ -1077,7 +1115,8 @@ def profile_test_plan(name, build, toolchain, selected=None):
                              ('alt-repeat', 'ak820_repeat/alt_linked.py')):
             plan.append((case + '-linked', QMK,
                          [sys.executable, '-B', 'tests/' + script, '--build-dir', str(build),
-                          '--s51', str(toolchain / 'bin/s51'), '--output-dir', str(output / case)]))
+                          '--s51', str(toolchain / 'bin/s51'), '--output-dir', str(output / case),
+                          *(['--esc-caps'] if name == 'main' and case == 'magic-masks' else [])]))
         plan.append(('layers-cpu', QMK,
                      [sys.executable, '-B', 'tests/ak820_classic_input/layers_cpu.py',
                       '--sdcc', str(toolchain / 'bin/sdcc'), '--s51', str(toolchain / 'bin/s51'),
@@ -1117,11 +1156,14 @@ def profile_test_plan(name, build, toolchain, selected=None):
                     '--build-dir', str(build), '--s51', str(toolchain / 'bin/s51'),
                     '--output-dir', str(output / 'mouse-keys'), *options]))
     if 'auto-shift' in selected['optional_features']:
+        if name == 'main':
+            plan.append(('auto-shift-oracle', QMK, [sys.executable, '-B', '-m', 'unittest', 'discover',
+                        '-s', 'tests/ak820_autoshift', '-p', 'test_*.py']))
         plan.append(('auto-shift-host', QMK, [sys.executable, 'tests/ak820_autoshift/host.py',
                     '--output', str(output / 'auto-shift-host.json')]))
         plan.append(('auto-shift-linked', QMK, [sys.executable, 'tests/ak820_autoshift/linked.py',
                     '--build-dir', str(build), '--s51', str(toolchain / 'bin/s51'),
-                    '--output-dir', str(output / 'auto-shift')]))
+                    '--output-dir', str(output / 'auto-shift'), *(['--require-combo-shift'] if name == 'main' else [])]))
     for feature, folder in (('tap-dance', 'ak820_tap_dance'), ('key-overrides', 'ak820_key_overrides'), ('qmk-settings', 'ak820_settings')):
         if feature not in selected['optional_features']:
             continue
@@ -1137,13 +1179,13 @@ def profile_test_plan(name, build, toolchain, selected=None):
                     '--output', str(output / 'leader-host.json')]))
         plan.append(('leader-linked', QMK, [sys.executable, 'tests/ak820_leader/linked.py',
                     '--build-dir', str(build), '--s51', str(toolchain / 'bin' / 's51'),
-                    '--output-dir', str(output / 'leader')]))
+                    '--output-dir', str(output / 'leader'), *(['--encoder-actions'] if name == 'main' else [])]))
     if 'os-indicators' in selected['optional_features']:
         plan.append(('os-indicators-host', QMK, [sys.executable, 'tests/ak820_os_indicators/host.py',
                     '--output', str(output / 'os-indicators-host.json')]))
         plan.append(('os-indicators-linked', QMK, [sys.executable, 'tests/ak820_os_indicators/linked.py',
                     '--build-dir', str(build), '--s51', str(toolchain / 'bin/s51'),
-                    '--output-dir', str(output / 'os-indicators')]))
+                    '--output-dir', str(output / 'os-indicators'), *(['--caps-word-sync'] if name == 'main' else [])]))
     if 'mac-pc' in selected['optional_features']:
         plan.append(('mac-pc-host', QMK, [sys.executable, 'tests/ak820_mac_pc/host.py',
                     '--output', str(output / 'mac-pc-host.json')]))
@@ -1155,7 +1197,7 @@ def profile_test_plan(name, build, toolchain, selected=None):
                     '--output', str(output / 'dynamic-macro-host.json')]))
         plan.append(('dynamic-macro-linked', QMK, [sys.executable, 'tests/ak820_dynamic_macro/linked.py',
                     '--build-dir', str(build), '--s51', str(toolchain / 'bin/s51'),
-                    '--output-dir', str(output / 'dynamic-macro')]))
+                    '--output-dir', str(output / 'dynamic-macro'), *(['--paired-controls'] if name == 'main' else [])]))
     if 'gui-lock' in selected['optional_features']:
         plan.append(('gui-lock-host', QMK, [sys.executable, 'tests/ak820_gui_lock/host.py']))
         plan.append(('gui-lock-linked', QMK, [sys.executable, 'tests/ak820_gui_lock/linked.py',
@@ -1167,6 +1209,12 @@ def profile_test_plan(name, build, toolchain, selected=None):
         plan.append(('ctrl-gui-linked', QMK, [sys.executable, 'tests/ak820_ctrl_gui/linked.py',
                     '--build-dir', str(build), '--s51', str(toolchain / 'bin/s51'),
                     '--output-dir', str(output / 'ctrl-gui')]))
+    if name == 'main':
+        for suite in ('lighting', 'action_domains', 'generated_actions', 'generated_gestures'):
+            plan.append((suite.replace('_', '-'), QMK,
+                         [sys.executable, '-B', f'tests/ak820_{suite}/run.py',
+                          '--build', str(build), '--sim', str(toolchain / 'bin/s51'),
+                          '--output', str(output / suite)]))
     return plan
 
 
@@ -1180,7 +1228,8 @@ def test_source_snapshot():
                                             'qmk-8051-ak820/keyboards/ajazz/ak820/tests/')):
             continue
         path = ROOT / name
-        if path.suffix not in ('.py', '.c', '.h', '.inc'):
+        if (path.suffix not in ('.py', '.c', '.h', '.inc') and
+                name != 'qmk-8051-ak820/tests/ak820_lighting/pc_vectors.json'):
             continue
         require(path.is_file() and path.resolve().is_relative_to(ROOT), 'Test source escapes repository')
         selected[name] = sha(path)

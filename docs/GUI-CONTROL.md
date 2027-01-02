@@ -56,3 +56,24 @@ The mapping is applied to output before GUI lock filters GUI bits. Internal
 modifier owners are preserved, so changing the mapping does not discard held
 modifiers. The selection lasts until reboot and is not saved. It does not add
 persistent Magic settings.
+
+## Escape/Caps Lock swap
+
+Swap the Escape and Caps Lock output keys for the current session.
+
+| Keycode | Action |
+| --- | --- |
+| `EC_SWAP` (`0x7020`) | Swap Escape and Caps Lock. |
+| `EC_NORM` (`0x7021`) | Restore their normal mapping. |
+| `EC_TOGG` (`0x7022`) | Toggle the mapping. |
+
+This setting is not saved. It remains active across unchanged QSID 21 writes
+and writes to other settings. A changed QSID 21 value, classic QMK Settings
+Reset or keyboard reinitialization applies the saved QSID 21 value and clears
+the session swap. QSID 21 still contains its ten saved options in bits 0–9.
+
+The saved Caps Lock/Control options and Grave/Escape option take priority over
+this session swap. The swap also remaps the locking Caps Lock keycode.
+Assign these commands to a matrix key or encoder direction, or use them as a
+macro Tap/Down action, Combo output or Tap Dance output. A macro Up action only
+releases a key and does not run the swap command.

@@ -391,21 +391,34 @@ def main():
             tailshare_xmod.verify_assembled(xmod_input, dce, build/'tail-share-xmod.json', xmod_result)
     main_layout = args.profile == 'main' and args.trim_parameter_spills and args.tail_share_xmod
     if main_layout:
+        if not (apply_outlining and register_result is not None and args.short_calls and
+                args.iram_overlay_diagnostic is None and args.outline_max_helpers == 400):
+            raise ValueError('Main compact layout requires the complete production pipeline')
         layout_source = build / 'layout-input'
         dce.rename(layout_source)
-        ak820_main_layout.storage(layout_source, dce)
+        import ak820_compact
+        import ak820_main_asm
+        storage_output = build / 'storage-output'
+        compact_output = build / 'compact-output'
+        ak820_main_layout.storage(layout_source, storage_output)
+        # register_output retains the assembled input of the original outliner.
+        # The projected helper bodies have their own assembled inline preimages.
+        shutil.rmtree(dce_input)
+        ak820_compact.assemble_inputs(storage_output, compact_output, register_output, dce_input)
+        ak820_main_asm.apply(compact_output, dce)
+        assemble_tree(dce_input, 'assemble-compact-inline-')
     ihx = build/(target+'.ihx')
     extra_link = []
     windows = [(args.code_start,args.code_end)]
     if args.keyboard == 'ajazz/ak820':
         extra_link.append('-Wl-bAK820LOW='+hex(args.low_code_start))
         windows.append((args.low_code_start,args.low_code_end))
-    def link_command(tree, image, code_end):
+    def link_command(tree, image, code_end, ordered_objects=None):
         return [sdcc,'-mmcs51','--model-large','--iram-size','0x100',
             '--xram-loc',hex(args.xram_start),'--xram-size',hex(args.xram_end-args.xram_start),
             '--code-loc',hex(args.code_start),'--code-size',hex(code_end),
             '--opt-code-size',*(['-Wl-j'] if args.short_calls else []),*extra_link,
-            *sorted(str(path) for path in tree.rglob('*.rel')),
+            *(str(path) for path in (ordered_objects if ordered_objects is not None else sorted(tree.rglob('*.rel')))),
             '-o',str(image)]
 
     short_plan = None
@@ -417,12 +430,21 @@ def main():
         def diagnostic_link(tree, image, label, allow_page_errors):
             assemble_tree(tree, label+'-assemble-')
             return run(label, link_command(tree,image,0x10000), allow_page_errors=allow_page_errors)
-        short_plan = shortcalls.prepare(short_input, build/'shortcalls', diagnostic_link)
+        if main_layout:
+            import ak820_frozen_order as frozen_order
+            recipe = json.loads((root/'util/ak820_frozen_order.json').read_text())
+            work = build/'shortcalls'
+            work.mkdir()
+            diagnostic_link(short_input, work/'baseline.ihx', 'shortcalls-baseline', False)
+            short_plan = frozen_order.prepare(short_input, work/'baseline.ihx', recipe)
+        else:
+            short_plan = shortcalls.prepare(short_input, build/'shortcalls', diagnostic_link)
         shortcalls.write_tree(short_input, dce, short_plan['candidates'])
         assemble_tree(dce, 'assemble-shortcalls-final-')
     # Diagnostic images are never accepted firmware. Repeat the link with the
     # original strict memory limits and independently validate its final bytes.
-    run('link',link_command(dce,ihx,args.code_end))
+    run('link',link_command(dce,ihx,args.code_end,
+        frozen_order.objects(dce, recipe) if main_layout and args.short_calls else None))
     short_result = None
     overlay_cert = None
     overlay_result = None
@@ -456,6 +478,9 @@ def main():
     if overlay_result is None and short_plan is not None:
         short_result = shortcalls.finish(short_input,dce,build/'shortcalls/baseline.ihx',
             ihx,short_plan,build/'short-calls.json')
+    if main_layout and short_result is not None:
+        frozen_order.verify(build, recipe)
+        ak820_main_asm.verify(ihx)
     if parameter_result is not None:
         spill_stack = build/'parameter-spills-stack.json'
         run('parameter-spills-postlink-stack',[sys.executable,str(root/'tests/ak820_stack/analyze.py'),
@@ -476,6 +501,10 @@ def main():
     if short_result is not None:
         artifacts.append(build/'short-calls.json')
         artifacts.append(ihx.with_suffix('.noi'))
+        if main_layout:
+            # The baseline IHX, MAP and NOI are inputs in short-calls.json.
+            # Diagnostic tools require a single final IHX/MAP pair here.
+            artifacts.extend([short_input/'reachability.json', short_input/'outlining.json'])
         for pattern in ('*.asm', '*.lst', '*.rel'):
             artifacts.extend(sorted(short_input.rglob(pattern)))
         artifacts.extend(sorted(dce.rglob('*.asm')))
@@ -487,6 +516,13 @@ def main():
         artifacts.extend(sorted((build/'tailshare-input').rglob('*.rel')))
         artifacts.extend(sorted(dce.rglob('*.asm')))
     if main_layout:
+        for stage in (storage_output, compact_output):
+            artifacts.extend([stage/'reachability.json', stage/'outlining.json'])
+            artifacts.extend(sorted(stage.rglob('*.asm')))
+        for stage in (register_output, dce_input, tail_input, xmod_input, layout_source):
+            artifacts.append(stage/'reachability.json')
+        for stage in (tail_input, xmod_input, layout_source):
+            artifacts.append(stage/'outlining.json')
         for pattern in ('*.asm', '*.lst', '*.rel'):
             artifacts.extend(sorted(layout_source.rglob(pattern)))
     if xmod_result is not None:
@@ -593,8 +629,7 @@ def main():
             'object_saved_bytes':tail_result['object_saved_bytes'],
             'linked_saved_bytes':None, 'extra_stack_bytes':0,
         },
-        'main_layout': ({name:sha(root/'util'/name) for name in (
-            'ak820_main_layout.py','ak820_register_recipe.json','ak820_storage_recipe.json')}
+        'main_layout': ({name: sha(root/'util'/name) for name in ak820_main_asm.MAIN_INPUTS}
             if main_layout else None),
         'tailshare_xmod_sha256':sha(root/'util/ak820_tailshare_xmod.py'),
         'tail_share_xmod': None if xmod_result is None else {
@@ -613,7 +648,7 @@ def main():
         'audited_callee_saves':list(callee_saves),
         'compiler_extra_flags':compile_flags,
         'outlining': None if outlining is None else {
-            'algorithm':outlining['algorithm'], 'report':(dce/'outlining.json').relative_to(root).as_posix(),
+            'algorithm':outlining['algorithm'], 'report':((storage_output if main_layout else dce)/'outlining.json').relative_to(root).as_posix(),
             'helpers':len(outlining['selected_exact']),
             'call_sites':sum(item['occurrences'] for item in outlining['selected_exact']),
             'nominal_saved_bytes':outlining['selected_nominal_net_bytes'],

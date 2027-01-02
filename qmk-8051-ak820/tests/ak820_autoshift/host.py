@@ -35,11 +35,13 @@ for path,names in [('quantum/keymap_common.c',['action_for_key','action_for_keyc
     for name in names:parts.append(function(path,name))
 
 parts.append(stripped('keyboards/ajazz/ak820/ak820_autoshift.c'))
+parts.append(stripped('keyboards/ajazz/ak820/ak820_dynamic_macro.c'))
 # Forward declarations are required before the extracted action functions.
 prefix=(ROOT/'tests/ak820_tapping/harness.c').read_text().split('int main(int argc,char **argv) {')[0]
 prefix=prefix.replace('#include "ak820_tapping.h"','#include "ak820_tapping.h"\n#include "ak820_autoshift.h"')
 prefix=prefix.replace('bool process_record_kb(uint16_t k,keyrecord_t *r) { (void)k;(void)r;return true; }',
     'static bool cancel_in_record;\nbool process_record_kb(uint16_t k,keyrecord_t *r) { (void)k;(void)r; if(cancel_in_record) {cancel_in_record=false;clear_keyboard();return false;} return true; }')
+prefix=prefix.replace('/* PRODUCTION */', '#include "ak820_dynamic_macro.h"\nbool ak820_keyboard_report_pending(void) { return false; }\nvoid ak820_settings_adjust_term(uint8_t key) { (void)key; assert(!"unexpected settings adjustment"); }\nak820_predicate_t ak820_usb_digit_ready(uint8_t nkro) { (void)nkro; assert(!"unexpected print task"); return false; }\n/* PRODUCTION */')
 src=prefix.replace('/* PRODUCTION */','\n'.join(parts))+(HERE/'host.c').read_text()
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--output',type=Path)
@@ -63,6 +65,7 @@ with tempfile.TemporaryDirectory(prefix='ak820-autoshift-') as temp:
         assert model_src.count(old) == 1, old
         model_src = model_src.replace(old, new)
     # The fixture's settings getters supply controlled values; storage and QSID are not exercised.
+    # Settings builds use the real dynamic macro dispatcher; printing and term adjustment are fail-fast stubs.
     old = 'uint16_t ak820_settings_combo_term(void) {return 40;}'
     assert boundary_src.count(old) == 1
     settings_src = boundary_src.replace(old, 'uint16_t ak820_settings_combo_term(void) {return TEST_COMBO_TERM;}\nuint16_t ak820_settings_autoshift_timeout(void) {return TEST_SHIFT_TERM;}')
@@ -71,7 +74,7 @@ with tempfile.TemporaryDirectory(prefix='ak820-autoshift-') as temp:
             for combo, shift in ((40, 175), (175, 40), (40, 40)):
                 (work/'test.c').write_text(test_src)
                 flags = [f'-DTEST_COMBO_TERM={combo}', f'-DTEST_SHIFT_TERM={shift}']
-                if mode == 'settings getters': flags.append('-DAK820_QMK_SETTINGS')
+                if mode == 'settings getters': flags.extend(['-DAK820_QMK_SETTINGS', '-DAK820_COMPACT_DYNAMIC_MACRO'])
                 if opt: flags.append('-DAK820_COMBO_AUTOSHIFT')
                 subprocess.run(cmd[:1] + flags + cmd[1:],check=True)
                 collect_dependencies()
@@ -115,7 +118,10 @@ report={'pass':True,'level':'Host production C with UBSan; hardware hooks stubbe
         'negative_controls':controls,
         'manifest':{'source_sha256':dict(sorted(inputs.items())), 'compiler':compiler, 'command_arguments':flags,
                     'translation_units_sha256':{name:hashlib.sha256(text.encode()).hexdigest() for name,text in (('host',src),('boundary_model',model_src),('boundary_settings_getters',settings_src))},
-                    'boundary_matrix':{'modes':['model','settings getters'], 'combo_autoshift':[False,True], 'terms_ms':[[40,175],[175,40],[40,40]]},
+                    'boundary_matrix':{'modes':['model','settings getters'], 'combo_autoshift':[False,True], 'terms_ms':[[40,175],[175,40],[40,40]],
+                                       'settings_getters_defines':['AK820_QMK_SETTINGS','AK820_COMPACT_DYNAMIC_MACRO'],
+                                       'as_control_cases':'settings getters with AK820_COMBO_AUTOSHIFT with 12 cases per term pair',
+                                       'limitations':'settings storage, QSID, timing adjustment and printing are not exercised. Hardware hooks are stubbed.'},
                     'host_configuration':'default without AK820_COMBO_AUTOSHIFT',
                     'negative_controls_configuration':'default except cancelled-event-bookkeeping (both), combo-owner-release (opt-in), and missing-autoshift-build-guard (invalid opt-in)'},
         'production_engine_sha256':inputs['keyboards/ajazz/ak820/ak820_autoshift.c']}

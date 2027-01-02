@@ -13,7 +13,7 @@ class Trace(tap.Trace):
   r=self.run();r['pass']=r.pop('pass_');return r
  def lead(self):self.event((0,0),1,100);self.event((0,0),0,101)
  def select(self):self.event((0,1),1,120);self.event((0,1),0,121)
-def cases(fw):
+def cases(fw, encoder_actions=False):
  if '_ak820_key_override_reload' in fw.symbols:
   # Shift+A normally produces B. A Leader selector must own both edges,
   # and the next press must still pass through the override.
@@ -53,9 +53,29 @@ def cases(fw):
  t=Trace(fw,'leader-nonempty-macro-oneshot');t.macro([1,2,29,1,3,29]);t.map((0,3),0x52a2);t.event((0,3),1,80);t.event((0,3),0,81);t.lead();t.select();t.tick(122);t.memory('retained-after-output','_ak820_oneshot_mods',[2]);t.event((0,2),1,130);t.check('next-ordinary-shifted',tap.packet(2,4));t.event((0,2),0,131);t.check('all-released',tap.packet());r=t.result();r['pass']=r['pass'] and tap.packet(2,29) in r['hid_send_trace'];yield r
  t=Trace(fw,'leader-extended-macro-tail-no-clobber');t.macro([1,6,0x58,0x7c,1,7,0x58,0x7c]);t.memory('virtual-prefix-ignored','_leader_waiting',[0]);t.lead();t.select();t.event((0,2),1,125);t.check('physical-before-dispatch',tap.packet(0,4));t.tick(126);t.memory('no-recursion','_leader_waiting',[0]);t.check('physical-after-dispatch',tap.packet(0,4));t.event((0,2),0,127);t.check('released',tap.packet());yield t.result()
  t=Trace(fw,'leader-pending-busy');t.map((0,3),0x7c58);t.map((0,4),9);t.lead();t.select();t.event((0,3),1,125);t.event((0,3),0,126);t.event((0,4),1,127);t.memory('first-retained','_leader_pending',[0]);t.memory('not-waiting','_leader_waiting',[0]);t.tick(130);t.memory('dispatched','_leader_pending',[255]);yield t.result()
- t=Trace(fw,'leader-encoder-excluded');t.commands+=[tap.linked.memory('rom',0xdd40,[0x7c,0x58])];t.event((253,0),1,100);t.event((253,0),0,101);t.memory('ignored','_leader_waiting',[0]);yield t.result()
+ for row,offset,direction in ((253,0,'cw'),(252,2,'ccw')):
+  t=Trace(fw,'leader-encoder-'+direction)
+  t.commands+=[tap.linked.memory('rom',0xdd40+offset,[0x7c,0x58])]
+  t.event((row,0),1,100)
+  t.memory('prefix-down','_leader_waiting',[int(encoder_actions)])
+  t.event((row,0),0,101)
+  t.memory('prefix-up','_leader_waiting',[int(encoder_actions)])
+  if encoder_actions:
+   t.select()
+   t.memory('selected','_leader_pending',[0])
+   t.memory('consumed','_leader_waiting',[0])
+   t.check('selector-released',tap.packet())
+   t.tick(122)
+   t.memory('dispatched','_leader_pending',[255])
+  yield t.result()
  t=Trace(fw,'leader-unknown-basic-consumed');t.map((0,1),0x29);t.lead();t.select();t.memory('cancelled','_leader_waiting',[0]);t.memory('empty','_leader_pending',[255]);t.check('no-escape',tap.packet());yield t.result()
 def main():
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('--build-dir',type=Path,required=True);p.add_argument('--s51',type=Path,required=True);p.add_argument('--output-dir',type=Path,required=True);a=p.parse_args()
- fw=tap.linked.Firmware(a.build_dir.resolve(),a.s51.resolve(),a.output_dir.resolve());tests=list(cases(fw));r={'pass':all(t['pass'] for t in tests),'tests':tests,'hardware_validated':False,'image_sha256':hashlib.sha256(fw.image.read_bytes()).hexdigest()};(fw.output/'results.json').write_text(json.dumps(r,indent=2)+'\n');print(json.dumps({'pass':r['pass'],'tests':len(tests),'failed':[t['name'] for t in tests if not t['pass']]}));raise SystemExit(not r['pass'])
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--build-dir',type=Path,required=True);p.add_argument('--s51',type=Path,required=True);p.add_argument('--output-dir',type=Path,required=True)
+ p.add_argument('--encoder-actions',action='store_true',help='Require both encoder directions to start Leader')
+ a=p.parse_args()
+ fw=tap.linked.Firmware(a.build_dir.resolve(),a.s51.resolve(),a.output_dir.resolve());tests=list(cases(fw,a.encoder_actions))
+ r={'pass':all(t['pass'] for t in tests),'tests':tests,'encoder_actions':a.encoder_actions,'hardware_validated':False,'image_sha256':hashlib.sha256(fw.image.read_bytes()).hexdigest()}
+ (fw.output/'results.json').write_text(json.dumps(r,indent=2)+'\n')
+ print(json.dumps({'pass':r['pass'],'tests':len(tests),'failed':[t['name'] for t in tests if not t['pass']]}))
+ raise SystemExit(not r['pass'])
 if __name__=='__main__':main()

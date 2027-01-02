@@ -477,6 +477,15 @@ class ProfileTests(unittest.TestCase):
                     config.profile_test_plan('full-auto-shift', Path('/tmp/as'), Path('/tmp/sdcc'))}
         for name in ('auto-shift-host', 'auto-shift-linked', 'nkro-control-linked', 'one-shot-linked', 'core-compact-host'):
             self.assertIn(name, commands)
+        self.assertNotIn('--require-combo-shift', commands['auto-shift-linked'])
+
+    def test_main_requires_combo_auto_shift_and_exercises_its_oracle(self):
+        commands = {name: command for name, _, command in
+                    config.profile_test_plan('main', Path('/tmp/main'), Path('/tmp/sdcc'))}
+        self.assertIn('--require-combo-shift', commands['auto-shift-linked'])
+        self.assertEqual(commands['auto-shift-oracle'][1:],
+                         ['-B', '-m', 'unittest', 'discover', '-s', 'tests/ak820_autoshift',
+                          '-p', 'test_*.py'])
 
     def test_combined_mouse_auto_shift_requires_both_feature_suites(self):
         name = 'full-mouse-auto-shift'

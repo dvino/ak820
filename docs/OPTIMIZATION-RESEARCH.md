@@ -2,9 +2,75 @@
 
 # Optimization research
 
-## Build 0.7.0-beta.1
+## Build 0.7.0-beta.2
 
-The [main profile](STATUS.md) uses 44,552 bytes of CODE and 2,943 bytes
+The [Main image](STATUS.md) uses 44,579 bytes of CODE, 27 more than
+beta.1. With the earlier feature set, the smallest checked build used
+43,553 bytes, saving 999. Adding the two modes of layer lighting to that
+build took 47 bytes after linking. The 47 bytes measure the change in
+the whole image, including changes to call distances.
+
+| Selected step | CODE bytes | XRAM bytes | Stack bound |
+| --- | ---: | ---: | ---: |
+| 0.7.0-beta.1 | 44,552 | 2,943 | 170 |
+| Shared helpers and mask tables | 43,553 | 2,943 | 164 |
+| Built-in layer hints and the Direct layer mask | 43,600 | 2,943 | 164 |
+| Additional actions and preservation of nested macro events | 44,527 | 3,003 | 166 |
+| Shorter branches, one mode table, LED coordinates and new placement | 44,206 | 3,003 | 166 |
+| Space Cadet for Combo and Tap Dance | 44,394 | 3,004 | 169 |
+| Caps Word language sync and extended macro controls | 44,398 | 3,004 | 169 |
+| More Vial actions, including One Shot modifiers in macros | 44,546 | 3,004 | 169 |
+| Temporary Esc and Caps Lock swap | 44,579 | 3,004 | 169 |
+
+Sizes come from [separate linked experiments](../audits/beta0702-20270102/trials.json).
+The rows include the effect of code placement. Adding the changes in isolation
+gives a different result. Only the last row identifies the beta.2 program.
+
+### Sharing code on the 8051
+
+The renderer keeps the active layer mask for one frame. It reuses the
+existing key lookup and LED output code. The PC reads the mask through
+an optional field of the Direct status packet. Neither path needs a second
+palette. A common table translates lighting modes in both directions and
+answers the supported-mode query. The LED row follows from the board slot
+with two exceptions. This replaces a second table of 82 coordinates.
+
+The optimizer can invert a conditional branch and reuse a nearby return,
+a jump to the same destination or a direct short branch. The isolated test
+changed 92 branches. After the mode table changed, 91 remained applicable.
+Moving two equal-sized helpers freed another four bytes. The final image
+uses 909 short transfers. The assembler checks the original instruction
+sequences and the build verifies each relocation.
+
+Routing some calls through existing long jumps saved 103 bytes on the
+44,527-byte control. It also slowed 314 of 1,377 measurements by up to
+26 machine cycles. A restricted version still slowed 42 measurements.
+Neither version was used. The first 44,579-byte Esc and Caps Lock build
+also increased two Vial read times. Reordering two keycode checks removed
+both increases without changing the size.
+
+### Limits
+
+The 8051 executes shared native routines. The saved macros keep their
+existing Vial bytecode. A general interpreter would need a decoder, state
+and timing checks for each new path. No saving is attributed to that idea.
+A Combo or Tap Dance result cannot start a second Mod-Tap or Layer-Tap
+decision. The original tap-hold actions still work on the matrix. The old
+aggregate tap-hold selector does not match the individual Vial settings.
+
+The [linked checks](../audits/beta0702-20270102/README.md) include a
+comparison with beta.1 in the C52 model. In 1,377 measurements, 330 took
+fewer cycles and 1,047 were unchanged. All 24 Vial reads were faster.
+The 303 DMA frames in the common scenarios matched byte for byte.
+Layer changes have their own tests. The measurements do not establish
+physical key latency.
+
+## Build 0.7.0-beta.1 and subsequent experiments
+
+These are historical results from 2027-01-01 and 2027-01-02. The trials
+below left the published beta.1 image unchanged.
+
+The [beta.1 main profile](../audits/beta0701-20270101/README.md) used 44,552 bytes of CODE and 2,943 bytes
 of XRAM. The main and low CODE windows have 17 and 27 bytes free. The
 stack bound is 170 of 176 bytes including all three interrupt sources.
 
@@ -12,7 +78,7 @@ The build uses stock SDCC 4.6.0 and applies the reviewed register assignments
 to matching modules. Before sharing, [283 temporary objects](../audits/beta0701-20270101/allocation.json)
 occupy 456 bytes. Sharing storage across disjoint lifetimes reduces that
 to 29 bytes. The [relocation check](../audits/beta0701-20270101/relocations.json)
-covers 2,356 changed operands. See [Build](BUILD.md) for the replay command.
+covers 2,356 changed operands. See [Build](https://github.com/dvino/ak820/blob/v0.7.0-beta.1/docs/BUILD.md) for the replay command.
 
 The [8051 model](../audits/beta0701-20270101/measurements.json) exercises
 a key and both encoder directions during USB traffic and LED frame updates.
@@ -22,7 +88,7 @@ unchanged. Physical keyboard latency remains unmeasured.
 The [stack and placement experiment](../audits/ak820-stack-layout-20270101/README.md)
 reduced CODE to 44,008 bytes. Generating the [Vial action checks](../audits/ak820-actions-20270101/README.md)
 in a separate assembly module saved another 186 bytes. The experimental
-image has 747 contiguous bytes free in the main window. The release is unchanged.
+image has 747 contiguous bytes free in the main window.
 
 [Comparing twelve pairs of generated checks](../audits/ak820-vial-selection-20270101/README.md)
 reduced CODE to 43,814 bytes. Seven bytes came from moving code sections
@@ -35,7 +101,7 @@ saved another 167 bytes after code placement. The experimental image uses
 43,647 bytes of CODE, 905 fewer than beta.1. The main window has 922
 contiguous bytes free and the low window has 27. XRAM usage stayed at
 2,943 bytes and the stack bound at 164 of 176 bytes. These results cover
-the host and the C52 model. The release build is unchanged.
+the host and the C52 model.
 
 [Sharing helpers and mask tables](../audits/ak820-outlined-20270102/README.md)
 saved another 94 bytes after placement. The experimental image uses 43,553
@@ -48,7 +114,7 @@ section reports the sizes and limits of its own experimental build.
 
 ## Rust optimizer for the 8051, 2027-01-01
 
-The [offline experiment](BUILD.md#test-the-8051-optimizer) saved **462 bytes**
+The [offline experiment](https://github.com/dvino/ak820/blob/v0.7.0-beta.1/docs/BUILD.md#test-the-8051-optimizer) saved **462 bytes**
 on the 0.6.0 `main` profile. The release build is unchanged. The experiment
 keeps all 17 modules and the settings layout.
 
@@ -149,7 +215,7 @@ The experiment checks this rule independently in the relocated code.
 The [patch](../tools/ak820-sdcc/sdcc-4.6.0.patch) freed **303 more bytes**
 after Rust optimization. Both compilers were built from the same SDCC 4.6.0
 archive. The unmodified compiler reproduced the original IHX byte for byte
-both before and after the Rust pass. The [build procedure](BUILD.md#test-the-sdcc-patch)
+both before and after the Rust pass. The [build procedure](https://github.com/dvino/ak820/blob/v0.7.0-beta.1/docs/BUILD.md#test-the-sdcc-patch)
 leaves the release tools unchanged.
 A second build in another directory reproduced all six IHX files.
 SDCC embeds its installation path, so the report records separate hashes
@@ -200,7 +266,7 @@ exclude host scheduling, asynchronous interrupts and physical keyboard tests.
 
 ## MCS51 register allocation, 2027-01-01
 
-The [experimental build](BUILD.md#test-the-register-allocator) saves another
+The [experimental build](https://github.com/dvino/ak820/blob/v0.7.0-beta.1/docs/BUILD.md#test-the-register-allocator) saves another
 **237 bytes of CODE and 118 bytes of XRAM** with all 17 modules and settings
 layout `0x082004`. The control uses the previous SDCC generator patch. Both
 builds use the same Rust optimizer.
@@ -265,7 +331,7 @@ latency on a host. No device or release compiler was changed.
 
 ## Assembly and linked code, 2027-01-01
 
-The [offline build](BUILD.md#test-the-assembly-changes) retains all 17 modules
+The [offline build](https://github.com/dvino/ak820/blob/v0.7.0-beta.1/docs/BUILD.md#test-the-assembly-changes) retains all 17 modules
 and settings layout `0x082004`. The [final image](../audits/ak820-asm-20270101/final/build-report.json)
 uses **42,980 bytes of CODE**. This saves 471 bytes from the generator control
 and 1,236 from 0.6.0. The main window has 1,589 consecutive bytes left.
@@ -372,7 +438,7 @@ second link. No device, release build or default toolchain was changed.
 
 ## Key Override, factory keymap and NVM journal
 
-The [next experiment](BUILD.md#reproduce-the-journal-and-keymap-experiment)
+The [next experiment](https://github.com/dvino/ak820/blob/v0.7.0-beta.1/docs/BUILD.md#reproduce-the-journal-and-keymap-experiment)
 on 2027-01-01 saved **275 bytes of CODE and 10 bytes of XRAM** against
 the 42,980-byte image. All 17 modules and settings layout `0x082004` remain.
 The [link report](../audits/ak820-next-20270101/final/build-report.json) and
@@ -434,7 +500,7 @@ compiler and the published firmware are unchanged.
 ## Vial actions and recording
 
 The 2027-01-01 [experiment](../audits/ak820-vialplus-20270101/firmware.patch) keeps all 17 main
-modules. Two [builds](BUILD.md#reproduce-the-vial-action-experiment) produced
+modules. Two [builds](https://github.com/dvino/ak820/blob/v0.7.0-beta.1/docs/BUILD.md#reproduce-the-vial-action-experiment) produced
 the same IHX with SHA-256 `b783d63e1aa90b15598f4071be77895f7a3610fea2ce7768e575735118ed5c1d`.
 The memory reports match. Only the source paths differ in the linker maps.
 
@@ -576,7 +642,7 @@ cycle faster and the rest were unchanged. Overwriting the shared bytes with
 `0x55` or `0xAA` before each main protocol and housekeeping task left all
 [21 mixed scenarios and 303 DMA snapshots](../audits/ak820-xram-20270101/final/stress.json) unchanged.
 
-[Replay instructions](BUILD.md#xram-allocation) reproduce IHX SHA-256
+[Replay instructions](https://github.com/dvino/ak820/blob/v0.7.0-beta.1/docs/BUILD.md#xram-allocation) reproduce IHX SHA-256
 `6ccd3216a867916e93c1297ae03506d1e722c13ddeefcdeb009a33964dd310a9`.
 These results cover the linked image and offline models. USB timeouts
 can still merge presses. Physical timing, flash endurance, power loss and

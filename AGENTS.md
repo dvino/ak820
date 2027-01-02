@@ -26,8 +26,9 @@
   do not claim unavailable style retrieval. Explain necessary terms; avoid
   bureaucracy, marketing, generic AI phrasing and overloaded headings.
 - README introduces the project, features and getting started. INSTALL covers
-  package paths, download, checksums, extraction, minimal Python dependencies
-  and launch. STATUS and technical reports contain validation, installed state
+  AK Configurator, firmware downloads and checksums. MANUAL covers the
+  source CLI, its Python dependencies and optional backup commands.
+  STATUS and technical reports contain validation, installed state
   and internal evidence. User guides explain actions and behavior.
 - Public release notes describe only user-visible changes, fixes and relevant
   limits; omit tests, packaging/licence details, installed state, audits and
@@ -56,9 +57,9 @@
   flash needs explicit confirmation so
   alternate input and stable power can be prepared. USB writes, reset and
   loader transitions require authorization for that operation.
-- The installer update flow uses a fresh three-second Esc + left Control hold
+- The Vial update flow uses a fresh three-second Esc + left Control hold
   after Update to confirm the displayed image, then unlocks, enters the loader,
-  flashes once and verifies. Preserve fresh backup, exact image checks,
+  flashes once and verifies. Preserve a fresh device snapshot, exact image checks,
   cancellation before erase and failure stops. Typed yes/ready, separate Vial
   or manual Bootloader do not replace this flow. Modeling it offline does not
   authorize a live update.
@@ -70,10 +71,13 @@ compatibility with earlier builds. The release catalog has one `main` profile
 with all 17 modules. Verify exact image, configuration, schema and catalog
 identity. Do not migrate settings from earlier releases.
 
-Provide Python installation scripts for Windows and Linux x86_64 with matching
-SHA256 and EN/RU instructions. Do not build or publish standalone GUI installers
-or bundled runtime dependencies unless a later request changes this policy.
-State installation and hardware limits. Companion development is separate.
+From 0.7.0-beta.2, publish only the firmware bundle, the three catalogs
+used by AK Configurator and SHA256SUMS. Keep the manual commands in source
+and document both paths in English and Russian. Do not ship standalone
+installers, OEM data or runtimes. AK Configurator handles first installation,
+updates and optional OEM backup. Saving or supplying an OEM backup file is
+never required to install or update custom firmware. Only restoration of
+the owner's OEM image needs that image. Retain the hardware and image checks.
 
 ## Agent routing and handoffs
 

@@ -12,7 +12,7 @@ emitted = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(emitted)
 
 
-def command_cases(fw, failures):
+def command_cases(fw, failures, esc_caps):
     # Positive commands force a flag on, negative ones force it off.
     # A toggle derives both sides from the previous left value, even
     # when only the right side was selected in Vial.
@@ -23,10 +23,13 @@ def command_cases(fw, failures):
               0x7017: 256, 0x7018: -256, 0x7019: 512, 0x701a: -512,
               0x701b: 768, 0x701c: -768}
     toggle = {0x7002: 1, 0x700b: 16, 0x7010: 64, 0x7016: 12, 0x701d: 768}
+    if esc_caps:
+        switch.update({0x7020: 0x800, 0x7021: -0x800})
+        toggle[0x7022] = 0x800
     count = 0
     for initial in (0, 0x3ff, 0x104, 0x208, 0x155, 0xfeaa):
         commands, expected = fw.initialize(), []
-        for code in (*range(0x6fff, 0x7021), 0x7101):
+        for code in (*range(0x6fff, 0x7024), 0x7101):
             for down in (0, 1):
                 commands += fw.call('_ak820_magic_configure', initial)
                 commands += fw.write('_ak820_gui_process_PARM_2', [down])
@@ -59,9 +62,12 @@ def main():
     parser.add_argument('--build-dir', type=Path, required=True)
     parser.add_argument('--s51', type=Path, required=True)
     parser.add_argument('--output-dir', type=Path, required=True)
+    parser.add_argument('--esc-caps', action='store_true')
     args = parser.parse_args()
     fw = emitted.Firmware(args.build_dir.resolve(), args.s51.resolve(), args.output_dir.resolve())
     flags_bits = ('_ak820_mac_mode', '_ctrl_gui_swapped', '_gui_disabled')
+    if args.esc_caps:
+        flags_bits += ('_ak820_ec_swap',)
     failures = []
     count = 0
     for upper in (0, 0xfc00):
@@ -78,7 +84,10 @@ def main():
                     label = f'magic-{flags}-{name}'
                     commands += fw.dump_symbol(label, name, len(value))
                     expected.append((label, fw.address(name), value, None))
-                for name, value in zip(flags_bits, ((flags & 12) == 12, (flags & 768) == 768, bool(flags & 16))):
+                expected_bits = ((flags & 12) == 12, (flags & 768) == 768, bool(flags & 16))
+                if args.esc_caps:
+                    expected_bits += (bool(flags & 0x800),)
+                for name, value in zip(flags_bits, expected_bits, strict=True):
                     bit = fw.address(name)
                     address = 0x20 + bit // 8
                     label = f'magic-{flags}-{name}'
@@ -92,7 +101,7 @@ def main():
                     actual = [(actual[0] >> bit) & 1]
                 if actual != value:
                     failures.append({'label': label, 'expected': value, 'actual': actual})
-    extra = command_cases(fw, failures)
+    extra = command_cases(fw, failures, args.esc_caps)
     report = {'pass': not failures, 'cases': count, 'commands': extra, 'failures': failures,
               'image_sha256': hashlib.sha256(fw.image.read_bytes()).hexdigest(),
               'source_sha256': hashlib.sha256((ROOT / 'quantum/action_util.c').read_bytes()).hexdigest(),

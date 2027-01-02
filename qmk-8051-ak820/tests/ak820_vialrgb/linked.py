@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import re
 from pathlib import Path
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -68,6 +69,27 @@ for threshold in [0,1,2,5,6,12,13,14,30,31,32,255,256,257,65535]:
         commands += fw.call('_vialrgb_get_value', packet) + fw.dump(label, 'xram', packet, 32)
         observations.append((label, 'xram', packet, expected))
         supported_requests += 1
+# Get LED info must preserve Vial's physical coordinates and key positions,
+# even when main reconstructs Y from the slot instead of retaining each pair.
+keyboard = root / 'qmk-8051-ak820/keyboards/ajazz/ak820'
+points_source = (keyboard / 'keymaps/vial/keymap.c').read_text()
+points_text = points_source.split('ak820_led_points[] = {')[1].split('};', 1)[0]
+points = [(int(x), int(y)) for x, y in re.findall(r'\{\s*(\d+)\s*,\s*(\d+)\s*\}', points_text)]
+slot_text = re.search(r'^#define AK820_RGB_SLOT_MAP \{([^}]*)\}', (keyboard / 'config.h').read_text(), re.M)[1]
+slots = [int(value) for value in slot_text.split(',')]
+assert len(points) == len(slots) == len(set(slots)) == 82
+info_cases = 0
+for led in [*range(256), 256, 257, 337, 0xff00, 0xffff]:
+    for length in ([0, 3, 31, 32, 33, 255] if led in (0, 13, 71, 81, 82, 256) else [32]):
+        data = [8, 0x44, led & 255, led >> 8] + [0xa5] * 28
+        expected = data[:]
+        if length == 32 and led < len(points):
+            expected[2:7] = [*points[led], 4, slots[led] >> 3, slots[led] & 7]
+        label = f'led_{led}_{length}_END'
+        commands += fw.write('_raw_buffer', data) + fw.write('_vialrgb_get_value_PARM_2', [length])
+        commands += fw.call('_vialrgb_get_value', packet) + fw.dump(label, 'xram', packet, 32)
+        observations.append((label, 'xram', packet, expected))
+        info_cases += 1
 foreign = 0x3f00
 data = [8, 0x42, 0, 0] + [0xa5] * 28
 commands += [support.memory('xram', foreign, data)]
@@ -84,7 +106,7 @@ direct_spec.loader.exec_module(direct_cpu)
 direct_report = direct_cpu.run(fw, support)
 assert direct_report['available'] == (not no_direct), 'Direct feature/entry-point mismatch'
 report = {'direct_v1': direct_report, 'pass': direct_report['pass'], 'cases': len(observations), 'conversion_ids_per_direction': 261,
-          'supported_requests': supported_requests, 'foreign_buffer_rejected': True, 'linked_table_bytes': expected_table,
+          'led_info_cases': info_cases, 'supported_requests': supported_requests, 'foreign_buffer_rejected': True, 'linked_table_bytes': expected_table,
           'ihx_sha256': hashlib.sha256(fw.image.read_bytes()).hexdigest(), **stack,
           'limits': 'Linked C52 CPU fixtures and simulated memory; no USB controller timing, interrupt nesting, physical device or whole-program stack proof.'}
 (args.output_dir / 'results.json').write_text(json.dumps(report, indent=2) + '\n')

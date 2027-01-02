@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Cross-platform AK820 installer; default action only enumerates HID.
+"""Offline release verification and shared tools for the AK820 source CLI.
 
-USB mutation requires an independently reviewed, hash-bound release and explicit
-operator consent. Permanent is the install default; --trial is explicit.
-The loader transport lives in util/ak820_tool.py; this file orchestrates it.
+The public entry point is firmware.py. Older session formats remain available
+for validating the stored evidence and recovering personal OEM images.
 """
 from __future__ import annotations
 
@@ -162,7 +161,7 @@ def _profile_catalog_bytes(raw):
             value.get('default_profile') == 'main' and type(value.get('profiles')) is list,
             'Invalid installer profile catalog')
     release_dir = value.get('release_dir')
-    require(release_dir == 'beta0701',
+    require(release_dir == 'beta0702',
             'Unknown installer release directory; select an exact approved catalog')
     ids = []
     for row in value['profiles']:
@@ -201,7 +200,7 @@ def release_context(profile=None, *, approved):
     require(configuration['profile'] == profile,
             'Selected profile differs from the exact build configuration')
     require(configuration['nvm_schema'] == packer.EXTENSION_BUILD_ID,
-            'Beta.1 requires the exact schema 04 build configuration')
+            'Beta.2 requires the exact schema 04 build configuration')
     require('tools/installer/profile-catalog.json' in manifest['host_files'],
             'Installer profile catalog is not bound to approved host code')
     return ReleaseContext(profile, bundle, approval, manifest, nvm_schema=configuration['nvm_schema'],
@@ -651,9 +650,10 @@ def boot_status(hid, selected, log, seconds=5):
     finally:
         if opened:
             dev.close()
-        json_write(log.folder / 'boot-status.json', {'samples': samples,
-                   'transport': 'EP0 Feature GET_REPORT', 'physical_mutations': 0,
-                   'scope': 'main-loop liveness only; HIDAPI control-transfer timeout is OS-specific'})
+        if log.folder is not None:
+            json_write(log.folder / 'boot-status.json', {'samples': samples,
+                       'transport': 'EP0 Feature GET_REPORT', 'physical_mutations': 0,
+                       'scope': 'main-loop liveness only; HIDAPI control-transfer timeout is OS-specific'})
 
 
 def verify_trial(log, hid, session, selected, *, image='permanent', context=None,
@@ -1092,7 +1092,7 @@ def main(argv=None, *, prompt=None, interactive=None, progress=None, cancel_even
         require(sys.version_info >= (3, 10), 'Python 3.10 or newer is required')
         if mode in ('install', 'recover', 'check-device', 'update-prepared', 'restore', 'update'):
             require(interactive is True or (sys.stdin is not None and sys.stdin.isatty()),
-                    'An interactive terminal or the installer GUI is required')
+                    'An interactive terminal is required')
         context = None
         # Offline release/recovery checks precede importing hid or enumeration.
         if mode in ('install', 'verify', 'check-device', 'prepare', 'update-prepared'):
@@ -1145,7 +1145,7 @@ def main(argv=None, *, prompt=None, interactive=None, progress=None, cancel_even
                 print('State:', state)
                 print('HID enumeration only: no device opened and no commands sent.')
                 if state == 'OEM_APP':
-                    print('OEM AK820 detected; install will first create a fresh complete personal backup.')
+                    print('OEM AK820 detected. backup-oem --output <directory> is optional. The flash command does not save a backup.')
                 elif state == 'LOADER':
                     print('OEM loader detected; recover using: recover --session <your-personal-session>.')
                 elif state == 'VIAL_APP':
@@ -1200,4 +1200,6 @@ def main(argv=None, *, prompt=None, interactive=None, progress=None, cancel_even
 
 
 if __name__ == '__main__':
-    raise SystemExit(main())
+    sys.modules['ak820'] = sys.modules[__name__]
+    import firmware
+    raise SystemExit(firmware.main())

@@ -30,8 +30,9 @@ import ak820_leader_marker
 
 FORMAT = 'ak820-settings-backup-1'
 FORMAT_V2 = 'ak820-settings-backup-2'
-# Replace with the reviewed beta.1 IHX digest after the exact image is built.
+# Exact-image admissions are independent of settings migration and live access.
 EXPANDED_ACTIONS_IHX = '812c84353b2756f1739bf905368555fb204f5fa1821d396c11d1138e93cef82b'
+BETA2_ACTIONS_IHX = 'e81bac8484072147357e74580e96d12677b969545d7707f47c9a86106441e661'
 SUPPORTED_IHX = 'f1c4347e60ca5f7ea6c557debe60272259f4ddf9acfac9897fa992210bf7ef2e'
 SUPPORTED_IMAGES = (
     (SUPPORTED_IHX, '6ff7b1653925da7dc12bdb6f7ef5fc1dc4319c5b931def50c68b9cf45c4054d7'),
@@ -437,7 +438,10 @@ def combo_settings(nvm, version=1):
 def _validate_combo_actions(combos, image):
     for entry in combos['entries_hex']:
         output = int.from_bytes(bytes.fromhex(entry)[8:10], 'little')
+        if image.get('ihx_sha256') == BETA2_ACTIONS_IHX:
+            continue
         if image.get('ihx_sha256') == EXPANDED_ACTIONS_IHX:
+            require(extensions.beta1_generated_output_valid(output), 'Combo output is unsupported by the exact image')
             continue
         require(all(value == 0 or 4 <= value <= 0xA4 for value in struct.unpack('<4H', bytes.fromhex(entry)[:8])),
                 'Combo inputs are unsupported by the exact image')
@@ -457,13 +461,24 @@ def _legacy_generated_output(code):
 
 
 def _validate_extension_actions(data, image):
-    if image.get('ihx_sha256') == EXPANDED_ACTIONS_IHX:
+    identity = image.get('ihx_sha256')
+    if identity == BETA2_ACTIONS_IHX:
+        return
+    if identity == EXPANDED_ACTIONS_IHX:
+        for entry in data['tap_dance']:
+            require(all(extensions.beta1_generated_output_valid(code) for code in struct.unpack('<5H', bytes.fromhex(entry))[:4]),
+                    'Tap Dance output is unsupported by the exact image')
+        for entry in data['key_overrides']:
+            trigger, replacement = struct.unpack('<HH', bytes.fromhex(entry)[:4])
+            require((trigger == 0 or 4 <= trigger <= 0xA4) and extensions.output_valid(replacement, False),
+                    'Key Override action is unsupported by the exact image')
         return
     for entry in data['tap_dance']:
         require(all(_legacy_generated_output(code) for code in struct.unpack('<5H', bytes.fromhex(entry))[:4]),
                 'Tap Dance output is unsupported by the exact image')
     for entry in data['key_overrides']:
-        replacement = int.from_bytes(bytes.fromhex(entry)[2:4], 'little')
+        trigger, replacement = struct.unpack('<HH', bytes.fromhex(entry)[:4])
+        require(trigger == 0 or 4 <= trigger <= 0xA4, 'Key Override trigger is unsupported by the exact image')
         require(replacement == 0 or (replacement < 0x2000 and 4 <= (replacement & 255) <= 0xa4),
                 'Key Override output is unsupported by the exact image')
     for entry in data['alt_repeat_keys']:
@@ -815,7 +830,23 @@ def image_keycode_supported(code, image, *, context='matrix'):
     require(context in ('matrix', 'encoder', 'macro', 'macro-tap', 'macro-down', 'macro-up'), 'Unknown keycode source')
     if type(code) is not int or not 0 <= code <= 65535:
         return False
-    if image.get('ihx_sha256') == EXPANDED_ACTIONS_IHX:
+    identity = image.get('ihx_sha256')
+    if identity == BETA2_ACTIONS_IHX:
+        # Backlight and Esc/Caps Magic run on press. The release is inert.
+        if 0x7800 <= code <= 0x7806 or 0x7020 <= code <= 0x7022:
+            return True
+        # A paired Vial tap can use the same controls as the encoder. The
+        # interpreter owns both edges and the QSID 18 delay between them.
+        # A macro has no physical source slot for a pending Tap Dance.
+        if context == 'macro-tap':
+            if 0x5700 <= code <= 0x5707:
+                return False
+            context = 'encoder'
+        if context == 'encoder' and (0x7C50 <= code <= 0x7C52 or 0x7E00 <= code <= 0x7E02):
+            return True
+        if context == 'encoder' and code == 0x7C58:
+            return 'leader' in image.get('features', ())
+    if identity in (EXPANDED_ACTIONS_IHX, BETA2_ACTIONS_IHX):
         if 0x7C13 <= code <= 0x7C15 and context == 'encoder':
             return 'auto-shift' in image.get('features', ())
         if (0x7C10 <= code <= 0x7C12 or 0x7C53 <= code <= 0x7C57 or
@@ -829,7 +860,7 @@ def image_keycode_supported(code, image, *, context='matrix'):
         return False
     if 'supported_keycodes' in image and code not in image['supported_keycodes']:
         return False
-    # v4 layer controls are admitted only from physical matrix and encoder sources.
+    # Unpaired macro primitives cannot own a tap-only control.
     if image.get('compact_controls_version', 1) >= 4 and context.startswith('macro') and (
             code == 0x7C7B or 0x7C5A <= code <= 0x7C5C or 0x5280 <= code <= 0x5285 or
             0x52C0 <= code <= 0x52C5 or 0x52E0 <= code <= 0x52E5):

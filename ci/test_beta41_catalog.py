@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 import json
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 import zipfile
@@ -11,7 +13,22 @@ import beta41_catalog
 from beta41_catalog import ARCHIVE, PROFILES, TARGET_TAG, canonical, file_records, promote, sha
 
 
-class Beta0701CatalogTests(unittest.TestCase):
+class Beta0702CatalogTests(unittest.TestCase):
+    def test_only_a_fresh_tag_push_can_publish(self):
+        workflow = (Path(__file__).resolve().parents[1] / '.github/workflows/firmware.yml').read_text()
+        build, tail = workflow.split('\n  package:\n')
+        package, release = tail.split('\n  release:\n')
+        self.assertIn("github.event_name == 'workflow_dispatch' && inputs.qualified_run_id != ''", build)
+        self.assertIn("github.event_name == 'push' || github.event_name == 'workflow_dispatch'", package)
+        self.assertIn('tools/installer/firmware.py verify --bundle dist/firmware/firmware-bundle.zip', package)
+        self.assertIn('--output dist/checked', package)
+        self.assertNotIn('gh release create', build + package)
+        self.assertIn("    if: github.event_name == 'push' && github.ref == 'refs/tags/" + TARGET_TAG + "'\n",
+                      release)
+        self.assertLess(release.index('git merge-base --is-ancestor'), release.index('gh release create'))
+        self.assertIn('--output dist/published', release)
+        self.assertIn('dist/published/*', release)
+
     def fixture(self, directory: Path, source_tag: str = TARGET_TAG, profiles=PROFILES, schema=0x082004,
                 update_policy={'update_protocol': 'ak820-wired-1', 'settings_backward_compatible': False}) -> None:
         payload = {}
@@ -34,8 +51,7 @@ class Beta0701CatalogTests(unittest.TestCase):
             'hardware_validated': False, 'settings_writes_authorized': False,
             # Catalog producers may order images independently of the firmware matrix.
             'images': list(reversed(images))})
-        payload['INSTALL-en.md'] = b'install instructions\n'
-        payload['INSTALL-ru.md'] = 'инструкция\n'.encode()
+        (directory / 'firmware-matrix.json').write_bytes(payload['firmware-matrix.json'])
         descriptor = {'format': 'ak820-beta-release-catalog-1', 'tag': source_tag,
                       'status': 'beta', 'default_profile': 'main',
                       'update_policy': update_policy,
@@ -55,7 +71,7 @@ class Beta0701CatalogTests(unittest.TestCase):
             for name, data in sorted(payload.items()):
                 archive.writestr(name, data)
 
-    def test_beta0701_is_exactly_bound_and_write_gates_remain_closed(self):
+    def test_beta0702_is_exactly_bound_and_write_gates_remain_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)
             self.fixture(directory)
@@ -99,6 +115,77 @@ class Beta0701CatalogTests(unittest.TestCase):
             for name in ('release-catalog.json', 'capability-catalog.json', 'release-manifest.json'):
                 self.assertEqual((directory / name).read_bytes(), payload[name])
 
+    def test_rehearsal_preserves_the_unapproved_catalog_for_the_tag_job(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / 'catalog'
+            source.mkdir()
+            self.fixture(source)
+            bundle = root / 'firmware-bundle.zip'
+            with zipfile.ZipFile(bundle, 'w') as archive:
+                archive.writestr('profiles/main/firmware/application.ihx', b'image:main')
+
+            def contents(directory):
+                return {p.name: sha(p.read_bytes()) for p in directory.iterdir()}
+
+            original = contents(source)
+            command = [sys.executable, '-B', beta41_catalog.__file__,
+                       '--catalog-dir', source, '--tag', TARGET_TAG, '--bundle', bundle, '--output']
+            for name in ('checked', 'published'):
+                subprocess.run([*command, root / name], check=True, stdout=subprocess.PIPE)
+                self.assertEqual(contents(source), original)
+                catalog = json.loads((root / name / 'release-catalog.json').read_bytes())
+                self.assertIs(catalog['release_approved'], True)
+            self.assertEqual(contents(root / 'checked'), contents(root / 'published'))
+            with zipfile.ZipFile(bundle, 'w') as archive:
+                archive.writestr('profiles/main/firmware/application.ihx', b'other')
+            failure = subprocess.run([*command, root / 'invalid'], capture_output=True)
+            self.assertNotEqual(failure.returncode, 0)
+            self.assertIn(b'Firmware bundle differs', failure.stderr)
+            self.assertFalse((root / 'invalid').exists())
+            self.assertEqual(contents(source), original)
+
+    def test_only_firmware_and_three_catalogs_are_published_with_checksums(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            self.fixture(directory)
+            promote(directory)
+            bundle = directory / 'firmware-bundle.zip'
+            with zipfile.ZipFile(bundle, 'w') as archive:
+                archive.writestr('profiles/main/firmware/application.ihx', b'image:main')
+            (directory / 'AK820-Windows.zip').write_bytes(b'old package')
+            (directory / 'stock-full.bin').write_bytes(b'private')
+            stage = directory / 'published'
+            beta41_catalog.stage_public(directory, bundle, stage, TARGET_TAG)
+            names = ['capability-catalog.json', 'firmware-bundle.zip', 'firmware-matrix.json', 'release-catalog.json']
+            self.assertEqual(sorted(p.name for p in stage.iterdir()), ['SHA256SUMS', *names])
+            self.assertEqual((stage / 'SHA256SUMS').read_text(),
+                             ''.join(f'{sha((directory / name).read_bytes())}  {name}\n' for name in names))
+            for name in names:
+                self.assertEqual((stage / name).read_bytes(), (directory / name).read_bytes())
+            with self.assertRaisesRegex(ValueError, 'must be new'):
+                beta41_catalog.stage_public(directory, bundle, stage, TARGET_TAG)
+
+    def test_reject_modified_matrix_and_unapproved_firmware_members(self):
+        for fault in ('matrix', 'ihx', 'extra', 'missing', 'unapproved'):
+            with self.subTest(fault=fault), tempfile.TemporaryDirectory() as tmp:
+                directory = Path(tmp)
+                self.fixture(directory)
+                if fault != 'unapproved':
+                    promote(directory)
+                if fault == 'matrix':
+                    (directory / 'firmware-matrix.json').write_bytes(b'{}')
+                bundle = directory / 'firmware-bundle.zip'
+                with zipfile.ZipFile(bundle, 'w') as archive:
+                    if fault != 'missing':
+                        archive.writestr('profiles/main/firmware/application.ihx',
+                                         b'other' if fault == 'ihx' else b'image:main')
+                    if fault == 'extra':
+                        archive.writestr('profiles/main/native-rom.bin', b'private')
+                with self.assertRaises(ValueError):
+                    beta41_catalog.stage_public(directory, bundle, directory / 'published', TARGET_TAG)
+                self.assertFalse((directory / 'published').exists())
+
     def test_synthetic_multi_profile_catalog_and_missing_profile(self):
         names = ('main', 'game')
         with tempfile.TemporaryDirectory() as tmp:
@@ -135,10 +222,10 @@ class Beta0701CatalogTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'update protocol differs'):
                     promote(directory)
 
-    def test_source_tag_must_match_beta0701(self):
+    def test_source_tag_must_match_beta0702(self):
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)
-            self.fixture(directory, 'v0.6.0-beta.5')
+            self.fixture(directory, 'v0.7.0-beta.1')
             with self.assertRaisesRegex(ValueError, 'Source catalog tag'):
                 promote(directory)
 
@@ -153,7 +240,7 @@ class Beta0701CatalogTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)
             self.fixture(directory)
-            with self.assertRaisesRegex(ValueError, 'Only the exact beta.1'):
+            with self.assertRaisesRegex(ValueError, 'Only the exact beta.2'):
                 promote(directory, 'v0.6.0-beta.5')
 
         with tempfile.TemporaryDirectory() as tmp:

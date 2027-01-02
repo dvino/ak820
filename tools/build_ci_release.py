@@ -166,7 +166,7 @@ def _validate_policy_sources(policy: dict, report: dict) -> None:
         if name not in declared or declared[name].get('sha256') != item.get('sha256'):
             raise ValueError('Build source is absent from the reviewed policy: ' + name)
     required = set(host_manifest(ROOT)) | {
-        '.github/workflows/windows-installer.yml', 'tools/ci_checks.py',
+        '.github/workflows/firmware.yml', 'tools/ci_checks.py',
         'tools/test_keyboard.py', 'tools/build_ci_release.py', 'tools/build_ci_profiles.py',
     }
     if 'configuration' in report:

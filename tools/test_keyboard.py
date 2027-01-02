@@ -81,7 +81,7 @@ def main(argv=None):
     suites = [
         (ROOT, [py, '-B', '-m', 'unittest', 'discover', '-s', 'tools/installer', '-p', 'test_*.py']),
         (ROOT, [py, '-B', '-m', 'unittest', 'discover', '-s', 'tools', '-p', 'test_build_release_bundle.py']),
-        (ROOT, [py, '-B', '-m', 'unittest', 'discover', '-s', 'tools', '-p', 'test_build_windows_installer.py']),
+        (ROOT, [py, '-B', '-m', 'unittest', 'discover', '-s', 'tools', '-p', 'test_build_beta_release_assets.py']),
         (ROOT, [py, '-B', '-m', 'unittest', 'discover', '-s', 'tools', '-p', 'test_keyboard_runner.py']),
         (ROOT, [py, '-B', '-m', 'unittest', 'discover', '-s', 'tools', '-p', 'test_ak820_device_tests.py']),
         (ROOT, [py, '-B', '-m', 'unittest', 'discover', '-s', 'tools', '-p', 'test_ak820_device_protocol.py']),

@@ -98,12 +98,27 @@ def flattened_helper(code, entry, expected):
     return bytes(output)
 
 
+def live_groups(manifest, symbols):
+    """Keep suffix IDs stable and reject missing or extra linked bodies."""
+    groups = manifest["selected_exact"]
+    retired = [i for i, group in enumerate(groups) if group is None]
+    if retired or "retired_helpers" in manifest:
+        if (len(groups) != 213 or retired != [59, 160, 194] or
+                manifest.get("retired_helpers") != retired):
+            raise ValueError("Unexpected main outline inventory")
+        installed = {name for name in symbols if name.startswith("_ak820_outline_")}
+        expected = {f"_ak820_outline_{i:04d}" for i, group in enumerate(groups) if group is not None}
+        if installed != expected:
+            raise ValueError("Outline inventory differs from the linked image")
+    return [(i, group) for i, group in enumerate(groups) if group is not None]
+
+
 def integrity(firmware,input_dce,manifest,suffix):
     blocks,_=outlining.parse_dce(input_dce,suffix)
     starts={(insn.module,insn.line+1):(block,index) for block in blocks for index,insn in enumerate(block)}
     locals_by_module=linked_locals(firmware)
     helpers=[];expected_calls={}
-    for index,group in enumerate(manifest["selected_exact"]):
+    for index,group in live_groups(manifest, firmware.symbols):
         name=f"_ak820_outline_{index:04d}";entry=firmware.address(name)
         expected=None
         for location in group["locations"]:

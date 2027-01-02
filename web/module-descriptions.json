@@ -157,8 +157,8 @@
         "ru": "../docs/ru/CONFIGURATION.md#caps-word"
       },
       "limits": {
-        "en": "Saved language rules select the word characters.",
-        "ru": "Сохранённые правила языка задают символы слова."
+        "en": "The local language can be English or Russian. A compatible application can temporarily supply the system layout without changing the saved setting.",
+        "ru": "На клавиатуре можно выбрать английский или русский язык. Совместимое приложение может временно передавать системную раскладку, не меняя сохранённую настройку."
       }
     },
     {
@@ -229,16 +229,16 @@
         "ru": "Третий слой"
       },
       "summary": {
-        "en": "Layer 3 activates when both configured layer keys are held.",
-        "ru": "Слой 3 включается, пока удерживаются обе заданные клавиши слоёв."
+        "en": "Layer 3 activates when layers 1 and 2 are both active.",
+        "ru": "Слой 3 включается, когда одновременно активны слои 1 и 2."
       },
       "guide": {
         "en": "../docs/CONFIGURATION.md#tri-layer",
         "ru": "../docs/ru/CONFIGURATION.md#tri-layer"
       },
       "limits": {
-        "en": "The board uses layers 1 and 2 to activate layer 3.",
-        "ru": "Слои 1 и 2 включают слой 3."
+        "en": "Releasing one key ends its own hold. Another key or a toggle can keep that layer active.",
+        "ru": "При отпускании заканчивается удержание этой клавиши. Другая клавиша или переключатель могут оставить слой активным."
       }
     },
     {
@@ -257,8 +257,8 @@
         "ru": "../docs/ru/CONFIGURATION.md#подсветка"
       },
       "limits": {
-        "en": "Available effects depend on the existing RGB implementation.",
-        "ru": "Доступные эффекты зависят от реализации RGB."
+        "en": "With a built-in effect enabled, upper layers highlight assigned keys. BL_* actions control brightness and effects. The brightness limit is 160.",
+        "ru": "Во встроенных эффектах подсвечиваются назначения активных слоёв выше нулевого. Команды BL_* управляют яркостью и эффектами. Максимальная яркость — 160."
       }
     },
     {
@@ -277,8 +277,8 @@
         "ru": "../docs/ru/DIRECT.md"
       },
       "limits": {
-        "en": "Frames are held in RAM. Streaming does not select or enable an RGB mode or save to EEPROM. Brightness is capped at 160.",
-        "ru": "Кадры хранятся в RAM. Передача не выбирает и не включает режим RGB и не сохраняет данные в EEPROM. Яркость ограничена значением 160."
+        "en": "The 82 colors stay in RAM. Writing a frame leaves the current mode and RGB enable setting unchanged. A host can opt into the 08 47 layer mask and update the palette. Brightness is capped at 160.",
+        "ru": "Палитра из 82 цветов хранится в ОЗУ. Запись кадра не меняет режим и состояние подсветки. Приложение может запросить маску слоёв через расширенный запрос 08 47 и обновить палитру. Максимальная яркость — 160."
       }
     },
     {
@@ -317,8 +317,8 @@
         "ru": "../docs/ru/TAP-HOLD.md#слои-и-one-shot"
       },
       "limits": {
-        "en": "The saved timeout defaults to 5,000 ms and the lock tap count defaults to five. Zero disables expiry or locking. Matrix keys and both encoder directions can arm One Shot. Generated macro events cannot arm it. OS_ON, OS_OFF and OS_TOGG save the enabled state.",
-        "ru": "Сохранённый тайм-аут по умолчанию равен 5000 мс, счётчик фиксации — пяти нажатиям. Ноль отключает тайм-аут или фиксацию. One Shot включается клавишей матрицы или любым направлением энкодера. События макроса не включают One Shot. OS_ON, OS_OFF и OS_TOGG сохраняют состояние функции."
+        "en": "Matrix and encoder actions, Combo, Tap Dance and extended macro taps can queue One Shot. Separate macro OSM down and up events only hold the modifier. The timeout defaults to 5,000 ms and the lock count to five. Zero disables the corresponding limit. OS_ON, OS_OFF and OS_TOGG save the enabled state.",
+        "ru": "One Shot можно вызвать с клавиши, энкодера, через Combo, Tap Dance или расширенное нажатие в макросе. Раздельные команды нажатия и отпускания OSM в макросе только удерживают модификатор. По умолчанию ожидание длится 5 000 мс, для фиксации нужно пять нажатий. Ноль отключает соответствующую функцию. OS_ON, OS_OFF и OS_TOGG сохраняют выбор."
       }
     },
     {
@@ -357,8 +357,8 @@
         "ru": "../docs/ru/COMPACT-LEADER.md"
       },
       "limits": {
-        "en": "Use the number row, keypad digits, A–F or F1–F16. Encoder, virtual and generated keys cannot select a macro.",
-        "ru": "Клавиши выбора — цифры обоих блоков, A–F и F1–F16. Энкодер, виртуальные и созданные события не выбирают макрос."
+        "en": "Both encoder directions can start Leader. To select a macro, press a physical key on the number row, a keypad digit, A–F or F1–F16. Encoder turns and generated keys cannot select a macro.",
+        "ru": "Запуск Leader можно назначить на оба направления энкодера. Для выбора макроса нажмите цифру в верхнем ряду или на цифровом блоке, A–F или F1–F16. Поворот энкодера и программные нажатия не выбирают макрос."
       }
     },
     {
@@ -397,8 +397,8 @@
         "ru": "../docs/ru/COMPACT_AUTOSHIFT.md"
       },
       "limits": {
-        "en": "QSID 3 has seven behavior flags. QSID 4 sets the 0–1,000 ms threshold, default 175 ms. Combo inputs and outputs bypass Auto Shift.",
-        "ru": "QSID 3 содержит семь флагов поведения. QSID 4 задаёт порог 0–1000 мс, по умолчанию 175 мс. Входы и выходы Combo обходят Auto Shift."
+        "en": "QSID 3 has seven behavior flags. QSID 4 sets the 0–1,000 ms threshold, default 175 ms. Eligible basic outputs from successful Combos enter Auto Shift. Inputs replayed after an unsuccessful Combo bypass it.",
+        "ru": "QSID 3 содержит семь флагов поведения. QSID 4 задаёт порог 0–1000 мс, по умолчанию 175 мс. Подходящие простые выходы успешной Combo проходят через Auto Shift. Входы, повторно отправленные после несработавшего совпадения, обходят его."
       }
     },
     {
@@ -477,8 +477,8 @@
         "ru": "../docs/ru/INDICATORS.md"
       },
       "limits": {
-        "en": "The volatile state expires after 3 s. The helper is separate and firmware does not detect the OS.",
-        "ru": "Временное состояние сбрасывается через 3 с. Помощник не входит в комплект, прошивка не определяет ОС."
+        "en": "A compatible application can control OS and the Caps Word language independently. The override expires after three seconds. The keyboard cannot detect the system layout on its own.",
+        "ru": "Совместимое приложение может независимо управлять OS и языком Caps Word. Через три секунды без обновлений действуют настройки клавиатуры. Сама клавиатура не определяет системную раскладку."
       }
     },
     {
@@ -597,8 +597,8 @@
         "ru": "../docs/ru/DIRECT.md"
       },
       "limits": {
-        "en": "Frames are held in RAM. Streaming does not select or enable an RGB mode or save to EEPROM. Brightness is capped at 160.",
-        "ru": "Кадры хранятся в RAM. Передача не выбирает и не включает режим RGB и не сохраняет данные в EEPROM. Яркость ограничена значением 160."
+        "en": "The 82 colors stay in RAM. Writing a frame leaves the current mode and RGB enable setting unchanged. A host can opt into the 08 47 layer mask and update the palette. Brightness is capped at 160.",
+        "ru": "Палитра из 82 цветов хранится в ОЗУ. Запись кадра не меняет режим и состояние подсветки. Приложение может запросить маску слоёв через расширенный запрос 08 47 и обновить палитру. Максимальная яркость — 160."
       }
     }
   ],

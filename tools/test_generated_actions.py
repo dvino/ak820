@@ -49,6 +49,18 @@ def generated_domain():
     for start, count in ((0x7000,17), (0x7014,10), (0x7700,16), (0x7820,14),
                          (0x7c10,6), (0x7c53,5), (0x7c5a,6), (0x7c70,3), (0x7c79,3)):
         values.update(range(start, start + count))
+    values.update(range(0x5280, 0x5286))
+    values.update(range(0x52a1, 0x52b0))
+    values.update(range(0x52b1, 0x52c0))
+    values.update(range(0x52c0, 0x52c6))
+    values.update(range(0x52e0, 0x52e6))
+    values.update(range(0x7011, 0x7014))
+    values.update(range(0x7020, 0x7023))
+    values.update(range(0x7c50, 0x7c53))
+    values.update(range(0x7c18, 0x7c1f))
+    values.update(range(0x7800, 0x7807))
+    values.update(range(0x7e00, 0x7e03))
+    values.update((0x7c16, 0x7c58, 0x7c77, 0x7c78))
     return values
 
 class GeneratedActions(unittest.TestCase):
@@ -61,7 +73,7 @@ class GeneratedActions(unittest.TestCase):
 
     def test_all_output_values_and_legacy_domain(self):
         expected = generated_domain()
-        self.assertEqual(len(expected), 7255)
+        self.assertEqual(len(expected), 7333)
         legacy = original_domain() - set(range(0xcd, 0xe0)) - {0} - set(range(0x5000, 0x50c0))
         for base in (0x5200, 0x5220, 0x5240, 0x5260):
             legacy.difference_update(range(base, base + 6))
@@ -93,7 +105,7 @@ class GeneratedActions(unittest.TestCase):
     def test_tap_dance_positions_term_and_backup(self):
         for position in range(4):
             for code in (0, 4, 0xa8, 0xcd, 0xdf, 0x1cd, 0x7c73, 0x5000, 0x50bf, 0x5205,
-                         0x5265, 1, 0xa5, 0x50c0, 0x5206, 0x5280):
+                         0x5265, 1, 0xa5, 0x50c0, 0x5206, 0x5286):
                 fields = [0] * 5
                 fields[position] = code
                 for term in (0, 32767, 32768, 65535):

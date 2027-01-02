@@ -8,9 +8,9 @@
 
 **Date:** 2026-10-24
 
-This document sets requirements for the AK820 browser configurator and the standalone application. It does not confirm that these features have been implemented or authorize operations on a physical keyboard. Current source files, built artifacts, and installed firmware are checked separately. The repository and branch builds provide read-only catalogs. For 0.7.0-beta.1, require the published [v0.7.0-beta.1](https://github.com/dvino/ak820/releases/tag/v0.7.0-beta.1) catalog and explicit installation authorization for the exact `main` image. If either is missing, block installation. Live v4 backup, export, update transfer and restore remain blocked. OEM-only initial installation is separate. Settings sources and targets are limited to the exact current image. Beta.5 is not an allowed source.
+This document describes requirements for the AK820 web prototype. The native AK Configurator is a separate project at https://github.com/dvino/ak-configurator; this prototype is not its release installer. It does not confirm implementation or authorize physical keyboard operations. Current source, built artifacts, installed firmware and proposed web behavior remain separate. The 0.7.0-beta.2 pilot has one `main` image with all 17 modules, schema `0x082004` and QS v4. Its exact IHX SHA256 is `e81bac8484072147357e74580e96d12677b969545d7707f47c9a86106441e661`. This is a pilot identity, with no claim of publication or physical validation. Its firmware-only public package contains `firmware-bundle.zip`, `firmware-matrix.json`, `capability-catalog.json`, `release-catalog.json` and `SHA256SUMS`; it has no standalone installer. Manual commands are documented in [MANUAL.md](../../docs/MANUAL.md). An OEM backup is optional and is not required for first installation or updates. The 0.7.0-beta.1 published-catalog authorization rule is historical and does not approve beta.2. Live v4 settings transfer remains blocked. Settings sources and targets are limited to the exact current image.
 
-Requirements for the first browser version are marked **Web**. Standalone application requirements are marked **Desktop**. Each acceptance criterion is checked against the exact target image and stated keyboard model.
+Requirements for the web prototype are marked **Web**; requirements for the separate native AK Configurator are marked **Desktop** and do not describe branches or future work in this repository. Each acceptance criterion is checked against the exact target image and stated keyboard model.
 
 ## 1. Goal and scope
 
@@ -36,7 +36,7 @@ Requirements for the first browser version are marked **Web**. Standalone applic
 
 ## 2. Connection and firmware capabilities
 
-**AKW-010 · Web.** The website uses a desktop Chromium browser with WebHID for direct connection. If the API is unavailable, the site explains the requirement; help remains available. A desktop application is also offered after release.
+**AKW-010 · Web.** The website uses a desktop Chromium browser with WebHID for direct connection. If the API is unavailable, the site explains the requirement; help remains available. The native AK Configurator is a separate project; this requirement covers the web prototype only.
 
 **Acceptance:** the supported browser, missing WebHID, and access denial are checked. None of these failures starts a write.
 
@@ -102,15 +102,15 @@ Requirements for the first browser version are marked **Web**. Standalone applic
 
 **Acceptance:** before applying, the file is checked for format, ranges, mappings, and compatibility. Incompatibility is explained along with the required version.
 
-**AKW-041 · Web/Desktop.** A backup can be downloaded, imported from a local file, viewed, restored, or deleted. Before import, the changes are summarized and the current state is backed up. “Undo settings import” restores the previous configuration and checks the result. Automatic backups made before firmware installation, reset, or import are shown with their date and reason.
+**AKW-041 · Web/Desktop.** A backup can be downloaded, imported from a local file, viewed, restored, or deleted. Before import, the changes are summarized and the current state is backed up. “Undo settings import” restores the previous configuration and checks the result. Optional automatic backups made before firmware installation, reset, or import are shown with their date and reason. A backup failure does not block first installation or firmware updates.
 
-**Acceptance.** Import, reset and update stop before writing if a required backup cannot be read, verified or saved. The user sees the error and retains the original data. Selecting defaults still requires a verified backup.
+**Acceptance.** Import or reset stops before writing if its required backup cannot be read, verified or saved. The user sees the error and retains the original data. Selecting defaults still requires a verified settings backup for those operations.
 
-**AKW-042 · Web/Desktop.** A future update flow must back up settings before an update, then restore and check them afterward. The “Start with default settings” checkbox disables restoration but not backup creation. When returning from OEM firmware, the user is offered a compatible saved backup or default values.
+**AKW-042 · Web/Desktop.** A future update flow may offer a settings backup before an update, then restore and check it afterward when compatible. The backup is optional and its absence does not block first installation or updates. The “Start with default settings” checkbox disables restoration. When returning from OEM firmware, the user is offered a compatible saved backup or default values.
 
 **Acceptance:** a restoration failure is shown separately from the firmware result; the original backup remains available.
 
-**AKW-043 · Web.** Initial installation from OEM firmware is separate. Live v4 settings transfer remains blocked. Before the first installation, the site must read and check the keyboard data and save a fresh local recovery copy. The user can also download a separate copy. Updates preserve the original. Before deleting it, offer a download and request separate confirmation.
+**AKW-043 · Web.** Initial installation from OEM firmware is separate. Live v4 settings transfer remains blocked. A fresh device read and validation are required before preparing an image, but an OEM backup file is optional and is not a prerequisite for first installation or updates. The site may save a local recovery copy and offer a separate download. Preserve any existing copy during updates. Before deleting it, offer a download and request separate confirmation.
 
 **Acceptance:** an unverified OEM file cannot be used for rollback. If the browser copy is missing, the selected file is opened and checked before use. The user is told that local browser data may be lost.
 
@@ -122,7 +122,7 @@ Requirements for the first browser version are marked **Web**. Standalone applic
 
 **AKW-050 · Web.** The complete first-version workflow runs on the website. A separate installer does not satisfy this requirement. Browser flashing is not considered ready unless a safe path through the factory bootloader has been confirmed.
 
-**AKW-051 · Web/Desktop.** Before writing, select an image and check the device, compatibility, revocation status, and files; prepare backups and the final image; show the operation contents and effect on settings. After files are downloaded and checked, warn the user to keep power stable and not disconnect the keyboard. Recheck the device and pause the helper before erase. After writing, reconnect, check installed contents, restore selected settings, and read them back.
+**AKW-051 · Web/Desktop.** Before writing, select an image and check the device, compatibility, revocation status, and files; optionally prepare a backup and prepare the final image; show the operation contents and effect on settings. After files are downloaded and checked, warn the user to keep power stable and not disconnect the keyboard. Recheck the device and pause the helper before erase. After writing, reconnect, check installed contents, restore selected settings, and read them back.
 
 **Acceptance:** success is shown only after checking the image and selected settings. A bootloader checksum alone does not prove successful installation.
 
@@ -140,7 +140,7 @@ Requirements for the first browser version are marked **Web**. Standalone applic
 
 ## 7. Standalone application and system helper
 
-**AKW-060 · Desktop.** Release an application for Windows and Linux x86_64, and macOS arm64 and x86_64. If Entropy is selected, start with native adaptation and develop the shared browser version in parallel; desktop release does not depend on website readiness. If Pipette is selected, keep the browser-first order. It uses shared interface and logic and includes compatible firmware, the catalog, and help. Configuration, installation of bundled or local firmware, backups, and rollback using a suitable dump work offline. If the prototype confirms Entropy, use its native application. If Pipette is selected, Tauri may be considered for the shell. Decide after the prototype.
+**AKW-060 · Desktop.** Native AK Configurator is maintained separately at https://github.com/dvino/ak-configurator. Its platforms, packaging and release are outside this web prototype's scope. This prototype is not a release installer for that application or the beta.2 firmware package.
 
 **Acceptance:** build, USB connection, memory use, startup speed, and required features are confirmed separately for each target OS; a build on one OS does not confirm the others.
 
@@ -188,14 +188,14 @@ Requirements for the first browser version are marked **Web**. Standalone applic
 
 **Acceptance:** the prototype confirms a working operation, not only that the interface launches. Record the source commit, licenses, feature gaps, and untested conditions.
 
-**AKW-083 · Release.** Before a commit, obtain an independent review of code, documentation, and verification evidence. Close findings and recheck substantive fixes. Public firmware releases, including releases paired with the website, include Python installation scripts for Windows and Linux x86_64, SHA256 files and RU/EN instructions. These packages are separate from the shared configurator application. Once that application is released, provide its own Windows/Linux x86_64 installers and macOS arm64/x86_64 builds, SHA256 files and RU/EN instructions. Instructions explain package selection and download, checksum verification, extraction and launch.
+**AKW-083 · Release.** Before a commit, obtain an independent review of code, documentation, and verification evidence. Close findings and recheck substantive fixes. The beta.2 firmware package contains only `firmware-bundle.zip`, `firmware-matrix.json`, `capability-catalog.json`, `release-catalog.json` and `SHA256SUMS`. Do not add standalone firmware installers. Keep manual installation commands in `docs/MANUAL.md`. The native AK Configurator is a separate project at https://github.com/dvino/ak-configurator; this web prototype is not its release installer.
 
-**Acceptance:** instructions match the actual packages and commands. The site offers a button to reload an updated version. It does not reload the page during a write, firmware installation, or rollback.
+**Acceptance:** manual instructions match the actual package and commands. The site offers a button to reload an updated version. It does not reload the page during a write, firmware installation, or rollback.
 
 **AKW-084 · Hosting.** Website source is in `web/` in the shared repository. Web development uses the `web-dev` branch; GitHub Actions builds and publishes the site to GitHub Pages. Built files do not need to be copied manually to a separate branch.
 
-Native development uses `desktop-dev`; `desktop` holds the native version prepared for release. These are branches of the same repository and shared codebase, not separate rewrites. Shared model, protocol, format and help changes are merged between the development branches and checked in both targets before release. The native release branch does not publish Pages.
+Native AK Configurator development and release are maintained in the separate https://github.com/dvino/ak-configurator project. This repository's branches and Pages workflow apply to the web prototype only.
 
 **Acceptance:** CI checks site, firmware, and help compatibility before publication.
 
-Release checks follow the requirements above and the [work plan](PLAN.md). They cover successful operations and safe stops for a damaged file, failed backup read or save, wrong device, incompatible settings, revocation, timeout and readback mismatch. Separate cases cover initial installation with only a fresh verified copy, selecting defaults after backup and rejecting an unsuitable recovery file. The site and application show only capabilities confirmed for the exact model and image.
+Release checks follow the requirements above and the [work plan](PLAN.md). They cover successful operations and safe stops for a damaged file, failed optional backup read or save, wrong device, incompatible settings, revocation, timeout and readback mismatch. Separate cases cover initial installation without a pre-existing OEM backup, selecting defaults when a settings backup exists and rejecting an unsuitable recovery file. The site and application show only capabilities confirmed for the exact model and image.

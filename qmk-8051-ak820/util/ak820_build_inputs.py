@@ -112,6 +112,7 @@ def collect_inputs(source: Path, toolchain: Path, build: Path, objects: list[str
         if path.is_file() and path.suffix in {".c", ".h", ".mk", ".json"}:
             paths.add(path.resolve())
     evidence.append(makefiles)
+    from ak820_main_asm import MAIN_INPUTS
     # Include generator implementation and data schemas as well as the C
     # dependencies. Conservative extra inputs are preferable to missing one.
     for folder, pattern in (("lib/python/qmk", "*.py"), ("data", "*.hjson"), ("data", "*.json")):
@@ -122,8 +123,7 @@ def collect_inputs(source: Path, toolchain: Path, build: Path, objects: list[str
                  "util/ak820_pointer_compile_policy.py", "util/ak820_pointer_compile_environment.py",
                  "util/ak820_profiles_compile_policy.py",
                  "util/ak820_outline_audit.py",
-                 "util/ak820_main_layout.py", "util/ak820_register_recipe.json",
-                 "util/ak820_storage_recipe.json",
+                 *("util/" + name for name in MAIN_INPUTS),
                  "util/ak820_profiles.py", "util/ak820_shortcalls.py", "util/ak820_linked_inventory.py"):
         paths.add((source / name).resolve())
     for name in ("sdcc", "sdcpp", "sdas8051", "sdld"):

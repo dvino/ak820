@@ -180,7 +180,7 @@ def combo_trace_result(result):
     matches=[mode for mode,(trace,_) in oracles.items() if result['hid_send_trace']==trace]
     mode=matches[0] if len(matches)==1 else None
     result['observed_combo_behavior']=mode
-    result['combo_behavior_evidence']='Behavioral inference only; not proof of configured option. Independent release provenance gate remains closed.'
+    result['combo_behavior_evidence']='Linked HID trace, not proof of configured option or physical operation.'
     result['expected_hid_send_trace']=oracles[mode][0] if mode else None
     checks_ok=False
     if mode:
@@ -285,11 +285,28 @@ def mouse_cases(fw):
         ('no_key_revival','_actual_keyboard_report',8,report(),tick(fw,600)),
     ])
 
+def suite_passed(tests, *, require_combo_shift):
+    if not tests or not all(t['pass'] and t['fixture_auto_shift'] == 'enabled-with-AS_ON' for t in tests):
+        return False
+    # Development profiles can use either pipeline. Main also shifts the
+    # output of a successful Combo, while replayed inputs stay plain.
+    if not require_combo_shift:
+        return True
+    return [t.get('observed_combo_behavior') for t in tests
+            if t['name'] == 'as-combo-fallback-and-output'] == ['shifted']
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--require-combo-shift', action='store_true',
+                        help='Require the Main Auto Shift trace for successful Combo output')
     parser.add_argument('--build-dir',required=True,type=Path);parser.add_argument('--s51',required=True,type=Path);parser.add_argument('--output-dir',required=True,type=Path)
     args=parser.parse_args();require_fresh_output(args.output_dir.resolve());fw=emitted.Firmware(args.build_dir.resolve(),args.s51.resolve(),args.output_dir.resolve(),auto_shift=True)
     if max(fw.code)>=0xd700:raise ValueError('Requires a bounded image below fake NVM')
     result={'linked_image_sha256':hashlib.sha256(fw.image.read_bytes()).hexdigest(),'level':'uCsim generic C52, exact linked pipeline; no hardware/USB/IRQ timing proof','hardware_validated':False,'tests':list(cases(fw))+list(direct_cases(fw))+list(mouse_cases(fw))}
-    result['pass']=all(t['pass'] and t['fixture_auto_shift']=='enabled-with-AS_ON' for t in result['tests']);(fw.output/'results.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result,indent=2));raise SystemExit(not result['pass'])
+    result['require_combo_shift'] = args.require_combo_shift
+    result['pass'] = suite_passed(result['tests'], require_combo_shift=args.require_combo_shift)
+    (fw.output/'results.json').write_text(json.dumps(result, indent=2)+'\n')
+    print(json.dumps(result, indent=2))
+    raise SystemExit(not result['pass'])
 if __name__=='__main__':main()

@@ -19,6 +19,31 @@ int main(void) {
   }
   assert(found&&released&&!has(KC_A)&&!get_mods()&&!as_state);
  }
+#if defined(AK820_QMK_SETTINGS) && defined(AK820_COMPACT_DYNAMIC_MACRO) && defined(AK820_COMBO_AUTOSHIFT)
+ /* AS controls as Combo outputs do not own an unrelated physical key. */
+ for(unsigned control=0;control<3;control++) for(unsigned order=0;order<2;order++) for(unsigned physical_first=0;physical_first<2;physical_first++) {
+  const uint16_t controls[]={QK_AUTO_SHIFT_ON,QK_AUTO_SHIFT_OFF,QK_AUTO_SHIFT_TOGGLE};
+  fresh();assign(2,KC_D);ak820_autoshift_configure(control==1?97:96);
+  fixture_combos[0].output=controls[control];assert(ak820_combo_valid(&fixture_combos[0]));ak820_combo_reload();
+  event(0,true,100);event(1,true,101);
+  assert(as_flags==(control==1?96:97)&&!as_state);
+  /* The OFF case is re-enabled by configuration, after checking its effect. */
+  if(control==1)ak820_autoshift_configure(97);
+  event(2,true,110);assert(as_state==1&&!has(KC_D));tick(110+shift);
+  assert(!as_state&&!has(KC_D)&&!get_mods()&&as_last==(KC_D|AS_WAIT_RELEASE));
+  assert(ak820_source_state[2]==AK820_SOURCE_BLOCKED);
+  if(physical_first) {event(2,false,111+shift);assert(ak820_source_state[2]==0&&as_last==KC_D);}
+  event(order?1:0,false,112+shift);assert(as_flags==97);
+  event(order?0:1,false,113+shift);assert(as_flags==97);
+  if(!physical_first) {assert(ak820_source_state[2]==AK820_SOURCE_BLOCKED&&as_last==(KC_D|AS_WAIT_RELEASE));event(2,false,114+shift);assert(ak820_source_state[2]==0&&as_last==KC_D);}
+  tick(115+shift+200);assert(!active&&!as_state&&!as_last&&!has(KC_D)&&!get_mods());
+  assert(!ak820_source_state[0]&&!ak820_source_state[1]&&!ak820_source_state[2]);
+  unsigned downs=0,ups=0;bool down=false;
+  for(unsigned j=0;j<log_count;j++) {bool d=false;for(unsigned k=2;k<8;k++)d|=log_reports[j][k]==KC_D;
+   if(d&&!down) {assert(log_reports[j][0]==2);downs++;} if(!d&&down)ups++;down=d;}
+  assert(downs==1&&ups==1&&!down);
+ }
+#endif
  /* A failed candidate is emitted unshifted at the Combo deadline. */
  fresh();event(0,true,100);tick(100+combo-1);assert(!has(KC_A)&&!as_state);
  tick(100+combo);assert(has(KC_A)&&!as_state&&!get_mods());

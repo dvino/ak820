@@ -6,7 +6,7 @@
 
 This project brings QMK and Vial to the **wired AJAZZ AK820 with a VS11K28A / CH555-like 8051 controller**, USB `320F:505B`. AK820 V2, Pro and Max use different hardware and are not supported.
 
-Set up keys, layers, the encoder and macros in [AK Configurator](https://github.com/dvino/ak-configurator/releases) or Vial. After that, the keyboard works without a desktop app running in the background. The port keeps the keyboard's original loader and stores settings in the keyboard.
+Set up keys, layers, the encoder and macros in a compatible release of [AK Configurator](https://github.com/dvino/ak-configurator/releases) or Vial. After that, the keyboard works without a desktop app running in the background. The port keeps the keyboard's original loader and stores settings in the keyboard.
 
 ## Hardware Compatibility
 
@@ -19,7 +19,7 @@ Set up keys, layers, the encoder and macros in [AK Configurator](https://github.
 
 USB ID `320F:505B` and the AK820 name alone cannot confirm compatibility. Check the controller and PCB revision against the photos below before installing firmware.
 
-Keep the original recovery files and read [stock firmware recovery](docs/INSTALL.md#oem-recovery).
+A [factory firmware backup](docs/INSTALL.md#oem-backup-and-recovery) is needed only to return to the original firmware.
 
 <a href="docs/images/pcb-markings.webp"><img src="docs/images/pcb-markings.webp" alt="PCB markings: SG-8976 VS11K28A RGB, Ver:01" width="320"></a>
 
@@ -34,7 +34,7 @@ Keep the original recovery files and read [stock firmware recovery](docs/INSTALL
 
 ## Features
 
-Release 0.7.0-beta.1 has one [main profile](docs/profiles/main.md) with
+Release 0.7.0-beta.2 has one [main profile](docs/profiles/main.md) with
 all 17 modules. Tap Dance, Mouse Keys, NKRO and GUI lock can be used with Key
 Overrides, Auto Shift, Leader and VialRGB Direct in the same image.
 
@@ -56,8 +56,11 @@ classic QMK Settings form.
   or PC mode. Mouse Keys move the pointer and scroll.
 - Use Caps Word, One Shot, Repeat, Alt Repeat, Grave Escape and Tri Layer.
   [QMK Settings](docs/QMK-SETTINGS.md) lists the adjustable timings.
-- Choose built-in effects or set all 82 colors with
-  [VialRGB Direct](docs/DIRECT.md). Direct colors are kept in RAM.
+- The keyboard highlights assigned keys on the active layer on its own.
+  For control from the computer, [VialRGB Direct](docs/DIRECT.md) keeps
+  an 82-color palette in RAM.
+- AK Configurator can [sync the Caps Word language](docs/INDICATORS.md)
+  with the active English or Russian keyboard layout.
 
 The [feature catalog](docs/FEATURES.md) lists the limits of each function.
 The [indicator guide](docs/INDICATORS.md) explains the C, W and OS lights.
@@ -75,17 +78,14 @@ project. See sections 15–17 of the [LICENSE](https://github.com/dvino/ak820/bl
 
 ## Get started
 
-Check the hardware photos above. An incompatible image can leave the keyboard
-unusable. Keep the original OEM recovery files.
+Check the PCB markings against the photos above. Installing or updating
+to 0.7.0-beta.2 resets settings. Saving the factory firmware before the
+first installation is optional.
 
-Download the Windows or Linux x86_64 package and its checksum from the
-[beta release 0.7.0-beta.1](https://github.com/dvino/ak820/releases/tag/v0.7.0-beta.1).
-This beta resets settings. Keep a separate record of your assignments.
-For a build from a branch, use the
-[GitHub Actions instructions](docs/INSTALL.md#branch-builds-in-github-actions).
-Follow the [installation guide](docs/INSTALL.md) to verify and extract the
-archive. Earlier settings images are unsupported. Read the
-[settings limits](docs/SETTINGS-BACKUP.md) before planning an update.
+- [Install with AK Configurator](docs/INSTALL.md). Choose an app release
+  that includes this firmware version.
+- [Install manually](docs/MANUAL.md) with the source and firmware ZIPs from
+  the [same release](https://github.com/dvino/ak820/releases/tag/v0.7.0-beta.2).
 
 See [Configuration](docs/CONFIGURATION.md) to remap the keys and encoder.
 [Release information](docs/STATUS.md) identifies the firmware and its limits.
@@ -98,6 +98,7 @@ See [Configuration](docs/CONFIGURATION.md) to remap the keys and encoder.
 
 The companion application is developed separately in
 [AK Configurator](https://github.com/dvino/ak-configurator).
+For users who prefer not to use it, see [manual firmware installation](docs/MANUAL.md).
 English documentation is authoritative. Original project code and
 contributions are GPL-3.0-only. Third-party components retain their own
 licenses. See [licensing](https://github.com/dvino/ak820/blob/main/docs/LICENSING.md)

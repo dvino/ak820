@@ -29,7 +29,7 @@ class Trace(tap.Trace):
  def result(self):
   r=self.run();r['pass']=r.pop('pass_');return r
 
-def cases(fw):
+def cases(fw, paired_controls=False):
  t=Trace(fw,'dm-basic-playback');t.seed();t.memory('slot','_dm_taps',[4,0]);t.ctl(0x7c56);t.step();t.check('down',packet(0,4));t.step();t.check('up',packet());t.step();t.memory('done','_dm_play',[0]);yield t.result()
  t=Trace(fw,'dm-rolling-order');t.ctl(0x7c53);t.press((0,0));t.press((0,1));t.release((0,1));t.release((0,0));t.ctl(0x7c55);t.memory('ordered','_dm_taps',[4,0,5,0]);t.ctl(0x7c56);t.step();t.check('a',packet(0,4));t.step();t.step();t.check('b',packet(0,5));t.step();t.step();t.memory('done','_dm_play',[0]);yield t.result()
  t=Trace(fw,'dm-incomplete-compacted');t.ctl(0x7c53);t.press((0,0));t.tap((0,1));t.ctl(0x7c55);t.memory('length','_dm_lengths',[1,0]);t.memory('completed','_dm_taps',[5,0]);t.release((0,0));t.ctl(0x7c56);t.step();t.check('only-b',packet(0,5));yield t.result()
@@ -76,7 +76,14 @@ def cases(fw):
  t=Trace(fw,'dm-generated-output-excluded');t.ctl(0x7c53);t.tap((0,0));t.map((0,3),0x7c79);t.tap((0,3));t.commands+=[tap.linked.memory('rom',0xdd40,[0,5])];t.event((253,0),1,300);t.event((253,0),0,301);t.macro([1,2,6,1,3,6]);t.ctl(0x7c55);t.memory('only-original','_dm_lengths',[1,0]);yield t.result()
  if '_ak820_tap_dance_process' in fw.symbols:
   t=Trace(fw,'dm-record-tap-dance-output');t.map((0,3),0x5700);t.commands += [tap.linked.memory('rom',0xddc4,[4,0,5,0,6,0,7,0,200,0])];t.ctl(0x7c53);t.tap((0,3));t.time+=200;t.tick(t.time);t.tap((0,0));t.ctl(0x7c55);t.memory('two-taps','_dm_lengths',[2,0]);t.memory('dance-and-physical','_dm_taps',[4,0,4,0]);yield t.result()
- t=Trace(fw,'dm-generated-controls-excluded');t.seed();t.macro([1,5,0x56,0x7c,1,6,0x56,0x7c,1,5,0x54,0x7c,1,6,0x54,0x7c]);t.memory('not-playing','_dm_play',[0]);t.memory('not-recording','_dm_record',[0]);yield t.result()
+ if paired_controls:
+  t=Trace(fw,'dm-generated-controls-paired');t.seed()
+  t.macro([1,5,0x56,0x7c,1,6,0x56,0x7c,1,5,0x54,0x7c,1,6,0x54,0x7c])
+  t.memory('first-play-retained','_dm_play',[1]);t.memory('not-recording','_dm_record',[0])
+  t.step();t.check('plays-recorded-key',packet(0,4));t.step();t.check('released',packet())
+  yield t.result()
+ else:
+  t=Trace(fw,'dm-generated-controls-excluded');t.seed();t.macro([1,5,0x56,0x7c,1,6,0x56,0x7c,1,5,0x54,0x7c,1,6,0x54,0x7c]);t.memory('not-playing','_dm_play',[0]);t.memory('not-recording','_dm_record',[0]);yield t.result()
  t=Trace(fw,'dm-nested-macro-pauses-playback');t.seed();t.ctl(0x7c56);t.time+=20;t.commands+=fw.clock(t.time);t.macro([1,6,0x54,0x7c,1,7,0x54,0x7c]);t.memory('no-nested-owner','_dm_down',[0]);t.memory('still-playing','_dm_play',[1]);t.step();t.check('foreground-press',packet(0,4));t.step();t.check('foreground-release',packet());yield t.result()
  t=Trace(fw,'dm-nested-macro-pauses-due-release');t.seed(2);t.ctl(0x7c56);t.step();t.time+=20;t.commands+=fw.clock(t.time);t.macro([1,6,0x54,0x7c,1,7,0x54,0x7c]);t.check('owned-through-primitive',packet(2,4));t.step();t.check('released-after-primitive',packet());t.step();t.memory('finished','_dm_play',[0]);yield t.result()
  t=Trace(fw,'dm-clear-replay');t.seed(2);t.ctl(0x7c56);t.step();t.commands+=fw.call('_clear_keyboard');t.check('cleared',packet());t.step();t.memory('cancelled','_dm_play',[0]);t.memory('retained','_dm_lengths',[1,0]);t.check('no-revival',packet());yield t.result()
@@ -133,8 +140,9 @@ def transport_cases(fw):
   t.commands+=tap.vial(fw,6);t.check('unlock-clears',packet());t.memory('not-playing','_dm_play',[0]);t.memory('not-recording','_dm_record',[0]);t.step();t.check('no-revival',packet());yield t.result()
 
 def main():
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('--build-dir',type=Path,required=True);p.add_argument('--s51',type=Path,required=True);p.add_argument('--output-dir',type=Path,required=True);a=p.parse_args()
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--build-dir',type=Path,required=True);p.add_argument('--s51',type=Path,required=True);p.add_argument('--output-dir',type=Path,required=True)
+ p.add_argument('--paired-controls', action='store_true');a=p.parse_args()
  fw=tap.linked.Firmware(a.build_dir.resolve(),a.s51.resolve(),a.output_dir.resolve())
  if max(fw.code)>=0xd700:raise ValueError('Image crosses fake NVM boundary')
- r={'level':'Exact linked SDCC C52; simulated peripherals, no physical USB/IRQ proof','hardware_validated':False,'linked_image_sha256':hashlib.sha256(fw.image.read_bytes()).hexdigest(),'tests':list(cases(fw))+list(transport_cases(fw))};r['pass']=all(x['pass'] for x in r['tests']);(fw.output/'results.json').write_text(json.dumps(r,indent=2)+'\n');print(json.dumps(r,indent=2));raise SystemExit(not r['pass'])
+ r={'level':'Exact linked SDCC C52; simulated peripherals, no physical USB/IRQ proof','hardware_validated':False,'linked_image_sha256':hashlib.sha256(fw.image.read_bytes()).hexdigest(),'tests':list(cases(fw,a.paired_controls))+list(transport_cases(fw))};r['pass']=all(x['pass'] for x in r['tests']);(fw.output/'results.json').write_text(json.dumps(r,indent=2)+'\n');print(json.dumps(r,indent=2));raise SystemExit(not r['pass'])
 if __name__=='__main__':main()

@@ -2,16 +2,12 @@
 """Assemble beta catalog assets from exact, independently approved bundles."""
 from __future__ import annotations
 import argparse
-import gzip
 import hashlib
-import io
 import json
-import re
 import sys
 import tempfile
-import tarfile
 import zipfile
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'qmk-8051-ak820'
@@ -25,43 +21,17 @@ import ak820_beta_transition_policy as transition_policy
 import pack_ak820
 import ak820_leader_marker
 from build_ci_release import PUBLIC_FILES as CI_PUBLIC_FILES, release_profile_names
-from build_windows_installer import guide_files
 from ak820_release_manifest import HOST_FILES
 
-RELEASE_TAG = 'v0.7.0-beta.1'
+RELEASE_TAG = 'v0.7.0-beta.2'
 FORMAT = 'ak820-beta-release-catalog-1'
 RELEASE_PROFILES = release_profile_names()
-
-PYTHON_PACKAGE_FILES = tuple(sorted(HOST_FILES | {
-    'AK820.cmd', 'AK820.sh', 'tools/installer/ak820.py',
-    'tools/installer/settings_backup.py', 'tools/installer/settings_workflow.py',
-    'tools/installer/i18n.py', 'tools/installer/profile-catalog.json',
-    'tools/installer/settings-catalog.json', 'tools/installer/requirements.txt',
-    'tools/installer/70-ak820.rules',
-}))
 
 def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 def canonical(value) -> bytes:
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode() + b'\n'
-
-def standalone_guide(source: Path) -> bytes:
-    """Keep relative guide links valid when the copy lives at archive root."""
-    text = source.read_text(encoding='utf-8')
-    base = source.parent.relative_to(ROOT)
-    def replace(match):
-        target = match.group(2)
-        if target.startswith(('#', '/', 'http:', 'https:', 'mailto:')):
-            return match.group(0)
-        path, separator, fragment = target.partition('#')
-        import posixpath
-        rebased = posixpath.normpath(base.as_posix() + '/' + path)
-        if rebased == '..' or rebased.startswith('../'):
-            raise ValueError('Standalone guide link escapes the archive')
-        return match.group(1) + rebased + (separator + fragment if separator else '') + ')'
-    return re.sub(r'(\[[^\]\n]*\]\()([^\s)]+)\)', replace, text).encode('utf-8')
-
 
 def _safe_name(name: str) -> str:
     parts = name.split('/') if isinstance(name, str) else []
@@ -119,44 +89,6 @@ def approved_files(context) -> dict[str, bytes]:
     return files
 
 
-def python_package_files(contexts, payload) -> dict[str, bytes]:
-    """Use the same approved profile and guide bytes as the companion catalog."""
-    files = {name: _checked_file(ROOT, name).read_bytes() for name in PYTHON_PACKAGE_FILES}
-    files.update({name: payload[name] for name in (*guide_files(), 'INSTALL-en.md', 'INSTALL-ru.md')})
-    for context in contexts:
-        if any(files[name] != context.snapshot.host_files[name] for name in HOST_FILES):
-            raise ValueError('Host code changed after release approval: ' + context.profile)
-        for name in ('installer-release.json', *context.manifest['files'], 'approved-release.json'):
-            files[f'releases/beta0701/{context.profile}/{name}'] = payload[f'profiles/{context.profile}/{name}']
-    return files
-
-
-def write_python_packages(stage: Path, files: dict[str, bytes]) -> dict[str, str]:
-    """Write deterministic source-only Windows ZIP and Linux tar.gz packages."""
-    windows = stage / 'AK820-Windows.zip'
-    with zipfile.ZipFile(windows, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
-        for name, data in sorted(files.items()):
-            info = zipfile.ZipInfo('AK820-Python/' + _safe_name(name), (1980,1,1,0,0,0))
-            info.compress_type = zipfile.ZIP_DEFLATED
-            info.external_attr = 0o100644 << 16
-            archive.writestr(info, data)
-    linux = stage / 'AK820-Linux-x86_64.tar.gz'
-    with linux.open('wb') as raw:
-        with gzip.GzipFile(filename='', mode='wb', fileobj=raw, mtime=0) as compressed:
-            with tarfile.open(fileobj=compressed, mode='w', format=tarfile.PAX_FORMAT) as archive:
-                for name, data in sorted(files.items()):
-                    info = tarfile.TarInfo('AK820-Python/' + _safe_name(name))
-                    info.size = len(data)
-                    info.mode = 0o755 if name == 'AK820.sh' else 0o644
-                    info.mtime = 0
-                    archive.addfile(info, io.BytesIO(data))
-    checksums = {}
-    for name in (windows.name, linux.name):
-        digest = sha((stage / name).read_bytes())
-        (stage / (name + '.sha256')).write_text(f'{digest}  {name}\n', encoding='ascii')
-        checksums[name] = digest
-    return checksums
-
 def _identity_from_bundle(context) -> tuple[dict, dict]:
     manifest = context.manifest
     files = manifest.get('files')
@@ -171,7 +103,7 @@ def _identity_from_bundle(context) -> tuple[dict, dict]:
     if configuration != expected_configuration:
         raise ValueError('Bundle build configuration differs from selected profile: ' + context.profile)
     if configuration['nvm_schema'] != pack_ak820.EXTENSION_BUILD_ID:
-        raise ValueError('Beta.1 requires the exact schema 04 build configuration: ' + context.profile)
+        raise ValueError('Beta.2 requires the exact schema 04 build configuration: ' + context.profile)
     sources = report.get('sources')
     if not isinstance(sources, list):
         raise ValueError('Build report lacks source identity: ' + context.profile)
@@ -301,7 +233,7 @@ def validate_module_descriptions(value: dict | bytes) -> None:
 def build(bundles_root: Path, output: Path, tag: str) -> dict:
     if tag != RELEASE_TAG:
         raise ValueError('Expected the exact package tag ' + RELEASE_TAG)
-    archive_name = 'AK820-Beta0701-Catalog.zip'
+    archive_name = 'AK820-Beta0702-Catalog.zip'
     contexts = ak820.release_contexts(approved=True)
     profile_ids = [context.profile for context in contexts]
     if tuple(profile_ids) != RELEASE_PROFILES or len(set(profile_ids)) != len(RELEASE_PROFILES):
@@ -331,10 +263,16 @@ def build(bundles_root: Path, output: Path, tag: str) -> dict:
         for name, data in approved_files(context).items():
             payload[f'profiles/{context.profile}/{name}'] = data
     payload['firmware-matrix.json'] = canonical(matrix)
-    for name in guide_files():
-        payload[name] = _checked_file(ROOT, name).read_bytes()
     validate_profile_links(payload, contexts, settings_catalog, capability_catalog,
                            payload['module-descriptions.json'])
+    for context in contexts:
+        for name in HOST_FILES:
+            retained = context.snapshot.host_files[name]
+            if _checked_file(ROOT, name).read_bytes() != retained:
+                raise ValueError('Host code changed after release approval: ' + context.profile)
+        for name in ('profile-catalog.json', 'settings-catalog.json'):
+            if payload[name] != context.snapshot.host_files['tools/installer/' + name]:
+                raise ValueError('Catalog changed after release approval: ' + name)
     caps = capability_catalog
     caps['release_approved'] = False
     caps['hardware_validated'] = False
@@ -347,8 +285,6 @@ def build(bundles_root: Path, output: Path, tag: str) -> dict:
         image['settings_writes_authorized'] = False
         image['hardware_validated'] = False
     payload['capability-catalog.json'] = canonical(caps)
-    for lang, source in (('en', ROOT / 'docs/INSTALL.md'), ('ru', ROOT / 'docs/ru/INSTALL.md')):
-        payload['INSTALL-' + lang + '.md'] = standalone_guide(source)
     files = {name: {'sha256': sha(data), 'size': len(data)} for name, data in sorted(payload.items())}
     descriptor = {'format': FORMAT, 'tag': tag, 'status': 'beta', 'default_profile': 'main',
                   'installable_profiles': profile_ids, 'catalog_profiles': [r['profile'] for r in matrix['profiles']],
@@ -366,8 +302,6 @@ def build(bundles_root: Path, output: Path, tag: str) -> dict:
         stage = Path(tmp) / 'assets'; stage.mkdir()
         for name, data in payload.items():
             dest = stage / _safe_name(name); dest.parent.mkdir(parents=True, exist_ok=True); dest.write_bytes(data)
-        python_files = python_package_files(contexts, payload)
-        package_hashes = write_python_packages(stage, python_files)
         archive = stage / archive_name
         with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
             for name in sorted(payload):
@@ -375,11 +309,10 @@ def build(bundles_root: Path, output: Path, tag: str) -> dict:
                 zf.writestr(info, payload[name])
         digest = sha(archive.read_bytes())
         (stage / (archive_name + '.sha256')).write_text(digest + '  ' + archive_name + '\n')
-        checksum_names = sorted(set(payload) | {archive_name,
-                                                'AK820-Windows.zip', 'AK820-Linux-x86_64.tar.gz'})
+        checksum_names = sorted(set(payload) | {archive_name})
         (stage / 'SHA256SUMS').write_text(''.join(sha((stage / n).read_bytes()) + '  ' + n + '\n' for n in checksum_names))
         stage.rename(output)
-    return {'output': str(output), 'tag': tag, 'profiles': len(profile_ids), 'installable_profiles': profile_ids, 'zip_sha256': digest, 'python_package_sha256': package_hashes}
+    return {'output': str(output), 'tag': tag, 'profiles': len(profile_ids), 'installable_profiles': profile_ids, 'zip_sha256': digest}
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)

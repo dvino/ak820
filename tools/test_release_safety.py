@@ -351,7 +351,7 @@ class ReleaseSafetyTests(unittest.TestCase):
         lock_name = 'qmk-8051-ak820/dependencies/lufa.json'
         lock = {'format': 'ak820-external-dependency-1', 'name': 'lufa', 'destination': 'lib/lufa',
                 'revision': '549b97320d515bfca2f95c145a67bd13be968faa', 'required_files': {}}
-        names = {lock_name, '.github/workflows/windows-installer.yml', 'tools/ci_checks.py',
+        names = {lock_name, '.github/workflows/firmware.yml', 'tools/ci_checks.py',
                  'tools/test_keyboard.py', 'tools/build_ci_release.py', 'tools/build_ci_profiles.py',
                  gate.manifest_name(self.configuration)}
         names.update(self.proof['source_files'])

@@ -2,120 +2,90 @@
 
 # Testing
 
-Offline checks cover source tools and exact linked images. They do not prove
-physical keyboard behavior. `main` is the only release profile and includes
-all 17 selectable modules. Development compositions and their results do not
-qualify a release image. See [Status](STATUS.md) for recorded evidence.
+Offline source, host and CPU checks do not prove physical keyboard behavior.
+`main` is the release profile and includes all 17 selectable modules;
+development compositions do not qualify it. See [Status](STATUS.md) for the
+current image and evidence.
 
-## Offline regression suite
+## Offline checks
 
-From the repository root, run the general offline checks.
+Run the repository checks from its root:
 
 ```sh
-python tools/test_keyboard.py
-python -B -m unittest discover -s tools/installer -p 'test_*.py' -v
-python -B -m unittest discover -s qmk-8051-ak820/tests/ak820_inventory -p 'test_*.py' -v
+python3 tools/test_keyboard.py
+python3 -B -m unittest discover -s tools -p 'test_*.py' -v
+python3 -B -m unittest discover -s ci -p 'test_beta41_catalog.py' -v
+python3 -B -m unittest discover -s qmk-8051-ak820/tests/ak820_compiler -p 'test_*.py' -v
+python3 -B -m unittest discover -s qmk-8051-ak820/tests/ak820_parameter_spills -p 'test_*.py' -v
+python3 -B -m unittest discover -s qmk-8051-ak820/tests/ak820_inventory -p 'test_*.py' -v
+python3 tools/ci_checks.py
+python3 tools/check_docs.py
 ```
 
-For a release image, build and qualify `main` with a fresh source/IRQ context
-for the current source and a new build directory. Follow [Build](BUILD.md).
-Qualification checks the exact linked image, memory placement, foreground and
-startup paths, and every enabled interrupt before running the full base and
-profile regression suites. A context or result from another image does not
-qualify the current build.
+For `main`, follow [Build](BUILD.md). Exact-image qualification checks memory
+placement, startup and foreground stack paths, and every enabled interrupt
+before running full firmware regressions. Host/CPU tests cannot replace this
+gate. Target-specific assembly in `qmk-8051-ak820/util/main_8051/*.inc` and
+the replay tools are part of the linked 8051 firmware; portable C tests cover
+only behavior implemented by their fixtures.
 
-The automatic suite does not require key presses, encoder movement, cable
-reconnect or manual Vial unlock, and does not write to the keyboard. Live
-protocol checks are separate and read-only by default. Settings writes require
-explicit runner options and authorization. A timeout, storage fault or failed
-readback stops the operation. Do not retry blindly, reset the device or restore
-settings after a failure.
+The linked Auto Shift test for Main requires `--require-combo-shift`.
+It checks that a failed Combo replays the first key without Shift and
+that an eligible held output of a successful Combo acquires Shift.
+The test checks the report after the first release as well as the full
+sequence of HID reports. Other development profiles may use either
+behavior for successful outputs.
 
-Settings compatibility is current-image-only. No settings transfer to or from
-an earlier image is implied. The NVM schema or profile name alone does not
-establish compatibility.
+Automatic regressions do not need key presses, encoder movement, reconnect or
+manual Vial unlock, and do not write to the keyboard. Live protocol checks are
+separate and read-only by default. Settings writes require explicit runner
+options and authorization. On timeout, storage fault or failed readback, stop;
+do not blindly retry, reset or restore settings. A matching schema or profile
+name alone does not establish compatibility with another image.
 
-With Auto Shift and Tap Dance enabled, the
-[`tapping-continuations`](../qmk-8051-ak820/tests/ak820_tapping/README_continuations.md)
-host check covers nested macro and Repeat actions, generated input during
-pending Combo, Tap Dance and Auto Shift decisions, and release after a layer
-change. One Shot tests cover rollover of both the low word and the full
-32-bit timer, including the 60-second timeout.
-
-## Classic Vial without a keyboard
-
-The [compatibility check](QMK-SETTINGS.md) needs the
-[Vial GUI 0.7.5 source](https://github.com/vial-kb/vial-gui/tree/e42622c352b69eff523a467718db487ab9c9cbf2)
-with original line endings, PyQt5 and a Linux host C compiler. It verifies
-five source files by SHA256 before use. Point `VIAL_GUI` at that checkout,
-`BUILD` at the `main` build directory that passed the stack and interrupt
-checks, and `OUT` at an existing output directory. Its `replay` subdirectory
-must be new. Run from the repository root.
+The host `tapping-continuations` diagnostic is also available directly:
 
 ```sh
-python3 -B audits/beta7-classic-20261227/gui-classic.py \
-  --gui "$VIAL_GUI" --build "$BUILD" \
-  --s51 toolchains/sdcc-4.6.0/bin/s51 \
-  --output "$OUT/gui-classic.json" --log-dir "$OUT/replay"
+python3 qmk-8051-ak820/tests/ak820_tapping/continuations.py
 ```
 
-The Vial form talks to the production settings C code with in-memory storage.
-The same packets then enter the linked Raw HID task in uCsim C52. The test
-models USB registers and flash commands. After every request it compares the
-32-byte reply, current record and entire 64-byte settings page. It clears the
-RAM copy and reads the saved record again. A separate check passes the linked
-definition to Vial's layout and geometry code, including both encoder directions.
+It uses production C paths with host adapters for selected nested macro,
+Repeat, Combo, Tap Dance and Auto Shift continuations. It omits other modules;
+its depth measurements do not model SDCC storage or establish firmware stack
+capacity.
 
-The [report](../audits/beta0701-20270101/gui-classic.json) records hashes
-of the client, image and test code. Only the settings portion of layout import
-is exercised. These results do not verify physical USB behavior or persistence
-after power loss.
+## Historical client models
 
-The [Vial protocol session](../audits/beta0701-20270101/vial-session.json) uses a clean checkout
-of the same client and the `simpleeval` revision in its requirements. A C52
-model handles transport and storage. The client reads six layers and changes
-one key, both encoder directions on every layer, all four action tables and
-a macro. The saved layouts must match after storage reinitialization. The
-model supplies the unlock chord. No physical keyboard is involved.
+The dated checks under `audits/beta0701-20270101/` model Vial GUI settings and
+protocol behavior against a C52 CPU model and linked firmware. Their reports
+identify the client, image and test inputs. They do not prove physical USB
+behavior or persistence after power loss. Other historical experiment reports
+are described in [Optimization research](OPTIMIZATION-RESEARCH.md); they do
+not qualify the current release image.
 
-The [Any check](../audits/beta0701-20270101/vial-any.json) enters numeric codes in the offscreen Vial dialog.
+## Device and physical checks
 
-```sh
-python3 -B audits/beta0701-20270101/vial_session.py "$BUILD" "$VIAL_GUI" "$OUT/session"
-python3 -B audits/beta0701-20270101/vial_any.py "$VIAL_GUI"
-```
-
-## Live checks and limits
-
-The live runner reads matrix and encoder assignments, macro slots, RGB settings
-and supported getters. Read-only results do not prove physical switches, scan
-timing, encoder signals, macro playback, lighting appearance or durable
-storage. A live check requires an approved bundle and session for the exact
-selected image. For an authorized read-only check, use the extracted approved
-bundle and a fresh private output directory.
+The live runner reads supported matrix and encoder assignments, macro slots,
+RGB settings and getters. Read-only results do not prove physical switches,
+scan timing, encoder signals, macro playback, lighting appearance or durable
+storage. It requires an approved bundle, approval and permanent session for the
+same exact image. Example:
 
 ```sh
-python tools/ak820_device_tests.py --run \
+python3 tools/ak820_device_tests.py --run \
   --release-dir /path/to/extracted-approved-main-bundle \
   --approval /path/to/exact-approved-release.json \
   --session /path/to/permanent-session-for-the-same-image \
   --output host/runs/read-only-1
 ```
 
-The bundle, approval and session must identify the same image. The command does
-not flash the keyboard or require physical actions.
-
-## Physical acceptance
-
-Physical checks are separate from CI and require explicit authorization before
-any flash or USB write. They cover typing, modifiers, media keys, physical
-keys, encoder press and both directions, Combo timing, lighting, update
-behavior, and settings after restart and full power removal. Record the image
-hash, device variant, steps and results. Host or CPU passes do not replace these
-checks.
+Physical acceptance is separate from CI. Flashing or any USB write requires
+explicit authorization. Record the image hash, device variant, steps and
+results, including both encoder directions and settings after restart and
+power removal.
 
 ## CI
 
 [CI and releases](CI.md) describes the workflow and publication gates. CI runs
-offline regressions and assembles package artifacts, but it does not operate a
-device.
+offline regressions and assembles release firmware and catalog artifacts; it
+does not operate a keyboard.

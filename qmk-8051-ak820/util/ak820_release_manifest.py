@@ -15,7 +15,7 @@ HOST_FILES = frozenset((
     'tools/build_ci_release.py', 'qmk-8051-ak820/util/ak820_ci_authorization.py',
     'tools/build_release_bundle.py',
     'qmk-8051-ak820/util/ak820_profiles.py', 'qmk-8051-ak820/util/ak820_extension_settings.py',
-    'tools/installer/ak820.py', 'tools/installer/i18n.py',
+    'tools/installer/ak820.py', 'tools/installer/firmware.py', 'tools/installer/i18n.py',
     'tools/ak820_device_protocol.py', 'qmk-8051-ak820/util/ak820_leader_marker.py', 'tools/installer/settings_backup.py',
     'tools/installer/settings_workflow.py',
     'tools/installer/profile-catalog.json', 'tools/installer/settings-catalog.json',

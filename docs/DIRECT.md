@@ -7,6 +7,27 @@ saturation and value as bytes. LED indices follow ordinary Vial LED metadata (`G
 Value is clamped to 160. The palette lives in RAM and is lost on power loss.
 Reading while RGB is off returns stored colors, not visible darkness.
 
+Select Direct as the RGB matrix mode in Vial to display the palette. The
+keyboard does not select Direct automatically when a palette is written. RGB
+must also be enabled and the keylight flag must be set. Turning RGB off, using
+another mode or suspending USB hides the palette without erasing it. The
+global RGB color controls leave the palette unchanged. The C, W and OS
+indicators keep their status behavior.
+
+In Direct mode the firmware leaves all 82 colors to the application. To
+highlight active layers on the computer, read the mask with the extended
+`08 47` request below and send the new colors. If the application stops
+updating the palette, a layer change alone leaves the colors in place. The
+[keyboard's own hints](CONFIGURATION.md#highlight-active-layers) use the
+built-in effects.
+
+The seven backlight controls `BL_ON`, `BL_OFF`, `BL_TOGG`, `BL_DOWN`, `BL_UP`,
+`BL_STEP` and `BL_BRTG` act once on key press; holding them does not repeat the
+action. `BL_STEP` advances to the next RGB mode, including Direct. RGB mode
+controls such as `RGB_MOD` take effect on key release; Shift reverses
+`RGB_MOD`. `RGB_MODE_BREATHE` selects breathing. `BL_BRTG` switches from
+breathing to solid color or from any other mode to breathing.
+
 Support requires an exact image with the validated Direct v1 contract and runtime
 negotiation. Older images and profiles without Direct have no palette getter.
 Global RGB color cannot reconstruct the palette. Legacy fastset updates up to nine
@@ -45,6 +66,19 @@ All packets are 32 bytes. Byte 0 is VIA GET `8` or SET `7`; byte 1 is the
 subcommand. The table uses offsets relative to byte 2. Integers are little-endian.
 Unused request bytes are zero.
 
+Capability GET `08 45` returns the `AD` signature and the Direct v1 limits. The
+`08 47` status request is separately opt-in. Set absolute packet byte 11, which
+is payload offset 9, to `01`; leave it zero for the ordinary Vial request. A
+valid opted-in reply sets bit 7 of absolute byte 11. Bits 0–5 contain the
+effective six-layer mask; bit 6 is zero. The mask reports active layers only:
+do not infer or add a base layer. Status data begins at byte 2 and runtime
+flags are at byte 10. During Vial unlock, the busy reply has result `2` at byte
+2 and echoes request byte 11 (`01`). Since bit 7 stays clear, this is not a
+negotiated status reply. The same busy result protects all Direct GET and SET
+operations until unlock finishes. Only the marked reply identifies the
+negotiated Direct v1 contract. An ordinary `08 47` response carries no support
+claim.
+
 | Operation | Subcommand | Arguments or response |
 | --- | --- | --- |
 | Capabilities GET | `0x45` | Response: `AD`, version 1, flags 3, count 82, format 1 (HSV8), mapping 1 (Vial LED index), maximum 160, read limit 7, upload limit 8, timeout uint16 1000 ms |
@@ -75,13 +109,20 @@ is idempotent. Abort is available during upload, not after commit acceptance.
 
 ## Backup
 
-ROM and NVM backups contain no Direct palette. Settings export adds a separate
+The Python settings export and restore commands are unavailable for beta.2.
+Their live qualification gate rejects schema `0x082003` and later. This also
+blocks exporting the Direct RAM sidecar through those commands. AK Configurator
+update behavior is documented separately.
+
+For supported exact images, ROM and NVM backups contain no Direct palette.
+Settings export adds a separate
 `direct-ram.json` only for an exact image marked `direct_protocol: 1` and after
 runtime negotiation. Its typed format binds count, HSV encoding, LED mapping and
 brightness to the captured palette. This sidecar does not change old backup
 formats or claim that all RAM and NVM were frozen together.
 
-Durable settings restore keeps its existing behavior. The separate
+For supported exact images, durable settings restore keeps its existing
+behavior. The separate
 `restore_direct_palette` call requires explicit writes, an exact supported live
 CODE image, matching runtime capabilities and a valid sidecar. It reads a fresh
 generation, commits the frame and checks palette readback. It does not save the

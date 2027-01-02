@@ -430,8 +430,8 @@ static ak820_predicate_t settle(void) {
         active = true;
         saved.keycode = winner;
 #ifdef AK820_COMBO_AUTOSHIFT
-        combo_shift_owner = !ak820_autoshift_process(&saved);
-        if (!combo_shift_owner)
+        combo_shift_owner = saved.keycode < 0x100 && !ak820_autoshift_process(&saved) && !cancelled;
+        if (!combo_shift_owner && !cancelled)
 #endif
             process_record(&saved);
     }

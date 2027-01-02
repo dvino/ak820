@@ -22,7 +22,7 @@ class SnapshotTests(unittest.TestCase):
             dest = self.root / name
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, dest)
-        self.bundle = self.root / 'releases/beta0701/main'
+        self.bundle = self.root / 'releases/beta0702/main'
         shutil.copytree(app.ROOT / 'releases/rc6', self.bundle)
         add_leader_marker(self.bundle)
         report_path = self.bundle / 'reports/build-report.json'

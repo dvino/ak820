@@ -1,0 +1,512 @@
+{
+  "experiments": [
+    {
+      "code": 43553,
+      "experiment": "shared helpers before layer lighting",
+      "ihx_sha256": "ac8b2f056f59c270b9ff00decf56e79c5ab602fd5af87eb077fa9b4f422a7998",
+      "inputs_sha256": {
+        "ajazz_ak820_vial.ihx": "ac8b2f056f59c270b9ff00decf56e79c5ab602fd5af87eb077fa9b4f422a7998",
+        "build-report.json": "ab59de61d922dfb0086d2f732d889897c475274d7dd9d214ccd8dcea7f145a33",
+        "rgb-usb/results.json": "a30877f45f16cc2457af65b32b8443e55d5b2aa4b1348977d885ec362f852f73",
+        "safety.json": "d7981e63f229c17f51c528bb20ced95cab3f88b20b2c8bcb239bd11b41b8be92",
+        "short-calls.json": "9349ee4bffd7b10ce7ed5a3f817e297565c334dc196484793bced6c1881966bd"
+      },
+      "short_transfers": 943,
+      "stack": 164,
+      "timing": {
+        "candidate": "ac8b2f056f59c270b9ff00decf56e79c5ab602fd5af87eb077fa9b4f422a7998",
+        "control": "f4ebae6f594387d2b0833f97af6c49a74cf2e46adca3c5d39825458c74baea2c",
+        "equal": 1068,
+        "faster": 309,
+        "largest_increase": 0,
+        "raw_sha256": "a30877f45f16cc2457af65b32b8443e55d5b2aa4b1348977d885ec362f852f73",
+        "slower": 0,
+        "vial_equal": 0,
+        "vial_faster": 24,
+        "vial_increases": []
+      },
+      "xram": 2943
+    },
+    {
+      "code": 43553,
+      "experiment": "shared helpers with the final replay guards",
+      "ihx_sha256": "d06822e580138d97250438809d3577d59c245d7ffab5484994e2a1c387090b87",
+      "inputs_sha256": {
+        "ajazz_ak820_vial.ihx": "d06822e580138d97250438809d3577d59c245d7ffab5484994e2a1c387090b87",
+        "build-report.json": "bab564e39011cc645d904bfc78e0980c37ec7167efc5fe091c82da6dbd843917",
+        "rgb-usb/results.json": "170aca52cf86eb34f9cebcf673260da5c4804261e610a7686dcf2f6b019ea5d9",
+        "safety.json": "41881b0b0439566fb749f73a10f2992c79a25ed016e624d27b6c5f3f1433efee",
+        "short-calls.json": "79d7e55c5471ebc700624fd45556967f063efbd49ab35e5eef439ff5efeded34"
+      },
+      "short_transfers": 943,
+      "stack": 164,
+      "timing": {
+        "candidate": "d06822e580138d97250438809d3577d59c245d7ffab5484994e2a1c387090b87",
+        "control": "f4ebae6f594387d2b0833f97af6c49a74cf2e46adca3c5d39825458c74baea2c",
+        "equal": 1068,
+        "faster": 309,
+        "largest_increase": 0,
+        "raw_sha256": "170aca52cf86eb34f9cebcf673260da5c4804261e610a7686dcf2f6b019ea5d9",
+        "slower": 0,
+        "vial_equal": 0,
+        "vial_faster": 24,
+        "vial_increases": []
+      },
+      "xram": 2943
+    },
+    {
+      "code": 43866,
+      "experiment": "lighting with separate color code",
+      "ihx_sha256": "ffcd52bbb5e7ee8f91064592b410c3a0252d30bd9a9402e99bd77f420952c264",
+      "inputs_sha256": {
+        "ajazz_ak820_vial.ihx": "ffcd52bbb5e7ee8f91064592b410c3a0252d30bd9a9402e99bd77f420952c264",
+        "build-report.json": "12845dc0d8291961497cd995ae35f9b88492acc34b91cce681b8e13face4bf5f",
+        "safety.json": "480599344ff2d0a5b445a5eb83f78b366036a7a91c2175b2bc2eb2cc18c6b1b7",
+        "short-calls.json": "90c0d78bff1545ef24be30cf951ad2cd6ea5f61d4869eefda56f6458f8999d43"
+      },
+      "short_transfers": 909,
+      "stack": 164,
+      "xram": 2943
+    },
+    {
+      "code": 43695,
+      "experiment": "lighting with slower shared code",
+      "ihx_sha256": "706ac9cf4e9a2a93257f1750850221475467016c0991b85d7155931ba614cd08",
+      "inputs_sha256": {
+        "ajazz_ak820_vial.ihx": "706ac9cf4e9a2a93257f1750850221475467016c0991b85d7155931ba614cd08",
+        "build-report.json": "e90f35f51682a94e6ef990407f87e6babc88fea09ef3afb080787c61f330efd0",
+        "rgb-usb/results.json": "eb00d7424421a13c4a646f99f5d0d5a60db179a55c64911c0bcf67b87cdc973f",
+        "safety.json": "7af81c8011b5935aeb745b0e6d4ff9e69bd97fde726fbc9923f77b049a29b570",
+        "short-calls.json": "e74d3e00f408f25c10dd5159a13f2f57cd2c1a12b5d5b68682e1890ca6ba4e3b"
+      },
+      "short_transfers": 943,
+      "stack": 164,
+      "timing": {
+        "candidate": "706ac9cf4e9a2a93257f1750850221475467016c0991b85d7155931ba614cd08",
+        "control": "f4ebae6f594387d2b0833f97af6c49a74cf2e46adca3c5d39825458c74baea2c",
+        "equal": 1056,
+        "faster": 255,
+        "largest_increase": 4,
+        "raw_sha256": "eb00d7424421a13c4a646f99f5d0d5a60db179a55c64911c0bcf67b87cdc973f",
+        "slower": 66,
+        "vial_equal": 24,
+        "vial_faster": 0,
+        "vial_increases": []
+      },
+      "xram": 2943
+    },
+    {
+      "code": 43680,
+      "experiment": "lighting with shared output",
+      "ihx_sha256": "2e8b97e1b2fb4e912882cc6bf0c2e7e31ad8915eec26e2bc16e5febac2454132",
+      "inputs_sha256": {
+        "ajazz_ak820_vial.ihx": "2e8b97e1b2fb4e912882cc6bf0c2e7e31ad8915eec26e2bc16e5febac2454132",
+        "build-report.json": "61e79bd26b91de4dc392362d9ffd1a363d674e544d75ea2ed5ad962d6d5dcc0d",
+        "rgb-usb/results.json": "cc0c25291ca0dd72db3a553d0a719a6714dc7d4ee6a8d752c7be1a254a6ba5ba",
+        "safety.json": "bcbd444bf0a71199001aaa3176d245b8736de92bbbee934dd2a0be4e32d1f3a9",
+        "short-calls.json": "54ff34a2ee6c5d4261b34e05184e59ce8fd805479e03a32b32f331f78bb02df5"
+      },
+      "short_transfers": 948,
+      "stack": 164,
+      "timing": {
+        "candidate": "2e8b97e1b2fb4e912882cc6bf0c2e7e31ad8915eec26e2bc16e5febac2454132",
+        "control": "f4ebae6f594387d2b0833f97af6c49a74cf2e46adca3c5d39825458c74baea2c",
+        "equal": 1122,
+        "faster": 255,
+        "largest_increase": 0,
+        "raw_sha256": "cc0c25291ca0dd72db3a553d0a719a6714dc7d4ee6a8d752c7be1a254a6ba5ba",
+        "slower": 0,
+        "vial_equal": 24,
+        "vial_faster": 0,
+        "vial_increases": []
+      },
+      "xram": 2943
+    },
+    {
+      "code": 43600,
+      "experiment": "shared output and compact layer lookup",
+      "ihx_sha256": "6f1a1d00c835405afa1feceb2bbe249c719305ff4c84df940d366d16b7b8d1db",
+      "inputs_sha256": {
+        "ajazz_ak820_vial.ihx": "6f1a1d00c835405afa1feceb2bbe249c719305ff4c84df940d366d16b7b8d1db",
+        "build-report.json": "c614ef5d3f1f342ca5f20060deea959fa9386dc8326522e437e63b9982eac210",
+        "rgb-usb/results.json": "a8f6a73cdd82be764de612623d430704115b55a67cfc5d5c858c4b729d07ccb2",
+        "safety.json": "204b37b6028760da131a4ba12f5ced7fe256295f185da8b8a69719749a230159",
+        "short-calls.json": "c7997881fd1e17a083175c9ba7e7f642d155ce0927a079c1fb0c1fe2cc7147d5"
+      },
+      "short_transfers": 925,
+      "stack": 164,
+      "timing": {
+        "candidate": "6f1a1d00c835405afa1feceb2bbe249c719305ff4c84df940d366d16b7b8d1db",
+        "control": "ac8b2f056f59c270b9ff00decf56e79c5ab602fd5af87eb077fa9b4f422a7998",
+        "equal": 1122,
+        "faster": 255,
+        "largest_increase": 0,
+        "raw_sha256": "a8f6a73cdd82be764de612623d430704115b55a67cfc5d5c858c4b729d07ccb2",
+        "slower": 0,
+        "vial_equal": 24,
+        "vial_faster": 0,
+        "vial_increases": []
+      },
+      "xram": 2943
+    },
+    {
+      "code": 44527,
+      "experiment": "additional actions and macro event preservation",
+      "ihx_sha256": "51fbb7f47e97200ac5af5904ca171b811e32431be6eb5f3c016b0a3c2de623c7",
+      "inputs_sha256": {
+        "ajazz_ak820_vial.ihx": "51fbb7f47e97200ac5af5904ca171b811e32431be6eb5f3c016b0a3c2de623c7",
+        "build-report.json": "6ca4bdc27465238b099a6fcbb50630417e1340e1cbcd13b544be545bcd8e73fb",
+        "safety.json": "e5f16ac41c319670b0bdd8d6241431266fb8a02063a4484f9f5594d414fa93f6",
+        "short-calls.json": "eb83b1bf0d0618814437de92974eab0a7e174bd59a06881e4e3708b022aa36c2"
+      },
+      "short_transfers": 938,
+      "stack": 166,
+      "xram": 3003
+    },
+    {
+      "code": 44527,
+      "experiment": "relink control for branch and table comparisons",
+      "ihx_sha256": "51fbb7f47e97200ac5af5904ca171b811e32431be6eb5f3c016b0a3c2de623c7",
+      "inputs_sha256": {
+        "ajazz_ak820_vial.ihx": "51fbb7f47e97200ac5af5904ca171b811e32431be6eb5f3c016b0a3c2de623c7",
+        "build-report.json": "683b54d818c91fbfa427a8c8e1bab8c8b3754111c5e42f2f55a5ff7edce2ee60",
+        "safety.json": "51069b1ffaa7e4b4fed77200b95ec4e29ebb8dc7c76ba6779c0f4b32501caca9",
+        "short-calls.json": "166a591d46caaa9406e7f981abcf69de14e6bdfc8015e128dafe59f2f32cc8d9"
+      },
+      "short_transfers": 938,
+      "stack": 166,
+      "xram": 3003
+    },
+    {
+      "code": 44424,
+      "experiment": "indirect routing through existing long jumps",
+      "ihx_sha256": "148bdf87352451cdb5d370812be99da718aebb7291b14a822d083ca7dd8256e0",
+      "inputs_sha256": {
+        "ajazz_ak820_vial.ihx": "148bdf87352451cdb5d370812be99da718aebb7291b14a822d083ca7dd8256e0",
+        "build-report.json": "4a418866b89887d09028572f55f6044847a3ca1e2e90db17dc61be9d501985c8",
+        "rgb-usb/results.json": "7581ed7958b9c5540447cff9e1d24b99aea23e06c278a1c72ffa1bd32340e2a4",
+        "safety.json": "e1251e34268171785866a4c98f200d34e287381589f0ec97e862d246dc26ccc1",
+        "short-calls.json": "d312a66fc8a279b645cc46ce9de51734c0fcad71776058dbc2f5e228a909aff2"
+      },
+      "short_transfers": 1041,
+      "stack": 166,
+      "timing": {
+        "candidate": "148bdf87352451cdb5d370812be99da718aebb7291b14a822d083ca7dd8256e0",
+        "control": "51fbb7f47e97200ac5af5904ca171b811e32431be6eb5f3c016b0a3c2de623c7",
+        "equal": 1063,
+        "faster": 0,
+        "largest_increase": 26,
+        "raw_sha256": "7581ed7958b9c5540447cff9e1d24b99aea23e06c278a1c72ffa1bd32340e2a4",
+        "slower": 314,
+        "vial_equal": 24,
+        "vial_faster": 0,
+        "vial_increases": []
+      },
+      "xram": 3003
+    },
+    {
+      "code": 44478,
+      "experiment": "restrict indirect routing to less frequent sites",
+      "ihx_sha256": "58b6c682ec87f7297d4e03bdd36431fc266c249286ff1bfaaf313a411394ac97",
+      "inputs_sha256": {
+        "ajazz_ak820_vial.ihx": "58b6c682ec87f7297d4e03bdd36431fc266c249286ff1bfaaf313a411394ac97",
+        "build-report.json": "51ff54956570dbc7159125abb1123f44134abe0e4154380f0ae886950cb34fb4",
+        "rgb-usb/results.json": "3b1bb6ff9835cbd864663c710e131c2010afb0fa8600c894efe93a418299c6fb",
+        "safety.json": "f2f5ef4380c905b7007472a8caab70847955018eadbdb74660a8e0010252e460",
+        "short-calls.json": "328f5300c22f4857d60303171830d9bc4915ef960456bc0adb1d3aea5e721241"
+      },
+      "short_transfers": 987,
+      "stack": 166,
+      "timing": {
+        "candidate": "58b6c682ec87f7297d4e03bdd36431fc266c249286ff1bfaaf313a411394ac97",
+        "control": "51fbb7f47e97200ac5af5904ca171b811e32431be6eb5f3c016b0a3c2de623c7",
+        "equal": 1335,
+        "faster": 0,
+        "largest_increase": 4,
+        "raw_sha256": "3b1bb6ff9835cbd864663c710e131c2010afb0fa8600c894efe93a418299c6fb",
+        "slower": 42,
+        "vial_equal": 24,
+        "vial_faster": 0,
+        "vial_increases": []
+      },
+      "xram": 3003
+    },
+    {
+      "changed_branches": 92,
+      "code": 44387,
+      "experiment": "invert guarded conditional branches",
+      "ihx_sha256": "499ae25632eab6afc247f54449f8d807cca6719b41c75b8291f01fad2fd6fa10",
+      "inputs_sha256": {
+        "ajazz_ak820_vial.ihx": "499ae25632eab6afc247f54449f8d807cca6719b41c75b8291f01fad2fd6fa10",
+        "build-report.json": "c078ad6064c829d0c5d9f30775e8a556b87d148737c41919e128430a83cb3040",
+        "pairs.json": "59d3164cfcbd3448c5168e0030c18dfa56cf6d42072f34d35280341c2674ceb2",
+        "rgb-usb/results.json": "efa8aaabad089885580916d1be2bfa8a4d9b235b8c7100c8fcbbf04913d3ad46",
+        "safety.json": "98e2c39d10c6ad49c9c34b0b122897d54614fa475f6c23bf4146c3c2eb8a4923",
+        "short-calls.json": "1b226403c4a8cfbdab84cfdbec5787d4e7b860275a944e495740ae638a91848e"
+      },
+      "short_transfers": 915,
+      "stack": 166,
+      "timing": {
+        "candidate": "499ae25632eab6afc247f54449f8d807cca6719b41c75b8291f01fad2fd6fa10",
+        "control": "51fbb7f47e97200ac5af5904ca171b811e32431be6eb5f3c016b0a3c2de623c7",
+        "equal": 1377,
+        "faster": 0,
+        "largest_increase": 0,
+        "raw_sha256": "efa8aaabad089885580916d1be2bfa8a4d9b235b8c7100c8fcbbf04913d3ad46",
+        "slower": 0,
+        "vial_equal": 24,
+        "vial_faster": 0,
+        "vial_increases": []
+      },
+      "xram": 3003
+    },
+    {
+      "code": 44446,
+      "experiment": "derive LED row coordinates",
+      "ihx_sha256": "05dacff881ff4dcd8a91d3ce06a1543c6748bec0bf067b3e6c61d5311bc72195",
+      "inputs_sha256": {
+        "ajazz_ak820_vial.ihx": "05dacff881ff4dcd8a91d3ce06a1543c6748bec0bf067b3e6c61d5311bc72195",
+        "build-report.json": "47ae4055de19c79506eafcebe2d06791ba488d241ea3d0b2195b8b0dc6487360",
+        "safety.json": "25a191bc00ec62b500e6623d540fbecebaf02169b5ed6931b60b6193df1cd67d",
+        "short-calls.json": "ca8d1bd81a5f35825e1c1756d5aa4079b55a6e454e7295c416bfd2b7dbde5bab"
+      },
+      "short_transfers": 940,
+      "stack": 166,
+      "xram": 3003
+    },
+    {
+      "code": 44496,
+      "experiment": "compact supported-mode response",
+      "ihx_sha256": "03e8153815c73eb2757d74b2859547619b4be1ecd7f571deb2fdad60bdc840de",
+      "inputs_sha256": {
+        "ajazz_ak820_vial.ihx": "03e8153815c73eb2757d74b2859547619b4be1ecd7f571deb2fdad60bdc840de",
+        "build-report.json": "862ffee8780dea1a738019944b870d4a89e7067d4c65c32c7d6c8a78a8142988",
+        "safety.json": "fec761378916b916ec945819f3754522d38c738fc0d1836d483c2036945c1029",
+        "short-calls.json": "f729bbac1f163c742fab05e846dc531913652cc3cec41120f762819eb9a71d00"
+      },
+      "short_transfers": 938,
+      "stack": 166,
+      "xram": 3003
+    },
+    {
+      "code": 44364,
+      "experiment": "common mode table, response and coordinates",
+      "ihx_sha256": "38914e4c18a1a15584a08f3f2b98e1b0cd090dadae596dd4ed9aeb6441ca69be",
+      "inputs_sha256": {
+        "ajazz_ak820_vial.ihx": "38914e4c18a1a15584a08f3f2b98e1b0cd090dadae596dd4ed9aeb6441ca69be",
+        "build-report.json": "b600783f0f25fc3a9bcbe5ade9ab8b871918dc90bf15e1319203334c1dc40829",
+        "rgb-usb/results.json": "e7e0e4d597914008cd45eb5b41c30c3822f57c71c0b4e1ba5a870cbc92261a3a",
+        "safety.json": "9cd69502bade4b9280287f53397286eb3945f4d3f2a21a02983199ada0fee4fe",
+        "short-calls.json": "4c2dab266f3af01e1d12b656599a5a2309fdc17afd21df1fbab63e43fd4f233f"
+      },
+      "short_transfers": 940,
+      "stack": 166,
+      "timing": {
+        "candidate": "38914e4c18a1a15584a08f3f2b98e1b0cd090dadae596dd4ed9aeb6441ca69be",
+        "control": "51fbb7f47e97200ac5af5904ca171b811e32431be6eb5f3c016b0a3c2de623c7",
+        "equal": 1344,
+        "faster": 33,
+        "largest_increase": 0,
+        "raw_sha256": "e7e0e4d597914008cd45eb5b41c30c3822f57c71c0b4e1ba5a870cbc92261a3a",
+        "slower": 0,
+        "vial_equal": 24,
+        "vial_faster": 0,
+        "vial_increases": []
+      },
+      "xram": 3003
+    },
+    {
+      "changed_branches": 91,
+      "code": 44210,
+      "experiment": "combine branch, mode and coordinate changes",
+      "ihx_sha256": "2eb150c811859406f08d9803b4fc539f40213e20005fcae65eaf38a4412455d1",
+      "inputs_sha256": {
+        "ajazz_ak820_vial.ihx": "2eb150c811859406f08d9803b4fc539f40213e20005fcae65eaf38a4412455d1",
+        "build-report.json": "239da54ab5b0e6accfe580205a9e9d44d8ea694c00d6e0294399c1c58b0f7632",
+        "pairs.json": "c1e23e085ac55299a98995ce82019087f26f0d209916cd5ea72910efeb0ceedb",
+        "rgb-usb/results.json": "aae452056f92953cc11ad9b6abdab40baf64da17358b792fc6886001b007b1a2",
+        "safety.json": "c70db9e5e8a5769553fdb9539cb1d26bab488832811cc3d6d2c3ac0442895cbc",
+        "short-calls.json": "ce45af4b0404e2c01974fdb055f89d61a0a4da18a1da42df78f548fa5eb1be7d"
+      },
+      "short_transfers": 916,
+      "stack": 166,
+      "timing": {
+        "candidate": "2eb150c811859406f08d9803b4fc539f40213e20005fcae65eaf38a4412455d1",
+        "control": "51fbb7f47e97200ac5af5904ca171b811e32431be6eb5f3c016b0a3c2de623c7",
+        "equal": 1344,
+        "faster": 33,
+        "largest_increase": 0,
+        "raw_sha256": "aae452056f92953cc11ad9b6abdab40baf64da17358b792fc6886001b007b1a2",
+        "slower": 0,
+        "vial_equal": 24,
+        "vial_faster": 0,
+        "vial_increases": []
+      },
+      "xram": 3003
+    },
+    {
+      "code": 44206,
+      "experiment": "exchange two equal-sized helpers",
+      "ihx_sha256": "ba719f15612362208040c1145e57366ac4ed94cf7049e088014e23129b10baf9",
+      "inputs_sha256": {
+        "ajazz_ak820_vial.ihx": "ba719f15612362208040c1145e57366ac4ed94cf7049e088014e23129b10baf9",
+        "build-report.json": "2b5002fd5fda8b9274c03310239e3586e854588f5e1786aaa33ef3667f03ee81",
+        "safety.json": "6bb87c6524bd79cf76839ab26a4c52468143f62a55b82a24810d6907e074bee4",
+        "short-calls.json": "95cc1320703162f140652b3fb328fd3ed6e4c0bf808538ffc6cdb521ceddbb79"
+      },
+      "short_transfers": 920,
+      "stack": 166,
+      "xram": 3003
+    },
+    {
+      "code": 44394,
+      "experiment": "generated Space Cadet actions",
+      "ihx_sha256": "8ab72cb434c5501535c6a69e3df1f0fab3db97589888348a8db2bff26cded9a6",
+      "inputs_sha256": {
+        "ajazz_ak820_vial.ihx": "8ab72cb434c5501535c6a69e3df1f0fab3db97589888348a8db2bff26cded9a6",
+        "build-report.json": "a4137874f9a66e5de6b8c9b18a56cc69b6ae7e0592d69fb772246d9eedb0473b",
+        "rgb-usb/results.json": "1504b189150c52c89bfa9521573100bdee794d0c7d809fdbb0e1bff5676ca8b6",
+        "safety.json": "d4923025bf02fe7460ca22d00730bd552123f2745568ef3f70a1fccdfb84477b",
+        "short-calls.json": "e70763db52e466a659a672d790df0abd31091123bcdca4dade37b1fb894efb9b"
+      },
+      "short_transfers": 918,
+      "stack": 169,
+      "timing": {
+        "candidate": "8ab72cb434c5501535c6a69e3df1f0fab3db97589888348a8db2bff26cded9a6",
+        "control": "51fbb7f47e97200ac5af5904ca171b811e32431be6eb5f3c016b0a3c2de623c7",
+        "equal": 1344,
+        "faster": 33,
+        "largest_increase": 0,
+        "raw_sha256": "1504b189150c52c89bfa9521573100bdee794d0c7d809fdbb0e1bff5676ca8b6",
+        "slower": 0,
+        "vial_equal": 22,
+        "vial_faster": 2,
+        "vial_increases": []
+      },
+      "xram": 3004
+    },
+    {
+      "code": 44398,
+      "experiment": "temporary Caps Word language and macro controls",
+      "ihx_sha256": "0897ca63661dde7e9ed48ca1534e834f6b405e53431ba99eec9fed4281896d89",
+      "inputs_sha256": {
+        "ajazz_ak820_vial.ihx": "0897ca63661dde7e9ed48ca1534e834f6b405e53431ba99eec9fed4281896d89",
+        "build-report.json": "4ef9545a11495695de2d573a3dad9e911cc09bfca0859f043cc3a4403e6cc487",
+        "rgb-usb/results.json": "cd5d5ddd020dc6402c49c7c23e2350eced03d4726a5bd6fb34001b5661eecc92",
+        "safety.json": "61d99604874caf070360ac2a2fc0ad8e9b77584ba2f995eee0bc1d3c63572afe",
+        "short-calls.json": "566a25b8b5d2e661670fe74b271024bb6cd6c7601b20add2d0a06a9f57c3ef2e"
+      },
+      "short_transfers": 913,
+      "stack": 169,
+      "timing": {
+        "candidate": "0897ca63661dde7e9ed48ca1534e834f6b405e53431ba99eec9fed4281896d89",
+        "control": "51fbb7f47e97200ac5af5904ca171b811e32431be6eb5f3c016b0a3c2de623c7",
+        "equal": 1090,
+        "faster": 287,
+        "largest_increase": 0,
+        "raw_sha256": "cd5d5ddd020dc6402c49c7c23e2350eced03d4726a5bd6fb34001b5661eecc92",
+        "slower": 0,
+        "vial_equal": 22,
+        "vial_faster": 2,
+        "vial_increases": []
+      },
+      "xram": 3004
+    },
+    {
+      "code": 44546,
+      "experiment": "extended Vial actions including One Shot modifiers",
+      "ihx_sha256": "f6209ee946333a98962f5bcbcb68fbbd3341ee978f71a01a3a1b6a443b8b8933",
+      "inputs_sha256": {
+        "ajazz_ak820_vial.ihx": "f6209ee946333a98962f5bcbcb68fbbd3341ee978f71a01a3a1b6a443b8b8933",
+        "build-report.json": "39f54f50f4c4517c02f16829ce70ea68cd1a84f16114abb20a55f0a255294bfd",
+        "rgb-usb/results.json": "27fcc1a60c07c400f5056b5ba803bd44288eec47a1c441578053acb520704697",
+        "safety.json": "f9647f834292c6b670f9a3fd5c990c662a22b4dd7efe8ed6909ba89063a7539d",
+        "short-calls.json": "aa4b09eae324354a33b799f0dfda45e4c8cb6454919f23a92500327b7c279ce1"
+      },
+      "short_transfers": 908,
+      "stack": 169,
+      "timing": {
+        "candidate": "f6209ee946333a98962f5bcbcb68fbbd3341ee978f71a01a3a1b6a443b8b8933",
+        "control": "51fbb7f47e97200ac5af5904ca171b811e32431be6eb5f3c016b0a3c2de623c7",
+        "equal": 1090,
+        "faster": 287,
+        "largest_increase": 0,
+        "raw_sha256": "27fcc1a60c07c400f5056b5ba803bd44288eec47a1c441578053acb520704697",
+        "slower": 0,
+        "vial_equal": 22,
+        "vial_faster": 2,
+        "vial_increases": []
+      },
+      "xram": 3004
+    },
+    {
+      "code": 44579,
+      "experiment": "Esc and Caps Lock swap with slower Vial reads",
+      "ihx_sha256": "d2d51169919ae1607475a85eb2083ee997ed67d5f62980be7d499d4fbda293d3",
+      "inputs_sha256": {
+        "ajazz_ak820_vial.ihx": "d2d51169919ae1607475a85eb2083ee997ed67d5f62980be7d499d4fbda293d3",
+        "build-report.json": "c3221ac78a026ad5a3200f60645db579e37422c9dfbc4a7f0f0811d1de3430d4",
+        "rgb-usb/results.json": "82cbd49dea017577049a5245b05c044e98c54dd87bf265fe72e021b2d7db0d9c",
+        "safety.json": "f59941a6e06d22c518bb23379d74111148c467be51524eef79f9a82d498c19b3",
+        "short-calls.json": "1f7b54cffe425cb862d07a392c6844496cce8f5454b9120cb855ea2a5aba2d8b"
+      },
+      "short_transfers": 909,
+      "stack": 169,
+      "timing": {
+        "candidate": "d2d51169919ae1607475a85eb2083ee997ed67d5f62980be7d499d4fbda293d3",
+        "control": "f6209ee946333a98962f5bcbcb68fbbd3341ee978f71a01a3a1b6a443b8b8933",
+        "equal": 1349,
+        "faster": 28,
+        "largest_increase": 0,
+        "raw_sha256": "82cbd49dea017577049a5245b05c044e98c54dd87bf265fe72e021b2d7db0d9c",
+        "slower": 0,
+        "vial_equal": 22,
+        "vial_faster": 0,
+        "vial_increases": [
+          2,
+          4
+        ]
+      },
+      "xram": 3004
+    },
+    {
+      "code": 44579,
+      "experiment": "Esc and Caps Lock swap with reordered tests",
+      "ihx_sha256": "e81bac8484072147357e74580e96d12677b969545d7707f47c9a86106441e661",
+      "inputs_sha256": {
+        "ajazz_ak820_vial.ihx": "e81bac8484072147357e74580e96d12677b969545d7707f47c9a86106441e661",
+        "build-report.json": "df32cb7f67934c1589e6ef25e9767985b36dbee7721eb735126a7bf149feab97",
+        "rgb-usb/results.json": "e9f8c0c22661854000505c3fdc114501a61048741816c9be4a01c98b5cd8556b",
+        "safety.json": "6968d3cf968b62de585127b4f74d48d65ec212d76f0b7862f54e285e3decfd91",
+        "short-calls.json": "1d2a21df18cda72331218b4eb1916d32748be71c6119cee6154d6e8ed451b6d5"
+      },
+      "short_transfers": 909,
+      "stack": 169,
+      "timing": {
+        "candidate": "e81bac8484072147357e74580e96d12677b969545d7707f47c9a86106441e661",
+        "control": "f6209ee946333a98962f5bcbcb68fbbd3341ee978f71a01a3a1b6a443b8b8933",
+        "equal": 1349,
+        "faster": 28,
+        "largest_increase": 0,
+        "raw_sha256": "e9f8c0c22661854000505c3fdc114501a61048741816c9be4a01c98b5cd8556b",
+        "slower": 0,
+        "vial_equal": 22,
+        "vial_faster": 2,
+        "vial_increases": []
+      },
+      "xram": 3004
+    }
+  ],
+  "format": "ak820-size-trials-1",
+  "hardware_validated": false,
+  "physical_device_commands": 0,
+  "release_approved": false,
+  "source_sha256": {
+    "audits/beta0702-20270102/cpu_inputs.py": "a5166f20802c1a4a3dcffd52a8ffee21fc7d4b134089051c14d6f85e1eac74ca",
+    "audits/beta0702-20270102/trials.py": "6b5134333a1d2802f52753db3bcfa6914ef64329e415e1ddc09d09b56f9e1e10",
+    "qmk-8051-ak820/util/ak820_ci_authorization.py": "ca020a89f46738aaadf9f5780ea94d915a78504fb2eda4ac55686e09ec99416a",
+    "qmk-8051-ak820/util/ak820_release_manifest.py": "c4508b76ebd69cfaf9107be15a4b35b5bb8bde8a0a71500e4698e2ddaf072e8d",
+    "qmk-8051-ak820/util/pack_ak820.py": "39ffabebcdaf7bbf51d32f474bc376b99fecc3bc14fc5c90170f76a8ff809ef8"
+  },
+  "timing_unit": "C52 machine cycles"
+}

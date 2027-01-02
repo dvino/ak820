@@ -18,6 +18,14 @@ playback sends consecutive taps with at least 10 ms between press/release
 phases; original timing and held duration are not saved. When the shared
 capacity is full, new key presses are ignored until recording stops.
 
+Vial macros can start and stop recording or play either slot with the paired
+controls `0x7C53`–`0x7C57` (`DM_REC1`, `DM_REC2`, `DM_RSTP`, `DM_PLY1`,
+`DM_PLY2`). These controls use the same playback and busy guards as direct
+control presses. Extended macro taps also support 50 additional controls, all
+backlight controls and encoder actions other than Tap Dance. A paired modifier
+tap queues One Shot;
+standalone down and up edges keep the modifier held and do not alter the queue.
+
 The slots are cleared when the keyboard restarts or loses power. They are not
 stored in Vial macros or settings. Playback controls pressed while playback is
 active are ignored.

@@ -200,7 +200,7 @@ def validate_qualification_contract(report: dict) -> None:
     discovery = {
         ('tools/installer', 'test_*.py'),
         ('tools', 'test_build_release_bundle.py'),
-        ('tools', 'test_build_windows_installer.py'),
+        ('tools', 'test_build_beta_release_assets.py'),
         ('tools', 'test_keyboard_runner.py'),
         ('tools', 'test_ak820_device_tests.py'),
         ('tools', 'test_ak820_device_protocol.py'),

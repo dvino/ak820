@@ -2,29 +2,41 @@
 
 # C, W and OS indicators
 
-The keyboard has three separate indicators:
+The indicators work even when key lighting is off. All three are dark before
+USB configuration and during USB suspend.
 
-- **C** lights when either Caps Lock is reported by the computer or local Caps Word is active. Caps Word does not change the computer's Caps Lock state.
-- **W** lights when any layer above layer 0 is active, including a held, toggled or default layer. When no such layer is active, GUI lock makes W pulse through a 2000 ms brightness cycle. This port uses W for layers.
-- **OS** belongs to the optional Mac/PC and host-layout modules below. These modules do not change C or W.
+- **C** lights for Caps Lock or Caps Word. Caps Word does not change the
+  computer's Caps Lock state.
+- **W** stays on whenever a layer above 0 is active, including the default
+  layer. With no upper layer active, [GUI lock](GUI-CONTROL.md) makes W
+  pulse once every two seconds.
+- **OS** normally lights in [Mac mode](MAC-PC.md) and turns off in PC mode.
+  `AG_SWAP`, `AG_NORM` and `AG_TOGG` change how Alt and GUI work on both
+  sides. The keyboard starts in PC mode after a restart.
 
-The indicators work independently of key lighting. They are dark before USB configuration and during suspend. An active or default layer above 0 overrides the GUI-lock pulse and lights W steadily. The `main` release profile includes GUI lock; it starts off. C and OS remain independent. See [GUI controls](GUI-CONTROL.md).
+Key lighting can highlight the assignments on active layers. In
+[Direct mode](DIRECT.md), the computer controls the 82 key colors. These
+three indicators keep their own functions in both cases.
 
-## Mac/PC module
+## System layout and Caps Word
 
-In `main`, OS is on in Mac mode and off in PC mode. The module swaps Alt and GUI on each side. Assign `AG_SWAP`, `AG_NORM` or `AG_TOGG` in Vial; see [Mac/PC mode](MAC-PC.md). The mode is temporary and defaults to PC after a restart. The saved keymap and F-row are unchanged.
+A compatible AK Configurator can control the OS light and supply the
+current English or Russian layout to Caps Word. Choose these options
+independently. To use the system language without changing OS, enable
+only language sync.
 
-## Host-layout module
+- The application can turn OS on or off, or select a slow pulse. The keyboard
+  generates the four-second cycle.
+- Language sync changes the [letter rules](CONFIGURATION.md) even during a
+  word. It preserves the keyboard's own language choice. It does not start
+  Caps Word or switch the computer's layout.
 
-Select the OS indicator state from a compatible desktop helper.
+The application refreshes the state once a second. When it releases control,
+or after three seconds without an update, OS returns to the current Mac/PC
+mode and Caps Word uses the local language again. If the application
+cannot identify the layout it can return control to the keyboard.
+USB suspend, reset, reconfiguration and Vial unlock clear both overrides.
+Reading the state does not extend the timeout.
 
-The `main` release profile includes OS indicator control. A compatible desktop
-helper can select OS off, on or slow breathing. The firmware generates the four-second breathing cycle. The helper sends the selected state and refreshes it at least once per second; it does not stream animation frames.
-
-An explicit release, an unknown layout reported by the helper, or three seconds without a refresh restores normal OS behavior. USB reset, reconfiguration, suspend and Vial unlock also cancel the override. A query does not refresh the timeout. The firmware never determines the system layout itself.
-
-In `main`, normal OS behavior follows the current Mac/PC mode. A mode change
-during a helper override takes effect when the override ends.
-
-These modules are included in the `main` release profile. They keep their
-state in RAM and do not change saved settings. The desktop helper itself is still planned; Vial alone does not send its layout updates. See the [protocol contract](../web/docs/OS-INDICATOR-PROTOCOL.md) and [Status](STATUS.md) for implementation and verification scope.
+Classic Vial does not send layout changes. The [FD02 protocol](../web/docs/OS-INDICATOR-PROTOCOL.md)
+describes the commands and timing for other applications.

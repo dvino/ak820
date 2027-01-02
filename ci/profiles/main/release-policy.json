@@ -2,24 +2,24 @@
   "format": "ak820-ci-program-policy-1",
   "host_files": {
     "AK820.cmd": {
-      "sha256": "6ac919855c075fdac596fe15ec2f27682388498a863c2c0dd1a6f7737e09799d",
-      "size": 304
+      "sha256": "6cfdd309cf29674baa9bd5b8101da5da67e3a5137d27ad4f47409321c356d82c",
+      "size": 307
     },
     "AK820.sh": {
-      "sha256": "9a8ebbc2ed64d2d0ac6ea7f4d1251d5de630c8af78465dee3acfdc833b4528fb",
-      "size": 515
+      "sha256": "ad4c1afa952bb561106e4b12b6306c8bbd9f8b2023de378d23ee8852b9e916f0",
+      "size": 518
     },
     "qmk-8051-ak820/util/ak820_ci_authorization.py": {
-      "sha256": "611ca914a7e167b50ed0363c63e4aeedd1ecd3881d2c29610c3153badf52f303",
-      "size": 16530
+      "sha256": "ca020a89f46738aaadf9f5780ea94d915a78504fb2eda4ac55686e09ec99416a",
+      "size": 16532
     },
     "qmk-8051-ak820/util/ak820_diagnose.py": {
       "sha256": "88fd6ca8badc34e4c816f401e9971b043ea6a9554c03f9e76469fb13615bd48d",
       "size": 16586
     },
     "qmk-8051-ak820/util/ak820_extension_settings.py": {
-      "sha256": "d6cf8605c1f3e4abe728c090e4aebdbcea382e3bf4ebfe8985b9e04bd6d39338",
-      "size": 13438
+      "sha256": "d7931e808f39aa0c182b98a95ccc6d314c69d2f2299add7fb4d468c290325230",
+      "size": 14294
     },
     "qmk-8051-ak820/util/ak820_leader_marker.py": {
       "sha256": "9029e6c1ef1bffd456955cd22199eb79fd8f273c7030cb843e5b9cf41499affc",
@@ -30,20 +30,20 @@
       "size": 17436
     },
     "qmk-8051-ak820/util/ak820_release_manifest.py": {
-      "sha256": "6670e0576d3322b8c5e3841eecfe2fe3433576f15c45f0b720bf77db95550dd4",
-      "size": 3268
+      "sha256": "c4508b76ebd69cfaf9107be15a4b35b5bb8bde8a0a71500e4698e2ddaf072e8d",
+      "size": 3299
     },
     "qmk-8051-ak820/util/ak820_tool.py": {
-      "sha256": "c8feb687a03693ae2fd61c911e9216a633609767f87e5f8c67a2560eca1ecbe0",
-      "size": 23524
+      "sha256": "22e0e383e1084e870328c52cef5e9abdd912685a49ebbb349cc499bb0037a029",
+      "size": 23878
     },
     "qmk-8051-ak820/util/native_macro_import.py": {
       "sha256": "572f153de6ec9a71eefa8fd87c5ba2bd7da602619131e3ec66fa63d9a742b07f",
       "size": 2499
     },
     "qmk-8051-ak820/util/pack_ak820.py": {
-      "sha256": "6283a99ca5c6bea726a3a3f41c7d657c3b7e3d6d48ad82e882ba0064b7795178",
-      "size": 27832
+      "sha256": "39ffabebcdaf7bbf51d32f474bc376b99fecc3bc14fc5c90170f76a8ff809ef8",
+      "size": 30011
     },
     "qmk-8051-ak820/util/prepare_ak820_trial.py": {
       "sha256": "d9dc7156b94de69672a43d7243001bc6bbfc5e1a7f934e0acfa6c96a0b8c0076",
@@ -54,8 +54,8 @@
       "size": 49887
     },
     "tools/build_ci_release.py": {
-      "sha256": "96af5806e3e12a191070b9aa87c32a8ae89dc662c01c569ffb6a0d4f896079be",
-      "size": 38319
+      "sha256": "bce28a0d0ef9f64e26bb14d38a5004ccf5b5a0193673f88ba3737fa4aa0fcccf",
+      "size": 38310
     },
     "tools/build_release_bundle.py": {
       "sha256": "70ffb0ed2c2b1e770764f328e02c3ebb6957cc4d4a70a8ac9bf6cbc87c61451f",
@@ -66,15 +66,19 @@
       "size": 339
     },
     "tools/installer/ak820.py": {
-      "sha256": "7e2686756564da55558fba541163fd89232679cdb663c84aa63918b0f95f0b90",
-      "size": 69791
+      "sha256": "ace428474392cd7f4fff26e9c2b753cf6de3c5da8964fc42a7384a8095cf40d4",
+      "size": 69846
+    },
+    "tools/installer/firmware.py": {
+      "sha256": "8538180f1f4c519fe42107402a5b34643b71383e3035752487dbe4d5625b4eae",
+      "size": 19416
     },
     "tools/installer/i18n.py": {
       "sha256": "57b2775d2d9345e47cd8d2d2f54ee3dd50265d6d5bcd0a599e942e18ee8c5d4a",
       "size": 21517
     },
     "tools/installer/profile-catalog.json": {
-      "sha256": "1407f0189612211528fd4f04a589e29295a8123d52619897fcc622fa8732ef2f",
+      "sha256": "38c027f128a383af5647509a4505c7833a0bfbb6ebf6fee22cb2b6a5f10147de",
       "size": 559
     },
     "tools/installer/requirements.txt": {
@@ -82,91 +86,91 @@
       "size": 15
     },
     "tools/installer/settings-catalog.json": {
-      "sha256": "cd2bd776342463553ed5c763b23a016eb47ad6dc2d6bee04905dd0b5fdf2fa23",
-      "size": 300792
+      "sha256": "fa7df6987eb803b123844cafb05e90ce9ce3ea03ed6a84dc5d50f60049617763",
+      "size": 300804
     },
     "tools/installer/settings_backup.py": {
-      "sha256": "1681766a04b9af6854ba5acf63d14739e356b7a17a90f2ff0c8ee60151fe44cb",
-      "size": 74018
+      "sha256": "48603ba156749883691e2b2326dcf27c39e4694472a2148dd55cc7f8b34746b3",
+      "size": 75860
     },
     "tools/installer/settings_workflow.py": {
       "sha256": "3696f94d1b7b07241227847a14b271695884babd2e9daa5a105f70f7ced31f8e",
       "size": 19462
     }
   },
-  "packing_receipt_sha256": "54cf124529164c579db7624e47df8bfd41de347e2210a269c2581c8a8f0a9428",
+  "packing_receipt_sha256": "ca276deff417e96c235a67a068d2daf45da2093321a7a9d8fcf60182b008489f",
   "program": {
-    "ihx_sha256": "812c84353b2756f1739bf905368555fb204f5fa1821d396c11d1138e93cef82b",
+    "ihx_sha256": "e81bac8484072147357e74580e96d12677b969545d7707f47c9a86106441e661",
     "keyboard": "ajazz/ak820",
     "keymap": "vial",
     "schema": 532484,
     "sdcc_version": "4.6.0",
-    "symbols_sha256": "48816658cc608937c3d1641336c8b531e391f4eca14fd32758333a0f1b0bc4cb"
+    "symbols_sha256": "aee39a5ce27cf17801c02f4cb56753c7394d6c1f90c5fc7a06fb16fc818714e8"
   },
   "source_files": {
     ".github/workflows/firmware-catalog.yml": {
       "sha256": "0bb8b5db30f78accc54650dba6f4d3a7057bc2b67a8a25b45a32549a5c1615e6",
       "size": 2711
     },
-    ".github/workflows/windows-installer.yml": {
-      "sha256": "b925920688944429679c3d5683fe9ad84b7f0708373399ccd66f1d8ca73ab5da",
-      "size": 24811
+    ".github/workflows/firmware.yml": {
+      "sha256": "d167ad98263e2962579e24c45b9c2bd064383c96e97ffa6f9111cc5a22384d52",
+      "size": 24230
     },
     "AK820.cmd": {
-      "sha256": "6ac919855c075fdac596fe15ec2f27682388498a863c2c0dd1a6f7737e09799d",
-      "size": 304
+      "sha256": "6cfdd309cf29674baa9bd5b8101da5da67e3a5137d27ad4f47409321c356d82c",
+      "size": 307
     },
     "AK820.sh": {
-      "sha256": "9a8ebbc2ed64d2d0ac6ea7f4d1251d5de630c8af78465dee3acfdc833b4528fb",
-      "size": 515
+      "sha256": "ad4c1afa952bb561106e4b12b6306c8bbd9f8b2023de378d23ee8852b9e916f0",
+      "size": 518
     },
     "README.md": {
-      "sha256": "5f366b6bbd24b232eaddd21acc53324dd56900aa2533e9ab7027c5a66469cb1d",
-      "size": 5165
+      "sha256": "f588311978446427c3f9df7ccbddf49eea984d0290301d6b4d183f05b7731a0b",
+      "size": 5249
     },
-    "audits/beta0701-policy-20270101/origin-measurements/main/binding.json": {
-      "sha256": "091eb9ff915c237b9e941c9b0f771a8927717198175aa01f9623beb8f417648c",
-      "size": 1231648
+    "audits/beta0702-policy-20270102/origin-measurements/main/binding.json": {
+      "sha256": "01b8c9ee2698171201d69b8b226ead1b52fee29326b0c457b82f8c3d6135eea1",
+      "size": 2100635
     },
-    "audits/beta0701-policy-20270101/origin-measurements/main/matrix.json": {
-      "sha256": "6d434112481c0b712c4f5de62d8849ba533adb5f9ba7c5efe77821322a0473b1",
-      "size": 299977
+    "audits/beta0702-policy-20270102/origin-measurements/main/matrix.json": {
+      "sha256": "dbdc91e004619218c3e2b0a3ac718c2505e4537155483c5f1dab5db935613f27",
+      "size": 299989
     },
-    "audits/beta0701-policy-20270101/origin-measurements/main/measurement.log": {
-      "sha256": "c2836c8981e035ffbe805ab99bb63059d68eeedcd061fd1fafd4dd65424eec9f",
+    "audits/beta0702-policy-20270102/origin-measurements/main/measurement.log": {
+      "sha256": "d6238f065e6ef21a7abdb15a17105e934d2609790a0c7b3db7cc255a07e02f52",
       "size": 151
     },
-    "audits/beta0701-policy-20270101/packing-preflight.json": {
-      "sha256": "43b20de64436fea8d9cfc4a6f398740111ae14de3ff06f0bdc3981d6d85fdc61",
+    "audits/beta0702-policy-20270102/packing-preflight.json": {
+      "sha256": "ba3cbbdfa452da503466be34a140326e22bf74f5b4527f25957e136a3ae1751d",
       "size": 1741
     },
-    "audits/beta0701-policy-20270101/profiles/main/irq.json": {
-      "sha256": "9dddf842e3046bc99f36a8c4321c2f88a3e13fa0b16258b1cb893b550355325e",
+    "audits/beta0702-policy-20270102/profiles/main/irq.json": {
+      "sha256": "d1318a9edab392e60ff1cf33f44bca158d4f5a8bb93fc3d251c1065ad2f900cc",
       "size": 41974
     },
-    "audits/beta0701-policy-20270101/profiles/main/stack.json": {
-      "sha256": "bc4b4e232b90fb8ed87c6069069bb8dfd86488a5d28b7f0fd2f91bdb9be2d05d",
-      "size": 345879
+    "audits/beta0702-policy-20270102/profiles/main/stack.json": {
+      "sha256": "60a412e343a474a4d62ca23da640b6101151ae8fdeb9b2722c26f718b14262a2",
+      "size": 350796
     },
-    "audits/beta0701-policy-20270101/profiles/main/startup.json": {
-      "sha256": "66a713a9430ed9a3f537c3480f6f92154edda96808cca3c44adb8a28bf54e13b",
-      "size": 10573
+    "audits/beta0702-policy-20270102/profiles/main/startup.json": {
+      "sha256": "0d7a87679cab023c800d552a0cacaaef1b3c4168101bf1f57cfe767c10724153",
+      "size": 10690
     },
-    "audits/beta0701-policy-20270101/profiles/main/transition.json": {
-      "sha256": "3f23a9bb590e0c9d56b89259fd44aefb98adf34dfef5cf6d1e30aaf4361488b4",
-      "size": 54799
+    "audits/beta0702-policy-20270102/profiles/main/transition.json": {
+      "sha256": "82d96a7f27c093dd8e7d46118ad350118468bfcdb45848d4720d888136f44511",
+      "size": 66720
     },
-    "audits/beta0701-policy-20270101/settings-catalog-draft.json": {
-      "sha256": "cd2bd776342463553ed5c763b23a016eb47ad6dc2d6bee04905dd0b5fdf2fa23",
-      "size": 300792
+    "audits/beta0702-policy-20270102/settings-catalog-draft.json": {
+      "sha256": "fa7df6987eb803b123844cafb05e90ce9ce3ea03ed6a84dc5d50f60049617763",
+      "size": 300804
     },
-    "audits/beta0701-policy-20270101/transition-preflight.json": {
-      "sha256": "2549620cf8369c5cb9183ac522de0e95c6dd1766892bf7940e0471e63f649228",
+    "audits/beta0702-policy-20270102/transition-preflight.json": {
+      "sha256": "29d05a05b8cb806d365f04fbbbac1cd6e7c1dc635c2d19cd3943d5a171d16b6b",
       "size": 2957
     },
-    "audits/beta0701-settings-final-20270101/settings-tests.log": {
-      "sha256": "879564119dfab2efe0cd112c63945a34699de650da58b6edc427200b05303900",
-      "size": 59637
+    "audits/beta0702-settings-final-20270102/settings-tests.log": {
+      "sha256": "04f6c20fdac06a11632d1887f1050ff07682232ed6bf5e01f6b554f290f3b652",
+      "size": 62298
     },
     "audits/beta3-direct-20261026/capture_settings_tests.py": {
       "sha256": "dd8ddc7e486ad985751348b905b9ed27bc4c4b8386f07f92783331fa8de16d19",
@@ -185,8 +189,8 @@
       "size": 640
     },
     "audits/beta3-direct-20261026/prepare_release.py": {
-      "sha256": "30997b896e453523ab3509c9f3aba4af87bedc294d1864f8000877af09334b3f",
-      "size": 44877
+      "sha256": "1d05767e90695058f2f433940c76f318bd9b8d2e7548b25e0b559da88258933e",
+      "size": 44859
     },
     "audits/beta3-direct-20261026/test_measure_origin.py": {
       "sha256": "6f1a9ea687840af5c90b1b805ed3ea9cf13ca9b52caacf062c183ab0d38e2413",
@@ -196,105 +200,121 @@
       "sha256": "674c79a03efdfa1d8fafd66a3cd2a7ee8780acbd5156f919ea400967fa320cb5",
       "size": 1976
     },
-    "ci/beta0701-release-notes.md": {
-      "sha256": "24e9375622fed3d3aa4344cfba25fae5f130438fe74e1f84daffa899d56b1c3f",
-      "size": 3297
+    "ci/beta0702-release-notes.md": {
+      "sha256": "7cac8a3d2dced7ed8f6012ca383ac44d1fccaadeb65e35dd843776d485d448cf",
+      "size": 3447
     },
     "ci/beta41_catalog.py": {
-      "sha256": "9f30585fd6fe18f4e88f2a2baac7ce31f5eb4975286314159d54e52b4f719858",
-      "size": 9103
+      "sha256": "f2b9276823ce35a0e6138407c83332e121b5adc5114e892be09205ef97c68cf8",
+      "size": 12596
     },
     "ci/profiles/main/release-safety.json": {
-      "sha256": "e9627d666f96e5bdb3fd1639528c15938e63e208b60d83c16a54c4cd7f1e7ea3",
-      "size": 75084
+      "sha256": "58170e7abfa97600a058379e875a4c70d6258dd86dcb4f3953d0e27a9608d4c7",
+      "size": 90681
     },
     "ci/test_beta41_catalog.py": {
-      "sha256": "5554160600d78274bb0d6344fec2615e132833c42890c454f3953bf369c4d341",
-      "size": 11206
+      "sha256": "14b3826e537ab84dde2b43181f4f43dc5ae67c136c025ebd55464644041a8bbb",
+      "size": 16525
     },
     "docs/BUILD-PROFILES.md": {
-      "sha256": "cd5f2f049a0358396cf20e0f84ede36073d3584a0165dc09a73cb7be6a618ba3",
-      "size": 1486
+      "sha256": "d8dbf2af8927cee3ce4fa26fde0b35d5d5296d83366efc882586d39ec1c1b2af",
+      "size": 1483
+    },
+    "docs/BUILD.md": {
+      "sha256": "8fc2ccb2fb6b11ee462b7521d9a3ff565f3449680c23c3cce28f339b67009f7d",
+      "size": 2993
+    },
+    "docs/CI.md": {
+      "sha256": "79ac144ee5af89174c4d52c69aa572f27574f3ca2f942954bce496d84a7f18ea",
+      "size": 1987
     },
     "docs/COMBOS.md": {
-      "sha256": "d52dd3bd6bf230dd949d7269f9badc813292d74a92e2af610b71695f251a4ff9",
-      "size": 3364
+      "sha256": "9c9cd89be4a73e2cb06c41a08dc571c489fca847e18f2fb1ca75c787e16e1200",
+      "size": 4548
     },
     "docs/COMPACT-DYNAMIC-MACROS.md": {
-      "sha256": "05c1f5f7bf1062224b83473f6a0585b1c1689620f9c338f3b623286f69243768",
-      "size": 2064
+      "sha256": "9d80e39456effcd7ea7119fe13757b3b2d41fa9cd8466eeb07faa8d4b0b267ef",
+      "size": 2549
     },
     "docs/COMPACT-KEY-OVERRIDES.md": {
-      "sha256": "b5ed9df0cb4a0ebf20a359f437100248f4e19615c4723ca774bfa4dba9e82aa3",
-      "size": 1993
+      "sha256": "86aee3ead0b4cbbad08ba2c998e77e8da6ba50536e7dfe029517b4f8e72190cd",
+      "size": 2179
     },
     "docs/COMPACT-LEADER.md": {
-      "sha256": "34a592c48293f8c85ea878c843529f31bebae66f57c4df5fdb48954c4518f802",
-      "size": 3632
+      "sha256": "fe21afdb1263f027820c5cab69d990042b4f02f6a2eb164919e357486b4e3e25",
+      "size": 3739
     },
     "docs/COMPACT-MOUSE-KEYS.md": {
       "sha256": "54bb63686857b6a567daa95a708a8323d89e4ef1770f5f85dff6d7f96720d833",
       "size": 3298
     },
     "docs/COMPACT-TAP-DANCE.md": {
-      "sha256": "210e5812783456d0d3b327c3baf758d38ef5737cee92aec1207ba380779f1070",
-      "size": 2054
+      "sha256": "91af8294e274ceb639c3e8b37ad90cc3297a8a63b06065c590d9436b40174b30",
+      "size": 2464
     },
     "docs/COMPACT_AUTOSHIFT.md": {
-      "sha256": "12a0f6a4e575d66655540495fb498f211c37b3e4cf6a24235b14171910fd195c",
-      "size": 3620
+      "sha256": "0eba082d20b01dd53850bd311edbb53cb88108e1eb72ce31a6638f9f4bc79a30",
+      "size": 3663
     },
     "docs/CONFIGURATION.md": {
-      "sha256": "3ec9a8e56b61b03bc642ee901acf5053d1beb3bab2f1ab37b751ffe1e8c98c9f",
-      "size": 17028
+      "sha256": "e5bcdf9a6ee04e3700674075b196fcb8c41de6d381c91a1e2f5b4cb87fc1acd4",
+      "size": 19224
     },
     "docs/DIRECT.md": {
-      "sha256": "e08aca7c3c736be8d5562e4bb3b7a5e5c2c6aba93808eb1965817ba6c82d71f9",
-      "size": 5506
+      "sha256": "30465fd94832be7e26aec51e2eb7f56c7809b770d4f5056b3cbb658734a1f42a",
+      "size": 7934
     },
     "docs/FEATURES.md": {
-      "sha256": "592ece47eb0384adf2cdb5e4888e35e43ed6f4aaeb96b5c2bd58b2bb89e0cc34",
-      "size": 9071
+      "sha256": "55c5590422628ce3e159e6577440a1c051b14e415abe5cf9907a63e51971686d",
+      "size": 10397
     },
     "docs/GUI-CONTROL.md": {
-      "sha256": "11a423c5dd11a4289ca6953ade765b1c1b801cb0be1097b959fc26329369d968",
-      "size": 2359
+      "sha256": "ede543f0589596866ff92cb776a5278b76fe7eba5d1f7eea0a5cfb32fb4ace56",
+      "size": 3315
     },
     "docs/INDICATORS.md": {
-      "sha256": "8a5be6ead340f4004619a3c3137b9613e28a60c3eeb63afbbf42d588b5ffa6ba",
-      "size": 2423
+      "sha256": "4c69331ebb29e653765e828f8e3831572ecd25cebda8f3b2f1af5c8aabebcaed",
+      "size": 2053
     },
     "docs/INSTALL.md": {
-      "sha256": "bc4fa92b1985644a9dde667a33aff517ac44d5dacab6125653fdc5594384774e",
-      "size": 6467
+      "sha256": "15c1beed08c1eef256f0375cfe00916465cce01e723c0d5823a3bce0f1fce013",
+      "size": 2533
     },
     "docs/MAC-PC.md": {
       "sha256": "ab1de8490388641e364b3c08dce6396f32f338ce3ddc8c86183a84f92ebce59e",
       "size": 1676
+    },
+    "docs/MANUAL.md": {
+      "sha256": "21de77842d3bb2ee1aaba90fec7ada8206f5c13656c74dc7426eb3622e1354e3",
+      "size": 5879
     },
     "docs/MODULE-MATRIX.md": {
       "sha256": "b5bf9e2d0f2a7ecfb738ac54075e2ec4f58876e963060e8268fa4462963aff67",
       "size": 1497
     },
     "docs/MODULE-STORAGE.md": {
-      "sha256": "969196c4d7776d2972bbc2e29f1f32742870c02402516e1da559bc58aea56948",
-      "size": 5204
+      "sha256": "7d1d112c3279d9fa2f051d138b976329ea2b1e86795d133a08d19ed834ed7ee5",
+      "size": 5228
     },
     "docs/QMK-SETTINGS.md": {
-      "sha256": "38f6c6c69b66c9a5eebcb6375f582687b2ef889c4ff60d4044258a838b697ced",
-      "size": 6056
+      "sha256": "9305f2e1c4f6623519b094db3339ddec98202109ca1ca9deb8151f46e01048ff",
+      "size": 6515
     },
     "docs/SETTINGS-BACKUP.md": {
-      "sha256": "0578abd989a17f3e7c872a422d0a00b5846cf1e44acc97287777bfa935b065c4",
-      "size": 995
+      "sha256": "38fb2e79dc4f5ae529bb841d93e3606f8aa7e9c466cc008ded6c7a62cb0ec7c7",
+      "size": 1448
     },
     "docs/STATUS.md": {
-      "sha256": "b5effddd264b3683d11bfd34bf4fdda8ee0d7c73cb656535383e1eb94c6dbcbd",
-      "size": 1122
+      "sha256": "53662a750e905bfce26521b303c8426cff77888d4fe8361ef2e2db8be5d9e92a",
+      "size": 2037
     },
     "docs/TAP-HOLD.md": {
-      "sha256": "961923336a75d5eea24631c80f0c10170c2e3d29eb272ee05fec06961a0b6fdc",
-      "size": 4390
+      "sha256": "ae382496cd4533bd217e08a3d7b69796a769d1a1850eb3e6e51f92ea73b184ef",
+      "size": 5395
+    },
+    "docs/TESTING.md": {
+      "sha256": "04fffe5d9c4426388a20acd0b7f80f0da9df49a7d6ab4f58d088ca0967d9b1d9",
+      "size": 4051
     },
     "docs/images/banner.webp": {
       "sha256": "3bda0d53c3c604a8a88d0f0b5ba56fd84b68d8a0c846ff0d3be6dcad56d3b9d6",
@@ -313,108 +333,124 @@
       "size": 178980
     },
     "docs/profiles/README.md": {
-      "sha256": "6f7b26a378f6af38619491db6aaccdfa1b1b600c46e26ec8103be7fa4794391b",
-      "size": 655
+      "sha256": "42cfbfabf203047a4e860e28699c9995e9fad4e6fc29d923b88148f4c52a0986",
+      "size": 743
     },
     "docs/profiles/main.md": {
-      "sha256": "170d66bb023a7149e18fe0e1bc09e3b21d4856f6d403911945f9c23d78f1172f",
-      "size": 1490
+      "sha256": "6d45f5937e7e88d813a68b9871dddf6a404a91f0c04cf021f65af1b62adff36d",
+      "size": 1565
     },
     "docs/ru/BUILD-PROFILES.md": {
-      "sha256": "3f1de090dc304236354eb55fdb0e1f6984dab77762a2848d3edc8ea8698427b5",
-      "size": 2566
+      "sha256": "90b51ba156bfb05b958a590d7c198113575791af2039dc9c270e1275f507e9e9",
+      "size": 2536
+    },
+    "docs/ru/BUILD.md": {
+      "sha256": "400154ce07af0ea271543bc2953afc5215b424f0bdbe993da093e03a3d9deee9",
+      "size": 4641
+    },
+    "docs/ru/CI.md": {
+      "sha256": "f180221b8c152d3efe914d96081167669d8a74a106471376b5e734a7e11bf707",
+      "size": 3522
     },
     "docs/ru/COMBOS.md": {
-      "sha256": "7f2f1cdc7442c801e66962249ac439a4dcda339340301e8e51070a18438cef91",
-      "size": 6097
+      "sha256": "18d7f04c2b7a593627671ef57e0bf22add2d8fc67b9666156963f043fd36571c",
+      "size": 7875
     },
     "docs/ru/COMPACT-DYNAMIC-MACROS.md": {
-      "sha256": "82fde4203506338c4adef42094b64f301e12c2a1e3b51ffd220f5f724746dad3",
-      "size": 3836
+      "sha256": "dd81fe3532471f27601eb981899c424d0ed4d4641c571260f41793165c1cc2be",
+      "size": 4734
     },
     "docs/ru/COMPACT-KEY-OVERRIDES.md": {
-      "sha256": "7873a000f617dde0cd5d4fddc50c3b9de88c61f7b92ce361e46f782b67d9bcca",
-      "size": 3782
+      "sha256": "7a22d772571ee2c57b2f8cce9d2065a34a95c35a038fee9ae3e233642ac4f5a0",
+      "size": 4172
     },
     "docs/ru/COMPACT-LEADER.md": {
-      "sha256": "51d0393dbaf0259f5c8b310fdc953bc83e758ba4f85540c2de83eb7bf6b561de",
-      "size": 6425
+      "sha256": "245b7c456ce9c8ef9b0cb0f872364295c076e34b091b81a8f6aa845eb12a5702",
+      "size": 6604
     },
     "docs/ru/COMPACT-MOUSE-KEYS.md": {
       "sha256": "4182410e0377b53a019e0349813a66ed3390a0eb09f513c3a729761c76bd6787",
       "size": 5916
     },
     "docs/ru/COMPACT-TAP-DANCE.md": {
-      "sha256": "e467dfd1046c3faacb082dc6478112869b279b8d7ce71bc66e938124710dfd98",
-      "size": 3423
+      "sha256": "afe7db0b54f92d01e47998a715387d7b5de3f440328e46e9b0ac5d1b08cf47b2",
+      "size": 4116
     },
     "docs/ru/COMPACT_AUTOSHIFT.md": {
-      "sha256": "ee8991ca436651dd33386033c6ad722a279c405826ad7cd9c4aaf45daab54394",
-      "size": 6196
+      "sha256": "3d968460ea99b743e8cea61d39d990e3447711bdaf20f724dc67d704930df393",
+      "size": 6221
     },
     "docs/ru/CONFIGURATION.md": {
-      "sha256": "6d2c91676d5cc09ea86161b13c7ee4c089b8871f8ef496b11c4c0825bdf5480b",
-      "size": 29872
+      "sha256": "f8bf9dc754b7c9b3f99f82c6ab52581a5ef2076af4a7454dd476c5ec1d73d631",
+      "size": 34169
     },
     "docs/ru/DIRECT.md": {
-      "sha256": "faf89f568173b70150c8bc52fb8efa141da5edfaaa6597e3c4aa817f982a8541",
-      "size": 9558
+      "sha256": "05044f2863f5646b9a9b61fd30ac7efcd84ee5249f97f7866297b01009033a7b",
+      "size": 13747
     },
     "docs/ru/FEATURES.md": {
-      "sha256": "f8d8a4e769f5dba06d7f940349fc54b892616fb3ab4729e1209a298b823cbe91",
-      "size": 15606
+      "sha256": "72f21ce1fbba809aeb152f0fd66e4366aec1050d9bf0d50cad1fbcce8f076632",
+      "size": 18100
     },
     "docs/ru/GUI-CONTROL.md": {
-      "sha256": "6cccd0e085f8d2348f94d35f5153095ec9345849c0adb07eecf6bd335b600671",
-      "size": 4089
+      "sha256": "d0e8fdd423e4bc7354e49dbe0e78b9461f5dcf058baa64a0425783d0c57defbb",
+      "size": 5684
     },
     "docs/ru/INDICATORS.md": {
-      "sha256": "d8730d0ec323aca17f48794d50ed3266fafe05be13b33d81a020fc98d5b5c912",
-      "size": 4248
+      "sha256": "4479eb61b9dc3d2deaf10bca7ac6d242f68a0a2bf2f1a6096cf996822d8e7970",
+      "size": 3645
     },
     "docs/ru/INSTALL.md": {
-      "sha256": "0b7d3f48f0c64e900126b0acfd71f340ef6760e344e24f6fd00b9429180149b9",
-      "size": 10408
+      "sha256": "26ddd56dea205811037ef5eaa02b57786419a572a29aeed6fb0cba4a825d64f5",
+      "size": 4633
     },
     "docs/ru/MAC-PC.md": {
       "sha256": "fca4b0a1e0d130feb6d18a2313dae38693b557aeaa8b4a1cd8047c224036ded7",
       "size": 2977
+    },
+    "docs/ru/MANUAL.md": {
+      "sha256": "684c40e012707aad56835c31c7afecd4d4ba76d444ca6d1cf152d837c2a0daa9",
+      "size": 9542
     },
     "docs/ru/MODULE-MATRIX.md": {
       "sha256": "4d2b7034b8067008f49a770d8fbf4c5a83305a3d989073d520604cfa8fcdd66d",
       "size": 1853
     },
     "docs/ru/MODULE-STORAGE.md": {
-      "sha256": "0c2f8af88d7bea4acd7500682a0cb6bcc6b132b2b768078c74470f4189ef6d20",
-      "size": 8691
+      "sha256": "2c0273c108b4895244c92c677ab26692155a26fd08c1bb894a7e69c67e9563e8",
+      "size": 8711
     },
     "docs/ru/QMK-SETTINGS.md": {
-      "sha256": "d8a9474ab6dcee070a3f4092cb75f5019e79962f94ecf41c3bffe8b186b3c03e",
-      "size": 10080
+      "sha256": "4e9f74430c07bfae844c0dad7c939e1c10813653e99fb91530aba1294f6ac91c",
+      "size": 11029
     },
     "docs/ru/README.md": {
-      "sha256": "4381efa58641a7d1351bcda037132279beab04dc384386cd8d7d8fdf6666a67b",
-      "size": 8075
+      "sha256": "e920eab3e16ba04b7660057956fc006b70753168a211f72ab4f465887e1efcfb",
+      "size": 8209
     },
     "docs/ru/SETTINGS-BACKUP.md": {
-      "sha256": "416a38e437c84a355612bbdddc991f9e1433f271d949ca04406c9db48c0615ce",
-      "size": 1700
+      "sha256": "162b271957ee7eda48e948175b61748e2d38c6d0590d4838f68c0502bacd461e",
+      "size": 2373
     },
     "docs/ru/STATUS.md": {
-      "sha256": "69d5e2bdf3942455742c0d4e1219763c60351bed06a259719f9a33f9bcf45bef",
-      "size": 1654
+      "sha256": "b3d28f93457049e84f6e0a1a4f4208d680852283dc44fc8b6b73179f84688bdf",
+      "size": 3208
     },
     "docs/ru/TAP-HOLD.md": {
-      "sha256": "0d5dc90d9c102e9329ac58695a04006ec7658bf10a68aa19cb2e4e5c7ad1374a",
-      "size": 7928
+      "sha256": "e4cd61c59feacebb38b3601ec33170d44ca97c855560a2c21ab660dff266205c",
+      "size": 9697
+    },
+    "docs/ru/TESTING.md": {
+      "sha256": "472a7392a4c57a63eabdfacd6928dea9055196ca8eb12a472e71194ce7135b2b",
+      "size": 6821
     },
     "docs/ru/profiles/README.md": {
-      "sha256": "6f34eceb968d1de35be09219718b988289eaa54e5497d3e8015567ba60ae66f9",
-      "size": 1105
+      "sha256": "b0e47567226a4eb50c76717d9b36d6997a51865f4389a2b8baa3ea8552065cb6",
+      "size": 1246
     },
     "docs/ru/profiles/main.md": {
-      "sha256": "7a502d464182384464a4add83b97b9504f708683d51cf062b23114ab9e1ee506",
-      "size": 2611
+      "sha256": "f92adc2fcd01e2a9335425ed69d7af82dc0fb9d744acb12e8edde9c0e29eb4bf",
+      "size": 2634
     },
     "qmk-8051-ak820/builddefs/build_json.mk": {
       "sha256": "b2b79bdeb1e5b483eedd600429cb054567615744f8df1f39148aadbf2692156f",
@@ -869,8 +905,8 @@
       "size": 1012
     },
     "qmk-8051-ak820/keyboards/ajazz/ak820/ak820_combo.c": {
-      "sha256": "2f8a7848148b391cb0306e010a427dddb8abb1c4e18ff8e64c59be167482cf39",
-      "size": 16289
+      "sha256": "f7f779bbb4d3629fe9424cc123269392d40dd8f9b9b72fe57a9c441541269eb7",
+      "size": 16342
     },
     "qmk-8051-ak820/keyboards/ajazz/ak820/ak820_combo.h": {
       "sha256": "61f73567ce83506723d64b93f9a35087af4d5ba1aff957504611425b50e3e82e",
@@ -2220,25 +2256,37 @@
       "sha256": "fd5e2d8288a1d99c1775d456898313c788070b70e411bb539b9219aea396d33c",
       "size": 439
     },
+    "qmk-8051-ak820/tests/ak820_action_domains/combo_input.py": {
+      "sha256": "a56a5c8561b725ae0c8e5130349e2bc0830e7983b441af27a759ffb4bfa7833b",
+      "size": 5076
+    },
+    "qmk-8051-ak820/tests/ak820_action_domains/run.py": {
+      "sha256": "c455b36afd9095f73056c942c1de4d1bb92bf220cf552c9c842d7e15f7d92dac",
+      "size": 16105
+    },
+    "qmk-8051-ak820/tests/ak820_action_domains/tap_gate.py": {
+      "sha256": "8bec9b453d030cd71ee897b7d549fc9ff1c39e68d028d23d963c6f53f6f1f477",
+      "size": 4996
+    },
     "qmk-8051-ak820/tests/ak820_autoshift/combo_boundaries.c": {
-      "sha256": "41df3776d4f74aa8b175bbd63f4da405e2b30c80c43bb4c0b2ed7ae8bcddde5e",
-      "size": 10386
+      "sha256": "191789a06459e774815b4bca7b844a2343161c54884409b79cb2126e29273e97",
+      "size": 12240
     },
     "qmk-8051-ak820/tests/ak820_autoshift/host.c": {
       "sha256": "d6e4a5739ac485e5d268fe160b23a1b83e47dc480d6b1ef9f63e57ecff175a0f",
       "size": 18643
     },
     "qmk-8051-ak820/tests/ak820_autoshift/host.py": {
-      "sha256": "78b63b179dd9831f6922a3937cd4e720a707b41fd5f7e820fac1c820bc1a148d",
-      "size": 11322
+      "sha256": "70d98b02a47a1f615968260e81122d559fc8c30ff80bcd1bb9c3991f71e64227",
+      "size": 12328
     },
     "qmk-8051-ak820/tests/ak820_autoshift/linked.py": {
-      "sha256": "24e8a5d32fd405d98f0f88dacdeeba53f5e3f2a424ea64502fdafadd1f3ba5c1",
-      "size": 22166
+      "sha256": "f9075677fb320fcdea7a3537f6acc316cd9b1d5d0956b5be166b91e3a24b57c5",
+      "size": 22863
     },
     "qmk-8051-ak820/tests/ak820_autoshift/test_linked.py": {
-      "sha256": "88d49d7f76c57fd1c0efe50b6eb8e43250d12c91ebfbc4c0558dc9a467757325",
-      "size": 11653
+      "sha256": "767870155e1eb95dad77390642fc7d8e5e64c431d0cf1c7ca532441af3f442a8",
+      "size": 12770
     },
     "qmk-8051-ak820/tests/ak820_bounded/emitted.py": {
       "sha256": "d13b1899211aa9a77d97a4b3b9e81ed316f2206d26177d0a1a0e2c723c7e43f5",
@@ -2349,8 +2397,8 @@
       "size": 24063
     },
     "qmk-8051-ak820/tests/ak820_core_compact/magic_asm.py": {
-      "sha256": "3b9140f8717387a2a39167002874d1223af9a5daad44ff83697bd7d0bb3cb4e9",
-      "size": 5416
+      "sha256": "48dbfa2f71510102a66148ed4eaf1a3e9552780a2bf0e3b51fe3c0f8f0056098",
+      "size": 5820
     },
     "qmk-8051-ak820/tests/ak820_core_compact/run.py": {
       "sha256": "29005b9e0cb05c55fb198e693cf146c7efbe3cd0e40ed41f903acd116d2bb153",
@@ -2409,8 +2457,8 @@
       "size": 5879
     },
     "qmk-8051-ak820/tests/ak820_dynamic_macro/linked.py": {
-      "sha256": "d8c1205f97cef91fa10b8a1f80a6e7a8b5f5a2a260732b5440a106761b7aa700",
-      "size": 12694
+      "sha256": "5143e643b5b4576fc034c56183f9620916029fb0e3e9106916381c8ee6890275",
+      "size": 13147
     },
     "qmk-8051-ak820/tests/ak820_emitted/run.py": {
       "sha256": "6ee73ec68635a612cf7b304d9a1441f673ea0ff213df2c96d515f30e6b40deb1",
@@ -2423,6 +2471,158 @@
     "qmk-8051-ak820/tests/ak820_features/run.py": {
       "sha256": "63305257b55058caaed229dc9b8b401351df1140af20da8d534397e1aa3b6948",
       "size": 20917
+    },
+    "qmk-8051-ak820/tests/ak820_generated_actions/control_tests.py": {
+      "sha256": "11a3eca9b9588ab6cfffe9839b5cb32940e5b9bfaff0b964bfe65c41283b7934",
+      "size": 4994
+    },
+    "qmk-8051-ak820/tests/ak820_generated_actions/layer_override_tests.py": {
+      "sha256": "c5863b590c9cf641f96f41938b4166bbbfb958b9cf192548601a3850e48e7456",
+      "size": 5876
+    },
+    "qmk-8051-ak820/tests/ak820_generated_actions/mouse_combo_tests.py": {
+      "sha256": "88720f033346a31d7f4c1f4b9b190880b0a00d1222b0f85081170f3865e17fc5",
+      "size": 3746
+    },
+    "qmk-8051-ak820/tests/ak820_generated_actions/mouse_override_tests.py": {
+      "sha256": "e3dfd60515fbf5ce4e1e2cbbbf04b552f90109981e8f7e8c7af92cedacc1c656",
+      "size": 9770
+    },
+    "qmk-8051-ak820/tests/ak820_generated_actions/override_tests.py": {
+      "sha256": "628dd7b672b990f573a216caf3eeba82078db07809a56620c10c6cd9495a1945",
+      "size": 8952
+    },
+    "qmk-8051-ak820/tests/ak820_generated_actions/prefix_tests.py": {
+      "sha256": "ef1b63bd9a840723e5daf71d1051e02262fe3ea344802c7ad8f62886685ea4c8",
+      "size": 6655
+    },
+    "qmk-8051-ak820/tests/ak820_generated_actions/report_span_tests.py": {
+      "sha256": "1ac0cdf83fb3a244c6ac064753f315e8e63d1c4908ae7717413b6158902ee436",
+      "size": 3764
+    },
+    "qmk-8051-ak820/tests/ak820_generated_actions/run.py": {
+      "sha256": "047128fa1932674dea61edf38ab35d3920c101f6fda4bfc351fc0bcf7d59b9b5",
+      "size": 3010
+    },
+    "qmk-8051-ak820/tests/ak820_generated_actions/shift_tests.py": {
+      "sha256": "44cd3c7d89fa1df855fd2ad4b8dc4ca8251cbcb7333f4866d56f292cfec6bf6e",
+      "size": 5667
+    },
+    "qmk-8051-ak820/tests/ak820_generated_gestures/backlight_tests.py": {
+      "sha256": "0bbe1cf0839926ad773e99bd57a6bd5084e03facd5a8d6898a5230eada42c94e",
+      "size": 6933
+    },
+    "qmk-8051-ak820/tests/ak820_generated_gestures/cadet_tests.py": {
+      "sha256": "23a2ae5b0d7f8bf1bf774e865f542c83910b795eef64b1acea21449f0fb57b51",
+      "size": 14026
+    },
+    "qmk-8051-ak820/tests/ak820_generated_gestures/cm_tests.py": {
+      "sha256": "135a581c7cdeda86f60693ec1560c31fc9d4e0a5c8be11341519099b92b61ad6",
+      "size": 9733
+    },
+    "qmk-8051-ak820/tests/ak820_generated_gestures/esc_caps_tests.py": {
+      "sha256": "f22f6569dc8ca901d1dd5f59ba03f7e3afa7a281ed7c7e987eec5078da604cfb",
+      "size": 15874
+    },
+    "qmk-8051-ak820/tests/ak820_generated_gestures/extra_tests.py": {
+      "sha256": "3e150755375bb32e3a04489160abc6baa79a7b6280c487a4ce5819dd95fe340d",
+      "size": 10310
+    },
+    "qmk-8051-ak820/tests/ak820_generated_gestures/gesc_tests.py": {
+      "sha256": "d5953f94dd7e434e1d09fc3e90a7ec517fe7ebd4e2727dc449deed976655c7e1",
+      "size": 8828
+    },
+    "qmk-8051-ak820/tests/ak820_generated_gestures/macro_aux_tests.py": {
+      "sha256": "63c45fe8c5496c6e34d00374c1b74d85d439c930e592a84faee0176440789ba7",
+      "size": 29711
+    },
+    "qmk-8051-ak820/tests/ak820_generated_gestures/macro_delay_tests.py": {
+      "sha256": "c87f5a44c8fed48021936868a7d889908a1c06b76e270027dc45453165299fb5",
+      "size": 6127
+    },
+    "qmk-8051-ak820/tests/ak820_generated_gestures/macro_dynamic_tests.py": {
+      "sha256": "bb6a8b58bb2cedf955feac843ba841669717d569c6d3f7e1c243c5b75839e7c3",
+      "size": 7604
+    },
+    "qmk-8051-ak820/tests/ak820_generated_gestures/macro_frame_tests.py": {
+      "sha256": "2e1d89fda472956e55025406f88d8b1d7656a89f19cdbda4da5645187749d95a",
+      "size": 7693
+    },
+    "qmk-8051-ak820/tests/ak820_generated_gestures/macro_lighting_tests.py": {
+      "sha256": "f5a941807f96d38794c16976eb92b2fe82335a8d0bca798502b5c815bc774688",
+      "size": 2629
+    },
+    "qmk-8051-ak820/tests/ak820_generated_gestures/macro_osm_overlap_tests.py": {
+      "sha256": "5472aa1b08cc6bdd0edc17bbdcc0586f161bdc6ddf9a49bd2f76361e0023b3f5",
+      "size": 7881
+    },
+    "qmk-8051-ak820/tests/ak820_generated_gestures/macro_overlap_tests.py": {
+      "sha256": "c668810c86f01cab3cba9ea27aa9e1cdf57f40fb729af168acaa490959722ca8",
+      "size": 6515
+    },
+    "qmk-8051-ak820/tests/ak820_generated_gestures/macro_recovery_tests.py": {
+      "sha256": "dd36a67df43a7e3a06bf72f4665f3e7ac1ad50a5b9246ee1a233b43364b0a870",
+      "size": 5592
+    },
+    "qmk-8051-ak820/tests/ak820_generated_gestures/macro_shift_tests.py": {
+      "sha256": "8a1e25d052348fb0178f0c7bd6493aa591775066c18903cecd69b61ce6c7a387",
+      "size": 4515
+    },
+    "qmk-8051-ak820/tests/ak820_generated_gestures/oneshot_macro_tests.py": {
+      "sha256": "33817a65f76c602b63690cd572b41cd085975c4145479a6ca2f14b98ccb73751",
+      "size": 8743
+    },
+    "qmk-8051-ak820/tests/ak820_generated_gestures/osl_lock_tests.py": {
+      "sha256": "5441e37210598e0a8f2c83a868939b82b1c4735a93abdecac77441325c8e1622",
+      "size": 11588
+    },
+    "qmk-8051-ak820/tests/ak820_generated_gestures/osl_owner_tests.py": {
+      "sha256": "23f45c9db64bc74f750057667338f1074f7bcaff32b51eef2bbc9da055c94d4b",
+      "size": 9345
+    },
+    "qmk-8051-ak820/tests/ak820_generated_gestures/osl_tests.py": {
+      "sha256": "65b26c6f317a209a87cf4b8743339e5da832f4911b5bf39ec5503a556222afbd",
+      "size": 8819
+    },
+    "qmk-8051-ak820/tests/ak820_generated_gestures/osm_owner_tests.py": {
+      "sha256": "930aa77055255874eb880be44c6873e24adb6946b8b592ea1e7cb47eab420931",
+      "size": 10111
+    },
+    "qmk-8051-ak820/tests/ak820_generated_gestures/osm_tests.py": {
+      "sha256": "1a1b1654f4336d032e4051eae319cada1c723ad194c8f223490503a3f44865ad",
+      "size": 10835
+    },
+    "qmk-8051-ak820/tests/ak820_generated_gestures/overlap_tests.py": {
+      "sha256": "5431d9cfbc499d3f5460d92279d7fe0d4c23ddff434b91788857512147e9b3ba",
+      "size": 9141
+    },
+    "qmk-8051-ak820/tests/ak820_generated_gestures/pdf_macro_tests.py": {
+      "sha256": "aa4f0c7682c9b2c1d4dc6361ccb049371835c9ef601f954c852f18fede90c2f7",
+      "size": 6683
+    },
+    "qmk-8051-ak820/tests/ak820_generated_gestures/pdf_tests.py": {
+      "sha256": "feb84876da0caf8d9e3e9f7dd533e8dade0762255bd2ea0531f8c18763245b10",
+      "size": 7343
+    },
+    "qmk-8051-ak820/tests/ak820_generated_gestures/run.py": {
+      "sha256": "d4b2665880b56948d46733c07bd4718a7f5d8d808301083874a9df86a3e01242",
+      "size": 3421
+    },
+    "qmk-8051-ak820/tests/ak820_generated_gestures/session_tests.py": {
+      "sha256": "a6341f1a262eff0a35f68db9bdb85bcc7cdc9e4143e66b51ee8ce2398c5c54ef",
+      "size": 6300
+    },
+    "qmk-8051-ak820/tests/ak820_generated_gestures/to_refresh_tests.py": {
+      "sha256": "270ea14f46700dae0fa0e1c723a499b88a1ea77b18a9affb059b0f46396f27e5",
+      "size": 6853
+    },
+    "qmk-8051-ak820/tests/ak820_generated_gestures/tri_tests.py": {
+      "sha256": "2e030066f92056cf61f13ff52c331f43691dd131b27de33dcb8cb8882e25b23b",
+      "size": 7805
+    },
+    "qmk-8051-ak820/tests/ak820_generated_gestures/tt_tests.py": {
+      "sha256": "22365bbf25a1bb50576907065d9780bb3f5d61033539a699f4d07cd88f74d1dc",
+      "size": 10723
     },
     "qmk-8051-ak820/tests/ak820_gui_lock/host.py": {
       "sha256": "5b54fa2c2d785ada4a5954b16ade0050dc458b54e65bc9719d6e55c994b09c89",
@@ -2493,12 +2693,48 @@
       "size": 6794
     },
     "qmk-8051-ak820/tests/ak820_leader/linked.py": {
-      "sha256": "a504aa6ee5c4725830edb44b879e534b53a6f0cd15e2f5d5ae30f43fb6a38732",
-      "size": 5869
+      "sha256": "827260ac66a90365ecb1b3a86bacd2ad2e5aa53ed9f1b8b89747147f23336e0a",
+      "size": 6468
     },
     "qmk-8051-ak820/tests/ak820_led_metadata/run.py": {
       "sha256": "6e5eb3d261055da0c56a07a6e539ef4e88aaf687c90111fb7a0c85c0048c063b",
       "size": 3058
+    },
+    "qmk-8051-ak820/tests/ak820_lighting/hints.py": {
+      "sha256": "d3c633c8d6d194a4df24add4f5d1602dd98ed61dc2ebc3a40823a76c314fa8e9",
+      "size": 12823
+    },
+    "qmk-8051-ak820/tests/ak820_lighting/indicators.py": {
+      "sha256": "5b1b36f95deda0ef873d2f83a558000518a3a1e0e9f3829a9c598b4883413cfb",
+      "size": 7075
+    },
+    "qmk-8051-ak820/tests/ak820_lighting/keymap_get.py": {
+      "sha256": "0aa11d8739474d707df7a2339447cb73309afaf62bafe7cd1d758cf0717ddd88",
+      "size": 1674
+    },
+    "qmk-8051-ak820/tests/ak820_lighting/pc_status.py": {
+      "sha256": "05b11bbd24a07cbb728d13e020137d84e15a837a7ef3eacd0dd5dc8b077b8a4b",
+      "size": 12709
+    },
+    "qmk-8051-ak820/tests/ak820_lighting/pc_vectors.json": {
+      "sha256": "eef049516a5925d9b47f4e4b320f939f78a309ae47c06d8df20953486b17332d",
+      "size": 51216
+    },
+    "qmk-8051-ak820/tests/ak820_lighting/rgb_cache.py": {
+      "sha256": "1dd4782b6d001c6c6c13490a000405f6f55e2df16dd1a6e333d6346ba60a8367",
+      "size": 6928
+    },
+    "qmk-8051-ak820/tests/ak820_lighting/run.py": {
+      "sha256": "aa40dfaed39a7cc0d19ddccf29b6361091a8771a9af5af10a8ae00cab02cefa3",
+      "size": 2368
+    },
+    "qmk-8051-ak820/tests/ak820_lighting/sharing.py": {
+      "sha256": "683e1441ceb305c8d61e838aee738c65dbe491278e707daa16ee42709c8931f3",
+      "size": 4005
+    },
+    "qmk-8051-ak820/tests/ak820_lighting/support.py": {
+      "sha256": "4f0ef5d135a02710e982fc971fcdb35af2258b88c81ce7e1eddc79a80c10f8b4",
+      "size": 1816
     },
     "qmk-8051-ak820/tests/ak820_linked_components/run.py": {
       "sha256": "671a39f73d9dd85432e101a8508d729564b12451115b394716b87109a824c1c4",
@@ -2625,8 +2861,8 @@
       "size": 3581
     },
     "qmk-8051-ak820/tests/ak820_optimization/outline.py": {
-      "sha256": "8ec4ab0a6dfc3fc71480527528fe5b7305f177a3cf061d6ffee464d721799373",
-      "size": 11714
+      "sha256": "e6db91aa68a9e324911cbabc2827def82e8d6828e5da0ff6173cb9afb35fede1",
+      "size": 12558
     },
     "qmk-8051-ak820/tests/ak820_optimization/outline_integrity.py": {
       "sha256": "6d9f4ccb07abe8e515543ecdd0378c1a415c9ded6c4c7f55cf3d3b3e24ac6548",
@@ -2648,6 +2884,10 @@
       "sha256": "0c84ef3754077bdf38ec81029f40e237f6100b60f0b69f67a50de61a6b2e48ae",
       "size": 2533
     },
+    "qmk-8051-ak820/tests/ak820_os_indicators/caps_sync.py": {
+      "sha256": "db7083e11a07a9d69716586f8842ed2c7530348690e1cf7f06c710f2e46ef78a",
+      "size": 5274
+    },
     "qmk-8051-ak820/tests/ak820_os_indicators/host.py": {
       "sha256": "44bab1b909f0b47e71af099374aa0a25fda5548948fc972eb10a443416b5fa7e",
       "size": 1278
@@ -2656,9 +2896,13 @@
       "sha256": "57469dc4a1b1e2a1ec537a684c077283ec13f8edecc3da185d2d17c26f63ae37",
       "size": 8871
     },
+    "qmk-8051-ak820/tests/ak820_os_indicators/lease_v2.py": {
+      "sha256": "70ca61763cda206d907a185818cda68517b66d8eb083e29bc20c24ef374d8df4",
+      "size": 5484
+    },
     "qmk-8051-ak820/tests/ak820_os_indicators/linked.py": {
-      "sha256": "829afd3a722298504c9d36378edeaec131631c10a659b6e881e5f5d080fbf85b",
-      "size": 11416
+      "sha256": "3a88ad89cb6101ead2760da956a2f28368b489e6f07cc011e347b4b8adb40cf7",
+      "size": 11917
     },
     "qmk-8051-ak820/tests/ak820_package/boot_harness.c": {
       "sha256": "464f39b1a78dca55408407cec170c9b3fa0976886aefc7b618eb63dca89c82c4",
@@ -2685,16 +2929,16 @@
       "size": 773
     },
     "qmk-8051-ak820/tests/ak820_package/test_authorization_bytes.py": {
-      "sha256": "0644d0a656660aa4039ac520a40db6dde8d0b0b53570b95bb237a65a496b8ca8",
-      "size": 10970
+      "sha256": "9882901553651f36949b057be20e71af26571db18b172c1301ef8a388a2670c7",
+      "size": 11001
     },
     "qmk-8051-ak820/tests/ak820_package/test_bootloader.py": {
       "sha256": "756702a0b11ac6a2796894e6ab08b288258a5a87598d3793e3945be9b11a612a",
       "size": 7870
     },
     "qmk-8051-ak820/tests/ak820_package/test_build_inputs.py": {
-      "sha256": "9df73ad68f91e06e1338a002a62ef7b406870329fbf42d573baa97f7f5664e35",
-      "size": 10571
+      "sha256": "8acc3dd4fb4c2646e476d35e8e77a88fb95f0b58f1bd022a9b5146b64d0ec2e2",
+      "size": 10638
     },
     "qmk-8051-ak820/tests/ak820_package/test_bundle.py": {
       "sha256": "4c3180cf3f215c2765811b12769bfee6078921490ad9e3cb5b0f7889a498ce12",
@@ -2728,6 +2972,10 @@
       "sha256": "41b8bc6198eb5b6e7eba8da815ec88a79c28bdef9aef84dd4711a9aeeceb70e5",
       "size": 1338
     },
+    "qmk-8051-ak820/tests/ak820_package/test_main_replay.py": {
+      "sha256": "2d379663a03ea60c3ec305bfe4feefeea0b9cefcef8e09d8a9a15a3e99cc3985",
+      "size": 2895
+    },
     "qmk-8051-ak820/tests/ak820_package/test_native_import.py": {
       "sha256": "2eaa1fb15f46236f23c31c47d604dc5e512ad4b9d78d09a10925fb7d05f2a1d3",
       "size": 3616
@@ -2749,8 +2997,8 @@
       "size": 7651
     },
     "qmk-8051-ak820/tests/ak820_package/test_v4_storage_contract.py": {
-      "sha256": "df77b416fc76803c58f250390bab89eccce7b68cb4815b33cdf359c1673febf8",
-      "size": 10348
+      "sha256": "510e2c5f9b1e35ae194751226b9466739abf7ef1245fb9e67c3a797bdda99957",
+      "size": 11618
     },
     "qmk-8051-ak820/tests/ak820_parameter_spills/cpu_dptr_restore.py": {
       "sha256": "49ebf6deeba848d43105ac81b9cfcad13ad9cedec61ade81746f111a8fe3f22b",
@@ -3165,8 +3413,8 @@
       "size": 4073
     },
     "qmk-8051-ak820/tests/ak820_vialrgb/linked.py": {
-      "sha256": "f35247a4fbb2ae7104c3a784ffb36417382e29d8e84523a7ea6a945cd9c007ce",
-      "size": 5473
+      "sha256": "b0c449588ec55ee7c3d56d2fe835cf0e4e83c6dcd9eb840673bbfb7b0364d77a",
+      "size": 6890
     },
     "qmk-8051-ak820/tests/ak820_word_kernel/policy.py": {
       "sha256": "98cbc6b326f8b3090434b659df861cf5420e7d57feb5a625169214d2033d0cd8",
@@ -3273,16 +3521,24 @@
       "size": 800
     },
     "qmk-8051-ak820/util/ak820_build_inputs.py": {
-      "sha256": "1ff0afd3ed10f7b42d4e336a1a3db9b4c2d5c3459b332f2f580f1b0dedb5d6d8",
-      "size": 9261
+      "sha256": "636ea660fef7643390796c7a4b83a6f4a0d45616e864fcc1b3a10fc3c6cb5f71",
+      "size": 9232
     },
     "qmk-8051-ak820/util/ak820_capture_compile.py": {
       "sha256": "d167559f8a498ff4dfd110ccb21a38601a4b86c0fa8e391d62a2560d1a635607",
       "size": 9279
     },
     "qmk-8051-ak820/util/ak820_ci_authorization.py": {
-      "sha256": "611ca914a7e167b50ed0363c63e4aeedd1ecd3881d2c29610c3153badf52f303",
-      "size": 16530
+      "sha256": "ca020a89f46738aaadf9f5780ea94d915a78504fb2eda4ac55686e09ec99416a",
+      "size": 16532
+    },
+    "qmk-8051-ak820/util/ak820_compact.py": {
+      "sha256": "945c8be5e2db01da94415ca4d92aaa8a7c68b55a5593242c83ab92637cce0515",
+      "size": 5176
+    },
+    "qmk-8051-ak820/util/ak820_compact_recipe.json": {
+      "sha256": "01953ea596a21d9dc6eb1a7a7148086cbecef333daca5ecf9a3d6a59a14a3062",
+      "size": 252412
     },
     "qmk-8051-ak820/util/ak820_compile_cache.py": {
       "sha256": "d6d88469505cbc84eea0fb88cbe6e6ae0fbbbe4f0da616af20e4c518d7ad3dda",
@@ -3301,8 +3557,16 @@
       "size": 16586
     },
     "qmk-8051-ak820/util/ak820_extension_settings.py": {
-      "sha256": "d6cf8605c1f3e4abe728c090e4aebdbcea382e3bf4ebfe8985b9e04bd6d39338",
-      "size": 13438
+      "sha256": "d7931e808f39aa0c182b98a95ccc6d314c69d2f2299add7fb4d468c290325230",
+      "size": 14294
+    },
+    "qmk-8051-ak820/util/ak820_frozen_order.json": {
+      "sha256": "2dd27042081acc4c9a9eb92512f434587d2436820e7f8f1469d8a2ff0c7bda07",
+      "size": 20708
+    },
+    "qmk-8051-ak820/util/ak820_frozen_order.py": {
+      "sha256": "d95a72c74078f904e847e5fbb958fbe9b05f480aa16b4e60c3a3c31a93e969a7",
+      "size": 10539
     },
     "qmk-8051-ak820/util/ak820_leader_marker.py": {
       "sha256": "9029e6c1ef1bffd456955cd22199eb79fd8f273c7030cb843e5b9cf41499affc",
@@ -3312,9 +3576,13 @@
       "sha256": "b2cd080da7dcce101105c9a3ed1e22aa35fab63b26d6d0d1628428f61dd189b1",
       "size": 14110
     },
+    "qmk-8051-ak820/util/ak820_main_asm.py": {
+      "sha256": "4a5a9757938a4d187cba66ec8210b7bb3d131c5619603a7ee61e64003b92387a",
+      "size": 10506
+    },
     "qmk-8051-ak820/util/ak820_main_layout.py": {
-      "sha256": "9b9af91e3ff3a8f6803fe8e3be0432a662a7bb607a7d7bdb7d05c9a2b7650418",
-      "size": 4296
+      "sha256": "16dae40913e4e5f776b0a799a07ff0e921035a34fb0eade5abc040a768a2341c",
+      "size": 4468
     },
     "qmk-8051-ak820/util/ak820_outline_audit.py": {
       "sha256": "3739548427773818886c6337d3b26a01e6db3ee6b46191b0a4e2325df6e576b0",
@@ -3349,8 +3617,8 @@
       "size": 19324
     },
     "qmk-8051-ak820/util/ak820_release_manifest.py": {
-      "sha256": "6670e0576d3322b8c5e3841eecfe2fe3433576f15c45f0b720bf77db95550dd4",
-      "size": 3268
+      "sha256": "c4508b76ebd69cfaf9107be15a4b35b5bb8bde8a0a71500e4698e2ddaf072e8d",
+      "size": 3299
     },
     "qmk-8051-ak820/util/ak820_release_safety.py": {
       "sha256": "8d212180294a518536d75f73a1fd3e0f1e077c99beb2182ea32c9ef0b478b3d5",
@@ -3373,12 +3641,16 @@
       "size": 15565
     },
     "qmk-8051-ak820/util/ak820_tool.py": {
-      "sha256": "c8feb687a03693ae2fd61c911e9216a633609767f87e5f8c67a2560eca1ecbe0",
-      "size": 23524
+      "sha256": "22e0e383e1084e870328c52cef5e9abdd912685a49ebbb349cc499bb0037a029",
+      "size": 23878
+    },
+    "qmk-8051-ak820/util/ak820_vial_actions.inc": {
+      "sha256": "05fcfe58a7df6b0a786131e86bc18bbc72b5d6357c7c7d5bdf2aef9704e1513c",
+      "size": 1657
     },
     "qmk-8051-ak820/util/build_ak820.py": {
-      "sha256": "d57a3d27abb45e32d1ccca433848d216991a762c71213c1bed71bb52e1ba7599",
-      "size": 38732
+      "sha256": "4cc3465ebc2a9997f0cdc1170196069d49f35ff352c0dfd3f933742e5cc29c13",
+      "size": 40989
     },
     "qmk-8051-ak820/util/build_id.py": {
       "sha256": "a3021bb24f35448afe4b8a61cf5cb1dc1fb5907555ea23665165de16e7c1cd93",
@@ -3400,13 +3672,141 @@
       "sha256": "8008d67ffcdba4e35426e0292041211d298f8d2942b25fdc8df66d04f6f84d3a",
       "size": 1218
     },
+    "qmk-8051-ak820/util/main_8051/action.inc": {
+      "sha256": "e48332dd17ed99449ecd79dc886bae87b8b3f5d02fa007128081f5561aaf8451",
+      "size": 7088
+    },
+    "qmk-8051-ak820/util/main_8051/action_layer.inc": {
+      "sha256": "d8d20480a69c4e6dd231662cef8a3e679337c24f11e2f369ef12ed1d52973beb",
+      "size": 2731
+    },
+    "qmk-8051-ak820/util/main_8051/action_util.inc": {
+      "sha256": "f3b281b1729671ec44bdaa118a5b6f105d092483bc40a78813b892955614aec5",
+      "size": 6464
+    },
+    "qmk-8051-ak820/util/main_8051/ak820_autoshift.inc": {
+      "sha256": "8e91b33ceceebf14107919a5769d9fbeed5c86748167a8c30f8258902321ba44",
+      "size": 970
+    },
+    "qmk-8051-ak820/util/main_8051/ak820_board.inc": {
+      "sha256": "d8157628826d266b887d77d016db5b36e6d2ad6d7de85558aa57e4b7800d8d34",
+      "size": 2246
+    },
+    "qmk-8051-ak820/util/main_8051/ak820_combo.inc": {
+      "sha256": "0cbb61020e29dcd4c5eb7b48a0f2983b4099d7a04989c86da19aa89a195f4f41",
+      "size": 10051
+    },
+    "qmk-8051-ak820/util/main_8051/ak820_dynamic_macro.inc": {
+      "sha256": "e1984aeda3414f44bc15236f9703efe08635b6955603728e5813d801eb0c3267",
+      "size": 2330
+    },
+    "qmk-8051-ak820/util/main_8051/ak820_indicators.inc": {
+      "sha256": "04eede95c3bb8e59f0826ad469d9a88a4361c66f307f520f3c0a31713c30af91",
+      "size": 1864
+    },
+    "qmk-8051-ak820/util/main_8051/ak820_key_override.inc": {
+      "sha256": "2c4c9cc3a86a9d5f6b3b559e450a88e66984fba3a9ef087ccb929090c50a2ee4",
+      "size": 4586
+    },
+    "qmk-8051-ak820/util/main_8051/ak820_leader.inc": {
+      "sha256": "62da92764935662f1f1f3674c19936bcd942658209632c5f72ef8a71fb50c571",
+      "size": 897
+    },
+    "qmk-8051-ak820/util/main_8051/ak820_macro.inc": {
+      "sha256": "e56bb4aa51c4820554b956775cec0f14885c8cc3d1656536443d8703001efa08",
+      "size": 1644
+    },
+    "qmk-8051-ak820/util/main_8051/ak820_nvm.inc": {
+      "sha256": "fb18eb5a820085314f961fe9b3d50f50aced14480d81a2d30b47b77ab2913205",
+      "size": 671
+    },
+    "qmk-8051-ak820/util/main_8051/ak820_os_indicators.inc": {
+      "sha256": "d71e610cdcb65a091e30490d4b5de31bb076f2a8eed9f8ad848bad7eb09f85b6",
+      "size": 1020
+    },
+    "qmk-8051-ak820/util/main_8051/ak820_rgb.inc": {
+      "sha256": "f9ae1eed1c6f9575bcb42ede881d35334f3601ed7f4f134e1786ead4141924a3",
+      "size": 6542
+    },
+    "qmk-8051-ak820/util/main_8051/ak820_settings.inc": {
+      "sha256": "680ebef1f71887172b9dc33e3f39f0c15d48363fe58e4c80d48bb5412d01e954",
+      "size": 1475
+    },
+    "qmk-8051-ak820/util/main_8051/ak820_tap_dance.inc": {
+      "sha256": "657bacb0667211bb5b0addddb30a0d772e0fcdcfc7b712e1b1c8741e02dd3393",
+      "size": 3984
+    },
+    "qmk-8051-ak820/util/main_8051/ak820_tapping.inc": {
+      "sha256": "27749c9a5dc1554c3a7062944d3f01ff8ae999dfc02f1e64c56405eda04d3858",
+      "size": 26470
+    },
+    "qmk-8051-ak820/util/main_8051/ak820_vial_actions.inc": {
+      "sha256": "bd195f7d2c05491a5a73a460238482d3fc2281a661dc0e35a3f8c3ca76cccff1",
+      "size": 2311
+    },
+    "qmk-8051-ak820/util/main_8051/caps_word.inc": {
+      "sha256": "57979d2590c8ded53c657d1de21fafcb4d14ad522918827ec97d72c2d46e6f95",
+      "size": 1234
+    },
+    "qmk-8051-ak820/util/main_8051/dynamic_keymap.inc": {
+      "sha256": "9e1d0bfa94fc2a254a7e01e7e7cb1caa4083f22f0a84ad4fabb80e7c351e5ee7",
+      "size": 7009
+    },
+    "qmk-8051-ak820/util/main_8051/host.inc": {
+      "sha256": "eaa06e1927ebf47c11fa727e6ae7f30662c3acb378456934ac1e58adb175e937",
+      "size": 1093
+    },
+    "qmk-8051-ak820/util/main_8051/keymap_introspection.inc": {
+      "sha256": "2f3d8c0ffc723a8c184174579af496a8aae73b45075fd75d895bbc32ef6ced95",
+      "size": 1612
+    },
+    "qmk-8051-ak820/util/main_8051/process_caps_word.inc": {
+      "sha256": "ab9fa5e94e24351963ae6bdda52fc84fb22b2cc86af7da09ca4f3c4d530f7576",
+      "size": 1626
+    },
+    "qmk-8051-ak820/util/main_8051/process_grave_esc.inc": {
+      "sha256": "a9a182ec06ad7a46478026784c366a6a4b12bca09867d0244dc45d98aa42f3de",
+      "size": 1800
+    },
+    "qmk-8051-ak820/util/main_8051/process_repeat_key.inc": {
+      "sha256": "6aeb38e00a356da66447db9cceaced645f23d1e4612029b50a0b4524b2d4d390",
+      "size": 1034
+    },
+    "qmk-8051-ak820/util/main_8051/process_rgb.inc": {
+      "sha256": "cbbafc329e6f6e160af653a0fba4c635246a326c121748ad39f0648052edfd4d",
+      "size": 1935
+    },
+    "qmk-8051-ak820/util/main_8051/quantum.inc": {
+      "sha256": "59a4480ea8394c1e395452588bc6399258eb123419919d486caec102a0ac5b85",
+      "size": 3074
+    },
+    "qmk-8051-ak820/util/main_8051/repeat_key.inc": {
+      "sha256": "9bfa7dd828f3ef90c1a35c1cf3a0e8dbf80f1ebb25ef650a34f4d0fa20c85e9e",
+      "size": 1014
+    },
+    "qmk-8051-ak820/util/main_8051/usb_ak820.inc": {
+      "sha256": "b7051e262bc16f87040b3a966f9bc2186db6bb99df5b48f955e954d9cb22865e",
+      "size": 2101
+    },
+    "qmk-8051-ak820/util/main_8051/via.inc": {
+      "sha256": "92fc081162f32d616d04088746ac5b0c67a9ea7c509ad7c4f46d26ab7d17a882",
+      "size": 2810
+    },
+    "qmk-8051-ak820/util/main_8051/vial.inc": {
+      "sha256": "4e000300aa903378f7355a931e5d87392a475b0dca548089fd7ea4f810e13326",
+      "size": 8072
+    },
+    "qmk-8051-ak820/util/main_8051/vialrgb.inc": {
+      "sha256": "59a40b3c1c9d61e5bd106173e2caa4e4aa03475c374338ddfab45f97ea26b5b3",
+      "size": 8649
+    },
     "qmk-8051-ak820/util/native_macro_import.py": {
       "sha256": "572f153de6ec9a71eefa8fd87c5ba2bd7da602619131e3ec66fa63d9a742b07f",
       "size": 2499
     },
     "qmk-8051-ak820/util/pack_ak820.py": {
-      "sha256": "6283a99ca5c6bea726a3a3f41c7d657c3b7e3d6d48ad82e882ba0064b7795178",
-      "size": 27832
+      "sha256": "39ffabebcdaf7bbf51d32f474bc376b99fecc3bc14fc5c90170f76a8ff809ef8",
+      "size": 30011
     },
     "qmk-8051-ak820/util/prepare_ak820_trial.py": {
       "sha256": "d9dc7156b94de69672a43d7243001bc6bbfc5e1a7f934e0acfa6c96a0b8c0076",
@@ -3645,8 +4045,8 @@
       "size": 8653
     },
     "tools/build_beta_release_assets.py": {
-      "sha256": "c1f4950fbb69d273f91b3c0d2974923bbf056a5ce0a3f2cebd732625886f8c02",
-      "size": 22759
+      "sha256": "d5b21bbf384bedd8137dec7b0598ed0ec56f21602277d3b95862cec587b8a095",
+      "size": 19194
     },
     "tools/build_capability_catalog.py": {
       "sha256": "432a2c91945cb652dfba9be3e5a1860b579453d78dcb5ccb1113bc3eb77e2e11",
@@ -3657,12 +4057,8 @@
       "size": 6267
     },
     "tools/build_ci_release.py": {
-      "sha256": "96af5806e3e12a191070b9aa87c32a8ae89dc662c01c569ffb6a0d4f896079be",
-      "size": 38319
-    },
-    "tools/build_linux_installer.py": {
-      "sha256": "d4cbab8efec02ab47d70b229f34ec695f2b1b85c06d6a0c74742e9af603545d2",
-      "size": 8214
+      "sha256": "bce28a0d0ef9f64e26bb14d38a5004ccf5b5a0193673f88ba3737fa4aa0fcccf",
+      "size": 38310
     },
     "tools/build_profile_catalog.py": {
       "sha256": "3faa3b206e37064357fb02a0a858a2394c54414e661f137e5672cf4809260dd6",
@@ -3671,10 +4067,6 @@
     "tools/build_release_bundle.py": {
       "sha256": "70ffb0ed2c2b1e770764f328e02c3ebb6957cc4d4a70a8ac9bf6cbc87c61451f",
       "size": 13653
-    },
-    "tools/build_windows_installer.py": {
-      "sha256": "03e89e08ef517165b50753f7a42d9b15caf7e561af224b0c66c7555d7a90bfbb",
-      "size": 11853
     },
     "tools/check_docs.py": {
       "sha256": "796d715181a5af7a61e8e49d6877dafe34c96448de775c60ee05ef9b6901cf93",
@@ -3689,8 +4081,12 @@
       "size": 5085
     },
     "tools/configure_firmware.py": {
-      "sha256": "fd6da961cc34da618391ee8a1ea458c6bb89e790e2036319032ee6cc7a3fa422",
-      "size": 85084
+      "sha256": "d10c6dadac49759787074ba53b64081f0270b6658a750ffe184c383bcb1cc649",
+      "size": 88769
+    },
+    "tools/export_action_domains.py": {
+      "sha256": "7cdd603d54daab01a6ff2b7200b5b6f022e2e25d870f32b7c3fc86f397abb3bf",
+      "size": 6661
     },
     "tools/firmware_matrix.py": {
       "sha256": "6ed2c572707046b13aabba8cbaaba3992baff9a744066931e76ac59de54bee51",
@@ -3725,19 +4121,19 @@
       "size": 339
     },
     "tools/installer/ak820.py": {
-      "sha256": "7e2686756564da55558fba541163fd89232679cdb663c84aa63918b0f95f0b90",
-      "size": 69791
+      "sha256": "ace428474392cd7f4fff26e9c2b753cf6de3c5da8964fc42a7384a8095cf40d4",
+      "size": 69846
     },
-    "tools/installer/gui.py": {
-      "sha256": "faa43a784ef394d782f990903c0f136a8b1012cb5c7f07fe47324b0491a180af",
-      "size": 23566
+    "tools/installer/firmware.py": {
+      "sha256": "8538180f1f4c519fe42107402a5b34643b71383e3035752487dbe4d5625b4eae",
+      "size": 19416
     },
     "tools/installer/i18n.py": {
       "sha256": "57b2775d2d9345e47cd8d2d2f54ee3dd50265d6d5bcd0a599e942e18ee8c5d4a",
       "size": 21517
     },
     "tools/installer/profile-catalog.json": {
-      "sha256": "1407f0189612211528fd4f04a589e29295a8123d52619897fcc622fa8732ef2f",
+      "sha256": "38c027f128a383af5647509a4505c7833a0bfbb6ebf6fee22cb2b6a5f10147de",
       "size": 559
     },
     "tools/installer/requirements.txt": {
@@ -3745,12 +4141,12 @@
       "size": 15
     },
     "tools/installer/settings-catalog.json": {
-      "sha256": "cd2bd776342463553ed5c763b23a016eb47ad6dc2d6bee04905dd0b5fdf2fa23",
-      "size": 300792
+      "sha256": "fa7df6987eb803b123844cafb05e90ce9ce3ea03ed6a84dc5d50f60049617763",
+      "size": 300804
     },
     "tools/installer/settings_backup.py": {
-      "sha256": "1681766a04b9af6854ba5acf63d14739e356b7a17a90f2ff0c8ee60151fe44cb",
-      "size": 74018
+      "sha256": "48603ba156749883691e2b2326dcf27c39e4694472a2148dd55cc7f8b34746b3",
+      "size": 75860
     },
     "tools/installer/settings_workflow.py": {
       "sha256": "3696f94d1b7b07241227847a14b271695884babd2e9daa5a105f70f7ced31f8e",
@@ -3764,9 +4160,13 @@
       "sha256": "6e14b52932155a6d57109e76f9cb4c051d842db27befe5d396fc940215685027",
       "size": 6622
     },
-    "tools/installer/test_gui.py": {
-      "sha256": "eec3b8f97c6ae460a168dc76e3f9a44e7351d8ff77df6fca90b5f7eb8887fb3b",
-      "size": 4538
+    "tools/installer/test_firmware.py": {
+      "sha256": "ea935501dc5d00ec79698de576ed5d341191eef50421c8cec6bd188b3d07f0cc",
+      "size": 21810
+    },
+    "tools/installer/test_firmware_bundle.py": {
+      "sha256": "32003a989ade48a731edb2c938802013df863e1b6071dc6f651ec93c22ecdd85",
+      "size": 6748
     },
     "tools/installer/test_i18n.py": {
       "sha256": "1e422d64972d99dd5792301dfcbe84a1e4ae2c0333e734b10227309ff5f89e8f",
@@ -3789,8 +4189,8 @@
       "size": 16434
     },
     "tools/installer/test_owner_recovery.py": {
-      "sha256": "0e59da2cef5c09d33ff159a0ae7d750a3426e7c49503fc0ec5ab6564509e6fe1",
-      "size": 25161
+      "sha256": "f41bfd94e4d33b84e24be99b248235bd6a0d105134b818d29b862546786693e3",
+      "size": 24400
     },
     "tools/installer/test_owner_settings.py": {
       "sha256": "29e18fffe70e26b5f7283cbdf2676690054e37c9d189b6c9d369a655a291a83f",
@@ -3801,11 +4201,11 @@
       "size": 15971
     },
     "tools/installer/test_profile_selection.py": {
-      "sha256": "1469045ec49c77ad703b469d0d2d948485724f0812873bfecf48f3fc781b440d",
-      "size": 13283
+      "sha256": "899fc513a264543bb84fca529274a8b0cf31bf8da7b1ba3680da4bf86be29860",
+      "size": 13295
     },
     "tools/installer/test_release_snapshot.py": {
-      "sha256": "5ba5310327013eb685224262e56ed07a8e8f0f339a50ed0937d26ec3a5c0697b",
+      "sha256": "62e39409e85e52b80d75380d9808b0782df71fd106ae02cdd8894fe18154530a",
       "size": 42568
     },
     "tools/installer/test_runtime_paths.py": {
@@ -3813,16 +4213,20 @@
       "size": 1958
     },
     "tools/installer/test_settings_backup.py": {
-      "sha256": "8ee8659d973c480390ce590e28da8aa8619a8e05fcbedc5371327f0f9fdf91e0",
-      "size": 70393
+      "sha256": "2d93e62e243da707f03fb0b4a10e806bd32c2507156dfad738f496c4e2a97615",
+      "size": 74505
     },
     "tools/installer/test_settings_workflow.py": {
-      "sha256": "048d0f11910b888d4a4ad741b9852b972407585ea93276b437e2b616a641760c",
-      "size": 44803
+      "sha256": "d2b2f81aff13043586afa8a76310786724110c8336bd81bb89588c41206b7bd2",
+      "size": 39984
     },
     "tools/installer/test_transport_schema.py": {
       "sha256": "1f0801029457ab64b97d8b4de0311967469d2375c1d5a57348e0a03dac4c8753",
       "size": 5269
+    },
+    "tools/release_guides.py": {
+      "sha256": "092798bb5b00a65cdd7e7e80e56d21140d7592a9cf3bdc54d6fa2ed262a01057",
+      "size": 2353
     },
     "tools/release_version.py": {
       "sha256": "e20077f96e055d9747877d1134f72820efb9f670d049b8c38d2379dff1d1880d",
@@ -3865,24 +4269,20 @@
       "size": 1563
     },
     "tools/test_build_beta_release_assets.py": {
-      "sha256": "3911dedec4b8c504f37ded4233ce3f3bcf6a505c3db1c2737ef13dc62f106992",
-      "size": 28746
+      "sha256": "d48cef04388703401098351f297645deb6f156368fa5b7e1f48edcaeaebd9b9e",
+      "size": 24623
     },
     "tools/test_build_capability_catalog.py": {
-      "sha256": "6ef08bd1c6f7852526fe0251fe63d32ade9af4f4b5ef397b19f34185abbc8b8d",
-      "size": 23313
+      "sha256": "2e5d9ace8163848097324289e08a8152e833c2fd4d7773cfb9f6545c04c562b6",
+      "size": 23315
     },
     "tools/test_build_ci_profiles.py": {
       "sha256": "e005d88d3e3732ae0f78a999e1ff11f02dd282e79be937cad45171d0825cff71",
       "size": 6672
     },
     "tools/test_build_ci_release.py": {
-      "sha256": "e86d6579ac2793c80354114c58d5e8e7160ef0b63912de221d36665d150f57d2",
-      "size": 29498
-    },
-    "tools/test_build_linux_installer.py": {
-      "sha256": "5a35ad1339a5fd7a40a9fdaf9e32341ae231021b0ab7fe5c1c2b37226401be33",
-      "size": 10989
+      "sha256": "bfc90b424d4c606d0a6b8af16babc9806c0bdc6379e7e6f56fe17d45255b881f",
+      "size": 29554
     },
     "tools/test_build_profile_catalog.py": {
       "sha256": "5c3bc2ade0f59a08bfdac2947a44d501ce31b26f2c1afa6664145286d698ae2a",
@@ -3892,21 +4292,17 @@
       "sha256": "ebcc498fa540d790607d3ab457703ff14cd34e849bed64fe2a3ed43710d30ac5",
       "size": 16425
     },
-    "tools/test_build_windows_installer.py": {
-      "sha256": "3f37390cbfd720cb1d8e3f834f3afa3ec94d21dca7d0e448b39c2bc47407946f",
-      "size": 15939
-    },
     "tools/test_ci_authorization.py": {
-      "sha256": "cf7045cc4b129610134c3ee9019de9671250ae78b683a6af7388d6fd4bfe9564",
-      "size": 16368
+      "sha256": "ca215af3b9c14fb8b6946fe7ee540fe100ba409f2d33238ee2c50b61ef6e659d",
+      "size": 16370
     },
     "tools/test_ci_checks.py": {
       "sha256": "61ebce5309a37bc80df622f591a7045ce055b01cb88ce2e2976d8b7c41bb55bf",
       "size": 1924
     },
     "tools/test_ci_parallel_assembly.py": {
-      "sha256": "a627cbd1f07bba590a054bb86fb27827580d0ce7af171b4215823bb26a073f4b",
-      "size": 8719
+      "sha256": "615dd4aa1b968486b50179c90606bc25af95ef40e315850db9b41072c74b036c",
+      "size": 8853
     },
     "tools/test_ci_release_guard_scratch.py": {
       "sha256": "3ab3c0981cc0b4bece704cc24ad9b908e1f7ed0b6f99b281027ad99fa159007b",
@@ -3917,16 +4313,20 @@
       "size": 18153
     },
     "tools/test_configure_firmware.py": {
-      "sha256": "0b85df8087eb67f590c21c2796e062c7989e8bd8ad98f714408b94b1217c7ec4",
-      "size": 49273
+      "sha256": "1bea3ac56cab3c6eba8b5f9fb07fc9053eaf669eb1e36c24a501b2808bb8ccf4",
+      "size": 49858
+    },
+    "tools/test_export_action_domains.py": {
+      "sha256": "9a5fb4c639ba6e9ae6cb17489639cddf6628ff6addb2e031b1e112efc6d0562d",
+      "size": 6705
     },
     "tools/test_firmware_matrix.py": {
       "sha256": "7c1042da0b1ce86126e2f93bc2cb0bb6319956a0ec057d14f11e09f12f577929",
       "size": 12752
     },
     "tools/test_generated_actions.py": {
-      "sha256": "2562a29c54a2adc5df7dc80fd542028cb5f758dc590eca42f757ca35f492f250",
-      "size": 5874
+      "sha256": "60d2172d4de023794eb4121ed5b553936c5400abacb932991bb287db6b73d874",
+      "size": 6377
     },
     "tools/test_install_lufa_dependency.py": {
       "sha256": "abe8c21c116dc5847b105c62b1259d21a2d3d740f72a3433f1e5e89846ed59ed",
@@ -3937,8 +4337,8 @@
       "size": 6871
     },
     "tools/test_keyboard.py": {
-      "sha256": "6fcc560adfa3e31933bdc2d7e3db493600ec7e51825a7187e5c2cb60246339da",
-      "size": 11151
+      "sha256": "1e197b8c9b83d1ef63fee6ba2b46440e9c26f20191b8a72098e55fad3a76d162",
+      "size": 11153
     },
     "tools/test_keyboard_runner.py": {
       "sha256": "927cf42636de5f1bc5463a6368a3bc83bc65bc8ee616f056ed37357cfb0b4d3c",
@@ -3956,9 +4356,13 @@
       "sha256": "bbc735c13172fa73b8a32e1a15857640b26a8faef4b210c6cfdab6ad57803f66",
       "size": 26364
     },
+    "tools/test_release_guides.py": {
+      "sha256": "c321d8e4acc732af1a5d2f16fafc9d2ae62d22016e2000a705366e25a2c46772",
+      "size": 2498
+    },
     "tools/test_release_safety.py": {
-      "sha256": "8721ae49f6c82e9b4f50480c3f9fa60fffabe216a9da6555c88356903e8faee4",
-      "size": 28635
+      "sha256": "7746c2445dfe7e27e1146824e019a5679be5fa90baebd9c20819610504878690",
+      "size": 28626
     },
     "tools/test_release_version.py": {
       "sha256": "1d424901fde11cde94f9339a1939fa1a76f203d2169ca127501f552396ece124",
@@ -3969,12 +4373,12 @@
       "size": 8306
     },
     "web/docs/OS-INDICATOR-PROTOCOL.md": {
-      "sha256": "4ff94f552719126f79cfbda45878142e2084e6fb38f331062fba6a90958ef6d0",
-      "size": 4306
+      "sha256": "c345931cbfc08823e62fb70efd39a9b43226c01e66c1e9e8d335e29bf3c4c758",
+      "size": 3893
     },
     "web/docs/ru/OS-INDICATOR-PROTOCOL.md": {
-      "sha256": "fc0676b358d896962a1eeeab09fa1407703a7af2bb850ad931312a754093553d",
-      "size": 7349
+      "sha256": "fc3048008dbc3c08db0503324a46643f4d1d54eb390a1d4bc12927586555e3db",
+      "size": 6954
     }
   }
 }

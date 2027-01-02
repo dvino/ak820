@@ -2,7 +2,33 @@
 
 # Independent reviews
 
-For 0.7.0-beta.1 the review checked a full Dynamic Macro buffer. When two keys share a usage, the tap finishes only after both are released. [Eight linked C52 cases](../audits/beta0701-20270101/dm_owners.json) passed across both slots and both release orders. See [Status](STATUS.md) for physical validation limits.
+## 0.7.0-beta.2 · 2027-01-02
+
+Independent review covered the Main program, memory use, settings,
+installation and publication. The [program review](../ci/profiles/main/program-review.md)
+identifies the image and policy. The [offline checks](../audits/beta0702-20270102/README.md)
+list the assumptions about peripheral transfers and inherited memory accesses.
+
+| Finding | Correction and check |
+| --- | --- |
+| A Vial macro started by Tap Dance or Combo could overwrite the current physical event. | The firmware saves and restores the 15-byte event frame around nested dispatch. [C52 cases](../qmk-8051-ak820/tests/ak820_generated_gestures/macro_frame_tests.py) cover both sources and cancellation. |
+| An extra report during a Key Override could overwrite the length of the NKRO report. | The length now has a separate byte at `0x0cec`. [Report tests](../qmk-8051-ak820/tests/ak820_generated_actions/report_span_tests.py) check 6KRO and NKRO, both release orders and the cached report. |
+| CPU memory instructions alone cannot establish the transfer ranges of the LED and USB controllers. | The [peripheral check](../audits/beta0702-20270102/peripherals.py) also checks the setup instructions and declared ranges. Actual controller behavior remains untested. |
+| The publication rehearsal changed the input catalog and invalidated its checksums for the next job. | The rehearsal uses a temporary copy. The [catalog tests](../ci/test_beta41_catalog.py) repeat the operation and verify the original files. |
+| The Combo and QMK Settings guides disagreed on Auto Shift. | The linked Main image shifted the eligible output of a successful Combo. The replayed input of a failed Combo bypassed Auto Shift. Both guides now describe this behavior. |
+
+These results do not establish the state of a connected keyboard. See
+[Status](STATUS.md) for test limits.
+
+## Earlier reviews
+
+The following findings apply to their respective images.
+
+On 2027-01-01, review of 0.7.0-beta.1 checked a full Dynamic Macro buffer. When
+two keys share a usage, the tap finishes only after both are released. [Eight
+linked C52 cases](../audits/beta0701-20270101/dm_owners.json) passed across both
+slots and both release orders. See [Status](STATUS.md) for physical validation
+limits.
 
 ## Beta.7 review
 
@@ -19,7 +45,7 @@ calls the eight-byte lighting reset during startup. Both four-byte updates
 share one page transaction. A caller outside the batch could persist only
 one half.
 
-## Beta.6 source review
+## Beta.6 source review, 2026-12-26
 
 Independent reviews covered keyboard events, storage, USB, RGB, compiler
 passes, the installer, package creation, CI and both sets of user guides.

@@ -62,6 +62,20 @@ taps from forming a series.
 clears queued and locked actions. Held actions still end on release, and
 `OSM` and `OSL` work as momentary keys.
 
+Combo and Tap Dance outputs support generated `OSM`, `OSL`, `MO`, `LM`, `TT`,
+Layer Lock, Space Cadet, Grave Escape, Leader start, Combo controls, NKRO
+controls, `PDF` and language commands. Generated OSM and OSL can queue One
+Shot actions. Their holds follow the generated press and release. These are
+gesture outputs; they do not make macro-generated events physical keys or
+allow them to select a Leader macro.
+
+Vial macros can also use paired `EXT_TAP` actions for OSM, OSL, TT, `PDF`, One
+Shot controls, Combo controls, Dynamic Macro controls, Leader start and
+language commands. A paired OSM tap can queue or lock a modifier. Separate
+OSM DOWN and UP actions only hold and release a modifier. Separate OSL DOWN or
+UP actions are unsupported. This support is specific to the AK820 profile and
+does not establish full QMK semantics for other generated actions or sources.
+
 ## Space Cadet
 
 | Key | Hold | Tap |
@@ -82,5 +96,6 @@ runs macro 0 on tap and holds layer 1 on a long press or another key press.
 This AK820 extension shares the Tapping Term with Space Cadet.
 
 A macro that generates an ordinary Mod-Tap or Layer-Tap sends its tap key.
-Macro-generated events do not start a physical tap-hold decision or arm
-One Shot.
+A macro does not start a new physical tap-hold decision. An extended tap
+(`EXT_TAP`) can queue a One Shot modifier or layer. Separate OSM down and
+up commands press and release the modifier without queuing it.

@@ -9,6 +9,7 @@ difference.
 | Task | Guide |
 | --- | --- |
 | Install firmware, keep a backup, recover | [Installation](INSTALL.md) |
+| Save the original firmware or install Main without AK Configurator | [Manual installation](MANUAL.md) |
 | Remap keys, layers, encoder and lighting | [Configuration](CONFIGURATION.md) |
 | Set up shortcuts with two to four keys | [Combos](COMBOS.md) |
 | Use Caps Word, Repeat, Grave Escape and Tri Layer | [Key actions](CONFIGURATION.md) |
