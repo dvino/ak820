@@ -11,6 +11,7 @@ SELECTOR = 'ak820-frozen-order-1'
 ORIGIN = 'ak820-vial-order-search-1'
 IMAGE = 'ajazz_ak820_vial.ihx'
 _KEY = '.build/<generated>/src/default_keyboard.asm'
+_SEND_STRING = 'quantum/send_string/send_string.asm'
 
 
 def require(condition, message):
@@ -18,7 +19,29 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def snapshot(source):
+def _portable_send_string(source, report, toolchain):
+    """Bind the raw file first. Only the in-memory recipe comparison is portable."""
+    records = [row for row in report['input_output_hashes'] if row['path'] == _SEND_STRING]
+    require(len(records) == 1, 'Expected one send_string record')
+    assembly = source.parent.resolve() / 'obj_ajazz_ak820_vial' / _SEND_STRING
+    require(assembly.resolve() == assembly and assembly.is_file(), 'Missing or redirected original assembly')
+    raw = assembly.read_bytes()
+    require(hashlib.sha256(raw).hexdigest() == records[0]['before_sha256'],
+            'Changed original assembly for send_string')
+
+    # SDCC 4.6.0 emits this single source annotation in a body removed by DCE.
+    # Keep every other byte, including the header name, line and C expression.
+    prefix = (str(Path(toolchain).resolve()) + '/').encode('utf-8')
+    require(b'\n' not in prefix and b'\r' not in prefix, 'Invalid SDCC path')
+    line = (b"share/sdcc/include/ctype.h:62: "
+            b"return ((unsigned char)c >= '0' && (unsigned char)c <= '9');\n")
+    marker = b';\t' + prefix + line
+    require(raw.count(marker) == 1 and b'\n' + marker in raw, 'Expected the selected SDCC ctype.h annotation once')
+    portable = raw.replace(marker, b';\t' + line, 1)
+    records[0]['before_sha256'] = hashlib.sha256(portable).hexdigest()
+
+
+def snapshot(source, toolchain):
     """Match all assembly and the semantic JSON content in an arbitrary build directory."""
     from ak820_compact import generated, digest, normalize, read
     generated_path = generated(source)
@@ -28,6 +51,7 @@ def snapshot(source):
             require(key in ('reachability.json', 'outlining.json'), 'Unknown report in short-call input')
             report = read(source / key)
             if key == 'reachability.json':
+                _portable_send_string(source, report, toolchain)
                 report.update(input='obj_ajazz_ak820_vial', output='dce-input')
             value = digest(normalize(report, generated_path))
         key = _KEY if key == generated_path else key
@@ -166,7 +190,7 @@ def check_recipe(recipe):
     require(isinstance(recipe, dict) and recipe.get('seal') == seal(recipe), 'Frozen recipe changed')
 
 
-def freeze(build):
+def freeze(build, toolchain):
     build = Path(build)
     report = json.loads((build/'short-calls.json').read_text())
     require(report.get('selector') == ORIGIN, 'Unexpected origin selector')
@@ -174,26 +198,26 @@ def freeze(build):
     source, baseline = build/'shortcalls-input', build/'shortcalls/baseline.ihx'
     selected, excluded, moves, count = derive(source, baseline, report['placement']['order'])
     require(selected == report['candidates'] and excluded == report['excluded'] and moves == report['placement']['moves'], 'Origin selection or placement differs')
-    recipe = dict(format=SELECTOR, origin_selector=ORIGIN, order=report['placement']['order'], sites=[c['baseline_site'] for c in selected], sources=snapshot(source), baseline_sha256=short.digest(baseline), baseline_occupied_bytes=count, final_sha256=report['final_image_sha256'], final_occupied_bytes=report['final_occupied_bytes'], saved_bytes=report['saved_bytes'])
+    recipe = dict(format=SELECTOR, origin_selector=ORIGIN, order=report['placement']['order'], sites=[c['baseline_site'] for c in selected], sources=snapshot(source, toolchain), baseline_sha256=short.digest(baseline), baseline_occupied_bytes=count, final_sha256=report['final_image_sha256'], final_occupied_bytes=report['final_occupied_bytes'], saved_bytes=report['saved_bytes'])
     recipe['seal'] = seal(recipe)
     return recipe
 
 
-def prepare(source, baseline_image, recipe):
+def prepare(source, baseline_image, recipe, toolchain):
     source, baseline_image = Path(source), Path(baseline_image)
     check_recipe(recipe)
     require(set(recipe) == {'seal','format','origin_selector','order','sites','sources','baseline_sha256','baseline_occupied_bytes','final_sha256','final_occupied_bytes','saved_bytes'} and recipe['format'] == SELECTOR and recipe['origin_selector'] == ORIGIN, 'Invalid recipe')
-    require(snapshot(source) == recipe['sources'] and short.digest(baseline_image) == recipe['baseline_sha256'], 'Frozen input differs')
+    require(snapshot(source, toolchain) == recipe['sources'] and short.digest(baseline_image) == recipe['baseline_sha256'], 'Frozen input differs')
     selected, excluded, moves, count = derive(source, baseline_image, recipe['order'])
     require([c['baseline_site'] for c in selected] == recipe['sites'] and count == recipe['baseline_occupied_bytes'] and recipe['saved_bytes'] == len(selected) and recipe['final_occupied_bytes'] == count-len(selected), 'Frozen selection or totals differ')
     return dict(candidates=selected, excluded=excluded, selector=SELECTOR, placement=dict(order=recipe['order'], moves=moves), baseline_image_sha256=short.digest(baseline_image), baseline_occupied_bytes=count, input_sources_sha256=short.source_snapshot(source))
 
 
-def verify(build, recipe):
+def verify(build, recipe, toolchain):
     build = Path(build)
     report = json.loads((build/'short-calls.json').read_text())
     short.validate_saved(build, build/IMAGE, report)
-    plan = prepare(build/'shortcalls-input', build/'shortcalls/baseline.ihx', recipe)
+    plan = prepare(build/'shortcalls-input', build/'shortcalls/baseline.ihx', recipe, toolchain)
     for key in ('candidates','excluded','placement','baseline_image_sha256','baseline_occupied_bytes','input_sources_sha256'):
         require(report.get(key) == plan[key], 'Saved plan differs: ' + key)
     require(report.get('selector') == SELECTOR and report.get('final_image_sha256') == recipe['final_sha256'] and report.get('final_occupied_bytes') == recipe['final_occupied_bytes'] and report.get('saved_bytes') == recipe['saved_bytes'], 'Saved output differs')

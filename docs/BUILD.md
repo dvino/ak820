@@ -38,6 +38,12 @@ tree; Make shares generated files. The build report records inputs, commands,
 memory use and `hardware_validated: false`. See [Status](STATUS.md) for the
 measured image and evidence limits.
 
+The short-call check verifies the original `send_string.asm` against its
+recorded SHA256 before comparing builds. For that comparison alone it removes
+the selected SDCC directory from one `ctype.h:62` source comment. The
+assembly, raw report and hashes saved with the build stay intact. Replay
+the full build reports at the original checkout and toolchain paths.
+
 To check the completed Main image and its XRAM placement against linked
 listings and reports, set `AK820_BUILD` to its build directory and run from
 the repository root. Choose a new output directory:

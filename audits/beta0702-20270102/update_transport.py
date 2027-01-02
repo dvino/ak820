@@ -16,6 +16,7 @@ from cpu_inputs import IMAGE, SYMBOLS, require, snapshot, sources
 from ak820_ci_authorization import symbols_sha256
 import firmware as fw
 import test_firmware as model
+import loader_stops
 from firmware import pack, sha, transport, host
 
 
@@ -114,6 +115,9 @@ def main():
             "physical_device_commands": 0,
             "hardware_validated": False,
             "limitations": "In-memory HID transport, loader, readback and clock. No physical update or power-loss test.",
+            "loader_transfer": loader_stops.check(
+                transport, model.Clock, beta2[pack.APP_START : pack.APP_END], fw.RESET_PAYLOAD
+            ),
             "cases": {
                 name: exercise(name, source, target, beta2)
                 for name, source in (("native", rom), ("previous", beta1), ("current", beta2))

@@ -113,20 +113,20 @@ test_refused_phase_guard_stops_after_identity_without_erase (test_installer.Tran
 test_wrong_loader_path_is_rejected_before_open (test_installer.TransportTests.test_wrong_loader_path_is_rejected_before_open) ... ok
 test_revalidated_snapshot_compares_all_retained_bytes (test_leader_snapshot_binding.SnapshotBinding.test_revalidated_snapshot_compares_all_retained_bytes) ... ok
 test_changes_during_live_rom_read_stop_before_loader_transition (test_owner_live.OwnerLiveTests.test_changes_during_live_rom_read_stop_before_loader_transition) ... Reading complete OEM ROM and current settings; no firmware writes.
-Personal recovery session: /tmp/tmp57c3rrrp/during-rom-reference/trial-session
+Personal recovery session: /tmp/tmpgjt5x3fc/during-rom-reference/trial-session
 image_and_recovery_validated {'sha256': 'dcb7989757977acbd064e8fa9c597f016d75a9bd2ea2f8eab7f44e86fff8fd66', 'image': 'trial'}
 native_backup_matches_before_transition {}
 Reading complete OEM ROM and current settings; no firmware writes.
-Personal recovery session: /tmp/tmp57c3rrrp/during-rom-session/trial-session
+Personal recovery session: /tmp/tmpgjt5x3fc/during-rom-session/trial-session
 image_and_recovery_validated {'sha256': 'dcb7989757977acbd064e8fa9c597f016d75a9bd2ea2f8eab7f44e86fff8fd66', 'image': 'trial'}
 native_backup_matches_before_transition {}
 Reading complete OEM ROM and current settings; no firmware writes.
-Personal recovery session: /tmp/tmp57c3rrrp/during-rom-release/trial-session
+Personal recovery session: /tmp/tmpgjt5x3fc/during-rom-release/trial-session
 image_and_recovery_validated {'sha256': 'dcb7989757977acbd064e8fa9c597f016d75a9bd2ea2f8eab7f44e86fff8fd66', 'image': 'trial'}
 native_backup_matches_before_transition {}
 ok
 test_install_fake_loader_retains_references_and_rejects_mismatch (test_owner_live.OwnerLiveTests.test_install_fake_loader_retains_references_and_rejects_mismatch) ... Reading complete OEM ROM and current settings; no firmware writes.
-Personal recovery session: /tmp/tmpe723ehab/install-default-trial/trial-session
+Personal recovery session: /tmp/tmpp2xfos53/install-default-trial/trial-session
 image_and_recovery_validated {'sha256': 'dcb7989757977acbd064e8fa9c597f016d75a9bd2ea2f8eab7f44e86fff8fd66', 'image': 'trial'}
 native_backup_matches_before_transition {}
 command_accepted {'command': 1}
@@ -150,7 +150,7 @@ command_accepted {'command': 4}
 loader_checksum_accepted {'note': 'This is not a full-ROM readback or a physical functionality test'}
 restart_sent {'note': 'Application startup and full-ROM readback are still required; loader acceptance is not success'}
 Reading complete OEM ROM and current settings; no firmware writes.
-Personal recovery session: /tmp/tmpe723ehab/install-default-permanent/permanent-session
+Personal recovery session: /tmp/tmpp2xfos53/install-default-permanent/permanent-session
 image_and_recovery_validated {'sha256': '42d0fab89f96652a5a2982264f0f3c9be06c501aa105e6d74a99f287564df345', 'image': 'permanent'}
 native_backup_matches_before_transition {}
 command_accepted {'command': 1}
@@ -174,7 +174,7 @@ command_accepted {'command': 4}
 loader_checksum_accepted {'note': 'This is not a full-ROM readback or a physical functionality test'}
 restart_sent {'note': 'Application startup and full-ROM readback are still required; loader acceptance is not success'}
 Reading complete OEM ROM and current settings; no firmware writes.
-Personal recovery session: /tmp/tmpe723ehab/install-exact-trial/trial-session
+Personal recovery session: /tmp/tmpp2xfos53/install-exact-trial/trial-session
 image_and_recovery_validated {'sha256': 'dcb7989757977acbd064e8fa9c597f016d75a9bd2ea2f8eab7f44e86fff8fd66', 'image': 'trial'}
 native_backup_matches_before_transition {}
 command_accepted {'command': 1}
@@ -198,7 +198,7 @@ command_accepted {'command': 4}
 loader_checksum_accepted {'note': 'This is not a full-ROM readback or a physical functionality test'}
 restart_sent {'note': 'Application startup and full-ROM readback are still required; loader acceptance is not success'}
 Reading complete OEM ROM and current settings; no firmware writes.
-Personal recovery session: /tmp/tmpe723ehab/install-exact-permanent/permanent-session
+Personal recovery session: /tmp/tmpp2xfos53/install-exact-permanent/permanent-session
 image_and_recovery_validated {'sha256': '42d0fab89f96652a5a2982264f0f3c9be06c501aa105e6d74a99f287564df345', 'image': 'permanent'}
 native_backup_matches_before_transition {}
 command_accepted {'command': 1}
@@ -222,19 +222,19 @@ command_accepted {'command': 4}
 loader_checksum_accepted {'note': 'This is not a full-ROM readback or a physical functionality test'}
 restart_sent {'note': 'Application startup and full-ROM readback are still required; loader acceptance is not success'}
 Reading complete OEM ROM and current settings; no firmware writes.
-Personal recovery session: /tmp/tmpe723ehab/install-swapped_after_read-trial/trial-session
+Personal recovery session: /tmp/tmpp2xfos53/install-swapped_after_read-trial/trial-session
 Reading complete OEM ROM and current settings; no firmware writes.
-Personal recovery session: /tmp/tmpe723ehab/install-swapped_after_read-permanent/permanent-session
+Personal recovery session: /tmp/tmpp2xfos53/install-swapped_after_read-permanent/permanent-session
 Reading complete OEM ROM and current settings; no firmware writes.
 Reading complete OEM ROM and current settings; no firmware writes.
 Reading complete OEM ROM and current settings; no firmware writes.
-Personal recovery session: /tmp/tmpe723ehab/install-midflight_recovery-trial/trial-session
+Personal recovery session: /tmp/tmpp2xfos53/install-midflight_recovery-trial/trial-session
 image_and_recovery_validated {'sha256': 'dcb7989757977acbd064e8fa9c597f016d75a9bd2ea2f8eab7f44e86fff8fd66', 'image': 'trial'}
 native_backup_matches_before_transition {}
 command_accepted {'command': 1}
 loader_identity_verified_before_erase {}
 Reading complete OEM ROM and current settings; no firmware writes.
-Personal recovery session: /tmp/tmpe723ehab/install-midflight_recovery-permanent/permanent-session
+Personal recovery session: /tmp/tmpp2xfos53/install-midflight_recovery-permanent/permanent-session
 image_and_recovery_validated {'sha256': '42d0fab89f96652a5a2982264f0f3c9be06c501aa105e6d74a99f287564df345', 'image': 'permanent'}
 native_backup_matches_before_transition {}
 command_accepted {'command': 1}
@@ -251,7 +251,7 @@ test_rc6_validated_reopen_cannot_approve_different_retained_image (test_owner_li
 test_reference_change_after_loader_identity_stops_before_erase (test_owner_live.OwnerLiveTests.test_reference_change_after_loader_identity_stops_before_erase) ... 
 STOPPED: OEM references do not match the exact operation backup
 Reading complete OEM ROM and current settings; no firmware writes.
-Personal recovery session: /tmp/tmp0jho0tq_/reference-before-erase/trial-session
+Personal recovery session: /tmp/tmp4ui027jb/reference-before-erase/trial-session
 image_and_recovery_validated {'sha256': 'dcb7989757977acbd064e8fa9c597f016d75a9bd2ea2f8eab7f44e86fff8fd66', 'image': 'trial'}
 native_backup_matches_before_transition {}
 command_accepted {'command': 1}
@@ -271,7 +271,7 @@ STOPPED: stop before device capture
 STOPPED: stop before device capture
 
 STOPPED: Verification session changed after validation
-Personal recovery source: /tmp/tmpkvvi0kxl/typing-source
+Personal recovery source: /tmp/tmpx7c3kyht/typing-source
 image_and_recovery_validated {'sha256': '4ef41ba7537d6d95ea211c15d2641b7b2cf7cd597a5c51fc86a2544f62e2f1aa', 'image': 'restore'}
 command_accepted {'command': 1}
 loader_identity_verified_before_erase {}
@@ -297,7 +297,7 @@ ok
 test_late_recovery_session_substitution_blocks_success (test_owner_recovery.OwnerRecoveryTests.test_late_recovery_session_substitution_blocks_success) ... ok
 test_oem_present_is_unverified_no_write_outcome (test_owner_recovery.OwnerRecoveryTests.test_oem_present_is_unverified_no_write_outcome) ... ok
 test_real_cli_reports_oem_present_as_unverified (test_owner_recovery.OwnerRecoveryTests.test_real_cli_reports_oem_present_as_unverified) ... ok
-test_recovery_postflash_verifies_retained_original (test_owner_recovery.OwnerRecoveryTests.test_recovery_postflash_verifies_retained_original) ... Personal recovery source: /tmp/tmpll95l8gi/complete-source
+test_recovery_postflash_verifies_retained_original (test_owner_recovery.OwnerRecoveryTests.test_recovery_postflash_verifies_retained_original) ... Personal recovery source: /tmp/tmpnmsosodh/complete-source
 image_and_recovery_validated {'sha256': '4ef41ba7537d6d95ea211c15d2641b7b2cf7cd597a5c51fc86a2544f62e2f1aa', 'image': 'restore'}
 command_accepted {'command': 1}
 loader_identity_verified_before_erase {}
@@ -322,7 +322,7 @@ restart_sent {'note': 'Application startup and full-ROM readback are still requi
 ok
 test_recovery_real_transport_variants_and_session_swap (test_owner_recovery.OwnerRecoveryTests.test_recovery_real_transport_variants_and_session_swap) ... 
 OEM restored: all 65536 bytes match the personal backup; typing check passed.
-Personal recovery source: /tmp/tmpw2qtze0x/factory-default-source
+Personal recovery source: /tmp/tmpi9wgufvi/factory-default-source
 image_and_recovery_validated {'sha256': '4ef41ba7537d6d95ea211c15d2641b7b2cf7cd597a5c51fc86a2544f62e2f1aa', 'image': 'restore'}
 command_accepted {'command': 1}
 loader_identity_verified_before_erase {}
@@ -344,7 +344,7 @@ transferred {'bytes': 49216}
 command_accepted {'command': 4}
 loader_checksum_accepted {'note': 'This is not a full-ROM readback or a physical functionality test'}
 restart_sent {'note': 'Application startup and full-ROM readback are still required; loader acceptance is not success'}
-Personal recovery source: /tmp/tmpw2qtze0x/factory-exact-source
+Personal recovery source: /tmp/tmpi9wgufvi/factory-exact-source
 image_and_recovery_validated {'sha256': '4ef41ba7537d6d95ea211c15d2641b7b2cf7cd597a5c51fc86a2544f62e2f1aa', 'image': 'restore'}
 command_accepted {'command': 1}
 loader_identity_verified_before_erase {}
@@ -366,20 +366,20 @@ transferred {'bytes': 49216}
 command_accepted {'command': 4}
 loader_checksum_accepted {'note': 'This is not a full-ROM readback or a physical functionality test'}
 restart_sent {'note': 'Application startup and full-ROM readback are still required; loader acceptance is not success'}
-Personal recovery source: /tmp/tmpw2qtze0x/factory-reference_swap-source
-Personal recovery source: /tmp/tmpw2qtze0x/factory-reference_erase_swap-source
+Personal recovery source: /tmp/tmpi9wgufvi/factory-reference_swap-source
+Personal recovery source: /tmp/tmpi9wgufvi/factory-reference_erase_swap-source
 image_and_recovery_validated {'sha256': '4ef41ba7537d6d95ea211c15d2641b7b2cf7cd597a5c51fc86a2544f62e2f1aa', 'image': 'restore'}
 command_accepted {'command': 1}
 loader_identity_verified_before_erase {}
-Personal recovery source: /tmp/tmpw2qtze0x/factory-source_swap-source
+Personal recovery source: /tmp/tmpi9wgufvi/factory-source_swap-source
 image_and_recovery_validated {'sha256': '4ef41ba7537d6d95ea211c15d2641b7b2cf7cd597a5c51fc86a2544f62e2f1aa', 'image': 'restore'}
 command_accepted {'command': 1}
 loader_identity_verified_before_erase {}
-Personal recovery source: /tmp/tmpw2qtze0x/factory-destination_swap-source
+Personal recovery source: /tmp/tmpi9wgufvi/factory-destination_swap-source
 image_and_recovery_validated {'sha256': '4ef41ba7537d6d95ea211c15d2641b7b2cf7cd597a5c51fc86a2544f62e2f1aa', 'image': 'restore'}
 command_accepted {'command': 1}
 loader_identity_verified_before_erase {}
-Personal recovery source: /tmp/tmpw2qtze0x/patched-default-source
+Personal recovery source: /tmp/tmpi9wgufvi/patched-default-source
 image_and_recovery_validated {'sha256': '6e1f4b0da80c2d9668ce8adec6b77b7a18f79c4dc6393dacb2762f90a2aac65b', 'image': 'restore'}
 command_accepted {'command': 1}
 loader_identity_verified_before_erase {}
@@ -401,7 +401,7 @@ transferred {'bytes': 49216}
 command_accepted {'command': 4}
 loader_checksum_accepted {'note': 'This is not a full-ROM readback or a physical functionality test'}
 restart_sent {'note': 'Application startup and full-ROM readback are still required; loader acceptance is not success'}
-Personal recovery source: /tmp/tmpw2qtze0x/patched-exact-source
+Personal recovery source: /tmp/tmpi9wgufvi/patched-exact-source
 image_and_recovery_validated {'sha256': '6e1f4b0da80c2d9668ce8adec6b77b7a18f79c4dc6393dacb2762f90a2aac65b', 'image': 'restore'}
 command_accepted {'command': 1}
 loader_identity_verified_before_erase {}
@@ -423,16 +423,16 @@ transferred {'bytes': 49216}
 command_accepted {'command': 4}
 loader_checksum_accepted {'note': 'This is not a full-ROM readback or a physical functionality test'}
 restart_sent {'note': 'Application startup and full-ROM readback are still required; loader acceptance is not success'}
-Personal recovery source: /tmp/tmpw2qtze0x/patched-reference_swap-source
-Personal recovery source: /tmp/tmpw2qtze0x/patched-reference_erase_swap-source
+Personal recovery source: /tmp/tmpi9wgufvi/patched-reference_swap-source
+Personal recovery source: /tmp/tmpi9wgufvi/patched-reference_erase_swap-source
 image_and_recovery_validated {'sha256': '6e1f4b0da80c2d9668ce8adec6b77b7a18f79c4dc6393dacb2762f90a2aac65b', 'image': 'restore'}
 command_accepted {'command': 1}
 loader_identity_verified_before_erase {}
-Personal recovery source: /tmp/tmpw2qtze0x/patched-source_swap-source
+Personal recovery source: /tmp/tmpi9wgufvi/patched-source_swap-source
 image_and_recovery_validated {'sha256': '6e1f4b0da80c2d9668ce8adec6b77b7a18f79c4dc6393dacb2762f90a2aac65b', 'image': 'restore'}
 command_accepted {'command': 1}
 loader_identity_verified_before_erase {}
-Personal recovery source: /tmp/tmpw2qtze0x/patched-destination_swap-source
+Personal recovery source: /tmp/tmpi9wgufvi/patched-destination_swap-source
 image_and_recovery_validated {'sha256': '6e1f4b0da80c2d9668ce8adec6b77b7a18f79c4dc6393dacb2762f90a2aac65b', 'image': 'restore'}
 command_accepted {'command': 1}
 loader_identity_verified_before_erase {}
@@ -477,11 +477,11 @@ test_catalog_changed_after_read_uses_original_and_recheck_fails (test_release_sn
 test_cli_real_release_recheck_after_diagnostic_late_swap (test_release_snapshot.SnapshotTests.test_cli_real_release_recheck_after_diagnostic_late_swap) ... ok
 test_install_packing_uses_snapshot_during_replacement_then_guard_recheck (test_release_snapshot.SnapshotTests.test_install_packing_uses_snapshot_during_replacement_then_guard_recheck) ... Release files and independent approval match their checksums. Your device backup is made during preparation.
 Verification was entirely offline; hidapi was not loaded and USB was not opened.
-Personal recovery session: /tmp/tmp5axksewa
+Personal recovery session: /tmp/tmpgbhz5pmy
 
 PERMANENT: typing and complete CODE readback passed. Entropy/Vial checks can now begin.
 Persistence after power loss was not tested by this run.
-Personal recovery session: /tmp/tmp5axksewa
+Personal recovery session: /tmp/tmpgbhz5pmy
 Offline session prepared. USB was not opened; no firmware was written.
 Offline session prepared. USB was not opened; no firmware was written.
 Offline session prepared. USB was not opened; no firmware was written.
@@ -490,26 +490,26 @@ Offline session prepared. USB was not opened; no firmware was written.
 STOPPED: OEM references do not match the exact operation backup
 
 STOPPED: OEM references do not match the exact operation backup
-Personal recovery session: /tmp/tmpuzcwj575/trial-good/trial-session
-Personal recovery session: /tmp/tmpuzcwj575/permanent-good/permanent-session
-Personal recovery session: /tmp/tmpuzcwj575/trial-bad/trial-session
-Personal recovery session: /tmp/tmpuzcwj575/trial-filled_code/trial-session
-Personal recovery session: /tmp/tmpuzcwj575/trial-entry_stub/trial-session
-Personal recovery session: /tmp/tmpuzcwj575/trial-restore_after_read/trial-session
-Personal recovery session: /tmp/tmpuzcwj575/permanent-filled_code/permanent-session
-Personal recovery session: /tmp/tmpuzcwj575/permanent-entry_stub/permanent-session
-Personal recovery session: /tmp/tmpuzcwj575/permanent-restore_after_read/permanent-session
-Personal recovery session: /tmp/tmpuzcwj575/trial-real-transport/trial-session
+Personal recovery session: /tmp/tmpo_kfjb8e/trial-good/trial-session
+Personal recovery session: /tmp/tmpo_kfjb8e/permanent-good/permanent-session
+Personal recovery session: /tmp/tmpo_kfjb8e/trial-bad/trial-session
+Personal recovery session: /tmp/tmpo_kfjb8e/trial-filled_code/trial-session
+Personal recovery session: /tmp/tmpo_kfjb8e/trial-entry_stub/trial-session
+Personal recovery session: /tmp/tmpo_kfjb8e/trial-restore_after_read/trial-session
+Personal recovery session: /tmp/tmpo_kfjb8e/permanent-filled_code/permanent-session
+Personal recovery session: /tmp/tmpo_kfjb8e/permanent-entry_stub/permanent-session
+Personal recovery session: /tmp/tmpo_kfjb8e/permanent-restore_after_read/permanent-session
+Personal recovery session: /tmp/tmpo_kfjb8e/trial-real-transport/trial-session
 image_and_recovery_validated {'sha256': 'dcb7989757977acbd064e8fa9c597f016d75a9bd2ea2f8eab7f44e86fff8fd66', 'image': 'trial'}
 native_backup_matches_before_transition {}
 command_accepted {'command': 1}
 loader_identity_verified_before_erase {}
-Personal recovery session: /tmp/tmpuzcwj575/permanent-real-transport/permanent-session
+Personal recovery session: /tmp/tmpo_kfjb8e/permanent-real-transport/permanent-session
 image_and_recovery_validated {'sha256': '42d0fab89f96652a5a2982264f0f3c9be06c501aa105e6d74a99f287564df345', 'image': 'permanent'}
 native_backup_matches_before_transition {}
 command_accepted {'command': 1}
 loader_identity_verified_before_erase {}
-Personal recovery session: /tmp/tmpuzcwj575/trial-program-False/trial-session
+Personal recovery session: /tmp/tmpo_kfjb8e/trial-program-False/trial-session
 image_and_recovery_validated {'sha256': 'dcb7989757977acbd064e8fa9c597f016d75a9bd2ea2f8eab7f44e86fff8fd66', 'image': 'trial'}
 native_backup_matches_before_transition {}
 command_accepted {'command': 1}
@@ -532,12 +532,12 @@ transferred {'bytes': 49216}
 command_accepted {'command': 4}
 loader_checksum_accepted {'note': 'This is not a full-ROM readback or a physical functionality test'}
 restart_sent {'note': 'Application startup and full-ROM readback are still required; loader acceptance is not success'}
-Personal recovery session: /tmp/tmpuzcwj575/trial-program-True/trial-session
+Personal recovery session: /tmp/tmpo_kfjb8e/trial-program-True/trial-session
 image_and_recovery_validated {'sha256': 'dcb7989757977acbd064e8fa9c597f016d75a9bd2ea2f8eab7f44e86fff8fd66', 'image': 'trial'}
 native_backup_matches_before_transition {}
 command_accepted {'command': 1}
 loader_identity_verified_before_erase {}
-Personal recovery session: /tmp/tmpuzcwj575/permanent-program-False/permanent-session
+Personal recovery session: /tmp/tmpo_kfjb8e/permanent-program-False/permanent-session
 image_and_recovery_validated {'sha256': '42d0fab89f96652a5a2982264f0f3c9be06c501aa105e6d74a99f287564df345', 'image': 'permanent'}
 native_backup_matches_before_transition {}
 command_accepted {'command': 1}
@@ -560,7 +560,7 @@ transferred {'bytes': 49216}
 command_accepted {'command': 4}
 loader_checksum_accepted {'note': 'This is not a full-ROM readback or a physical functionality test'}
 restart_sent {'note': 'Application startup and full-ROM readback are still required; loader acceptance is not success'}
-Personal recovery session: /tmp/tmpuzcwj575/permanent-program-True/permanent-session
+Personal recovery session: /tmp/tmpo_kfjb8e/permanent-program-True/permanent-session
 image_and_recovery_validated {'sha256': '42d0fab89f96652a5a2982264f0f3c9be06c501aa105e6d74a99f287564df345', 'image': 'permanent'}
 native_backup_matches_before_transition {}
 command_accepted {'command': 1}
@@ -670,6 +670,6 @@ test_schema4_readback_checks_the_running_record_against_the_current_image (test_
 test_schema4_readback_uses_explicit_expected_schema (test_transport_schema.TransportSchemaTests.test_schema4_readback_uses_explicit_expected_schema) ... ok
 
 ----------------------------------------------------------------------
-Ran 268 tests in 295.426s
+Ran 268 tests in 290.625s
 
 OK

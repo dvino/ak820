@@ -59,6 +59,15 @@
   "current_code": "796167e876d67ac3a0f378210977e737548b101b39c905fba023bf669c2de91b",
   "hardware_validated": false,
   "limitations": "In-memory HID transport, loader, readback and clock. No physical update or power-loss test.",
+  "loader_transfer": {
+    "further_transfers": 0,
+    "stops": {
+      "guard": 3,
+      "reply": 52,
+      "send": 1608
+    },
+    "successful_controls": 1
+  },
   "physical_device_commands": 0,
   "previous": "812c84353b2756f1739bf905368555fb204f5fa1821d396c11d1138e93cef82b",
   "previous_code": "653a3e11c7df702fe675c20e0b6f3240b8e215ceb5851f3fd543b6d719164f26",
@@ -66,7 +75,8 @@
     "AK820.cmd": "6cfdd309cf29674baa9bd5b8101da5da67e3a5137d27ad4f47409321c356d82c",
     "AK820.sh": "ad4c1afa952bb561106e4b12b6306c8bbd9f8b2023de378d23ee8852b9e916f0",
     "audits/beta0702-20270102/cpu_inputs.py": "a5166f20802c1a4a3dcffd52a8ffee21fc7d4b134089051c14d6f85e1eac74ca",
-    "audits/beta0702-20270102/update_transport.py": "fea179ced854cfcee9169420f9b860dadc6a42509cf46b85f0a4a7eb319b7c97",
+    "audits/beta0702-20270102/loader_stops.py": "5719f7c094408d6f5605cc0739c5ccfd74ab643d3561925ed3a530c367e875fd",
+    "audits/beta0702-20270102/update_transport.py": "f305f5da5203c63c0ea72ba0025cf9d39ce060da901363cd37a4dbbbc084632a",
     "qmk-8051-ak820/tests/ak820_emitted/run.py": "6ee73ec68635a612cf7b304d9a1441f673ea0ff213df2c96d515f30e6b40deb1",
     "qmk-8051-ak820/tests/ak820_iap/run.py": "07885cc7158bb54c1b1dee343dc22c97360bb472337b777c784b0458eadf6d33",
     "qmk-8051-ak820/util/ak820_ci_authorization.py": "ca020a89f46738aaadf9f5780ea94d915a78504fb2eda4ac55686e09ec99416a",
@@ -88,7 +98,7 @@
     "tools/installer/i18n.py": "57b2775d2d9345e47cd8d2d2f54ee3dd50265d6d5bcd0a599e942e18ee8c5d4a",
     "tools/installer/profile-catalog.json": "38c027f128a383af5647509a4505c7833a0bfbb6ebf6fee22cb2b6a5f10147de",
     "tools/installer/requirements.txt": "6e78c6c5a61dbebf36f570a14685c795efcdb3d8bb6b6118b6aa78dd0aca54d4",
-    "tools/installer/settings-catalog.json": "fa7df6987eb803b123844cafb05e90ce9ce3ea03ed6a84dc5d50f60049617763",
+    "tools/installer/settings-catalog.json": "61c0cf9df5ddd184bffa4d85fa78bafb83900ca67bb26a2146fe60cae8581e89",
     "tools/installer/settings_backup.py": "48603ba156749883691e2b2326dcf27c39e4694472a2148dd55cc7f8b34746b3",
     "tools/installer/settings_workflow.py": "3696f94d1b7b07241227847a14b271695884babd2e9daa5a105f70f7ced31f8e",
     "tools/installer/test_firmware.py": "ea935501dc5d00ec79698de576ed5d341191eef50421c8cec6bd188b3d07f0cc",

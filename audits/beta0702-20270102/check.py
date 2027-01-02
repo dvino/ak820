@@ -71,7 +71,7 @@ def qualify(build, toolchain):
         "Wrong main build identity",
     )
     recipe = read(UTIL / "ak820_frozen_order.json")
-    require(frozen.verify(build, recipe) and recipe["saved_bytes"] == 909, "Short-transfer plan differs")
+    require(frozen.verify(build, recipe, toolchain) and recipe["saved_bytes"] == 909, "Short-transfer plan differs")
     return fields, report
 
 

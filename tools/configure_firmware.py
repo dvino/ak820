@@ -799,7 +799,7 @@ def _replay_pass30(report, build, toolchain):
                 # verify() binds the baseline IHX, MAP, NOI and all baseline
                 # *.rst listings via the authenticated short-calls.json.
                 saved(build / 'short-calls.json')
-                ak820_frozen_order.verify(build, recipe)
+                ak820_frozen_order.verify(build, recipe, toolchain)
                 ak820_main_asm.verify(build / ak820_frozen_order.IMAGE)
                 summaries['main_layout'] = report['main_layout']
         # The replayed stages must be adjacent, without an unrecorded rewrite.

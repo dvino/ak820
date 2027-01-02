@@ -5,20 +5,20 @@
   "physical_device_commands": 0,
   "preflight_matrix": {
     "path": "audits/beta0702-policy-20270102/transition-preflight.json",
-    "sha256": "29d05a05b8cb806d365f04fbbbac1cd6e7c1dc635c2d19cd3943d5a171d16b6b",
+    "sha256": "d001ef9cb2df500ec62cce1e030ff969ed9b3145236a92a014ab929ce58dbc59",
     "size": 2957
   },
   "scope": "Current exact images to current only; offline plans, no physical restore proof.",
   "settings_catalog": {
     "path": "audits/beta0702-policy-20270102/settings-catalog-draft.json",
-    "sha256": "fa7df6987eb803b123844cafb05e90ce9ce3ea03ed6a84dc5d50f60049617763",
+    "sha256": "61c0cf9df5ddd184bffa4d85fa78bafb83900ca67bb26a2146fe60cae8581e89",
     "size": 300804
   },
   "source_images": [
     "e81bac8484072147357e74580e96d12677b969545d7707f47c9a86106441e661"
   ],
   "source_manifests": {
-    "e81bac8484072147357e74580e96d12677b969545d7707f47c9a86106441e661": "a32726677e1918c392a37edc9d135323cac13a9bbce8de94a933169c623f22fd"
+    "e81bac8484072147357e74580e96d12677b969545d7707f47c9a86106441e661": "cce090654cbf216cdcf75a16a8824638a62628bf00e8bdc3e4e4138bcb3b0c0f"
   },
   "target": {
     "code_sha256": "796167e876d67ac3a0f378210977e737548b101b39c905fba023bf669c2de91b",
@@ -60,7 +60,7 @@
       ],
       "exit_code": 0,
       "log_path": "audits/beta0702-settings-final-20270102/settings-tests.log",
-      "log_sha256": "04f6c20fdac06a11632d1887f1050ff07682232ed6bf5e01f6b554f290f3b652",
+      "log_sha256": "0ff7fc96889291e406e37e9cc5ae54f4cb33decad174fdb7a6645e85e425c133",
       "offline_only": true,
       "physical_device_commands": 0,
       "source_files": {
@@ -251,7 +251,7 @@
         "qmk-8051-ak820/tests/ak820_package/test_entropy_schema.py": "91367c5cc9af5ec100a2c0a2ce66b8559b484cf7867fb4be4e58e094f7eb5d55",
         "qmk-8051-ak820/tests/ak820_package/test_flash_guards.py": "0d9c9e4b82658be3cb932b7c90f4f764c3c3a54b0b3123d9dc81d839541d0bcb",
         "qmk-8051-ak820/tests/ak820_package/test_legacy_trial_migration.py": "41b8bc6198eb5b6e7eba8da815ec88a79c28bdef9aef84dd4711a9aeeceb70e5",
-        "qmk-8051-ak820/tests/ak820_package/test_main_replay.py": "2d379663a03ea60c3ec305bfe4feefeea0b9cefcef8e09d8a9a15a3e99cc3985",
+        "qmk-8051-ak820/tests/ak820_package/test_main_replay.py": "e962d7885ee12d261699a0f4ab2b91c43ccc508cc52e8b9b071ab7f98672d842",
         "qmk-8051-ak820/tests/ak820_package/test_native_import.py": "2eaa1fb15f46236f23c31c47d604dc5e512ad4b9d78d09a10925fb7d05f2a1d3",
         "qmk-8051-ak820/tests/ak820_package/test_preparation.py": "37e23636f716d0cd6f8dff719a729f7684f6997712a79d84f255644825bd0b0f",
         "qmk-8051-ak820/tests/ak820_package/test_release_variants.py": "a8d5945ee0c9df99f559415c7e7f8f91fdca28c67f3b801f9de33c1ff1e1d21e",
@@ -376,7 +376,7 @@
         "qmk-8051-ak820/util/ak820_default_keymap.py": "209813306d2caa84e67c799b8856a56773d1f33751543a1eccce2f7961071dd6",
         "qmk-8051-ak820/util/ak820_diagnose.py": "88fd6ca8badc34e4c816f401e9971b043ea6a9554c03f9e76469fb13615bd48d",
         "qmk-8051-ak820/util/ak820_extension_settings.py": "d7931e808f39aa0c182b98a95ccc6d314c69d2f2299add7fb4d468c290325230",
-        "qmk-8051-ak820/util/ak820_frozen_order.py": "d95a72c74078f904e847e5fbb958fbe9b05f480aa16b4e60c3a3c31a93e969a7",
+        "qmk-8051-ak820/util/ak820_frozen_order.py": "59c15903001fc1a7cf9fb51f1dabed1fbbebab3aa1ed38aaa20627474beaff51",
         "qmk-8051-ak820/util/ak820_leader_marker.py": "9029e6c1ef1bffd456955cd22199eb79fd8f273c7030cb843e5b9cf41499affc",
         "qmk-8051-ak820/util/ak820_linked_inventory.py": "b2cd080da7dcce101105c9a3ed1e22aa35fab63b26d6d0d1628428f61dd189b1",
         "qmk-8051-ak820/util/ak820_main_asm.py": "4a5a9757938a4d187cba66ec8210b7bb3d131c5619603a7ee61e64003b92387a",
@@ -395,7 +395,7 @@
         "qmk-8051-ak820/util/ak820_tailshare_xmod.py": "0fef291d76f3c7cdeabee0e2f17b23339b74ffebd5d768d563fe1127f9542217",
         "qmk-8051-ak820/util/ak820_tool.py": "22e0e383e1084e870328c52cef5e9abdd912685a49ebbb349cc499bb0037a029",
         "qmk-8051-ak820/util/ak820_vial_actions.inc": "05fcfe58a7df6b0a786131e86bc18bbc72b5d6357c7c7d5bdf2aef9704e1513c",
-        "qmk-8051-ak820/util/build_ak820.py": "4cc3465ebc2a9997f0cdc1170196069d49f35ff352c0dfd3f933742e5cc29c13",
+        "qmk-8051-ak820/util/build_ak820.py": "814a311318cba86c5abcadde22b0850b770dd6a94eec579d3f6b0c014c1791a5",
         "qmk-8051-ak820/util/build_id.py": "a3021bb24f35448afe4b8a61cf5cb1dc1fb5907555ea23665165de16e7c1cd93",
         "qmk-8051-ak820/util/check_ak820_bundle.py": "5f2738fc6443fef5006cae58242f8341bca93b222de66b709db3356103e5027d",
         "qmk-8051-ak820/util/check_ak820_release.py": "24541b8ccedc1bd8ed069329ae087ad21cceb0a1e3046244291fa3c75f12edad",
@@ -503,7 +503,7 @@
         "tools/check_docs.py": "796d715181a5af7a61e8e49d6877dafe34c96448de775c60ee05ef9b6901cf93",
         "tools/ci_checks.py": "d089800de5d19aaccb5e547c7c9ef7fea336c7da68581e5e93e274314b9fbbd6",
         "tools/ci_parallel_assembly.py": "597f75efea519416ab0dd841f81162850a6e016df7039e95019f0bb050445f0b",
-        "tools/configure_firmware.py": "d10c6dadac49759787074ba53b64081f0270b6658a750ffe184c383bcb1cc649",
+        "tools/configure_firmware.py": "ed20268c3974f02b5ba26cb8eb43737b65631e9d2bca05b10b627ffdf05f935a",
         "tools/export_action_domains.py": "7cdd603d54daab01a6ff2b7200b5b6f022e2e25d870f32b7c3fc86f397abb3bf",
         "tools/firmware_matrix.py": "6ed2c572707046b13aabba8cbaaba3992baff9a744066931e76ac59de54bee51",
         "tools/fixtures/sdcc_compile_probe.c": "3c40d32d37af567903f77830d5fbeeffcfd5f5f993ba25a4cc708b578a612769",
@@ -518,7 +518,7 @@
         "tools/installer/i18n.py": "57b2775d2d9345e47cd8d2d2f54ee3dd50265d6d5bcd0a599e942e18ee8c5d4a",
         "tools/installer/profile-catalog.json": "38c027f128a383af5647509a4505c7833a0bfbb6ebf6fee22cb2b6a5f10147de",
         "tools/installer/requirements.txt": "6e78c6c5a61dbebf36f570a14685c795efcdb3d8bb6b6118b6aa78dd0aca54d4",
-        "tools/installer/settings-catalog.json": "fa7df6987eb803b123844cafb05e90ce9ce3ea03ed6a84dc5d50f60049617763",
+        "tools/installer/settings-catalog.json": "61c0cf9df5ddd184bffa4d85fa78bafb83900ca67bb26a2146fe60cae8581e89",
         "tools/installer/settings_backup.py": "48603ba156749883691e2b2326dcf27c39e4694472a2148dd55cc7f8b34746b3",
         "tools/installer/settings_workflow.py": "3696f94d1b7b07241227847a14b271695884babd2e9daa5a105f70f7ced31f8e",
         "tools/installer/test_catalog_settings.py": "ccd9ab892a23e9336e48ed81be20b87e6d31dac51b371ae74195e3594d455dca",

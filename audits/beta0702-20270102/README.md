@@ -92,6 +92,12 @@ to check the approved ZIP as well.
   wrote 799 blocks of 64 bytes and matched the full expected ROM on
   readback. The model denies access to a saved OEM session during the
   write. The settings report is removed before the update.
+- [Loader stops](loader_stops.py) checks the order of the five commands
+  and 799 data blocks. It simulates a short write and an I/O error at
+  each of the 804 sends, 52 failures in four replies and three stops
+  at the confirmation or guard checks. In all 1,663 cases the host
+  closed the handle without another transfer. This does not show that
+  a board can restart after an interrupted erase or write.
 - [Timing](timing.json) records C52 machine cycles for both builds.
   Of 1,377 cases, 330 took fewer cycles and 1,047 took the same number.
   All 24 additional Vial reads took fewer cycles. The 303 compared RGB
@@ -154,6 +160,8 @@ and interrupt checks have no unresolved roots.
 В модели C52 из 1 377 сценариев по сравнению с beta.1 ускорились 330,
 в остальных время не изменилось. Совпали все 303 кадра подсветки.
 В модели загрузчика проверены установка с OEM, обновление с beta.1
-и повторная установка beta.2 без сохранённой копии OEM. Проверок на
-физической клавиатуре не было. См. [сведения о выпуске](../../docs/ru/STATUS.md)
+и повторная установка beta.2 без сохранённой копии OEM. В 1 663 сценариях
+сбоя или отмены программа закрыла соединение без дальнейших передач.
+Возможность запуска после прерванной записи на устройстве не проверялась.
+Проверок на физической клавиатуре не было. См. [сведения о выпуске](../../docs/ru/STATUS.md)
 и [руководство по установке](../../docs/ru/INSTALL.md).

@@ -436,7 +436,7 @@ def main():
             work = build/'shortcalls'
             work.mkdir()
             diagnostic_link(short_input, work/'baseline.ihx', 'shortcalls-baseline', False)
-            short_plan = frozen_order.prepare(short_input, work/'baseline.ihx', recipe)
+            short_plan = frozen_order.prepare(short_input, work/'baseline.ihx', recipe, toolchain)
         else:
             short_plan = shortcalls.prepare(short_input, build/'shortcalls', diagnostic_link)
         shortcalls.write_tree(short_input, dce, short_plan['candidates'])
@@ -479,7 +479,7 @@ def main():
         short_result = shortcalls.finish(short_input,dce,build/'shortcalls/baseline.ihx',
             ihx,short_plan,build/'short-calls.json')
     if main_layout and short_result is not None:
-        frozen_order.verify(build, recipe)
+        frozen_order.verify(build, recipe, toolchain)
         ak820_main_asm.verify(ihx)
     if parameter_result is not None:
         spill_stack = build/'parameter-spills-stack.json'
