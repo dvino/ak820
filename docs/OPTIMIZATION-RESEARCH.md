@@ -37,6 +37,12 @@ contiguous bytes free and the low window has 27. XRAM usage stayed at
 2,943 bytes and the stack bound at 164 of 176 bytes. These results cover
 the host and the C52 model. The release build is unchanged.
 
+[Sharing helpers and mask tables](../audits/ak820-outlined-20270102/README.md)
+saved another 94 bytes after placement. The experimental image uses 43,553
+bytes of CODE, 999 fewer than beta.1. The main window has 1,016 contiguous
+bytes free. The low window, XRAM usage and stack bound are unchanged.
+All 24 Vial reads took fewer cycles in the C52 model.
+
 The experiments below start with the 0.6.0 source (`4a8f0604`). Each
 section reports the sizes and limits of its own experimental build.
 
