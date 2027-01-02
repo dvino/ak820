@@ -43,8 +43,10 @@ sh AK820.sh verify --bundle firmware-bundle.zip
 
 ## Доступ к USB
 
-В Windows x86-64 убедитесь, что команда `python` запускает Python 3.10
-или новее. Выполните
+В Windows x86-64 убедитесь, что команда `python` запускает 64-разрядный
+CPython 3.10–3.14. Для этих версий есть
+[готовые пакеты hidapi 0.15.0](https://pypi.org/project/hidapi/0.15.0/#files).
+Выполните
 
 ```powershell
 .\AK820.cmd setup
